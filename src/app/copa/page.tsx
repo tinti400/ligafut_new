@@ -5,6 +5,14 @@ import { createClient } from "@supabase/supabase-js";
 import toast from "react-hot-toast";
 import { useAdmin } from "@/hooks/useAdmin";
 import {
+  COPA_PREMIOS,
+  ordenarGrupo,
+  vencedorConfronto,
+  vencedoresDaFase,
+  simularPenaltis,
+  premiacaoCopaJogo,
+} from "@/utils/copaRegras";
+import {
   FiRefreshCw,
   FiSave,
   FiShuffle,
@@ -19,12 +27,7 @@ const supabase = createClient(
 
 const TEMPORADA = process.env.NEXT_PUBLIC_TEMPORADA || "2025-26";
 
-const COPA_PARTICIPACAO_POR_JOGO = 3_000_000;
-const COPA_VITORIA = 8_000_000;
-const COPA_EMPATE = 4_000_000;
-const COPA_DERROTA = 2_500_000;
-const COPA_GOL_MARCADO = 400_000;
-const COPA_GOL_SOFRIDO = 40_000;
+const COPA_PARTICIPACAO_POR_JOGO = COPA_PREMIOS.participacaoPorJogo;
 
 const GRUPOS = ["A", "B", "C", "D"] as const;
 const FASES_MATA_MATA = ["quartas", "semi", "final"] as const;
@@ -224,7 +227,7 @@ function gerarJogosIdaVolta(ids: string[]) {
   });
 
   pares.forEach((p, idx) => {
-    jogos.push({ rodada: idx + 7, time1: p[1], time2: p[0] });
+    jogos.push({ rodada: pares.length + idx + 1, time1: p[1], time2: p[0] });
   });
 
   return jogos;
@@ -935,7 +938,9 @@ export default function CopaPage() {
     });
 
     try {
-      await supabase
+      // Trava anti-race: só um cliente reivindica a simulação (simulando
+      // ainda falso e sem placar). Se o outro já reivindicou, aborta.
+      const { data: claim } = await supabase
         .from("copa_jogos")
         .update({
           simulando: true,
@@ -943,7 +948,14 @@ export default function CopaPage() {
           play_time1: true,
           play_time2: true,
         })
-        .eq("id", jogo.id);
+        .eq("id", jogo.id)
+        .eq("simulando", false)
+        .is("gols_time1", null)
+        .select("id");
+      if (!claim || claim.length === 0) {
+        toast.error("Esse jogo já está sendo simulado.");
+        return;
+      }
 
       const [forca1, forca2] = await Promise.all([
         calcularForcaTime(jogo.id_time1, true),
@@ -1652,15 +1664,7 @@ export default function CopaPage() {
     golsPro: number,
     golsContra: number,
   ) {
-    const base =
-      golsPro > golsContra
-        ? COPA_VITORIA
-        : golsPro < golsContra
-          ? COPA_DERROTA
-          : COPA_EMPATE;
-    const valor = Math.round(
-      base + golsPro * COPA_GOL_MARCADO - golsContra * COPA_GOL_SOFRIDO,
-    );
+    const valor = premiacaoCopaJogo(golsPro, golsContra);
 
     await supabase.rpc("atualizar_saldo", { id_time: timeId, valor });
     await supabase.from("movimentacoes").insert({
@@ -1700,9 +1704,45 @@ export default function CopaPage() {
       if (g1 > g2) vencedor_id = jogo.id_time1;
       if (g2 > g1) vencedor_id = jogo.id_time2;
 
+      // Mata-mata empatado decide nos pênaltis simulados (nunca trava):
+      // final única empatada, ou volta que fecha o agregado empatado.
+      // O vencedor dos pênaltis fica gravado em vencedor_id do jogo decisivo.
+      let penaltisTexto: string | null = null;
+      const ehMataMata = (FASES_MATA_MATA as readonly string[]).includes(jogo.fase);
+      if (ehMataMata && jogo.confronto_id) {
+        const outros = jogos.filter(
+          (j) => j.confronto_id === jogo.confronto_id && j.id !== jogo.id,
+        );
+        const decisivo =
+          jogo.jogo_tipo === "unico" ||
+          (jogo.jogo_tipo === "volta" &&
+            outros.every((j) => j.gols_time1 !== null && j.gols_time2 !== null));
+        if (decisivo) {
+          const agregado = vencedorConfronto([
+            ...outros,
+            { ...jogo, gols_time1: g1, gols_time2: g2, vencedor_id: null },
+          ]);
+          if (!agregado) {
+            const pen = simularPenaltis();
+            vencedor_id = pen.vencedor === 1 ? jogo.id_time1 : jogo.id_time2;
+            penaltisTexto = `🥅 Pênaltis: ${nomeTime(jogo.id_time1)} ${pen.pen1} x ${pen.pen2} ${nomeTime(jogo.id_time2)} — ${nomeTime(vencedor_id)} avança!`;
+          }
+        }
+      }
+
       const eventosHistoria =
         eventosProntos ||
         (await gerarHistoriaDoPlacar(jogo, g1, g2, metodoResultado));
+
+      if (penaltisTexto) {
+        eventosHistoria.push({
+          minuto: 90,
+          tipo: "penalti",
+          time_id: vencedor_id,
+          texto: penaltisTexto,
+        } as EventoSimulacao);
+        toast.success(penaltisTexto, { duration: 8000 });
+      }
 
       const fichaTecnica = gerarFichaTecnicaIlustrativa(
         jogo,
@@ -2166,9 +2206,7 @@ export default function CopaPage() {
 
     const out: Record<string, Classificacao[]> = {};
     Object.keys(map).forEach((g) => {
-      out[g] = Object.values(map[g]).sort(
-        (a, b) => b.pts - a.pts || b.sg - a.sg || b.gp - a.gp,
-      );
+      out[g] = ordenarGrupo(Object.values(map[g]));
     });
 
     return out;
@@ -2197,6 +2235,18 @@ export default function CopaPage() {
         toast.error(`Grupo ${g} ainda não está completo.`);
         return;
       }
+    }
+
+    const mataJaJogado = jogos.some(
+      (j) =>
+        (FASES_MATA_MATA as readonly string[]).includes(j.fase) &&
+        (j.gols_time1 !== null || j.bonus_pago),
+    );
+    if (mataJaJogado) {
+      toast.error(
+        "O mata-mata já tem jogo com placar/premiação. Apague os placares antes de regerar as quartas.",
+      );
+      return;
     }
 
     await supabase
@@ -2272,38 +2322,7 @@ export default function CopaPage() {
   }
 
   function vencedoresFase(fase: string) {
-    const jogosFase = jogos.filter((j) => j.fase === fase);
-    const confrontos = Array.from(
-      new Set(jogosFase.map((j) => j.confronto_id).filter(Boolean)),
-    ) as string[];
-    const vencedores: string[] = [];
-
-    confrontos.forEach((c) => {
-      const partidas = jogosFase.filter((j) => j.confronto_id === c);
-      if (partidas.length < 2 && fase !== "final") return;
-      if (partidas.some((j) => j.gols_time1 === null || j.gols_time2 === null))
-        return;
-
-      const ids = Array.from(
-        new Set(
-          partidas.flatMap((j) => [j.id_time1, j.id_time2]).filter(Boolean),
-        ),
-      ) as string[];
-      if (ids.length !== 2) return;
-
-      const placar: Record<string, number> = { [ids[0]]: 0, [ids[1]]: 0 };
-
-      partidas.forEach((j) => {
-        if (!j.id_time1 || !j.id_time2) return;
-        placar[j.id_time1] += j.gols_time1 || 0;
-        placar[j.id_time2] += j.gols_time2 || 0;
-      });
-
-      if (placar[ids[0]] > placar[ids[1]]) vencedores.push(ids[0]);
-      else if (placar[ids[1]] > placar[ids[0]]) vencedores.push(ids[1]);
-    });
-
-    return vencedores;
+    return vencedoresDaFase(jogos.filter((j) => j.fase === fase));
   }
 
   async function gerarProximaFase(
@@ -2315,9 +2334,18 @@ export default function CopaPage() {
     const vencedores = vencedoresFase(faseAtual);
     const esperado = faseAtual === "quartas" ? 4 : 2;
 
-    if (vencedores.length !== esperado) {
+    if (vencedores.length !== esperado || vencedores.some((v) => !v)) {
+      toast.error("Ainda faltam confrontos decididos (agregado ou pênaltis).");
+      return;
+    }
+
+    // Não apaga fase já jogada/paga ao regerar.
+    const jaJogada = jogos.some(
+      (j) => j.fase === proximaFase && (j.gols_time1 !== null || j.bonus_pago),
+    );
+    if (jaJogada) {
       toast.error(
-        "Ainda faltam confrontos decididos. Em caso de empate no agregado, ajuste o placar.",
+        `A fase ${proximaFase} já tem jogo com placar/premiação. Apague os placares antes de regerar.`,
       );
       return;
     }
@@ -2343,8 +2371,8 @@ export default function CopaPage() {
         copa_id: copa.id,
         fase: proximaFase,
         ordem: i / 2 + 1,
-        id_time1: vencedores[i],
-        id_time2: vencedores[i + 1],
+        id_time1: vencedores[i] as string,
+        id_time2: vencedores[i + 1] as string,
         jogo_tipo: proximaFase === "final" ? "unico" : "ida",
         confronto_id: confronto,
         status: "pendente",
@@ -2356,8 +2384,8 @@ export default function CopaPage() {
           copa_id: copa.id,
           fase: proximaFase,
           ordem: i / 2 + 1,
-          id_time1: vencedores[i + 1],
-          id_time2: vencedores[i],
+          id_time1: vencedores[i + 1] as string,
+          id_time2: vencedores[i] as string,
           jogo_tipo: "volta",
           confronto_id: confronto,
           status: "pendente",
@@ -2397,13 +2425,18 @@ export default function CopaPage() {
       return;
     }
 
-    if (final.gols_time1 === final.gols_time2) {
-      toast.error("Final empatada. Ajuste o placar para definir campeão.");
+    if (copa.campeao_id) {
+      toast.success(`🏆 Campeão já definido: ${nomeTime(copa.campeao_id)}`);
       return;
     }
 
-    const campeaoId =
-      final.gols_time1 > final.gols_time2 ? final.id_time1 : final.id_time2;
+    const campeaoId = vencedorConfronto([final]);
+    if (!campeaoId) {
+      toast.error(
+        "Final empatada sem vencedor dos pênaltis. Salve o placar de novo para decidir nos pênaltis.",
+      );
+      return;
+    }
 
     await supabase
       .from("copa")
@@ -2456,17 +2489,36 @@ export default function CopaPage() {
       (jogo.play_time1 || jogo.play_time2) &&
       !(jogo.play_time1 && jogo.play_time2);
 
+    const vencedorJogo =
+      temPlacar && jogo.gols_time1 !== jogo.gols_time2
+        ? (jogo.gols_time1! > jogo.gols_time2! ? jogo.id_time1 : jogo.id_time2)
+        : jogo.vencedor_id;
+    const meuJogo = meuTime1 || meuTime2;
+
     return (
-      <div className="rounded-xl border border-white/10 bg-black/25 p-3">
+      <div
+        className={`pl-field group relative overflow-hidden rounded-3xl border p-3 shadow-[0_18px_45px_rgba(0,0,0,0.45)] transition duration-300 hover:-translate-y-0.5 sm:p-4 ${
+          meuJogo
+            ? "border-emerald-300/50 shadow-[0_0_35px_rgba(52,255,170,0.18)]"
+            : "border-white/10"
+        }`}
+      >
         <div className="grid gap-3 md:grid-cols-[1fr_auto_1fr_auto] md:items-center">
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={logoTime(jogo.id_time1)}
-              className="h-8 w-8 rounded-full object-contain bg-black/40"
+              onError={(e) => { (e.target as HTMLImageElement).src = "/escudo-proliga-fc.png"; }}
+              className="h-11 w-11 shrink-0 rounded-full object-cover bg-black/40 ring-2 ring-white/25 shadow-[0_10px_24px_rgba(0,0,0,0.55)] transition duration-300 group-hover:scale-105 sm:h-14 sm:w-14"
               alt=""
             />
-            <span className="truncate font-bold">
+            <span
+              className={`truncate text-base font-black tracking-tight sm:text-lg ${
+                vencedorJogo && vencedorJogo === jogo.id_time1
+                  ? "bg-gradient-to-r from-yellow-300 to-emerald-400 bg-clip-text text-transparent"
+                  : ""
+              }`}
+            >
               {nomeTime(jogo.id_time1)}
             </span>
           </div>
@@ -2477,28 +2529,41 @@ export default function CopaPage() {
               value={g1}
               onChange={(e) => setG1(e.target.value)}
               inputMode="numeric"
-              className="w-12 rounded-lg bg-black/50 border border-white/10 p-2 text-center font-bold outline-none focus:border-emerald-400/60 disabled:opacity-60"
+              className="w-14 rounded-2xl bg-black/60 border border-white/15 px-1 py-2 text-center text-2xl font-black outline-none focus:border-emerald-400/60 disabled:opacity-90 sm:w-16 sm:text-3xl"
               placeholder="-"
             />
-            <span className="text-zinc-400">x</span>
+            {temPlacar ? (
+              <span className="text-zinc-500 font-black">x</span>
+            ) : (
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-yellow-300 to-amber-500 text-[11px] font-black text-black shadow-[0_0_18px_rgba(250,204,21,0.45)]">
+                VS
+              </span>
+            )}
             <input
               disabled={!isAdmin || salvando === jogo.id}
               value={g2}
               onChange={(e) => setG2(e.target.value)}
               inputMode="numeric"
-              className="w-12 rounded-lg bg-black/50 border border-white/10 p-2 text-center font-bold outline-none focus:border-emerald-400/60 disabled:opacity-60"
+              className="w-14 rounded-2xl bg-black/60 border border-white/15 px-1 py-2 text-center text-2xl font-black outline-none focus:border-emerald-400/60 disabled:opacity-90 sm:w-16 sm:text-3xl"
               placeholder="-"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 min-w-0">
-            <span className="truncate text-right font-bold">
+          <div className="flex items-center justify-end gap-2.5 min-w-0">
+            <span
+              className={`truncate text-right text-base font-black tracking-tight sm:text-lg ${
+                vencedorJogo && vencedorJogo === jogo.id_time2
+                  ? "bg-gradient-to-r from-yellow-300 to-emerald-400 bg-clip-text text-transparent"
+                  : ""
+              }`}
+            >
               {nomeTime(jogo.id_time2)}
             </span>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={logoTime(jogo.id_time2)}
-              className="h-8 w-8 rounded-full object-contain bg-black/40"
+              onError={(e) => { (e.target as HTMLImageElement).src = "/escudo-proliga-fc.png"; }}
+              className="h-11 w-11 shrink-0 rounded-full object-cover bg-black/40 ring-2 ring-white/25 shadow-[0_10px_24px_rgba(0,0,0,0.55)] transition duration-300 group-hover:scale-105 sm:h-14 sm:w-14"
               alt=""
             />
           </div>
@@ -2582,8 +2647,16 @@ export default function CopaPage() {
           )}
         </div>
 
-        <div className="mt-2 flex flex-wrap gap-2 text-xs text-zinc-400">
-          <span>{jogo.fase.toUpperCase()}</span>
+        <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-zinc-300">
+          <span className="rounded-full border border-white/10 bg-black/40 px-2 py-0.5 uppercase tracking-wider">
+            <span className={`mr-1 inline-block h-1.5 w-1.5 rounded-full align-middle ${temPlacar ? "bg-emerald-400" : "bg-yellow-400"}`} />
+            {temPlacar ? "Encerrado" : "A jogar"} · {jogo.fase}
+          </span>
+          {vencedorJogo && temPlacar && jogo.gols_time1 === jogo.gols_time2 && (
+            <span className="rounded-full border border-yellow-400/40 bg-yellow-500/15 px-2 py-0.5 text-yellow-200">
+              🥅 {nomeTime(vencedorJogo)} nos pênaltis
+            </span>
+          )}
           {jogo.grupo && <span>Grupo {jogo.grupo}</span>}
           {jogo.rodada && <span>Rodada {jogo.rodada}</span>}
           {jogo.jogo_tipo && <span>{jogo.jogo_tipo}</span>}
@@ -2811,9 +2884,14 @@ export default function CopaPage() {
     const rows = classificacao[grupo] || [];
 
     return (
-      <div className="w-full overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-3 sm:p-4">
+      <div className="pl-rise w-full overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.03] p-3 shadow-[0_18px_45px_rgba(0,0,0,0.4)] backdrop-blur sm:p-4">
         <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 className="text-lg font-black sm:text-xl">Grupo {grupo}</h2>
+          <h2 className="text-lg font-black sm:text-xl">
+            Grupo{" "}
+            <span className="bg-gradient-to-r from-yellow-300 to-emerald-400 bg-clip-text text-transparent">
+              {grupo}
+            </span>
+          </h2>
           <span className="shrink-0 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[11px] font-bold text-emerald-300 sm:text-xs">
             Top 2 passa
           </span>
@@ -2823,8 +2901,12 @@ export default function CopaPage() {
           {rows.map((r, idx) => (
             <div
               key={r.id}
-              className={`rounded-2xl border border-white/10 p-3 ${
-                idx < 2 ? "bg-emerald-500/10" : "bg-black/20"
+              className={`rounded-2xl border p-3 ${
+                idTimeLogado === r.id
+                  ? "border-emerald-300/60 bg-emerald-500/15 shadow-[0_0_22px_rgba(52,255,170,0.18)]"
+                  : idx < 2
+                    ? "border-emerald-500/25 bg-emerald-500/10"
+                    : "border-white/10 bg-black/20"
               }`}
             >
               <div className="flex items-center justify-between gap-3">
@@ -2901,7 +2983,13 @@ export default function CopaPage() {
               {rows.map((r, idx) => (
                 <tr
                   key={r.id}
-                  className={`border-t border-white/10 ${idx < 2 ? "bg-emerald-500/10" : ""}`}
+                  className={`border-t border-white/10 ${
+                    idTimeLogado === r.id
+                      ? "bg-emerald-500/15 outline outline-1 -outline-offset-1 outline-emerald-300/50"
+                      : idx < 2
+                        ? "bg-emerald-500/10"
+                        : ""
+                  }`}
                 >
                   <td className="px-2 py-2 font-bold">{idx + 1}</td>
                   <td className="px-2 py-2">
@@ -2947,62 +3035,95 @@ export default function CopaPage() {
       j.fase === "grupos" && j.gols_time1 !== null && j.gols_time2 !== null,
   ).length;
 
-  if (loading) return <div className="p-6 text-white">Carregando Copa...</div>;
+  if (loading)
+    return (
+      <div className="min-h-screen bg-[#07111f] p-6 text-white">
+        <div className="mx-auto max-w-6xl space-y-3 pt-8">
+          <div className="h-36 rounded-[2rem] bg-white/[0.04] animate-pulse" />
+          <div className="h-10 rounded-2xl bg-white/[0.04] animate-pulse" />
+          <div className="h-64 rounded-[2rem] bg-white/[0.04] animate-pulse" />
+        </div>
+      </div>
+    );
 
   return (
-    <div className="w-full max-w-full overflow-x-hidden px-3 py-4 text-zinc-100 space-y-6 sm:px-4 md:px-6">
-      <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-5 shadow-2xl">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-[#07111f] px-3 py-4 text-zinc-100 space-y-6 sm:px-4 md:px-6">
+      <div className="pl-hero pl-rise rounded-[2rem] p-5 sm:p-7">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-2xl font-black flex items-center gap-2">
-              <FiAward className="text-yellow-300 drop-shadow" /> Copa ProLiga FC —
-              Champions
-            </h1>
-            <p className="text-sm text-zinc-400">
-              4 grupos de 4 times • ida e volta • top 2 passam • mata-mata por
-              agregado • temporada {TEMPORADA}
-            </p>
+          <div className="flex items-center gap-4 sm:gap-5 min-w-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/escudo-proliga-fc.png"
+              alt="ProLiga FC"
+              className="h-16 w-16 sm:h-20 sm:w-20 shrink-0 rounded-3xl object-cover ring-2 ring-yellow-300/40 shadow-[0_0_36px_rgba(250,204,21,0.25)]"
+            />
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs font-black uppercase tracking-[0.3em] text-emerald-300">
+                ProLiga FC · Temporada {TEMPORADA}
+              </p>
+              <h1 className="mt-1 text-3xl sm:text-5xl font-black tracking-tight leading-none">
+                <span className="bg-gradient-to-r from-yellow-300 via-amber-400 to-emerald-400 bg-clip-text text-transparent drop-shadow">
+                  Copa Champions
+                </span>
+              </h1>
+              <p className="mt-2 text-sm text-white/65">
+                4 grupos de 4 · ida e volta · top 2 passam · mata-mata no
+                agregado, empate decide nos pênaltis.
+              </p>
+            </div>
           </div>
 
           <button
             onClick={carregarTudo}
-            className="rounded-xl bg-white/10 px-4 py-2 font-bold hover:bg-white/20 flex items-center gap-2"
+            className="shrink-0 rounded-xl bg-white/10 px-4 py-2 font-bold hover:bg-white/20 flex items-center gap-2"
           >
             <FiRefreshCw /> Atualizar
           </button>
         </div>
 
-        <div className="mt-4 grid gap-3 md:grid-cols-4">
-          <div className="rounded-xl border border-white/10 bg-black/20 p-3">
-            <div className="text-xs text-zinc-400">Status</div>
-            <div className="font-black">{copa?.status || "sem copa"}</div>
-          </div>
-          <div className="rounded-xl border border-white/10 bg-black/20 p-3">
-            <div className="text-xs text-zinc-400">Participantes</div>
-            <div className="font-black">{participantes.length}/16</div>
-          </div>
-          <div className="rounded-xl border border-white/10 bg-black/20 p-3">
-            <div className="text-xs text-zinc-400">Jogos de grupos</div>
-            <div className="font-black">
-              {jogosGruposFinalizados}/{totalJogosGrupos || 48}
+        <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+          {[
+            ["Status", copa?.status || "sem copa"],
+            ["Participantes", `${participantes.length}/16`],
+            ["Jogos de grupos", `${jogosGruposFinalizados}/${totalJogosGrupos || 48}`],
+            ["Campeão", copa?.campeao_id ? nomeTime(copa.campeao_id) : "—"],
+          ].map(([label, valor]) => (
+            <div
+              key={label}
+              className="rounded-2xl border border-white/10 bg-black/30 p-3 backdrop-blur"
+            >
+              <div className="text-[11px] font-black uppercase tracking-widest text-white/40">
+                {label}
+              </div>
+              <div className="mt-0.5 truncate text-lg font-black text-white">
+                {valor}
+              </div>
             </div>
-          </div>
-          <div className="rounded-xl border border-white/10 bg-black/20 p-3">
-            <div className="text-xs text-zinc-400">Campeão</div>
-            <div className="font-black text-yellow-300">
-              {copa?.campeao_id ? nomeTime(copa.campeao_id) : "-"}
-            </div>
-          </div>
+          ))}
         </div>
 
         {copa?.campeao_id && (
-          <div className="mt-4 rounded-xl border border-yellow-500/30 bg-yellow-500/10 p-4 text-yellow-200 font-black">
-            🏆 Campeão: {nomeTime(copa.campeao_id)}
+          <div className="pl-glow mt-5 flex items-center gap-4 rounded-3xl border border-yellow-300/50 bg-gradient-to-r from-yellow-500/25 via-amber-500/10 to-emerald-500/15 p-4 shadow-[0_0_45px_rgba(250,204,21,0.25)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={logoTime(copa.campeao_id)}
+              onError={(e) => { (e.target as HTMLImageElement).src = "/escudo-proliga-fc.png"; }}
+              className="h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-yellow-300/70 shadow-[0_0_30px_rgba(250,204,21,0.45)]"
+              alt=""
+            />
+            <div className="min-w-0">
+              <div className="text-[11px] font-black uppercase tracking-[0.3em] text-yellow-300">
+                🏆 Campeão da Copa
+              </div>
+              <div className="truncate text-2xl font-black bg-gradient-to-r from-yellow-300 to-emerald-400 bg-clip-text text-transparent sm:text-3xl">
+                {nomeTime(copa.campeao_id)}
+              </div>
+            </div>
           </div>
         )}
       </div>
 
-      <div className="flex flex-wrap gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-2">
+      <div className="pl-rise flex flex-wrap gap-2 rounded-3xl border border-white/10 bg-white/[0.03] p-2 backdrop-blur">
         {(isAdmin
           ? [
               ["selecao", "Seleção e Sorteio"],
@@ -3021,7 +3142,7 @@ export default function CopaPage() {
             onClick={() => setAba(id as any)}
             className={`rounded-xl px-4 py-2 text-sm font-black ${
               aba === id
-                ? "bg-emerald-500/20 text-emerald-300"
+                ? "bg-gradient-to-r from-emerald-500/30 to-yellow-500/20 text-emerald-200 ring-1 ring-emerald-300/40 shadow-[0_0_20px_rgba(52,255,170,0.15)]"
                 : "bg-black/20 text-zinc-300 hover:bg-white/10"
             }`}
           >
@@ -3364,35 +3485,74 @@ export default function CopaPage() {
             </div>
           )}
 
-          {FASES_MATA_MATA.map((fase) => {
-            const lista = jogos.filter((j) => j.fase === fase);
-            if (!lista.length) return null;
-
-            return (
-              <div
-                key={fase}
-                className="rounded-2xl border border-white/10 bg-white/[0.03] p-5"
-              >
-                <h2 className="text-xl font-black mb-4">
-                  {fase === "quartas"
-                    ? "Quartas de Final"
-                    : fase === "semi"
-                      ? "Semifinal"
-                      : "Final"}
-                </h2>
-                <div className="space-y-3">
-                  {lista.map((j) => (
-                    <CardJogo key={j.id} jogo={j} />
-                  ))}
+          <div className="grid gap-4 lg:grid-cols-3 lg:items-start">
+            {FASES_MATA_MATA.map((fase, faseIdx) => {
+              const lista = [...jogos.filter((j) => j.fase === fase)].sort(
+                (a, b) =>
+                  (a.ordem ?? 99) - (b.ordem ?? 99) ||
+                  String(a.jogo_tipo).localeCompare(String(b.jogo_tipo)),
+              );
+              const titulo =
+                fase === "quartas"
+                  ? "Quartas de Final"
+                  : fase === "semi"
+                    ? "Semifinal"
+                    : "🏆 Final";
+              return (
+                <div
+                  key={fase}
+                  className={`pl-rise rounded-[1.75rem] border p-4 shadow-[0_18px_45px_rgba(0,0,0,0.4)] backdrop-blur ${
+                    fase === "final"
+                      ? "border-yellow-300/40 bg-gradient-to-b from-yellow-500/10 to-white/[0.03]"
+                      : "border-white/10 bg-white/[0.03]"
+                  }`}
+                  style={{ animationDelay: `${faseIdx * 90}ms` }}
+                >
+                  <h2 className="mb-1 text-xl font-black">
+                    <span className="bg-gradient-to-r from-yellow-300 to-emerald-400 bg-clip-text text-transparent">
+                      {titulo}
+                    </span>
+                  </h2>
+                  <p className="mb-4 text-xs font-bold text-zinc-400">
+                    {fase === "final"
+                      ? "Jogo único · empate decide nos pênaltis"
+                      : "Ida e volta · agregado · empate nos pênaltis"}
+                  </p>
+                  <div className="space-y-3">
+                    {lista.map((j, idx) => (
+                      <div
+                        key={j.id}
+                        className="pl-rise"
+                        style={{ animationDelay: `${idx * 70}ms` }}
+                      >
+                        <CardJogo jogo={j} />
+                      </div>
+                    ))}
+                    {!lista.length && (
+                      <div className="rounded-3xl border border-dashed border-white/15 bg-black/25 p-6 text-center text-sm text-zinc-400">
+                        {fase === "quartas"
+                          ? "Aguardando o fim da fase de grupos."
+                          : fase === "semi"
+                            ? "Aguardando os classificados das quartas."
+                            : "Aguardando os finalistas."}
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
 
           {!jogos.some((j) => FASES_MATA_MATA.includes(j.fase as any)) && (
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-8 text-center text-zinc-400">
-              Mata-mata ainda não gerado. Finalize a fase de grupos e clique em
-              Gerar Quartas.
+            <div className="pl-rise rounded-[1.75rem] border border-dashed border-white/15 bg-white/[0.03] p-8 text-center text-zinc-400">
+              <div className="text-4xl">🏆</div>
+              <div className="mt-2 font-black text-zinc-200">
+                Mata-mata ainda não gerado
+              </div>
+              <p className="mt-1 text-sm">
+                Finalize a fase de grupos e o admin gera as quartas:
+                A1×B2, B1×A2, C1×D2 e D1×C2.
+              </p>
             </div>
           )}
         </>

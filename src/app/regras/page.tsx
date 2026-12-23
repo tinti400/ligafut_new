@@ -29,9 +29,24 @@ const SECOES = [
       'Jogadores vão a leilão com prazo para lances. Quem der o maior lance até o fim do prazo fica com o jogador, e o valor é debitado do caixa.',
   },
   {
-    titulo: '🏆 Liga e copa',
+    titulo: '🏆 Liga',
     texto:
-      'A liga é disputada em pontos corridos, ida e volta. Vitória vale 3 pontos, empate 1. A classificação ordena por pontos, vitórias, saldo de gols e gols marcados, já descontadas as punições. A copa é disputada em grupos e mata-mata. A cada jogo finalizado, os dois clubes recebem participação e premiação por resultado, e a folha salarial do elenco é descontada — uma única vez por jogo, registrada no BID.',
+      'A liga é disputada em pontos corridos, ida e volta. Vitória vale 3 pontos, empate 1. A classificação ordena por pontos, vitórias, saldo de gols e gols marcados, já descontadas as punições.',
+  },
+  {
+    titulo: '🥅 Copa — formato',
+    texto:
+      'A copa tem 16 clubes em 4 grupos de 4, ida e volta (6 jogos por clube). Os 2 primeiros de cada grupo avançam às quartas de final nos cruzamentos A1×B2, B1×A2, C1×D2 e D1×C2. Quartas e semifinal são em ida e volta, decididas no placar agregado. A final é em jogo único. A classificação do grupo ordena por pontos, vitórias, saldo de gols e gols marcados.',
+  },
+  {
+    titulo: '🎯 Copa — empate no mata-mata',
+    texto:
+      'Empate no agregado das quartas ou da semifinal, ou empate na final, decide nos pênaltis simulados pelo sistema (5 cobranças e, se precisar, alternadas). O vencedor dos pênaltis avança — a copa nunca fica travada esperando ajuste de placar. O resultado da disputa aparece no card do jogo.',
+  },
+  {
+    titulo: '💰 Copa — premiação por jogo',
+    texto:
+      'A cada jogo finalizado da copa, os dois clubes recebem R$ 3 milhões de participação, mais a premiação por resultado: vitória R$ 8 milhões, empate R$ 4 milhões, derrota R$ 2,5 milhões, com bônus de R$ 400 mil por gol marcado e desconto de R$ 40 mil por gol sofrido. A folha salarial do elenco é descontada no mesmo fechamento. Tudo é pago uma única vez por jogo, com trava anti-duplicidade, e registrado no BID. Não há prêmio extra separado para campeão, vice ou semifinalistas: o dinheiro da copa vem jogo a jogo.',
   },
   {
     titulo: '🏦 Banco e financeiro',
