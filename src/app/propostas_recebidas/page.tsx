@@ -467,13 +467,40 @@ export default function PropostasRecebidasPage() {
       offeredNamesForBid = (offeredRows || []).map((r) => r.nome).filter(Boolean)
     }
 
+    // Percentual: hoje não existe posse parcial no jogo; aceitar transferia o
+    // jogador inteiro pagando só o percentual. Bloqueia até a regra ser definida.
+    if (isPercentual) {
+      toast.error('Compra percentual ainda não está ativa: ela transferiria o jogador inteiro por uma fração do valor. Recuse ou renegocie em dinheiro/troca.')
+      setLoadingPropostaId(null)
+      return
+    }
+
+    // Trava de saldo: comprador precisa ter caixa para o valor da transação.
+    if (valorTransacao > 0) {
+      const { data: compradorCheck } = await supabase
+        .from('times').select('saldo').eq('id', proposta.id_time_origem).single()
+      if (Number(compradorCheck?.saldo || 0) < valorTransacao) {
+        toast.error('O clube comprador não tem saldo suficiente para esta proposta.')
+        setLoadingPropostaId(null)
+        return
+      }
+    }
+
     try {
-      const { error: eStatus } = await supabase
+      // Reivindica a proposta: só aceita se ainda estiver pendente (anti clique duplo).
+      const { data: reivindicada, error: eStatus } = await supabase
         .from('propostas_app')
         .update({ status: STATUS.ACEITA, aceita_em: new Date().toISOString() })
         .eq('id', proposta.id)
+        .eq('status', STATUS.PENDENTE)
+        .select('id')
 
       if (eStatus) throw eStatus
+      if (!reivindicada || reivindicada.length === 0) {
+        toast.error('Esta proposta já foi respondida.')
+        setLoadingPropostaId(null)
+        return
+      }
 
       let comprador: any = null
       let vendedor: any = null

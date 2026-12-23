@@ -946,12 +946,12 @@ export default function LeilaoSistemaPage() {
       />
 
       <header className="sticky top-0 z-20 border-b border-zinc-900/80 bg-neutral-950/80 backdrop-blur supports-[backdrop-filter]:bg-neutral-950/60">
-        <div className="mx-auto w-full max-w-6xl px-4 py-3">
+        <div className="mx-auto w-full max-w-6xl px-3 py-3 sm:px-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               <div className="h-8 w-8 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-400 shadow ring-1 ring-emerald-400/30" />
-              <h1 className="text-lg font-semibold tracking-tight">
-                Leilão do Sistema{' '}
+              <h1 className="text-xl font-black tracking-tight sm:text-2xl">
+                🎯 Leilão{' '}
                 <span className="ml-2 align-middle text-[11px] text-zinc-400">relógio sincronizado</span>
               </h1>
             </div>
