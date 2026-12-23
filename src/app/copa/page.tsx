@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 import toast from "react-hot-toast";
+import { aplicarFator, ehDefensorOuGoleiro, fatorDefensivo, fatorGolsAssistencias } from "@/utils/valorizacao";
 import { useAdmin } from "@/hooks/useAdmin";
 import {
   COPA_PREMIOS,
@@ -11,6 +12,7 @@ import {
   vencedoresDaFase,
   simularPenaltis,
   premiacaoCopaJogo,
+  premiosFinaisCopa,
 } from "@/utils/copaRegras";
 import {
   FiRefreshCw,
@@ -1544,7 +1546,7 @@ export default function CopaPage() {
 
         const { data: jogador, error } = await supabase
           .from("elenco")
-          .select("id,nome,valor")
+          .select("id,nome,posicao,valor")
           .eq("id", jogadorId)
           .maybeSingle();
 
@@ -1556,14 +1558,9 @@ export default function CopaPage() {
         const valorAtual = Number(jogador.valor || 0);
         if (!valorAtual || valorAtual <= 0) return;
 
-        const fatorGol = Math.pow(1.0005, quantidadeGols); // +0,05% por gol
-        const fatorAssistencia = Math.pow(1.00025, quantidadeAssistencias); // +0,025% por assistência
-        const fatorTotal = fatorGol * fatorAssistencia;
+        const fatorTotal = fatorGolsAssistencias(jogador.posicao, quantidadeGols, quantidadeAssistencias);
 
-        const novoValor =
-          direcao === "valorizar"
-            ? Math.round(valorAtual * fatorTotal)
-            : Math.round(valorAtual / fatorTotal);
+        const novoValor = aplicarFator(valorAtual, fatorTotal, direcao);
 
         const { error: updateError } = await supabase
           .from("elenco")
@@ -1580,41 +1577,14 @@ export default function CopaPage() {
     );
   }
 
-  function ehDefensorOuGoleiro(posicao?: string | null) {
-    const pos = normalizarPosicao(posicao);
 
-    return (
-      pos.includes("GL") ||
-      pos.includes("GOL") ||
-      pos.includes("GOLEIRO") ||
-      pos.includes("ZAG") ||
-      pos.includes("ZAGUEIRO") ||
-      pos.includes("LD") ||
-      pos.includes("LE") ||
-      pos.includes("LATERAL")
-    );
-  }
-
-  function fatorDefensivoPorGolsSofridos(golsSofridos: number) {
-    const gols = Number(golsSofridos || 0);
-
-    // Tabelamento defensivo ProLiga FC:
-    // 0 gols sofridos = +0,5%
-    // 1 ou 2 gols sofridos = +0,10%
-    // 3, 4 ou 5 gols sofridos = sem alteração
-    // mais de 5 gols sofridos = -0,5%
-    if (gols === 0) return 1.005;
-    if (gols <= 2) return 1.001;
-    if (gols > 5) return 0.995;
-    return 1;
-  }
 
   async function ajustarValorizacaoDefensiva(
     timeId: string,
     golsSofridos: number,
     direcao: "valorizar" | "estornar" = "valorizar",
   ) {
-    const fator = fatorDefensivoPorGolsSofridos(golsSofridos);
+    const fator = fatorDefensivo(golsSofridos);
 
     if (fator === 1) return;
 
@@ -1639,10 +1609,7 @@ export default function CopaPage() {
         const valorAtual = Number(jogador.valor || 0);
         if (!valorAtual || valorAtual <= 0) return;
 
-        const novoValor =
-          direcao === "valorizar"
-            ? Math.round(valorAtual * fator)
-            : Math.round(valorAtual / fator);
+        const novoValor = aplicarFator(valorAtual, fator, direcao);
 
         const { error: updateError } = await supabase
           .from("elenco")
@@ -1922,7 +1889,7 @@ export default function CopaPage() {
         },
       ]);
 
-      // Valoriza 0,05% por gol marcado e 0,025% por assistência.
+      // Valorização (utils/valorizacao): gol +1%, assistência +0,5%; goleiro gol +3%, assistência +1,5%.
       // Também valoriza/desvaloriza goleiros, zagueiros e laterais pelo desempenho defensivo.
       // Fica aqui para acontecer apenas na primeira confirmação do placar,
       // evitando valorizar de novo quando o placar já estiver com bonus_pago.
@@ -2438,10 +2405,21 @@ export default function CopaPage() {
       return;
     }
 
-    await supabase
+    // Trava anti-duplicidade: só quem reivindica o campeão (campeao_id
+    // ainda nulo) paga os prêmios finais. Segundo clique não paga de novo.
+    const { data: reivindicada } = await supabase
       .from("copa")
       .update({ campeao_id: campeaoId, status: "finalizada" })
-      .eq("id", copa.id);
+      .eq("id", copa.id)
+      .is("campeao_id", null)
+      .select("id");
+
+    if (!reivindicada?.length) {
+      toast.success(`🏆 Campeão já definido: ${nomeTime(campeaoId)}`);
+      await carregarTudo();
+      return;
+    }
+
     await supabase.from("bid").insert({
       tipo_evento: "campeao_copa",
       descricao: `🏆 ${nomeTime(campeaoId)} é campeão da Copa ProLiga FC ${TEMPORADA}`,
@@ -2449,6 +2427,38 @@ export default function CopaPage() {
       valor: null,
       data_evento: new Date().toISOString(),
     });
+
+    // Prêmios finais: campeão, vice e semifinalistas (valores em
+    // COPA_PREMIOS_FINAIS, utils/copaRegras — editável num lugar só).
+    const rotulo: Record<string, string> = {
+      campeao: "🏆 Prêmio de campeão da Copa",
+      vice: "🥈 Prêmio de vice-campeão da Copa",
+      semifinalista: "🥉 Prêmio de semifinalista da Copa",
+    };
+    const premios = premiosFinaisCopa(
+      jogos.filter((j) => j.fase === "semi"),
+      final,
+    );
+    for (const premio of premios) {
+      await supabase.rpc("atualizar_saldo", {
+        id_time: premio.id_time,
+        valor: premio.valor,
+      });
+      await supabase.from("movimentacoes").insert({
+        id_time: premio.id_time,
+        tipo: `premio_copa_${premio.colocacao}`,
+        valor: premio.valor,
+        descricao: `${rotulo[premio.colocacao]} ${TEMPORADA}`,
+        data: new Date().toISOString(),
+      });
+      await supabase.from("bid").insert({
+        tipo_evento: "bonus",
+        descricao: `${rotulo[premio.colocacao]}: ${nomeTime(premio.id_time)}`,
+        id_time1: premio.id_time,
+        valor: premio.valor,
+        data_evento: new Date().toISOString(),
+      });
+    }
 
     toast.success(`🏆 Campeão: ${nomeTime(campeaoId)}`);
     await carregarTudo();

@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 
 import CardJogador from '@/components/CardJogador'
 import { useEffect, useMemo, useState } from 'react'
@@ -1587,6 +1588,12 @@ export default function MercadoPage() {
                       phy: jogador.phy ?? jogador.physical ?? jogador.fisico ?? null,
                     }}
                   />
+                  <Link
+                    href={`/jogador/${jogador.id}`}
+                    className="mt-2 block rounded-xl border border-emerald-400/25 bg-emerald-500/10 px-3 py-2 text-center text-[11px] font-extrabold text-emerald-200 transition hover:bg-emerald-500/20"
+                  >
+                    📋 Ficha técnica
+                  </Link>
                 </div>
               ))
             ) : (

@@ -1,6 +1,11 @@
 'use client'
 
 import Link from 'next/link'
+import { COPA_PREMIOS_FINAIS } from '@/utils/copaRegras'
+import { VALORIZACAO } from '@/utils/valorizacao'
+
+const mi = (v: number) => `R$ ${(v / 1_000_000).toLocaleString('pt-BR')} milhões`
+const pct = (v: number) => `${(v * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`
 
 const SECOES = [
   {
@@ -44,9 +49,34 @@ const SECOES = [
       'Empate no agregado das quartas ou da semifinal, ou empate na final, decide nos pênaltis simulados pelo sistema (5 cobranças e, se precisar, alternadas). O vencedor dos pênaltis avança — a copa nunca fica travada esperando ajuste de placar. O resultado da disputa aparece no card do jogo.',
   },
   {
-    titulo: '💰 Copa — premiação por jogo',
+    titulo: '💰 Copa — premiação por jogo e prêmios finais',
     texto:
-      'A cada jogo finalizado da copa, os dois clubes recebem R$ 3 milhões de participação, mais a premiação por resultado: vitória R$ 8 milhões, empate R$ 4 milhões, derrota R$ 2,5 milhões, com bônus de R$ 400 mil por gol marcado e desconto de R$ 40 mil por gol sofrido. A folha salarial do elenco é descontada no mesmo fechamento. Tudo é pago uma única vez por jogo, com trava anti-duplicidade, e registrado no BID. Não há prêmio extra separado para campeão, vice ou semifinalistas: o dinheiro da copa vem jogo a jogo.',
+      'A cada jogo finalizado da copa, os dois clubes recebem R$ 3 milhões de participação, mais a premiação por resultado: vitória R$ 8 milhões, empate R$ 4 milhões, derrota R$ 2,5 milhões, com bônus de R$ 400 mil por gol marcado e desconto de R$ 40 mil por gol sofrido. A folha salarial do elenco é descontada no mesmo fechamento. Tudo é pago uma única vez por jogo, com trava anti-duplicidade, e registrado no BID. Além disso, ao definir o campeão, caem os prêmios finais: campeão ' +
+      mi(COPA_PREMIOS_FINAIS.campeao) +
+      ', vice-campeão ' +
+      mi(COPA_PREMIOS_FINAIS.vice) +
+      ' e cada semifinalista eliminado ' +
+      mi(COPA_PREMIOS_FINAIS.semifinalista) +
+      ' — pagos uma única vez, com movimentação e registro no BID.',
+  },
+  {
+    titulo: '📈 Valorização dos jogadores',
+    texto:
+      'O valor de mercado muda a cada jogo finalizado, na liga e na copa. Gol de jogador de linha: +' +
+      pct(VALORIZACAO.gol) +
+      ' por gol. Assistência de linha: +' +
+      pct(VALORIZACAO.assistencia) +
+      ' por assistência. Goleiro que faz gol valoriza +' +
+      pct(VALORIZACAO.golGoleiro) +
+      ' e goleiro que dá assistência +' +
+      pct(VALORIZACAO.assistenciaGoleiro) +
+      ' — gol e assistência de goleiro entram normalmente na artilharia e no ranking de assistências. Goleiro e defensores ainda ganham +' +
+      pct(VALORIZACAO.cleanSheet) +
+      ' quando o time não sofre gol, +' +
+      pct(VALORIZACAO.poucosGolsSofridos) +
+      ' sofrendo 1 ou 2 gols, e perdem ' +
+      pct(Math.abs(VALORIZACAO.goleadaSofrida)) +
+      ' sofrendo 6 ou mais. Apagar um placar estorna a valorização daquele jogo. Na ficha técnica de cada jogador você vê o valor atual comparado ao valor base (overall × R$ 1 milhão).',
   },
   {
     titulo: '🏦 Banco e financeiro',
