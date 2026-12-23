@@ -89,6 +89,19 @@ export default function VitrineLigas({ destaque = false }: { destaque?: boolean 
     }
     setEnviando(true)
     try {
+      // Mesmo login nunca repete na mesma liga: já tem clube, nem solicita.
+      if (usuarioLogado) {
+        const { data: vinculo } = await supabase
+          .from('usuario_clubes')
+          .select('id')
+          .eq('liga_id', liga.id)
+          .ilike('usuario', usuarioLogado)
+          .maybeSingle()
+        if (vinculo || jaNaLiga(liga.id)) {
+          setMensagem('Você já tem clube nesta liga.')
+          return
+        }
+      }
       const { data: existentes } = await supabase
         .from('plataforma_solicitacoes')
         .select('*')
@@ -99,7 +112,7 @@ export default function VitrineLigas({ destaque = false }: { destaque?: boolean 
           (s) => s.status === 'aceita' && (s.usuario || '').toLowerCase() === usuarioLogado
         )
       ) {
-        setMensagem('Você já foi aceito nesta liga — é só entrar no painel do seu clube.')
+        setMensagem('Você já tem clube nesta liga.')
         return
       }
       if (
@@ -109,7 +122,7 @@ export default function VitrineLigas({ destaque = false }: { destaque?: boolean 
           contato,
         })
       ) {
-        setMensagem('Você já tem uma solicitação pendente nesta liga. Aguarde o dono responder.')
+        setMensagem('Você já solicitou acesso a esta liga. Aguarde o administrador responder.')
         return
       }
       const { error } = await supabase.from('plataforma_solicitacoes').insert({
@@ -119,7 +132,14 @@ export default function VitrineLigas({ destaque = false }: { destaque?: boolean 
         contato: contato.trim() || null,
         status: 'pendente',
       })
-      if (error) throw error
+      if (error) {
+        // Índice único no banco barra o mesmo login duas vezes na mesma liga.
+        if ((error as any).code === '23505') {
+          setMensagem('Você já solicitou acesso a esta liga. Aguarde o administrador responder.')
+          return
+        }
+        throw error
+      }
       setMensagem(`Solicitação enviada pra ${liga.nome} com seu login @${usuarioLogado}! O administrador decide e linka seu login a um clube. Acompanhe em Minhas solicitações.`)
       setSolicitando(null)
     } catch {

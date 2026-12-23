@@ -68,7 +68,8 @@ export function filtrarLigas(
   })
 }
 
-/** Solicitação duplicada: mesmo solicitante (usuário ou contato) já pendente na mesma liga. */
+/** Solicitação duplicada: mesmo login já pendente ou aceito na mesma liga
+ * (contato repetido só bloqueia enquanto pendente). Recusada pode pedir de novo. */
 export function solicitacaoDuplicada(
   existentes: PlataformaSolicitacao[],
   nova: { liga_id: string; usuario?: string | null; contato?: string | null }
@@ -76,9 +77,9 @@ export function solicitacaoDuplicada(
   const usuario = (nova.usuario || '').trim().toLowerCase()
   const contato = (nova.contato || '').replace(/\D/g, '')
   return existentes.some((s) => {
-    if (s.liga_id !== nova.liga_id || s.status !== 'pendente') return false
-    if (usuario && (s.usuario || '').trim().toLowerCase() === usuario) return true
-    if (contato && (s.contato || '').replace(/\D/g, '') === contato) return true
+    if (s.liga_id !== nova.liga_id) return false
+    if (usuario && s.status !== 'recusada' && (s.usuario || '').trim().toLowerCase() === usuario) return true
+    if (contato && s.status === 'pendente' && (s.contato || '').replace(/\D/g, '') === contato) return true
     return false
   })
 }
