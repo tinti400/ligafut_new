@@ -17,6 +17,7 @@ type Jogador = {
   contrato_ate?: string | number | null
   imagem_url?: string | null
   foto?: string | null
+  link_sofifa?: string | null
 
   pace?: number | null
   shooting?: number | null
@@ -103,7 +104,7 @@ function formatarValorCurto(v?: number | null) {
 }
 
 function getImagem(jogador: Jogador) {
-  const url = String(jogador.imagem_url || jogador.foto || '').trim()
+  const url = String(jogador.imagem_url || jogador.foto || jogador.link_sofifa || '').trim()
 
   if (!url || url === 'null' || url === 'undefined') {
     return '/player-placeholder.png'
@@ -217,12 +218,12 @@ export default function CardJogador({
         </button>
       )}
 
-      <div className="absolute inset-x-0 top-[58px] z-20 flex justify-center">
+      <div className="absolute inset-x-0 top-[13%] z-20 flex h-[52%] justify-center">
         <img
           src={imagem}
           alt={jogador.nome}
           referrerPolicy="no-referrer"
-          className="h-[245px] max-w-[235px] object-contain drop-shadow-[0_28px_35px_rgba(0,0,0,0.85)]"
+          className="h-full max-w-[92%] object-contain object-bottom drop-shadow-[0_28px_35px_rgba(0,0,0,0.85)]"
           loading="lazy"
           onError={(e) => {
             const img = e.currentTarget

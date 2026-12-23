@@ -1564,7 +1564,8 @@ export default function MercadoPage() {
                       overall: jogador.overall ?? 0,
                       posicao: jogador.posicao,
                       nacionalidade: jogador.nacionalidade ?? undefined,
-                      imagem_url: jogador.imagem_url ?? jogador.foto ?? undefined,
+                      imagem_url: jogador.imagem_url ?? jogador.foto ?? jogador.link_sofifa ?? undefined,
+                      link_sofifa: jogador.link_sofifa ?? undefined,
                       foto: jogador.foto ?? undefined,
                       valor: calcularValorComDesgaste(jogador.valor, jogador.data_listagem ?? null),
                       salario:
