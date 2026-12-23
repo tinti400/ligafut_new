@@ -49,6 +49,8 @@ type Jogo = {
   simulando?: boolean | null
   eventos_simulacao?: EventoSimulacao[] | null
   metodo_resultado?: 'manual' | 'simulado' | null
+  data?: string | null
+  status?: string | null
 }
 
 type EventoSimulacao = {
@@ -619,6 +621,9 @@ export default function Jogos() {
   const [temporada, setTemporada] = useState(1)
   const [divisao, setDivisao] = useState(1)
   const [timeSelecionado, setTimeSelecionado] = useState<string>('')
+  const [rodadaSelecionada, setRodadaSelecionada] = useState<number | null>(null)
+  const [meuTimeId, setMeuTimeId] = useState<string>('')
+  useEffect(() => { try { setMeuTimeId(localStorage.getItem('id_time') || '') } catch {} }, [])
 
   // edição
   const [editandoRodada, setEditandoRodada] = useState<string | null>(null)
@@ -691,6 +696,8 @@ export default function Jogos() {
             publico: j.publico ?? null,
             bonus_pago: j.bonus_pago ?? null,
             simulado: j.simulado ?? null,
+            data: j.data ?? j.data_jogo ?? j.horario ?? null,
+            status: j.status ?? null,
           })
         }
 
@@ -1276,6 +1283,12 @@ export default function Jogos() {
     }
   }
 
+  const rodadaAtualNumero = (() => {
+    const incompleta = rodadas.find((r) => r.jogos.some((j) => !isPlacarPreenchido(j)))
+    return incompleta?.numero ?? rodadas[rodadas.length - 1]?.numero ?? null
+  })()
+  useEffect(() => { setRodadaSelecionada(null) }, [temporada, divisao, timeSelecionado])
+
   /** =============== Filtro por time (opcional) =============== */
   const rodadasFiltradas = !timeSelecionado
     ? rodadas
@@ -1289,6 +1302,10 @@ export default function Jogos() {
   if (loading) return <p className="text-center text-white">🔄 Verificando permissões...</p>
 
   const { feitos: feitosGlobais, total: totalGlobais } = contagemGlobal(rodadasFiltradas, timeSelecionado)
+  const numeroExibido = rodadaSelecionada ?? rodadaAtualNumero
+  const rodadasExibidas = numeroExibido == null ? rodadasFiltradas : rodadasFiltradas.filter((r) => r.numero === numeroExibido)
+  const numerosRodadas = rodadasFiltradas.map((r) => r.numero)
+  const idxRodada = numeroExibido == null ? -1 : numerosRodadas.indexOf(numeroExibido)
 
   return (
     <div className="relative min-h-screen pb-12 text-white">
@@ -1343,17 +1360,27 @@ export default function Jogos() {
             ))}
           </div>
 
-          {/* Filtro de time */}
+          {/* Filtro: todos / só meu clube */}
+          <div className="inline-flex rounded-xl border border-white/10 bg-white/5 p-1">
+            <button onClick={() => setTimeSelecionado('')} aria-pressed={!timeSelecionado}
+              className={`px-3 py-1.5 rounded-lg text-sm font-semibold ${!timeSelecionado ? 'bg-emerald-600 text-white ring-1 ring-emerald-300' : 'text-white/80 hover:bg-white/10'}`}>
+              Todos
+            </button>
+            <button onClick={() => meuTimeId && setTimeSelecionado(meuTimeId)} disabled={!meuTimeId}
+              aria-pressed={!!timeSelecionado} title={meuTimeId ? 'Mostrar só os jogos do seu clube' : 'Entre com seu clube para usar este filtro'}
+              className={`px-3 py-1.5 rounded-lg text-sm font-semibold disabled:opacity-40 ${timeSelecionado ? 'bg-emerald-600 text-white ring-1 ring-emerald-300' : 'text-white/80 hover:bg-white/10'}`}>
+              Meu clube
+            </button>
+          </div>
           <select
-            className="ml-2 p-2 bg-white/5 border border-white/10 text-white rounded-lg"
+            className="p-2 bg-[#0b1a2e] border border-white/10 text-white rounded-lg max-w-[160px]"
             onChange={(e) => setTimeSelecionado(e.target.value)}
             value={timeSelecionado}
+            aria-label="Filtrar por clube"
           >
-            <option value="">Todos os times</option>
-            {Object.values(timesMap).map((time) => (
-              <option key={time.id} value={time.id}>
-                {time.nome}
-              </option>
+            <option value="">Todos os clubes</option>
+            {Object.values(timesMap).sort((a,b)=>a.nome.localeCompare(b.nome)).map((time) => (
+              <option key={time.id} value={time.id}>{time.nome}</option>
             ))}
           </select>
 
@@ -1395,18 +1422,38 @@ export default function Jogos() {
 
       {/* Lista de rodadas */}
       <div className="max-w-7xl mx-auto px-6 mt-6">
-        {rodadasFiltradas.length === 0 && (
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-8 text-center text-white/70">
-            Nenhum jogo encontrado para este filtro ainda. Quando a temporada
-            começar, os jogos aparecem aqui.
+        {rodadasFiltradas.length === 0 ? (
+          <div className="rounded-2xl border border-white/10 bg-white/5 p-10 text-center">
+            <div className="text-4xl mb-2">📅</div>
+            <p className="font-bold">Nenhum jogo por aqui ainda</p>
+            <p className="text-sm text-white/60 mt-1">Quando a temporada começar, os jogos aparecem aqui rodada a rodada.</p>
+          </div>
+        ) : (
+          <div className="mb-5 flex items-center justify-center gap-2">
+            <button disabled={idxRodada <= 0}
+              onClick={() => idxRodada > 0 && setRodadaSelecionada(numerosRodadas[idxRodada - 1])}
+              className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/5 font-black disabled:opacity-30 hover:bg-white/10" aria-label="Rodada anterior">‹</button>
+            <select value={numeroExibido ?? ''} onChange={(e) => setRodadaSelecionada(Number(e.target.value))}
+              className="rounded-xl border border-white/10 bg-[#0b1a2e] px-3 py-2.5 font-bold" aria-label="Selecionar rodada">
+              {numerosRodadas.map((n) => (
+                <option key={n} value={n}>Rodada {n}{n === rodadaAtualNumero ? ' • atual' : ''}</option>
+              ))}
+            </select>
+            <button disabled={idxRodada < 0 || idxRodada >= numerosRodadas.length - 1}
+              onClick={() => idxRodada >= 0 && idxRodada < numerosRodadas.length - 1 && setRodadaSelecionada(numerosRodadas[idxRodada + 1])}
+              className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/5 font-black disabled:opacity-30 hover:bg-white/10" aria-label="Próxima rodada">›</button>
+            {numeroExibido !== rodadaAtualNumero && rodadaAtualNumero != null && (
+              <button onClick={() => setRodadaSelecionada(rodadaAtualNumero)}
+                className="rounded-xl bg-emerald-500 px-3 py-2.5 text-sm font-black text-black hover:bg-emerald-400">Rodada atual</button>
+            )}
           </div>
         )}
-        {rodadasFiltradas.map((rodada) => {
+        {rodadasExibidas.map((rodada) => {
           const { feitos, total } = contagemDaRodada(rodada)
           return (
             <section key={rodada.id} className="mb-6">
               <div className="flex items-center justify-between mb-3">
-                <h2 className="text-xl font-semibold text-white">🏁 Rodada {rodada.numero}</h2>
+                <h2 className="text-xl font-bold text-white">🏁 Rodada {rodada.numero}{rodada.numero===rodadaAtualNumero && <span className="ml-2 rounded-full bg-emerald-400 px-2 py-0.5 align-middle text-[10px] font-black text-black">ATUAL</span>}</h2>
                 <span className="text-xs px-2.5 py-1 rounded-full border border-white/10 bg-white/5 text-white/70">
                   {feitos}/{total} com placar
                 </span>
@@ -1427,18 +1474,20 @@ export default function Jogos() {
                   return (
                     <article
                       key={index}
-                      className={`rounded-2xl border px-4 py-3 transition ${
-                        temPlacar ? 'border-emerald-700/40 bg-emerald-500/[0.06]' : 'border-white/10 bg-white/5 hover:bg-white/7'
-                      } ${estaSimulando ? 'ring-2 ring-purple-400/40' : ''}`}
+                      className={`rounded-2xl border px-3 sm:px-4 py-3 transition ${
+                        temPlacar ? 'border-emerald-700/40 bg-emerald-500/[0.06]' : 'border-white/10 bg-white/5 hover:bg-white/10'
+                      } ${estaSimulando ? 'ring-2 ring-purple-400/40' : ''} ${meuTimeId && (jogo.mandante===meuTimeId || jogo.visitante===meuTimeId) ? 'outline outline-2 -outline-offset-2 outline-emerald-400 bg-emerald-400/10' : ''}`}
                     >
                       <div className="grid grid-cols-12 items-center gap-2">
                         {/* Mandante */}
                         <div className="col-span-5 md:col-span-4 flex items-center justify-end gap-2">
-                          {mandante?.logo_url && (
+                          <span className={`text-right truncate ${temPlacar && gM>gV ? 'font-black text-white' : 'font-medium text-white/85'}`}>{mandante?.nome || 'A definir'}</span>
+                          {mandante?.logo_url ? (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={mandante.logo_url} alt="logo" className="h-6 w-6 rounded-full ring-1 ring-white/10" />
+                            <img src={mandante.logo_url} alt={mandante.nome} onError={(e)=>{(e.target as HTMLImageElement).src='/escudo-proliga-fc.png'}} className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-white/10" />
+                          ) : (
+                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-emerald-500/15 text-[11px] font-black text-emerald-300 ring-1 ring-emerald-400/30">{(mandante?.nome||'?').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase()}</span>
                           )}
-                          <span className="font-medium text-right truncate text-white">{mandante?.nome || '???'}</span>
                         </div>
 
                         {/* Placar */}
@@ -1454,21 +1503,23 @@ export default function Jogos() {
                               🎮 SIMULANDO...
                             </span>
                           ) : temPlacar ? (
-                            <span className="text-lg md:text-xl font-extrabold tracking-tight text-white">
-                              {gM} <span className="text-white/60">x</span> {gV}
+                            <span className="text-2xl md:text-3xl font-black tracking-tight text-white">
+                              {gM} <span className="text-emerald-400 text-lg align-middle">x</span> {gV}
                             </span>
                           ) : (
-                            <span className="text-white/50">🆚</span>
+                            <span className="text-xl font-black text-white/40">x</span>
                           )}
                         </div>
 
                         {/* Visitante + ações */}
                         <div className="col-span-5 md:col-span-4 flex items-center justify-start gap-2">
-                          <span className="font-medium text-left truncate text-white">{visitante?.nome || '???'}</span>
-                          {visitante?.logo_url && (
+                          {visitante?.logo_url ? (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={visitante.logo_url} alt="logo" className="h-6 w-6 rounded-full ring-1 ring-white/10" />
+                            <img src={visitante.logo_url} alt={visitante.nome} onError={(e)=>{(e.target as HTMLImageElement).src='/escudo-proliga-fc.png'}} className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-white/10" />
+                          ) : (
+                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sky-500/15 text-[11px] font-black text-sky-300 ring-1 ring-sky-400/30">{(visitante?.nome||'?').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase()}</span>
                           )}
+                          <span className={`text-left truncate ${temPlacar && gV>gM ? 'font-black text-white' : 'font-medium text-white/85'}`}>{visitante?.nome || 'A definir'}</span>
 
                           {/* Ações (apenas admin) */}
                           {isAdmin && !estaEditando && !String(rodada.id).startsWith('liga-') && (
@@ -1565,7 +1616,12 @@ export default function Jogos() {
                       )}
 
                       {/* Rodapé do jogo */}
-                      <div className="mt-1 flex flex-wrap items-center gap-2 justify-end">
+                      <div className="mt-2 flex flex-wrap items-center gap-2 justify-between">
+                        <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${temPlacar ? 'bg-white/5 border-white/10 text-white/60' : 'bg-yellow-400/10 border-yellow-400/30 text-yellow-300'}`}>
+                          {jogo.status ? String(jogo.status) : temPlacar ? 'Encerrado' : 'A jogar'}
+                          {!temPlacar && jogo.data ? ` • ${new Date(jogo.data).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}` : ''}
+                        </span>
+                        <span className="flex flex-wrap items-center gap-2">
                         {jogo.renda != null && jogo.publico != null && (
                           <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-zinc-300">
                             🎟️ {Number(jogo.publico).toLocaleString()} • 💰 R$ {Number(jogo.renda).toLocaleString()}
@@ -1583,6 +1639,7 @@ export default function Jogos() {
                             ✔️ Lançado com finanças (inclui patrocínios)
                           </span>
                         )}
+                        </span>
                       </div>
                     </article>
                   )
