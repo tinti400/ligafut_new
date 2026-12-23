@@ -1342,23 +1342,23 @@ Regra: o jogador vai ao mercado pelo valor cheio e o clube recebe apenas 30%.`
         {elencoFiltrado.length === 0 ? (
           <EmptyState onClear={limparFiltros} onReload={fetchElenco} />
         ) : viewMode === 'grid' ? (
-          <div className="mt-5 grid gap-2.5 sm:gap-6 grid-cols-2 sm:grid-cols-3 lg:grid-cols-[repeat(auto-fit,minmax(240px,1fr))]">
+          <div className="mt-5 grid gap-2 sm:gap-3 grid-cols-4 sm:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8">
             {elencoFiltrado.map((jogador) => (
               <div key={jogador.id} className="relative">
                 {/* Badge titular */}
                 {titulares.includes(jogador.id) && (
-                  <span className="absolute -top-2 -left-2 z-10 text-xs font-extrabold px-2 py-1 rounded-full bg-amber-500/20 border border-amber-500/30">
-                    ⭐ Titular
+                  <span className="absolute left-1 top-1 z-10 rounded-full border border-amber-500/30 bg-black/60 px-1.5 py-0.5 text-[9px] font-extrabold text-amber-200">
+                    ⭐
                   </span>
                 )}
 
                 {/* Ações rápidas */}
-                <div className="absolute -top-2 -right-2 z-10 flex gap-1">
+                <div className="absolute right-1 top-1 z-10 flex gap-1">
                   <button
                     type="button"
                     onClick={() => toggleTitular(jogador.id)}
                     disabled={escalaFixada}
-                    className={`h-9 w-9 rounded-2xl border text-sm font-extrabold transition
+                    className={`h-7 w-7 rounded-lg border text-xs font-extrabold backdrop-blur-md transition
                       ${
                         titulares.includes(jogador.id)
                           ? 'bg-amber-500/15 border-amber-500/30 hover:bg-amber-500/20'
@@ -1373,7 +1373,7 @@ Regra: o jogador vai ao mercado pelo valor cheio e o clube recebe apenas 30%.`
                   <button
                     type="button"
                     onClick={() => toggleSelecionado(jogador.id)}
-                    className={`h-9 w-9 rounded-2xl border text-sm font-extrabold transition
+                    className={`h-7 w-7 rounded-lg border text-xs font-extrabold backdrop-blur-md transition
                       ${
                         selecionados.includes(jogador.id)
                           ? 'bg-emerald-500/15 border-emerald-500/30 hover:bg-emerald-500/20'
@@ -1386,9 +1386,9 @@ Regra: o jogador vai ao mercado pelo valor cheio e o clube recebe apenas 30%.`
                 </div>
 
                 <CardJogador
+                  compacta
                   modo="elenco"
                   selecionado={selecionados.includes(jogador.id)}
-                  onToggleSelecionado={() => toggleSelecionado(jogador.id)}
                   jogador={{
                     id: jogador.id,
                     nome: jogador.nome,

@@ -50,6 +50,7 @@ type Props = {
   loadingComprar?: boolean
   mercadoFechado?: boolean
   onToggleSelecionado?: () => void
+  compacta?: boolean
 }
 
 const bandeiras: Record<string, string> = {
@@ -133,6 +134,7 @@ export default function CardJogador({
   loadingComprar = false,
   mercadoFechado = false,
   onToggleSelecionado,
+  compacta = false,
 }: Props) {
   const overall = Number(jogador.overall ?? 0)
   const tipo = getTipoCarta(overall)
@@ -163,6 +165,76 @@ export default function CardJogador({
         : tipo === 'ouro'
           ? 'from-[#8a6100] via-[#f7c843] to-[#fff4b0]'
           : 'from-[#020617] via-[#0f766e] to-[#67e8f9]'
+
+
+  if (compacta) {
+    return (
+      <div
+        className={[
+          'group relative aspect-[3/4.7] w-full overflow-hidden rounded-2xl',
+          'border border-white/20 bg-gradient-to-br',
+          gradiente,
+          'shadow-[0_14px_36px_rgba(0,0,0,0.5)] transition-all duration-300 hover:-translate-y-1',
+          selecionado ? 'ring-2 ring-emerald-400' : '',
+          loadingComprar ? 'pointer-events-none opacity-70' : '',
+        ].join(' ')}
+      >
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.7),transparent_45%)] opacity-60" />
+        {/* Foto grande: ocupa a maior parte da carta, rosto inteiro visivel */}
+        <div className="absolute inset-x-0 top-0 z-10 h-[64%]">
+          <img
+            src={imagem}
+            alt={jogador.nome}
+            referrerPolicy="no-referrer"
+            className="h-full w-full object-cover object-top drop-shadow-[0_10px_18px_rgba(0,0,0,0.55)]"
+            loading="lazy"
+            onError={(e) => {
+              const img = e.currentTarget
+              if (!img.src.includes('/player-placeholder.png')) img.src = '/player-placeholder.png'
+            }}
+          />
+          <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/70 to-transparent" />
+        </div>
+
+        <div className="absolute left-1.5 top-1.5 z-30 rounded-lg bg-black/55 px-1.5 py-1 text-center leading-none text-white backdrop-blur-sm">
+          <div className="text-[17px] font-black drop-shadow">{overall || '--'}</div>
+          <div className="mt-0.5 text-[8px] font-black uppercase tracking-wider">{jogador.posicao}</div>
+        </div>
+        {flag && (
+          <img src={`https://flagcdn.com/w40/${flag}.png`} alt={jogador.nacionalidade ?? ''}
+            className="absolute bottom-[38%] left-1.5 z-30 h-3.5 w-5 rounded-[3px] shadow" loading="lazy" />
+        )}
+        {onToggleSelecionado && (
+          <button type="button" onClick={onToggleSelecionado} aria-label="Selecionar jogador"
+            className="absolute right-1.5 top-1.5 z-40 flex h-7 w-7 items-center justify-center rounded-lg border border-white/25 bg-black/50 text-sm font-black text-white backdrop-blur-md">
+            {selecionado ? '✓' : '+'}
+          </button>
+        )}
+
+        {/* Faixa inferior enxuta, sem cobrir o rosto */}
+        <div className="absolute inset-x-0 bottom-0 z-20 bg-black/72 px-1.5 pb-1.5 pt-1.5 text-center backdrop-blur-md">
+          <div className="truncate text-[10px] font-black uppercase leading-tight text-white">{jogador.nome}</div>
+          <div className="truncate text-[8.5px] font-semibold leading-tight text-white/70">
+            {jogador.time_origem || jogador.clube || jogador.nome_time || tipo}
+          </div>
+          {typeof jogador.valor === 'number' && (
+            <div className="text-[11px] font-black leading-tight text-emerald-300">{formatarValorCurto(jogador.valor)}</div>
+          )}
+          {modo === 'mercado' && onComprar && (
+            <button type="button" onClick={onComprar} disabled={loadingComprar || mercadoFechado}
+              className={[
+                'mt-1 h-8 w-full rounded-lg text-[11px] font-black transition-all',
+                loadingComprar || mercadoFechado
+                  ? 'cursor-not-allowed bg-gray-700 text-gray-300'
+                  : 'bg-emerald-500 text-black hover:bg-emerald-400 active:scale-[0.98]',
+              ].join(' ')}>
+              {loadingComprar ? 'Comprando...' : mercadoFechado ? 'Fechado' : 'Comprar'}
+            </button>
+          )}
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div

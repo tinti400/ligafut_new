@@ -1584,20 +1584,20 @@ export default function MercadoPage() {
             onChange={irParaPagina}
           />
 
-          <div className="mt-6 grid grid-cols-2 justify-items-center gap-2.5 px-0 sm:gap-7 sm:px-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+          <div className="mt-6 grid grid-cols-4 justify-items-stretch gap-2 px-0 sm:grid-cols-5 sm:gap-3 lg:grid-cols-6 xl:grid-cols-8">
             {jogadoresPaginados.length > 0 ? (
               jogadoresPaginados.map((jogador) => (
                 <div
                   key={String(jogador.id)}
                   style={{ animationDelay: `${Math.min(jogadoresPaginados.indexOf(jogador), 11) * 45}ms` }}
-                  className="pl-rise relative flex w-full max-w-[360px] flex-col items-center justify-start overflow-visible"
+                  className="pl-rise relative flex w-full min-w-0 flex-col items-stretch justify-start overflow-visible"
                 >
                   {isAdmin && (
                     <button
                       type="button"
                       onClick={() => toggleSelecionado(jogador.id)}
                       className={[
-                        'absolute right-2 top-2 z-30 flex h-9 w-9 items-center justify-center rounded-xl border text-sm font-black shadow-lg backdrop-blur-md transition',
+                        'absolute right-1.5 top-1.5 z-30 flex h-7 w-7 items-center justify-center rounded-lg border text-sm font-black shadow-lg backdrop-blur-md transition',
                         selecionados.includes(jogador.id)
                           ? 'border-red-400/60 bg-red-500/30 text-white'
                           : 'border-white/20 bg-black/45 text-white hover:bg-white/15',
@@ -1609,6 +1609,7 @@ export default function MercadoPage() {
                   )}
 
                   <CardJogador
+                    compacta
                     modo="mercado"
                     selecionado={selecionados.includes(jogador.id)}
                     onToggleSelecionado={isAdmin ? () => toggleSelecionado(jogador.id) : undefined}
@@ -1648,7 +1649,7 @@ export default function MercadoPage() {
                   />
                   <Link
                     href={`/jogador/${jogador.id}`}
-                    className="mt-2 block rounded-xl border border-emerald-400/25 bg-emerald-500/10 px-3 py-2 text-center text-[11px] font-extrabold text-emerald-200 transition hover:bg-emerald-500/20"
+                    className="mt-1.5 flex h-8 w-full items-center justify-center rounded-lg border border-emerald-400/25 bg-emerald-500/10 px-1 text-center text-[10px] font-extrabold text-emerald-200 transition hover:bg-emerald-500/20"
                   >
                     📋 Ficha técnica
                   </Link>
