@@ -301,7 +301,7 @@ export default function LeiloesFinalizadosPage() {
       })
 
       await registrarNoBID({
-        tipo_evento: 'compra',
+        tipo_evento: 'leilao',
         descricao: `Time comprou o jogador ${leilao.nome} no leilão por R$${valor.toLocaleString('pt-BR')}`,
         id_time1: destinoId,
         valor,
