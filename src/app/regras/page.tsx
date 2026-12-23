@@ -10,6 +10,11 @@ const pct = (v: number) => `${(v * 100).toLocaleString('pt-BR', { maximumFractio
 
 const SECOES = [
   {
+    titulo: '🚪 Plataforma: administrador × jogador',
+    texto:
+      'O ProLiga FC é uma plataforma de ligas. Na entrada (/inicio) você escolhe: Administrador cria e comanda ligas na base EA FC ou eFootball, define a região da liga, abre vagas na vitrine e aceita ou recusa quem solicita acesso. Jogador explora a vitrine de ligas filtrando por região (Sudeste, Sul, Nordeste, Centro-Oeste, Norte) e base — a região é a do criador da liga, pra você jogar contra gente do mesmo servidor, sem lag — e solicita acesso direto pelo site, sem depender de WhatsApp (o WhatsApp do dono é só contato opcional). Solicitação duplicada pendente na mesma liga é bloqueada. Nesta fase, liga nova entra na vitrine e recebe solicitações; o motor de jogo isolado de cada liga e a base de jogadores do eFootball são a próxima fase.',
+  },
+  {
     titulo: '🏟️ Seu clube',
     texto:
       'Você comanda um clube: elenco, caixa, folha salarial e estádio. O saldo do clube aparece no topo das páginas e muda com compras, vendas, premiações e receitas de jogo.',
