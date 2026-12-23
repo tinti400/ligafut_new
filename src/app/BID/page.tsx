@@ -1109,14 +1109,14 @@ export default function BIDPage() {
 
       <div ref={topRef} />
 
-      <div className="relative mx-auto max-w-6xl px-4 py-7">
+      <div className="relative mx-auto max-w-6xl px-3 py-5 sm:px-4 sm:py-7">
         <header className="mb-7 text-center">
-          <div className="inline-block rounded-[2rem] border border-white/10 bg-white/[0.055] px-6 py-5 shadow-[0_24px_70px_rgba(0,0,0,0.42)] backdrop-blur-xl">
+          <div className="inline-block rounded-[2rem] border border-white/10 bg-white/[0.055] px-4 py-4 sm:px-6 sm:py-5 shadow-[0_24px_70px_rgba(0,0,0,0.42)] backdrop-blur-xl">
             <p className="text-[11px] uppercase tracking-[0.34em] text-emerald-300/80 font-black">
               Central oficial da ProLiga FC
             </p>
 
-            <h1 className="mt-2 text-5xl md:text-7xl font-black tracking-tight text-white drop-shadow-[0_0_28px_rgba(16,185,129,0.24)]">
+            <h1 className="mt-2 text-3xl sm:text-5xl md:text-7xl font-black tracking-tight text-white drop-shadow-[0_0_28px_rgba(16,185,129,0.24)]">
               📰 BID
             </h1>
 

@@ -11,12 +11,12 @@ const SECOES = [
   {
     titulo: '👥 Elenco',
     texto:
-      'Seus jogadores têm overall, valor de mercado e salário. A folha salarial é a soma dos salários do elenco e pesa no caixa a cada rodada.',
+      'Seus jogadores têm overall, valor de mercado e salário. A folha salarial é a soma dos salários do elenco e é descontada do caixa a cada jogo finalizado do clube.',
   },
   {
     titulo: '💸 Mercado e negociações',
     texto:
-      'No mercado você compra jogadores livres. Nas negociações, envia propostas para jogadores de outros clubes e responde às propostas que recebe.',
+      'No mercado você compra jogadores livres, se tiver saldo. Nas negociações, envia propostas em dinheiro ou troca para jogadores de outros clubes. Só proposta pendente pode ser aceita, uma única vez, e o comprador precisa ter saldo para o valor combinado. Compra percentual ainda não está ativa. Jogador recém-chegado só pode ser revendido ao mercado depois de disputar 3 jogos pelo clube.',
   },
   {
     titulo: '🎯 Leilões',
@@ -26,7 +26,7 @@ const SECOES = [
   {
     titulo: '🏆 Liga e copa',
     texto:
-      'A liga é disputada em pontos corridos, ida e volta. Vitória vale 3 pontos, empate 1. A classificação ordena por pontos e saldo de gols. A copa é disputada em grupos e mata-mata.',
+      'A liga é disputada em pontos corridos, ida e volta. Vitória vale 3 pontos, empate 1. A classificação ordena por pontos, vitórias, saldo de gols e gols marcados, já descontadas as punições. A copa é disputada em grupos e mata-mata. A cada jogo finalizado, os dois clubes recebem participação e premiação por resultado, e a folha salarial do elenco é descontada — uma única vez por jogo, registrada no BID.',
   },
   {
     titulo: '🏦 Banco e financeiro',
@@ -41,7 +41,7 @@ const SECOES = [
   {
     titulo: '🪙 Moedas',
     texto:
-      'Moedas podem ser compradas via Pix e convertidas em caixa do clube na página de moedas.',
+      'Moedas podem ser compradas via Pix na página de moedas e ficam como saldo de moedas da sua conta.',
   },
 ]
 
