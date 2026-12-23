@@ -16,7 +16,12 @@ const SECOES = [
   {
     titulo: '💸 Mercado e negociações',
     texto:
-      'No mercado você compra jogadores livres, se tiver saldo. Nas negociações, envia propostas em dinheiro ou troca para jogadores de outros clubes. Só proposta pendente pode ser aceita, uma única vez, e o comprador precisa ter saldo para o valor combinado. Compra percentual ainda não está ativa. Jogador recém-chegado só pode ser revendido ao mercado depois de disputar 3 jogos pelo clube.',
+      'No mercado você compra jogadores livres, se tiver saldo. Nas negociações, envia propostas em dinheiro ou troca para jogadores de outros clubes. Só proposta pendente pode ser aceita, uma única vez, e o comprador precisa ter saldo para o valor combinado. Jogador recém-chegado só pode ser revendido ao mercado depois de disputar 3 jogos pelo clube.',
+  },
+  {
+    titulo: '📄 Direitos federativos fracionados',
+    texto:
+      'Um jogador pode ter no máximo 2 clubes donos dos direitos, nunca 3. Exemplo: o clube A vende 80% pro B — o jogador joga no B, mas o A fica com 20% dos direitos. Se o B vender 100% pro C, cada um recebe sua parte do preço (A 20%, B 80%) e o C fica com 100%. Se o B vender só 80% pro C, esses 80% já incluem os 20% do A: o A sai da sociedade recebendo 25% do preço (20 de 80), o B recebe 75% e fica com os 20% restantes, e o C fica com 80% — só B e C donos. Por isso a fatia mínima de compra é a fatia do sócio: não dá pra fracionar em três clubes.',
   },
   {
     titulo: '🎯 Leilões',

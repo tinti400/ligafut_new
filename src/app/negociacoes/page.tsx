@@ -867,8 +867,12 @@ export default function NegociacoesPage() {
                                   onChange={(e) =>
                                     setPercentualDesejado((prev) => ({ ...prev, [jogador.id]: e.target.value }))
                                   }
-                                  placeholder="Ex: 30"
+                                  placeholder="Ex: 80"
                                 />
+                                <p className="mt-1 text-[11px] leading-snug text-white/50">
+                                  Direitos federativos: no máximo 2 clubes donos. Comprar 80% deixa o
+                                  vendedor com 20% de uma futura venda; revenda parcial absorve o sócio.
+                                </p>
                               </div>
                             )}
 
