@@ -272,6 +272,7 @@ function EmptyState({
 export default function ElencoPage() {
   /** ===== Estados ===== */
   const [elenco, setElenco] = useState<Jogador[]>([])
+  const [direitosPorJogador, setDireitosPorJogador] = useState<Record<string, string>>({})
   const [saldo, setSaldo] = useState<number>(0)
   const [nomeTime, setNomeTime] = useState('')
   const [logoTime, setLogoTime] = useState<string>('') // ✅ NOVO
@@ -427,6 +428,34 @@ export default function ElencoPage() {
         .slice(0, 11)
 
       setElenco(elencoComRegra)
+
+      // Direitos federativos fracionados (se a tabela já existir).
+      try {
+        const ids = elencoComRegra.map((j) => j.id)
+        if (ids.length) {
+          const { data: direitos } = await supabase
+            .from('direitos_federativos')
+            .select('elenco_id, nome_time, percentual')
+            .in('elenco_id', ids)
+          const mapa: Record<string, { nome: string; percentual: number }[]> = {}
+          ;(direitos || []).forEach((d: any) => {
+            ;(mapa[d.elenco_id] = mapa[d.elenco_id] || []).push({
+              nome: d.nome_time || 'Clube',
+              percentual: Number(d.percentual),
+            })
+          })
+          const textos: Record<string, string> = {}
+          Object.entries(mapa).forEach(([id, donos]) => {
+            if (donos.length > 1 || (donos[0] && donos[0].percentual < 100)) {
+              textos[id] = donos
+                .sort((a, b) => b.percentual - a.percentual)
+                .map((d) => `${d.nome} ${d.percentual}%`)
+                .join(' · ')
+            }
+          })
+          setDireitosPorJogador(textos)
+        }
+      } catch {}
       setSaldo(Number((timeData as any)?.saldo || 0))
       setNomeTime(String((timeData as any)?.nome || ''))
       setLogoTime(String((timeData as any)?.logo || (timeData as any)?.logo_url || ''))
@@ -1352,6 +1381,17 @@ Regra: o jogador vai ao mercado pelo valor cheio e o clube recebe apenas 30%.`
                     phy: jogador.phy ?? jogador.physical ?? jogador.fisico ?? null,
                   }}
                 />
+
+                {(direitosPorJogador[jogador.id] ||
+                  (Number(jogador.percentual ?? 100) < 100
+                    ? `${nomeTime || 'Seu clube'} ${Number(jogador.percentual)}% · sócio ${100 - Number(jogador.percentual)}%`
+                    : null)) && (
+                  <p className="mt-2 rounded-xl border border-amber-400/25 bg-amber-500/10 px-3 py-2 text-center text-[11px] font-extrabold text-amber-200">
+                    📄 Direitos:{' '}
+                    {direitosPorJogador[jogador.id] ||
+                      `${nomeTime || 'Seu clube'} ${Number(jogador.percentual)}% · sócio ${100 - Number(jogador.percentual)}%`}
+                  </p>
+                )}
 
                 {(() => {
                   const jogos = Number(jogador.jogos || 0)

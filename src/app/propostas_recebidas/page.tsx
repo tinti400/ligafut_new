@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import toast, { Toaster } from 'react-hot-toast'
 import { registrarMovimentacao } from '@/utils/registrarMovimentacao'
+import { buscarDonos, calcularDivisaoDireitos, gravarDonos, textoDireitos } from '@/utils/direitosFederativos'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -416,7 +417,7 @@ export default function PropostasRecebidasPage() {
   const aceitarProposta = async (proposta: Proposta) => {
     const { data: jogadorData, error: errorJogador } = await supabase
       .from('elenco')
-      .select('id, nome, jogos, id_time, valor, salario, imagem_url, foto, posicao, overall')
+      .select('id, nome, jogos, id_time, valor, salario, imagem_url, foto, posicao, overall, percentual')
       .eq('id', proposta.jogador_id)
       .single()
 
@@ -452,7 +453,9 @@ export default function PropostasRecebidasPage() {
       valorTransacao = dinheiroOferecido && dinheiroOferecido > 0 ? Number(dinheiroOferecido) : 0
     } else if (isPercentual) {
       const perc = Number(proposta.percentual_desejado || proposta.percentual || 0)
-      valorTransacao = Math.round(Number(jogadorData.valor || 0) * (perc / 100))
+      valorTransacao = dinheiroOferecido && dinheiroOferecido > 0
+        ? Number(dinheiroOferecido)
+        : Math.round(Number(jogadorData.valor || 0) * (perc / 100))
     }
 
     const offeredIdsForBid: string[] = extractOfferedIds(proposta.jogadores_oferecidos)
@@ -467,12 +470,46 @@ export default function PropostasRecebidasPage() {
       offeredNamesForBid = (offeredRows || []).map((r) => r.nome).filter(Boolean)
     }
 
-    // Percentual: hoje não existe posse parcial no jogo; aceitar transferia o
-    // jogador inteiro pagando só o percentual. Bloqueia até a regra ser definida.
-    if (isPercentual) {
-      toast.error('Compra percentual ainda não está ativa: ela transferiria o jogador inteiro por uma fração do valor. Recuse ou renegocie em dinheiro/troca.')
-      setLoadingPropostaId(null)
-      return
+    // Direitos federativos fracionados (máx. 2 donos, nunca 3).
+    const percProposta = isPercentual
+      ? Number(proposta.percentual_desejado || proposta.percentual || 0)
+      : 100
+    let divisao: ReturnType<typeof calcularDivisaoDireitos> | null = null
+    let tabelaDireitosExiste = false
+    try {
+      const estado = await buscarDonos(supabase, proposta.jogador_id, jogadorData.id_time, (jogadorData as any).percentual)
+      tabelaDireitosExiste = estado.tabelaExiste
+      if (isPercentual && !estado.tabelaExiste) {
+        toast.error('Negociação percentual aguardando ativação: rode o SQL de direitos federativos no painel do Supabase (arquivo proliga-direitos-federativos-sql.md).')
+        setLoadingPropostaId(null)
+        return
+      }
+      if ((isTrocaSimples || isTrocaComposta) && estado.donos.length > 1) {
+        toast.error('Jogador com direitos fracionados não entra em troca: negocie em dinheiro ou percentual para o sócio receber a parte dele.')
+        setLoadingPropostaId(null)
+        return
+      }
+      if (isPercentual || (isDinheiro && estado.tabelaExiste)) {
+        divisao = calcularDivisaoDireitos({
+          donos: estado.donos,
+          idVendedor: jogadorData.id_time,
+          idComprador: proposta.id_time_origem,
+          percentualVendido: percProposta,
+          preco: valorTransacao,
+        })
+        if (!divisao.ok) {
+          toast.error(divisao.erro)
+          setLoadingPropostaId(null)
+          return
+        }
+      }
+    } catch (e) {
+      console.error('Erro ao ler direitos federativos:', e)
+      if (isPercentual) {
+        toast.error('Erro ao ler os direitos federativos do jogador.')
+        setLoadingPropostaId(null)
+        return
+      }
     }
 
     // Trava de saldo: comprador precisa ter caixa para o valor da transação.
@@ -504,65 +541,51 @@ export default function PropostasRecebidasPage() {
 
       let comprador: any = null
       let vendedor: any = null
+      const nomesTimes: Record<string, string> = {}
 
       if (valorTransacao > 0) {
-        const [rComprador, rVendedor] = await Promise.all([
-          supabase.from('times').select('saldo, nome').eq('id', proposta.id_time_origem).single(),
-          supabase.from('times').select('saldo, nome').eq('id', proposta.id_time_alvo).single(),
-        ])
+        const pagamentos = divisao && divisao.ok
+          ? divisao.pagamentos
+          : [{ id_time: proposta.id_time_alvo, valor: valorTransacao, motivo: 'venda via proposta' }]
+        const idsEnvolvidos = Array.from(new Set([proposta.id_time_origem, proposta.id_time_alvo, ...pagamentos.map((pg) => pg.id_time)]))
+        const { data: timesRows, error: eTimes } = await supabase
+          .from('times').select('id, saldo, nome').in('id', idsEnvolvidos)
+        if (eTimes) throw eTimes
+        const porId: Record<string, any> = Object.fromEntries((timesRows || []).map((t: any) => [t.id, t]))
+        idsEnvolvidos.forEach((id) => { nomesTimes[id] = porId[id]?.nome || 'Clube' })
+        comprador = porId[proposta.id_time_origem]
+        vendedor = porId[proposta.id_time_alvo]
 
-        if (rComprador.error) throw rComprador.error
-        if (rVendedor.error) throw rVendedor.error
-
-        comprador = rComprador.data
-        vendedor = rVendedor.data
-
-        const saldoCompradorAntes = Number(comprador.saldo || 0)
-        const saldoVendedorAntes = Number(vendedor.saldo || 0)
+        const saldoCompradorAntes = Number(comprador?.saldo || 0)
         const saldoCompradorDepois = saldoCompradorAntes - valorTransacao
-        const saldoVendedorDepois = saldoVendedorAntes + valorTransacao
-
-        const eDeb = await supabase
-          .from('times')
-          .update({ saldo: saldoCompradorDepois })
-          .eq('id', proposta.id_time_origem)
-
+        const eDeb = await supabase.from('times').update({ saldo: saldoCompradorDepois }).eq('id', proposta.id_time_origem)
         if (eDeb.error) throw eDeb.error
-
-        const eCred = await supabase
-          .from('times')
-          .update({ saldo: saldoVendedorDepois })
-          .eq('id', proposta.id_time_alvo)
-
-        if (eCred.error) throw eCred.error
-
         await registrarMovimentacao({
-          id_time: proposta.id_time_origem,
-          tipo: 'saida',
-          valor: valorTransacao,
-          descricao: `Compra de ${jogadorData.nome} via proposta`,
-          origem: 'propostas_recebidas',
-          id_referencia: proposta.id,
-          saldo_antes: saldoCompradorAntes,
-          saldo_depois: saldoCompradorDepois,
+          id_time: proposta.id_time_origem, tipo: 'saida', valor: valorTransacao,
+          descricao: `Compra de ${percProposta}% dos direitos de ${jogadorData.nome} via proposta`,
+          origem: 'propostas_recebidas', id_referencia: proposta.id,
+          saldo_antes: saldoCompradorAntes, saldo_depois: saldoCompradorDepois,
         } as any)
 
-        await registrarMovimentacao({
-          id_time: proposta.id_time_alvo,
-          tipo: 'entrada',
-          valor: valorTransacao,
-          descricao: `Venda de ${jogadorData.nome} via proposta`,
-          origem: 'propostas_recebidas',
-          id_referencia: proposta.id,
-          saldo_antes: saldoVendedorAntes,
-          saldo_depois: saldoVendedorDepois,
-        } as any)
+        for (const pg of pagamentos) {
+          const antes = Number(porId[pg.id_time]?.saldo || 0)
+          const depois = antes + pg.valor
+          const eCred = await supabase.from('times').update({ saldo: depois }).eq('id', pg.id_time)
+          if (eCred.error) throw eCred.error
+          await registrarMovimentacao({
+            id_time: pg.id_time, tipo: 'entrada', valor: pg.valor,
+            descricao: `${jogadorData.nome}: ${pg.motivo}`,
+            origem: 'propostas_recebidas', id_referencia: proposta.id,
+            saldo_antes: antes, saldo_depois: depois,
+          } as any)
+          toast.success(`Caixa do ${nomesTimes[pg.id_time]}: ${toBRL(antes)} → ${toBRL(depois)}`)
+        }
 
         const extraTroca = isTrocaComposta && offeredNamesForBid.length ? ` + ${offeredNamesForBid.join(', ')}` : ''
-
+        const textoDonos = divisao && divisao.ok ? ` Direitos: ${textoDireitos(divisao.novosDonos, nomesTimes)}.` : ''
         await supabase.from('bid').insert({
           tipo_evento: 'transferencia',
-          descricao: `O ${vendedor.nome} vendeu ${jogadorData.nome} ao ${comprador.nome} por ${toBRL(valorTransacao)}${extraTroca}.`,
+          descricao: `O ${vendedor?.nome} vendeu ${percProposta}% dos direitos de ${jogadorData.nome} ao ${comprador?.nome} por ${toBRL(valorTransacao)}${extraTroca}.${textoDonos}`,
           id_time1: proposta.id_time_alvo,
           id_time2: proposta.id_time_origem,
           valor: valorTransacao,
@@ -570,22 +593,17 @@ export default function PropostasRecebidasPage() {
           foto_jogador_url: jogadorData.imagem_url || jogadorData.foto || null,
           data_evento: new Date().toISOString(),
         })
-
-        toast.success(`Caixa do ${vendedor.nome}: ${toBRL(saldoVendedorAntes)} → ${toBRL(saldoVendedorDepois)}`)
-        toast(`Caixa do ${comprador.nome}: ${toBRL(saldoCompradorAntes)} → ${toBRL(saldoCompradorDepois)}`, {
-          icon: '🏦',
-        })
+        toast(`Caixa do ${comprador?.nome}: ${toBRL(saldoCompradorAntes)} → ${toBRL(saldoCompradorDepois)}`, { icon: '🏦' })
       } else {
         const [rComprador, rVendedor] = await Promise.all([
           supabase.from('times').select('nome').eq('id', proposta.id_time_origem).single(),
           supabase.from('times').select('nome').eq('id', proposta.id_time_alvo).single(),
         ])
-
         comprador = rComprador.data
         vendedor = rVendedor.data
-
+        nomesTimes[proposta.id_time_origem] = comprador?.nome || 'Clube'
+        nomesTimes[proposta.id_time_alvo] = vendedor?.nome || 'Clube'
         const listaTroca = offeredNamesForBid.length ? ` + ${offeredNamesForBid.join(', ')}` : ''
-
         await supabase.from('bid').insert({
           tipo_evento: 'transferencia',
           descricao: `Troca: ${vendedor?.nome || 'time A'} ↔ ${comprador?.nome || 'time B'} envolvendo ${jogadorData.nome}${listaTroca}.`,
@@ -596,15 +614,15 @@ export default function PropostasRecebidasPage() {
           foto_jogador_url: jogadorData.imagem_url || jogadorData.foto || null,
           data_evento: new Date().toISOString(),
         })
-
         toast('Troca realizada sem movimentação de caixa.', { icon: '🤝' })
       }
 
+      const clubeFinal = divisao && divisao.ok ? divisao.clubeDoJogador : proposta.id_time_origem
       const updatesAlvo: any = {
-        id_time: proposta.id_time_origem,
-        jogos: 0,
+        id_time: clubeFinal,
+        jogos: clubeFinal === jogadorData.id_time ? jogadorData.jogos ?? 0 : 0,
       }
-
+      if (divisao && divisao.ok) updatesAlvo.percentual = divisao.percentualElenco
       if (isDinheiro) {
         updatesAlvo.valor = valorTransacao
         updatesAlvo.salario = Math.round(valorTransacao * 0.0075)
@@ -616,6 +634,10 @@ export default function PropostasRecebidasPage() {
         .eq('id', proposta.jogador_id)
 
       if (eAlvo.error) throw eAlvo.error
+
+      if (divisao && divisao.ok && tabelaDireitosExiste) {
+        await gravarDonos(supabase, proposta.jogador_id, divisao.novosDonos, nomesTimes)
+      }
 
       if (isTrocaSimples || isTrocaComposta) {
         const oferecidosIds = extractOfferedIds(proposta.jogadores_oferecidos)
