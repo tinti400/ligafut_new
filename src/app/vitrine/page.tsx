@@ -20,8 +20,8 @@ export default function VitrinePage() {
   useEffect(() => {
     let usuario: string | null = null
     try {
-      const ud = JSON.parse(localStorage.getItem('userData') || 'null')
-      usuario = ud?.usuario || ud?.nome || null
+      const ud = JSON.parse(localStorage.getItem('userData') || localStorage.getItem('user') || 'null')
+      usuario = ud?.usuario || ud?.nome || ud?.email || null
       setLogado(!!ud)
     } catch {}
     if (!usuario) return

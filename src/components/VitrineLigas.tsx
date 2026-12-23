@@ -37,8 +37,8 @@ export default function VitrineLigas({ destaque = false }: { destaque?: boolean 
 
   const usuarioLogado = useMemo(() => {
     try {
-      const ud = JSON.parse(localStorage.getItem('userData') || 'null')
-      return ud?.usuario || ud?.nome || null
+      const ud = JSON.parse(localStorage.getItem('userData') || localStorage.getItem('user') || 'null')
+      return ud?.usuario || ud?.nome || ud?.email || null
     } catch {
       return null
     }
