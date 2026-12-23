@@ -6,10 +6,13 @@ import VitrineLigas from '@/components/VitrineLigas'
 
 export default function InicioPage() {
   const [logado, setLogado] = useState(false)
+  const [temClube, setTemClube] = useState(false)
 
   useEffect(() => {
     try {
-      setLogado(!!(localStorage.getItem('userData') || localStorage.getItem('user')))
+      const ud = JSON.parse(localStorage.getItem('userData') || localStorage.getItem('user') || 'null')
+      setLogado(!!ud)
+      setTemClube(!!(ud?.time_id || ud?.id_time || ud?.clubes?.length))
     } catch {}
   }, [])
 
@@ -34,10 +37,12 @@ export default function InicioPage() {
           </p>
           {logado && (
             <Link
-              href="/"
+              href={temClube ? '/' : '/vitrine'}
               className="mt-5 rounded-full bg-white/10 px-5 py-2.5 text-sm font-black text-white ring-1 ring-white/20 transition hover:bg-white/20"
             >
-              Você já está logado — ir pro painel do clube →
+              {temClube
+                ? 'Você já está logado — ir pro painel do clube →'
+                : 'Você já está logado — escolha uma liga na vitrine →'}
             </Link>
           )}
         </header>
@@ -60,17 +65,18 @@ export default function InicioPage() {
           </Link>
 
           <Link
-            href="/vitrine"
+            href={logado ? '/vitrine' : '/login?modo=cadastro&returnTo=/vitrine'}
             className="group rounded-[2rem] bg-gradient-to-b from-emerald-400/15 to-white/[0.03] p-6 ring-1 ring-emerald-400/30 shadow-[0_24px_60px_rgba(0,0,0,0.5)] transition hover:-translate-y-1 hover:ring-emerald-400/60 sm:p-8"
           >
             <div className="text-5xl">🎮</div>
             <h2 className="mt-3 text-2xl font-black sm:text-3xl">Sou Jogador</h2>
             <p className="mt-2 text-sm font-bold leading-relaxed text-white/65">
-              Encontre uma liga da <strong className="text-emerald-300">sua região</strong> pra jogar sem lag,
-              solicite acesso direto pelo site e caia no seu clube: mercado, leilão, copa e resenha.
+              Crie seu login, encontre uma liga da <strong className="text-emerald-300">sua região</strong> pra
+              jogar sem lag e solicite acesso direto pelo site. O administrador linka seu login a um clube —
+              depois é só entrar e cair no painel: mercado, leilão, copa e resenha.
             </p>
             <span className="mt-5 inline-block rounded-full bg-gradient-to-r from-emerald-400 to-yellow-300 px-5 py-2.5 text-sm font-black text-black transition group-hover:brightness-110">
-              Ver ligas →
+              {logado ? 'Ver ligas →' : 'Criar meu login →'}
             </span>
           </Link>
         </section>

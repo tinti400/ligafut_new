@@ -1,36 +1,61 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabaseLiga'
 import { useRouter } from 'next/navigation'
+import {
+  montarSessao,
+  salvarSessao,
+  limparSessao,
+  type AuthUsuario,
+  type ClubeDoUsuario,
+} from '@/utils/sessao'
+import { nomeBase } from '@/utils/plataforma'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 )
 
-type Tela = 'login' | 'trocar'
+type Tela = 'login' | 'cadastro' | 'trocar' | 'escolher-clube'
+
+const ERROS: Record<string, string> = {
+  credenciais: '❌ Usuário ou senha inválidos!',
+  usuario_existe: '❌ Esse usuário já existe. Escolha outro ou faça login.',
+  usuario_curto: '⚠️ O usuário precisa ter pelo menos 3 caracteres.',
+  usuario_invalido: '⚠️ Usuário só pode ter letras, números, ponto, hífen e underline.',
+  nome_curto: '⚠️ Informe seu nome.',
+  senha_curta: '⚠️ A senha precisa ter pelo menos 4 caracteres.',
+}
 
 export default function LoginPage() {
   const router = useRouter()
 
   const [usuario, setUsuario] = useState('')
+  const [nome, setNome] = useState('')
+  const [contato, setContato] = useState('')
   const [senha, setSenha] = useState('')
   const [novaSenha, setNovaSenha] = useState('')
   const [loading, setLoading] = useState(false)
   const [tela, setTela] = useState<Tela>('login')
   const [showSenha, setShowSenha] = useState(false)
   const [showNovaSenha, setShowNovaSenha] = useState(false)
+  const [authPendente, setAuthPendente] = useState<AuthUsuario | null>(null)
 
   useEffect(() => {
-    ;['user','userData','id_time','time_id','nome_time','admin','isAdmin','saldo','moedas','liga_id'].forEach((k) => localStorage.removeItem(k))
+    limparSessao()
+    try {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('modo') === 'cadastro') setTela('cadastro')
+    } catch {}
   }, [])
 
   const limparTexto = (valor: string) => valor.trim().toLowerCase()
 
   // Destino de retorno pós-login (?returnTo=/minhas-ligas): só rota interna,
-  // sem open redirect. Sem returnTo válido, cai no painel como antes.
-  const destinoRetorno = () => {
+  // sem open redirect. Sem returnTo válido, o destino depende do clube.
+  const destinoRetorno = (): string | null => {
     try {
       const bruto = new URLSearchParams(window.location.search).get('returnTo') || ''
       if (
@@ -42,82 +67,36 @@ export default function LoginPage() {
         return bruto
       }
     } catch {}
-    return '/'
+    return null
   }
 
-  const salvarSessao = (userData: any, timeData: any) => {
-    const admin = userData.administrador === true
-
-    const sessao = {
-      usuario_id: userData.id,
-      time_id: timeData.id,
-      id_time: timeData.id,
-      nome_time: timeData.nome,
-      usuario: userData.usuario,
-      nome: userData.usuario?.toLowerCase(),
-      email: userData.usuario?.toLowerCase(),
-
-      administrador: admin,
-      isAdmin: admin,
-      admin: admin,
+  // Depois de autenticar: com clube cai no painel dele; sem clube vai pra
+  // vitrine solicitar acesso; em mais de uma liga, escolhe o clube.
+  const concluirLogin = (auth: AuthUsuario) => {
+    const clubes = auth.clubes || []
+    const retorno = destinoRetorno()
+    if (clubes.length > 1 && !retorno) {
+      setAuthPendente(auth)
+      setTela('escolher-clube')
+      return
     }
-
-    localStorage.setItem('user', JSON.stringify(sessao))
-    localStorage.setItem('userData', JSON.stringify(sessao))
-    localStorage.setItem('id_time', String(timeData.id))
-    localStorage.setItem('time_id', String(timeData.id))
-    localStorage.setItem('nome_time', String(timeData.nome))
-    const ligaId = timeData.liga_id || userData.liga_id
-    if (ligaId) localStorage.setItem('liga_id', String(ligaId))
-    localStorage.setItem('admin', admin ? 'true' : 'false')
-    localStorage.setItem('isAdmin', admin ? 'true' : 'false')
+    salvarSessao(montarSessao(auth))
+    if (retorno) return router.push(retorno)
+    router.push(clubes.length ? '/' : '/vitrine')
   }
 
   const handleLogin = async () => {
     if (loading) return
     const usuarioLimpo = limparTexto(usuario)
-    const senhaLimpa = senha.trim()
-
-    if (!usuarioLimpo || !senhaLimpa) {
-      alert('⚠️ Preencha usuário e senha!')
-      return
-    }
-
+    if (!usuarioLimpo || !senha.trim()) return alert('⚠️ Preencha usuário e senha!')
     setLoading(true)
-
     try {
-      const { data: userData, error } = await supabase
-        .from('usuarios')
-        .select('*')
-        .eq('usuario', usuarioLimpo)
-        .eq('senha', senhaLimpa)
-        .single()
-
-      if (error || !userData) {
-        alert('❌ Usuário ou senha inválidos!')
-        return
-      }
-
-      if (!userData.time_id) {
-        alert('❌ Este usuário ainda não está vinculado a um time.')
-        return
-      }
-
-      const { data: timeData, error: timeError } = await supabase
-        .from('times')
-        .select('*')
-        .eq('id', userData.time_id)
-        .single()
-
-      if (timeError || !timeData) {
-        alert('❌ Seu time não foi encontrado.')
-        return
-      }
-
-      salvarSessao(userData, timeData)
-
-      alert(`✅ Bem-vindo ao ProLiga FC, ${timeData.nome}!`)
-      router.push(destinoRetorno())
+      const { data, error } = await supabase.rpc('autenticar_usuario', {
+        p_usuario: usuarioLimpo,
+        p_senha: senha.trim(),
+      })
+      if (error || !data?.ok) return alert(ERROS[data?.erro] || ERROS.credenciais)
+      concluirLogin(data as AuthUsuario)
     } catch (err) {
       console.error('Erro ao fazer login:', err)
       alert('❌ Ocorreu um erro ao tentar fazer login.')
@@ -126,47 +105,46 @@ export default function LoginPage() {
     }
   }
 
+  const handleCadastro = async () => {
+    if (loading) return
+    const usuarioLimpo = limparTexto(usuario)
+    if (!usuarioLimpo || !nome.trim() || !senha.trim())
+      return alert('⚠️ Preencha usuário, nome e senha!')
+    setLoading(true)
+    try {
+      const { data, error } = await supabase.rpc('cadastrar_jogador', {
+        p_usuario: usuarioLimpo,
+        p_nome: nome.trim(),
+        p_senha: senha.trim(),
+        p_contato: contato.trim() || null,
+      })
+      if (error || !data?.ok)
+        return alert(ERROS[data?.erro] || '❌ Não foi possível criar sua conta agora.')
+      // Conta criada já entra logada, ainda sem clube: o próximo passo é
+      // solicitar acesso numa liga da vitrine.
+      concluirLogin({ ...data, administrador: false, clubes: [] } as AuthUsuario)
+    } catch (err) {
+      console.error('Erro ao cadastrar:', err)
+      alert('❌ Ocorreu um erro ao criar sua conta.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const handleTrocarSenha = async () => {
     const usuarioLimpo = limparTexto(usuario)
-    const senhaLimpa = senha.trim()
-    const novaSenhaLimpa = novaSenha.trim()
-
-    if (!usuarioLimpo || !senhaLimpa || !novaSenhaLimpa) {
-      alert('⚠️ Preencha todos os campos!')
-      return
-    }
-
-    if (novaSenhaLimpa.length < 4) {
-      alert('⚠️ A nova senha precisa ter pelo menos 4 caracteres.')
-      return
-    }
-
+    if (!usuarioLimpo || !senha.trim() || !novaSenha.trim())
+      return alert('⚠️ Preencha todos os campos!')
+    if (novaSenha.trim().length < 4)
+      return alert('⚠️ A nova senha precisa ter pelo menos 4 caracteres.')
     setLoading(true)
-
     try {
-      const { data: userData, error } = await supabase
-        .from('usuarios')
-        .select('*')
-        .eq('usuario', usuarioLimpo)
-        .eq('senha', senhaLimpa)
-        .single()
-
-      if (error || !userData) {
-        alert('❌ Usuário ou senha atual inválidos!')
-        return
-      }
-
-      const { error: updateError } = await supabase
-        .from('usuarios')
-        .update({ senha: novaSenhaLimpa })
-        .eq('id', userData.id)
-
-      if (updateError) {
-        console.error('Erro ao atualizar senha:', updateError)
-        alert('❌ Erro ao atualizar a senha.')
-        return
-      }
-
+      const { data, error } = await supabase.rpc('trocar_senha_usuario', {
+        p_usuario: usuarioLimpo,
+        p_senha_atual: senha.trim(),
+        p_nova_senha: novaSenha.trim(),
+      })
+      if (error || !data?.ok) return alert(ERROS[data?.erro] || ERROS.credenciais)
       alert('✅ Senha atualizada com sucesso!')
       setTela('login')
       setSenha('')
@@ -179,16 +157,42 @@ export default function LoginPage() {
     }
   }
 
-  const executarEnter = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      tela === 'login' ? handleLogin() : handleTrocarSenha()
-    }
+  const escolherClube = (clube: ClubeDoUsuario) => {
+    if (!authPendente) return
+    salvarSessao(montarSessao(authPendente, clube))
+    router.push('/')
   }
+
+  const executarEnter = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== 'Enter') return
+    if (tela === 'login') handleLogin()
+    else if (tela === 'cadastro') handleCadastro()
+    else if (tela === 'trocar') handleTrocarSenha()
+  }
+
+  const input =
+    'w-full rounded-2xl border border-white/10 bg-black/35 px-4 py-3 text-sm outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20'
+
+  const titulo =
+    tela === 'login'
+      ? 'Login ProLiga FC'
+      : tela === 'cadastro'
+        ? 'Criar conta de jogador'
+        : tela === 'trocar'
+          ? 'Trocar Senha'
+          : 'Qual clube você quer comandar?'
+  const subtitulo =
+    tela === 'login'
+      ? 'Entre para gerenciar seu clube, elenco e mercado.'
+      : tela === 'cadastro'
+        ? 'Seu login fica vinculado ao clube quando o administrador aceitar você numa liga.'
+        : tela === 'trocar'
+          ? 'Atualize sua senha com segurança.'
+          : 'Você tem clube em mais de uma liga. Escolha pra entrar no painel.'
 
   return (
     <main className="min-h-screen bg-[#05070d] text-white flex items-center justify-center px-4 relative overflow-hidden">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,#0f9f5f33,transparent_35%),radial-gradient(circle_at_bottom,#0ea5e933,transparent_30%)]" />
-
       <div className="absolute inset-0 opacity-[0.08] bg-[linear-gradient(45deg,#ffffff_1px,transparent_1px)] bg-[length:22px_22px]" />
 
       <section className="relative w-full max-w-[390px] rounded-[28px] border border-white/10 bg-white/10 backdrop-blur-xl shadow-[0_30px_90px_rgba(0,0,0,0.65)] overflow-hidden">
@@ -196,122 +200,161 @@ export default function LoginPage() {
 
         <div className="p-7">
           <div className="text-center mb-7">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500 shadow-lg shadow-emerald-500/30">
-              <span className="text-2xl font-black text-black">LF</span>
-            </div>
-
-            <h1 className="text-2xl font-black tracking-tight">
-              {tela === 'login' ? 'Login ProLiga FC' : 'Trocar Senha'}
-            </h1>
-
-            <p className="mt-2 text-sm text-white/60">
-              {tela === 'login'
-                ? 'Entre para gerenciar seu clube, elenco e mercado.'
-                : 'Atualize sua senha com segurança.'}
-            </p>
+            <img
+              src="/escudo-proliga-fc.png"
+              alt="ProLiga FC"
+              className="mx-auto mb-4 h-16 w-16 rounded-2xl object-cover shadow-lg shadow-emerald-500/30"
+            />
+            <h1 className="text-2xl font-black tracking-tight">{titulo}</h1>
+            <p className="mt-2 text-sm text-white/60">{subtitulo}</p>
           </div>
 
-          <div className="space-y-3">
-            <input
-              type="text"
-              placeholder="Usuário / e-mail"
-              value={usuario}
-              onChange={(e) => setUsuario(e.target.value)}
-              onKeyDown={executarEnter}
-              className="w-full rounded-2xl border border-white/10 bg-black/35 px-4 py-3 text-sm outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
-            />
-
-            <div className="relative">
+          {tela === 'escolher-clube' && authPendente ? (
+            <div className="space-y-3">
+              {(authPendente.clubes || []).map((c) => (
+                <button
+                  key={c.time_id}
+                  type="button"
+                  onClick={() => escolherClube(c)}
+                  className="w-full rounded-2xl border border-white/10 bg-black/35 px-4 py-3 text-left transition hover:border-emerald-400/60 hover:bg-emerald-500/10"
+                >
+                  <span className="block text-sm font-black">⚽ {c.clube}</span>
+                  <span className="mt-0.5 block text-xs font-bold text-white/55">
+                    {c.liga || 'Liga'}{c.base ? ` · ${nomeBase(c.base)}` : ''}
+                  </span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="space-y-3">
               <input
-                type={showSenha ? 'text' : 'password'}
-                placeholder="Senha atual"
-                value={senha}
-                onChange={(e) => setSenha(e.target.value)}
+                type="text"
+                placeholder="Usuário"
+                value={usuario}
+                onChange={(e) => setUsuario(e.target.value)}
                 onKeyDown={executarEnter}
-                className="w-full rounded-2xl border border-white/10 bg-black/35 px-4 py-3 pr-12 text-sm outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
+                autoCapitalize="none"
+                className={input}
               />
 
-              <button
-                type="button"
-                onClick={() => setShowSenha(!showSenha)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-white/60 hover:text-white"
-              >
-                {showSenha ? '🙈' : '👁️'}
-              </button>
-            </div>
+              {tela === 'cadastro' && (
+                <>
+                  <input
+                    type="text"
+                    placeholder="Seu nome (como o admin vai te ver)"
+                    value={nome}
+                    onChange={(e) => setNome(e.target.value)}
+                    onKeyDown={executarEnter}
+                    className={input}
+                  />
+                  <input
+                    type="text"
+                    placeholder="WhatsApp ou e-mail (opcional)"
+                    value={contato}
+                    onChange={(e) => setContato(e.target.value)}
+                    onKeyDown={executarEnter}
+                    className={input}
+                  />
+                </>
+              )}
 
-            {tela === 'trocar' && (
               <div className="relative">
                 <input
-                  type={showNovaSenha ? 'text' : 'password'}
-                  placeholder="Nova senha"
-                  value={novaSenha}
-                  onChange={(e) => setNovaSenha(e.target.value)}
+                  type={showSenha ? 'text' : 'password'}
+                  placeholder={tela === 'trocar' ? 'Senha atual' : 'Senha'}
+                  value={senha}
+                  onChange={(e) => setSenha(e.target.value)}
                   onKeyDown={executarEnter}
-                  className="w-full rounded-2xl border border-white/10 bg-black/35 px-4 py-3 pr-12 text-sm outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
+                  className={`${input} pr-12`}
                 />
-
                 <button
                   type="button"
-                  onClick={() => setShowNovaSenha(!showNovaSenha)}
+                  onClick={() => setShowSenha(!showSenha)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-white/60 hover:text-white"
                 >
-                  {showNovaSenha ? '🙈' : '👁️'}
+                  {showSenha ? '🙈' : '👁️'}
                 </button>
               </div>
-            )}
 
-            <button
-              type="button"
-              onClick={tela === 'login' ? handleLogin : handleTrocarSenha}
-              disabled={loading}
-              className={[
-                'w-full rounded-2xl py-3 text-sm font-black transition-all shadow-lg',
-                loading
-                  ? 'bg-gray-600 text-white/70 cursor-not-allowed'
-                  : 'bg-emerald-500 text-black hover:bg-emerald-400 hover:scale-[1.02] shadow-emerald-500/25',
-              ].join(' ')}
-            >
-              {loading
-                ? 'Processando...'
-                : tela === 'login'
-                  ? 'Entrar no ProLiga FC'
-                  : 'Atualizar senha'}
-            </button>
-          </div>
+              {tela === 'trocar' && (
+                <div className="relative">
+                  <input
+                    type={showNovaSenha ? 'text' : 'password'}
+                    placeholder="Nova senha"
+                    value={novaSenha}
+                    onChange={(e) => setNovaSenha(e.target.value)}
+                    onKeyDown={executarEnter}
+                    className={`${input} pr-12`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNovaSenha(!showNovaSenha)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-white/60 hover:text-white"
+                  >
+                    {showNovaSenha ? '🙈' : '👁️'}
+                  </button>
+                </div>
+              )}
 
-          <div className="mt-5 text-center">
-            {tela === 'login' ? (
               <button
                 type="button"
-                onClick={() => {
-                  setTela('trocar')
-                  setSenha('')
-                  setNovaSenha('')
-                }}
-                className="text-xs text-emerald-300 hover:text-emerald-200 hover:underline"
+                onClick={tela === 'login' ? handleLogin : tela === 'cadastro' ? handleCadastro : handleTrocarSenha}
+                disabled={loading}
+                className={[
+                  'w-full rounded-2xl py-3 text-sm font-black transition-all shadow-lg',
+                  loading
+                    ? 'bg-gray-600 text-white/70 cursor-not-allowed'
+                    : 'bg-emerald-500 text-black hover:bg-emerald-400 hover:scale-[1.02] shadow-emerald-500/25',
+                ].join(' ')}
               >
-                Trocar minha senha
+                {loading
+                  ? 'Processando...'
+                  : tela === 'login'
+                    ? 'Entrar no ProLiga FC'
+                    : tela === 'cadastro'
+                      ? 'Criar conta e entrar'
+                      : 'Atualizar senha'}
               </button>
-            ) : (
+            </div>
+          )}
+
+          <div className="mt-5 flex flex-col items-center gap-2 text-center">
+            {tela === 'login' && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => { setTela('cadastro'); setSenha('') }}
+                  className="text-xs font-black text-emerald-300 hover:text-emerald-200 hover:underline"
+                >
+                  Sou jogador novo — criar minha conta
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setTela('trocar'); setSenha(''); setNovaSenha('') }}
+                  className="text-xs text-white/55 hover:text-white hover:underline"
+                >
+                  Trocar minha senha
+                </button>
+              </>
+            )}
+            {tela !== 'login' && tela !== 'escolher-clube' && (
               <button
                 type="button"
-                onClick={() => {
-                  setTela('login')
-                  setSenha('')
-                  setNovaSenha('')
-                }}
+                onClick={() => { setTela('login'); setSenha(''); setNovaSenha('') }}
                 className="text-xs text-emerald-300 hover:text-emerald-200 hover:underline"
               >
-                Voltar ao login
+                Já tenho conta — voltar ao login
               </button>
             )}
+            <Link href="/inicio" className="text-xs text-white/45 hover:text-white hover:underline">
+              ← Voltar ao início
+            </Link>
           </div>
 
           <div className="mt-6 rounded-2xl border border-white/10 bg-black/25 px-4 py-3">
             <p className="text-[11px] leading-relaxed text-white/55 text-center">
-              Ao entrar, o sistema salva seu time, usuário e permissões de administrador
-              para liberar os menus corretos.
+              Jogador novo cria a conta, solicita acesso na vitrine e o administrador
+              linka o login dele a um clube da liga. Depois é só entrar e cair no painel.
             </p>
           </div>
         </div>

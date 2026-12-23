@@ -1,0 +1,119 @@
+// Sessão do jogador/administrador — login vinculado ao(s) clube(s).
+// A sessão guarda o usuário e os clubes dele (usuario_clubes); o clube
+// "ativo" define id_time/liga_id usados pelo resto do site.
+
+export type ClubeDoUsuario = {
+  time_id: string
+  clube: string
+  liga_id: string
+  liga?: string | null
+  base?: string | null
+}
+
+export type AuthUsuario = {
+  ok: boolean
+  usuario_id?: number
+  usuario?: string
+  nome?: string
+  administrador?: boolean
+  clubes?: ClubeDoUsuario[]
+  erro?: string
+}
+
+export type Sessao = {
+  usuario_id?: number
+  usuario: string
+  nome: string
+  email: string
+  administrador: boolean
+  isAdmin: boolean
+  admin: boolean
+  clubes: ClubeDoUsuario[]
+  time_id: string | null
+  id_time: string | null
+  nome_time: string | null
+  liga_id: string | null
+}
+
+export function montarSessao(auth: AuthUsuario, clubeAtivo?: ClubeDoUsuario | null): Sessao {
+  const clubes = auth.clubes || []
+  const ativo = clubeAtivo === undefined ? clubes[0] || null : clubeAtivo
+  const admin = auth.administrador === true
+  return {
+    usuario_id: auth.usuario_id,
+    usuario: (auth.usuario || '').toLowerCase(),
+    nome: auth.nome || auth.usuario || '',
+    email: (auth.usuario || '').toLowerCase(),
+    administrador: admin,
+    isAdmin: admin,
+    admin,
+    clubes,
+    time_id: ativo?.time_id || null,
+    id_time: ativo?.time_id || null,
+    nome_time: ativo?.clube || null,
+    liga_id: ativo?.liga_id || null,
+  }
+}
+
+export function salvarSessao(sessao: Sessao) {
+  localStorage.setItem('user', JSON.stringify(sessao))
+  localStorage.setItem('userData', JSON.stringify(sessao))
+  if (sessao.time_id) {
+    localStorage.setItem('id_time', String(sessao.time_id))
+    localStorage.setItem('time_id', String(sessao.time_id))
+    localStorage.setItem('nome_time', String(sessao.nome_time || ''))
+  } else {
+    ;['id_time', 'time_id', 'nome_time'].forEach((k) => localStorage.removeItem(k))
+  }
+  if (sessao.liga_id) localStorage.setItem('liga_id', String(sessao.liga_id))
+  else localStorage.removeItem('liga_id')
+  localStorage.setItem('admin', sessao.administrador ? 'true' : 'false')
+  localStorage.setItem('isAdmin', sessao.administrador ? 'true' : 'false')
+}
+
+/** Troca o clube/liga ativo da sessão atual (jogador em mais de uma liga). */
+export function ativarClube(clube: ClubeDoUsuario): Sessao | null {
+  const atual = lerSessao()
+  if (!atual) return null
+  const nova: Sessao = {
+    ...atual,
+    clubes: atual.clubes?.length ? atual.clubes : [clube],
+    time_id: clube.time_id,
+    id_time: clube.time_id,
+    nome_time: clube.clube,
+    liga_id: clube.liga_id,
+  }
+  salvarSessao(nova)
+  return nova
+}
+
+export function lerSessao(): Sessao | null {
+  try {
+    const bruto = localStorage.getItem('userData') || localStorage.getItem('user')
+    if (!bruto) return null
+    const ud = JSON.parse(bruto)
+    if (!ud?.usuario && !ud?.nome && !ud?.email) return null
+    return {
+      usuario_id: ud.usuario_id,
+      usuario: (ud.usuario || ud.email || ud.nome || '').toLowerCase(),
+      nome: ud.nome || ud.usuario || '',
+      email: (ud.email || ud.usuario || '').toLowerCase(),
+      administrador: ud.administrador === true || ud.isAdmin === true,
+      isAdmin: ud.administrador === true || ud.isAdmin === true,
+      admin: ud.administrador === true || ud.isAdmin === true,
+      clubes: Array.isArray(ud.clubes) ? ud.clubes : [],
+      time_id: ud.time_id || ud.id_time || null,
+      id_time: ud.id_time || ud.time_id || null,
+      nome_time: ud.nome_time || null,
+      liga_id: ud.liga_id || localStorage.getItem('liga_id'),
+    }
+  } catch {
+    return null
+  }
+}
+
+export function limparSessao() {
+  ;['user', 'userData', 'id_time', 'time_id', 'nome_time', 'admin', 'isAdmin', 'saldo', 'moedas', 'liga_id'].forEach(
+    (k) => localStorage.removeItem(k)
+  )
+}

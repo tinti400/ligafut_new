@@ -35,14 +35,22 @@ export default function VitrineLigas({ destaque = false }: { destaque?: boolean 
   const [mensagem, setMensagem] = useState('')
   const [enviando, setEnviando] = useState(false)
 
-  const usuarioLogado = useMemo(() => {
+  const sessao = useMemo(() => {
     try {
       const ud = JSON.parse(localStorage.getItem('userData') || localStorage.getItem('user') || 'null')
-      return ud?.usuario || ud?.nome || ud?.email || null
+      if (!ud) return null
+      return {
+        usuario: (ud.usuario || ud.email || '').toLowerCase() || null,
+        nome: ud.nome || ud.usuario || '',
+        clubes: Array.isArray(ud.clubes) ? ud.clubes : [],
+      }
     } catch {
       return null
     }
   }, [])
+  const usuarioLogado = sessao?.usuario || null
+  const jaNaLiga = (ligaId: string) =>
+    (sessao?.clubes || []).some((c: any) => c.liga_id === ligaId)
 
   useEffect(() => {
     supabase
@@ -60,7 +68,7 @@ export default function VitrineLigas({ destaque = false }: { destaque?: boolean 
 
   async function solicitar(liga: PlataformaLiga) {
     setMensagem('')
-    const nomeFinal = (nome || usuarioLogado || '').trim()
+    const nomeFinal = (sessao?.nome || nome || usuarioLogado || '').trim()
     if (!nomeFinal) {
       setMensagem('Informe seu nome pra solicitar acesso.')
       return
@@ -71,7 +79,15 @@ export default function VitrineLigas({ destaque = false }: { destaque?: boolean 
         .from('plataforma_solicitacoes')
         .select('*')
         .eq('liga_id', liga.id)
-        .eq('status', 'pendente')
+        .in('status', ['pendente', 'aceita'])
+      if (
+        ((existentes as PlataformaSolicitacao[]) || []).some(
+          (s) => s.status === 'aceita' && (s.usuario || '').toLowerCase() === usuarioLogado
+        )
+      ) {
+        setMensagem('Você já foi aceito nesta liga — é só entrar no painel do seu clube.')
+        return
+      }
       if (
         solicitacaoDuplicada((existentes as PlataformaSolicitacao[]) || [], {
           liga_id: liga.id,
@@ -90,7 +106,7 @@ export default function VitrineLigas({ destaque = false }: { destaque?: boolean 
         status: 'pendente',
       })
       if (error) throw error
-      setMensagem(`Solicitação enviada pra ${liga.nome}! O dono da liga decide no painel dele.`)
+      setMensagem(`Solicitação enviada pra ${liga.nome} com seu login @${usuarioLogado}! O administrador decide e linka seu login a um clube. Acompanhe em Minhas solicitações.`)
       setSolicitando(null)
     } catch {
       setMensagem('Não foi possível enviar agora. Tente de novo em instantes.')
@@ -223,13 +239,24 @@ export default function VitrineLigas({ destaque = false }: { destaque?: boolean 
                       </button>
                     </div>
                   </div>
+                ) : jaNaLiga(liga.id) ? (
+                  <div className="rounded-xl bg-emerald-400/15 px-3 py-2.5 text-center text-sm font-black text-emerald-300 ring-1 ring-emerald-400/40">
+                    ✓ Você já tem clube nesta liga
+                  </div>
+                ) : !usuarioLogado ? (
+                  <a
+                    href="/login?modo=cadastro&returnTo=/vitrine"
+                    className="block w-full rounded-xl bg-gradient-to-r from-emerald-400 to-yellow-300 px-3 py-2.5 text-center text-sm font-black text-black transition hover:brightness-110"
+                  >
+                    Criar login pra solicitar acesso
+                  </a>
                 ) : (
                   <button
                     type="button"
                     onClick={() => setSolicitando(liga.id)}
                     className="w-full rounded-xl bg-gradient-to-r from-emerald-400 to-yellow-300 px-3 py-2.5 text-sm font-black text-black transition hover:brightness-110"
                   >
-                    Solicitar acesso
+                    Solicitar acesso como @{usuarioLogado}
                   </button>
                 )}
               </div>
