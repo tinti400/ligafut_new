@@ -190,8 +190,108 @@ function ActionShortcut({
   )
 }
 
+
+type Titular = { nome: string; posicao: string; overall: number; imagem_url?: string | null; link_sofifa?: string | null; slot: string; x: number; y: number }
+
+function montarTitulares(elenco: any[]): Titular[] {
+  const slots: { slot: string; aceita: string[]; x: number; y: number }[] = [
+    { slot: 'ATA', aceita: ['ATA', 'CA'], x: 50, y: 9 },
+    { slot: 'PE', aceita: ['PE', 'ME', 'ATA'], x: 14, y: 17 },
+    { slot: 'PD', aceita: ['PD', 'MD', 'ATA'], x: 86, y: 17 },
+    { slot: 'MC', aceita: ['MC', 'VOL', 'MEI'], x: 27, y: 38 },
+    { slot: 'MEI', aceita: ['MEI', 'MC'], x: 73, y: 38 },
+    { slot: 'VOL', aceita: ['VOL', 'MC'], x: 50, y: 50 },
+    { slot: 'LE', aceita: ['LE'], x: 14, y: 67 },
+    { slot: 'ZAG', aceita: ['ZAG'], x: 38, y: 74 },
+    { slot: 'ZAG', aceita: ['ZAG'], x: 62, y: 74 },
+    { slot: 'LD', aceita: ['LD'], x: 86, y: 67 },
+    { slot: 'GOL', aceita: ['GOL', 'GK'], x: 50, y: 90 },
+  ]
+  const usados = new Set<any>()
+  const ordenado = [...elenco].sort((a, b) => Number(b.overall || 0) - Number(a.overall || 0))
+  const titulares: Titular[] = []
+  for (const s of slots) {
+    const escolhido =
+      ordenado.find((j) => !usados.has(j) && s.aceita.includes(String(j.posicao || '').toUpperCase())) ||
+      ordenado.find((j) => !usados.has(j))
+    if (!escolhido) continue
+    usados.add(escolhido)
+    titulares.push({
+      nome: escolhido.nome,
+      posicao: escolhido.posicao,
+      overall: Number(escolhido.overall || 0),
+      imagem_url: escolhido.imagem_url,
+      link_sofifa: escolhido.link_sofifa,
+      slot: s.slot,
+      x: s.x,
+      y: s.y,
+    })
+  }
+  return titulares
+}
+
+function CampinhoFormacao({ titulares, logado, nomeTime }: { titulares: Titular[]; logado: boolean; nomeTime: string }) {
+  return (
+    <ShellCard className="mt-5 p-4">
+      <SectionTitle
+        icon={<FaFutbol className="text-green-300" />}
+        title="Equipe titular"
+        subtitle={logado ? `Formação 4-3-3 • melhores do elenco${nomeTime ? ` do ${nomeTime}` : ''}` : 'Formação 4-3-3'}
+      />
+      {!logado || titulares.length === 0 ? (
+        <div className="mt-4 rounded-3xl border border-dashed border-white/15 bg-black/30 px-4 py-10 text-center">
+          <div className="text-4xl">⚽</div>
+          <div className="mt-2 text-sm font-black text-white">
+            {logado ? 'Elenco ainda vazio' : 'Faça login para ver seu time em campo'}
+          </div>
+          <div className="mt-1 text-xs text-white/60">
+            {logado ? 'Contrate jogadores no mercado e os 11 titulares aparecem aqui.' : 'Seu 4-3-3 com os melhores do elenco aparece neste campinho.'}
+          </div>
+        </div>
+      ) : (
+        <div className="relative mx-auto mt-4 aspect-[3/4] w-full max-w-[560px] overflow-hidden rounded-3xl border border-emerald-300/25 bg-gradient-to-b from-emerald-800 via-emerald-700 to-emerald-900 shadow-2xl sm:aspect-[4/3.4]">
+          {/* listras do gramado */}
+          <div className="absolute inset-0 opacity-25 [background:repeating-linear-gradient(to_bottom,rgba(255,255,255,0.14)_0_44px,transparent_44px_88px)]" />
+          {/* linhas do campo */}
+          <div className="absolute inset-3 rounded-2xl border-2 border-white/45" />
+          <div className="absolute left-3 right-3 top-1/2 h-0.5 -translate-y-1/2 bg-white/45" />
+          <div className="absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/45" />
+          <div className="absolute left-1/2 top-3 h-[13%] w-[52%] -translate-x-1/2 border-2 border-t-0 border-white/45" />
+          <div className="absolute bottom-3 left-1/2 h-[13%] w-[52%] -translate-x-1/2 border-2 border-b-0 border-white/45" />
+          {titulares.map((t, i) => (
+            <div
+              key={`${t.slot}-${i}`}
+              className="absolute z-10 flex w-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center sm:w-20"
+              style={{ left: `${t.x}%`, top: `${t.y}%` }}
+            >
+              <div className="relative">
+                <img
+                  src={proxyFoto(t.imagem_url || t.link_sofifa)}
+                  alt={t.nome}
+                  referrerPolicy="no-referrer"
+                  loading="lazy"
+                  onError={(e) => { (e.currentTarget as HTMLImageElement).src = '/player-placeholder.png' }}
+                  className="h-11 w-11 rounded-full border-2 border-white/80 bg-black/40 object-cover shadow-lg sm:h-14 sm:w-14"
+                />
+                <span className="absolute -right-2 -top-1 rounded-full bg-yellow-400 px-1.5 py-0.5 text-[10px] font-black text-black shadow">
+                  {t.overall || '--'}
+                </span>
+              </div>
+              <div className="mt-1 max-w-full truncate rounded-full bg-black/65 px-2 py-0.5 text-center text-[10px] font-black text-white sm:text-[11px]">
+                {t.nome.split(' ').slice(-1)[0]}
+              </div>
+              <div className="text-[9px] font-black uppercase tracking-wider text-emerald-100/90">{t.slot}</div>
+            </div>
+          ))}
+        </div>
+      )}
+    </ShellCard>
+  )
+}
+
 function HeroManager({
   nomeTime,
+  logoUrl,
   logado,
   saldoAtual,
   posicao,
@@ -205,6 +305,7 @@ function HeroManager({
   onTogglePaused,
 }: {
   nomeTime: string
+  logoUrl?: string | null
   logado: boolean
   saldoAtual: number
   posicao: string
@@ -274,9 +375,26 @@ function HeroManager({
               </div>
 
               <div className="mt-4 rounded-2xl border border-white/10 bg-white/5 p-4">
-                <div className="text-xs text-white/60">Clube em gestão</div>
-                <div className="mt-1 text-xl font-black text-white truncate">
-                  {logado ? nomeTime : 'Faça login para continuar'}
+                <div className="flex items-center gap-3">
+                  {logado && logoUrl ? (
+                    <img
+                      src={logoUrl}
+                      alt={nomeTime}
+                      referrerPolicy="no-referrer"
+                      onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none' }}
+                      className="h-14 w-14 shrink-0 rounded-2xl bg-black/30 object-contain p-1 ring-1 ring-white/15"
+                    />
+                  ) : (
+                    <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-emerald-500/40 to-yellow-400/30 text-lg font-black text-white ring-1 ring-white/15">
+                      {logado && nomeTime ? nomeTime.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase() : '⚽'}
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <div className="text-xs text-white/60">Clube em gestão</div>
+                    <div className="mt-1 text-xl font-black text-white truncate">
+                      {logado ? nomeTime : 'Faça login para continuar'}
+                    </div>
+                  </div>
                 </div>
 
                 <div className="mt-4 grid grid-cols-2 gap-2">
@@ -332,6 +450,8 @@ export default function HomePage() {
   const [totalSalariosMeuTime, setTotalSalariosMeuTime] = useState<number>(0)
   const [jogadoresCount, setJogadoresCount] = useState<number>(0)
   const [posicao, setPosicao] = useState<string>('—')
+  const [logoTime, setLogoTime] = useState<string | null>(null)
+  const [titulares, setTitulares] = useState<Titular[]>([])
 
   const [eventosBID, setEventosBID] = useState<BidEvent[]>([])
   const [indexAtual, setIndexAtual] = useState(0)
@@ -400,7 +520,7 @@ export default function HomePage() {
         setSaldoAtual(Number(meu?.saldo ?? 0))
 
         // Folha salarial vem do elenco (elenco.salario), não de coluna em `times`.
-        const elencoRes = await supabase.from('elenco').select('id_time, salario')
+        const elencoRes = await supabase.from('elenco').select('id_time, salario, nome, posicao, overall, imagem_url, link_sofifa')
         if (!elencoRes.error) {
           const folhaPorTime = new Map<string, number>()
           for (const j of (elencoRes.data || []) as any[]) {
@@ -414,6 +534,10 @@ export default function HomePage() {
             meu
               ? ((elencoRes.data || []) as any[]).filter((j) => j.id_time === meu.id).length
               : 0
+          )
+          setLogoTime(meu?.escudo_url ?? null)
+          setTitulares(
+            meu ? montarTitulares(((elencoRes.data || []) as any[]).filter((j) => j.id_time === meu.id)) : []
           )
         }
 
@@ -755,6 +879,7 @@ export default function HomePage() {
 
         <HeroManager
           nomeTime={nomeTime}
+          logoUrl={logoTime}
           logado={logado}
           saldoAtual={saldoAtual}
           posicao={posicao}
@@ -798,6 +923,8 @@ export default function HomePage() {
             helper="Custo atual do elenco"
           />
         </div>
+
+        <CampinhoFormacao titulares={titulares} logado={logado} nomeTime={nomeTime} />
 
         <div className="mt-5 grid grid-cols-1 xl:grid-cols-[1.25fr_0.95fr] gap-4">
           <ShellCard
