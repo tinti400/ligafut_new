@@ -8,6 +8,7 @@ import {
   nomeBase,
   filtrarLigas,
   solicitacaoDuplicada,
+  resumoRegras,
   type PlataformaLiga,
   type PlataformaSolicitacao,
 } from '@/utils/plataforma'
@@ -179,7 +180,11 @@ export default function VitrineLigas({ destaque = false }: { destaque?: boolean 
                   {liga.vagas > 0 ? `${liga.vagas} vaga(s)` : 'Sem vagas abertas'}
                 </span>
                 <span className="rounded-full bg-white/5 px-2.5 py-1 ring-1 ring-white/10">{brl(Number(liga.preco || 0))}</span>
+                <span className="rounded-full bg-white/5 px-2.5 py-1 ring-1 ring-white/10">
+                  {liga.total_clubes || liga.vagas} clube(s) · caixa {Number(liga.caixa_inicial || 1600000000).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })}
+                </span>
               </div>
+              <p className="mt-2 text-xs font-bold text-white/50">📜 {resumoRegras(liga.regras)}</p>
               {liga.descricao && (
                 <p className="mt-3 line-clamp-3 text-sm text-white/60">{liga.descricao}</p>
               )}

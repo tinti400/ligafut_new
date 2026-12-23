@@ -22,6 +22,8 @@ export type PlataformaLiga = {
   whatsapp_opcional?: string | null
   ativa: boolean
   base_id?: string | null
+  caixa_inicial?: number | null
+  regras?: RegrasLiga | null
   created_at?: string
 }
 
@@ -111,3 +113,68 @@ export type PlataformaBase = {
   total_jogadores: number
   created_at?: string
 }
+
+// ── Criação de liga: clubes, caixa e presets de regulamento ─────────────
+export const CLUBES_MIN = 4
+export const CLUBES_MAX = 32
+export const CLUBES_PRESETS = [8, 12, 16, 20] as const
+export const CAIXA_PRESETS = [500_000_000, 1_000_000_000, 1_600_000_000, 2_000_000_000] as const
+export const CAIXA_PADRAO = 1_600_000_000
+/** 22 atletas mais baratos do mercado inicial (overall 68 × R$ 1 mi). */
+export const CAIXA_MIN_ELENCO = 22 * 68_000_000
+
+export type RegrasLiga = {
+  preset: string
+  mercadoOverallMax: number
+  leilaoSegundos: number
+  roubo: boolean
+  direitosFracionados: boolean
+  premiacaoMultiplicador: number
+  jurosBancoMultiplicador: number
+  limiteElenco: number
+}
+
+export const PRESETS_REGULAMENTO: { id: string; nome: string; emoji: string; descricao: string; regras: Omit<RegrasLiga, 'preset'> }[] = [
+  {
+    id: 'classica', nome: 'Clássica', emoji: '🏆',
+    descricao: 'O equilíbrio da casa: mercado até 71, leilão de 90s, direitos fracionados e premiação padrão.',
+    regras: { mercadoOverallMax: 71, leilaoSegundos: 90, roubo: false, direitosFracionados: true, premiacaoMultiplicador: 1, jurosBancoMultiplicador: 1, limiteElenco: 25 },
+  },
+  {
+    id: 'resenha', nome: 'Resenha', emoji: '🥷',
+    descricao: 'Bagunça organizada: roubo ligado, leilão rápido de 60s, mercado aberto até 75 e premiação 50% maior.',
+    regras: { mercadoOverallMax: 75, leilaoSegundos: 60, roubo: true, direitosFracionados: true, premiacaoMultiplicador: 1.5, jurosBancoMultiplicador: 0.8, limiteElenco: 28 },
+  },
+  {
+    id: 'profissional', nome: 'Profissional', emoji: '📋',
+    descricao: 'Realista e enxuta: sem roubo, mercado até 70, leilão de 120s, premiação menor e juros padrão.',
+    regras: { mercadoOverallMax: 70, leilaoSegundos: 120, roubo: false, direitosFracionados: true, premiacaoMultiplicador: 0.8, jurosBancoMultiplicador: 1, limiteElenco: 23 },
+  },
+]
+
+export const regrasDoPreset = (id: string): RegrasLiga => {
+  const p = PRESETS_REGULAMENTO.find((x) => x.id === id) || PRESETS_REGULAMENTO[0]
+  return { preset: p.id, ...p.regras }
+}
+
+export const nomePreset = (id?: string | null) =>
+  PRESETS_REGULAMENTO.find((p) => p.id === id)?.nome || 'Clássica'
+
+export function resumoRegras(r?: Partial<RegrasLiga> | null): string {
+  const regras = { ...regrasDoPreset(r?.preset || 'classica'), ...(r || {}) }
+  return `${nomePreset(regras.preset)} · mercado até ${regras.mercadoOverallMax} · leilão ${regras.leilaoSegundos}s · roubo ${regras.roubo ? 'ligado' : 'desligado'} · direitos ${regras.direitosFracionados ? 'fracionados' : '100%'} · premiação ×${regras.premiacaoMultiplicador} · elenco até ${regras.limiteElenco}`
+}
+
+export function validarClubesCaixa(clubes: number, caixa: number): string | null {
+  if (!Number.isInteger(clubes) || clubes < CLUBES_MIN || clubes > CLUBES_MAX)
+    return `Quantidade de clubes entre ${CLUBES_MIN} e ${CLUBES_MAX}.`
+  if (clubes % 2 !== 0)
+    return 'Use quantidade par de clubes pra tabela fechar rodada completa sem time de folga toda semana.'
+  if (!Number.isFinite(caixa) || caixa <= 0) return 'Caixa inicial precisa ser maior que zero.'
+  return null
+}
+
+export const avisoCaixa = (caixa: number): string | null =>
+  caixa < CAIXA_MIN_ELENCO
+    ? `Atenção: com esse caixa não dá pra comprar 22 atletas do mercado inicial (mínimo ≈ R$ ${(CAIXA_MIN_ELENCO / 1e9).toFixed(2).replace('.', ',')} bi). Dá pra criar assim mesmo, mas o elenco nasce curto.`
+    : null
