@@ -477,17 +477,7 @@ export default function LeilaoSistemaPage() {
     let cancelled = false
 
     async function resolveIsAdmin() {
-      if (process.env.NEXT_PUBLIC_FORCE_ADMIN === '1') {
-        if (!cancelled) setIsAdmin(true)
-        return
-      }
-      try {
-        const url = new URL(window.location.href)
-        if (url.searchParams.get('force_admin') === '1') {
-          if (!cancelled) setIsAdmin(true)
-          return
-        }
-      } catch {}
+      try { const raw = localStorage.getItem('user'); const obj = raw ? JSON.parse(raw) : null; if (obj?.administrador === true || obj?.isAdmin === true) { if (!cancelled) setIsAdmin(true); return } } catch {}
 
       try {
         const {
@@ -536,12 +526,8 @@ export default function LeilaoSistemaPage() {
             emailObj = normalizaEmail(obj?.email || obj?.Email || obj?.e_mail)
           }
         } catch {}
-        let emailURL = ''
-        try {
-          emailURL = normalizaEmail(new URL(window.location.href).searchParams.get('email'))
-        } catch {}
 
-        const email = emailAuth || emailLS1 || emailLS2 || emailObj || emailURL
+        const email = emailAuth || emailLS1 || emailLS2 || emailObj
         if (email) {
           localStorage.setItem('email', email)
           const { data, error } = await supabase.from('admins').select('email').ilike('email', email).maybeSingle()
@@ -907,8 +893,17 @@ export default function LeilaoSistemaPage() {
   }
 
 
+  // Leilão com status 'ativo' mas prazo vencido não é ativo na tela:
+  // ele sai da lista/contagem (a finalização automática continua
+  // observando `leiloes` e encerra no servidor).
+  const leiloesVigentes = useMemo(
+    () => leiloes.filter((l) => toMs(l.fim) > nowServerMs()),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [leiloes, serverOffsetMs]
+  )
+
   const leiloesFiltrados = useMemo(() => {
-    return leiloes.filter((l) => {
+    return leiloesVigentes.filter((l) => {
       const texto = `${l.nome || ''} ${l.posicao || ''} ${l.nacionalidade || ''}`.toLowerCase()
       const buscaOk = !busca || texto.includes(busca.toLowerCase())
       const posOk = !filtroPosicao || l.posicao === filtroPosicao
@@ -916,7 +911,7 @@ export default function LeilaoSistemaPage() {
       const valorOk = valorMax === '' || Number(l.valor_atual || 0) <= Number(valorMax)
       return buscaOk && posOk && overallOk && valorOk
     })
-  }, [leiloes, busca, filtroPosicao, overallMin, valorMax])
+  }, [leiloesVigentes, busca, filtroPosicao, overallMin, valorMax])
 
   const posicoesDisponiveis = useMemo(() => {
     return Array.from(new Set(leiloes.map((l) => l.posicao).filter(Boolean))).sort()
@@ -1008,7 +1003,7 @@ export default function LeilaoSistemaPage() {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4">
             <p className="text-xs uppercase tracking-[0.18em] text-zinc-500">Ativos</p>
-            <h3 className="mt-1 text-2xl font-black">{leiloes.length}</h3>
+            <h3 className="mt-1 text-2xl font-black">{leiloesVigentes.length}</h3>
           </div>
 
           <div className="rounded-2xl border border-emerald-900/40 bg-emerald-950/30 p-4">

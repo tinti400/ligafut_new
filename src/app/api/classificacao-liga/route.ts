@@ -6,87 +6,133 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 )
 
+type Linha = {
+  id_time: string
+  pontos: number
+  vitorias: number
+  empates: number
+  derrotas: number
+  gols_pro: number
+  gols_contra: number
+  jogos: number
+  divisao: any
+  times: { nome: string; logo_url: string | null }
+}
+
+function aplicarResultado(mapa: Record<string, Linha>, mandante: string, visitante: string, gm: any, gv: any) {
+  if (gm == null || gv == null || !mapa[mandante] || !mapa[visitante]) return false
+  const golsM = Number(gm)
+  const golsV = Number(gv)
+  if (!Number.isFinite(golsM) || !Number.isFinite(golsV)) return false
+
+  mapa[mandante].gols_pro += golsM
+  mapa[mandante].gols_contra += golsV
+  mapa[mandante].jogos += 1
+  mapa[visitante].gols_pro += golsV
+  mapa[visitante].gols_contra += golsM
+  mapa[visitante].jogos += 1
+
+  if (golsM > golsV) {
+    mapa[mandante].vitorias += 1
+    mapa[mandante].pontos += 3
+    mapa[visitante].derrotas += 1
+  } else if (golsM < golsV) {
+    mapa[visitante].vitorias += 1
+    mapa[visitante].pontos += 3
+    mapa[mandante].derrotas += 1
+  } else {
+    mapa[mandante].empates += 1
+    mapa[visitante].empates += 1
+    mapa[mandante].pontos += 1
+    mapa[visitante].pontos += 1
+  }
+  return true
+}
+
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
-  const temporada = Number(searchParams.get('temporada') || 1)
-
-  const { data: rodadas, error: errorRodadas } = await supabase
-    .from('rodadas')
-    .select('*')
-    .eq('temporada', temporada)
-
-  if (errorRodadas || !rodadas) {
-    return Response.json({ erro: 'Erro ao buscar rodadas' }, { status: 500 })
-  }
+  const temporadaParam = searchParams.get('temporada') || '1'
 
   const { data: times, error: errorTimes } = await supabase
     .from('times')
     .select('id, nome, logo_url, divisao')
 
   if (errorTimes || !times) {
+    console.error('classificacao-liga: erro ao buscar times', errorTimes)
     return Response.json({ erro: 'Erro ao buscar times' }, { status: 500 })
   }
 
-  const mapa: Record<string, any> = {}
-
-  for (const time of times) {
-    mapa[time.id] = {
-      id_time: time.id,
-      pontos: 0,
-      vitorias: 0,
-      empates: 0,
-      derrotas: 0,
-      gols_pro: 0,
-      gols_contra: 0,
-      jogos: 0,
-      divisao: time.divisao,
-      times: {
-        nome: time.nome,
-        logo_url: time.logo_url
+  const novoMapa = (): Record<string, Linha> => {
+    const mapa: Record<string, Linha> = {}
+    for (const time of times) {
+      mapa[time.id] = {
+        id_time: time.id,
+        pontos: 0,
+        vitorias: 0,
+        empates: 0,
+        derrotas: 0,
+        gols_pro: 0,
+        gols_contra: 0,
+        jogos: 0,
+        divisao: time.divisao,
+        times: { nome: time.nome, logo_url: time.logo_url },
       }
     }
+    return mapa
   }
 
-  for (const rodada of rodadas) {
+  // Sistema atual: liga + liga_jogos (temporada textual, ex.: "2025-26",
+  // a mesma de NEXT_PUBLIC_TEMPORADA na página /liga). As páginas antigas
+  // mandam temporada numérica (1, 2, ...); nesse caso usa a liga vigente.
+  const temporadaLiga = process.env.NEXT_PUBLIC_TEMPORADA || '2025-26'
+  const candidatas = Array.from(new Set([temporadaParam, temporadaLiga]))
+
+  for (const temporada of candidatas) {
+    const { data: liga } = await supabase
+      .from('liga')
+      .select('id, temporada')
+      .eq('temporada', temporada)
+      .maybeSingle()
+
+    if (!liga?.id) continue
+
+    const { data: jogosLiga, error: errorJogos } = await supabase
+      .from('liga_jogos')
+      .select('id_time1, id_time2, gols_time1, gols_time2')
+      .eq('liga_id', liga.id)
+
+    if (errorJogos || !jogosLiga?.length) continue
+
+    const mapa = novoMapa()
+    let comPlacar = 0
+    for (const jogo of jogosLiga) {
+      if (aplicarResultado(mapa, jogo.id_time1, jogo.id_time2, jogo.gols_time1, jogo.gols_time2)) {
+        comPlacar++
+      }
+    }
+    // Só usa a liga atual se houver jogo com placar; senão tenta o legado.
+    if (comPlacar > 0) return Response.json(Object.values(mapa))
+  }
+
+  // Legado: rodadas (JSONB) por temporada numérica.
+  const temporada = Number(temporadaParam) || 1
+  const { data: rodadas, error: errorRodadas } = await supabase
+    .from('rodadas')
+    .select('*')
+    .eq('temporada', temporada)
+
+  if (errorRodadas) {
+    console.error('classificacao-liga: erro ao buscar rodadas', errorRodadas)
+    return Response.json({ erro: 'Erro ao buscar rodadas' }, { status: 500 })
+  }
+
+  const mapa = novoMapa()
+  for (const rodada of rodadas || []) {
     if (!rodada.jogos) continue
-
     for (const jogo of rodada.jogos) {
-      const { mandante, visitante, gols_mandante, gols_visitante } = jogo
-
-      // ✅ Corrigido: ignora jogos sem placar definido
-      if (
-        gols_mandante == null ||
-        gols_visitante == null ||
-        !mapa[mandante] ||
-        !mapa[visitante]
-      )
-        continue
-
-      mapa[mandante].gols_pro += gols_mandante
-      mapa[mandante].gols_contra += gols_visitante
-      mapa[mandante].jogos += 1
-
-      mapa[visitante].gols_pro += gols_visitante
-      mapa[visitante].gols_contra += gols_mandante
-      mapa[visitante].jogos += 1
-
-      if (gols_mandante > gols_visitante) {
-        mapa[mandante].vitorias += 1
-        mapa[mandante].pontos += 3
-        mapa[visitante].derrotas += 1
-      } else if (gols_mandante < gols_visitante) {
-        mapa[visitante].vitorias += 1
-        mapa[visitante].pontos += 3
-        mapa[mandante].derrotas += 1
-      } else {
-        mapa[mandante].empates += 1
-        mapa[visitante].empates += 1
-        mapa[mandante].pontos += 1
-        mapa[visitante].pontos += 1
-      }
+      aplicarResultado(mapa, jogo.mandante, jogo.visitante, jogo.gols_mandante, jogo.gols_visitante)
     }
   }
 
-  const classificacao = Object.values(mapa)
-  return Response.json(classificacao)
+  return Response.json(Object.values(mapa))
 }

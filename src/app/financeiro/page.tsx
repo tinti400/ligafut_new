@@ -42,6 +42,12 @@ export default function Page() {
       }
 
       setTimes(data || [])
+
+      // Pré-seleciona o clube logado (antes abria sempre em "Selecione um clube").
+      const idLogado = localStorage.getItem('id_time') || localStorage.getItem('time_id')
+      if (idLogado && (data || []).some((t: Time) => t.id === idLogado)) {
+        setTimeSelecionado(idLogado)
+      }
     }
 
     carregarTimes()
@@ -62,7 +68,7 @@ export default function Page() {
           <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
             <div>
               <div className="mb-3 inline-flex rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1 text-xs font-black uppercase tracking-[0.25em] text-red-300">
-                LIGAFUT • FINANCEIRO
+                PROLIGA FC • FINANCEIRO
               </div>
 
               <h1 className="text-3xl font-black tracking-tight md:text-5xl">
@@ -184,7 +190,7 @@ function PainelFinanceiro({ id_time }: { id_time: string }) {
         const { data: elenco } = await supabase
           .from('elenco')
           .select('salario')
-          .eq('time_id', id_time)
+          .eq('id_time', id_time)
 
         if (!cancelado) {
           const folha = (elenco || []).reduce(
@@ -210,16 +216,44 @@ function PainelFinanceiro({ id_time }: { id_time: string }) {
           .order('id', { ascending: false })
           .range(pagina * PAGE_SIZE, pagina * PAGE_SIZE + PAGE_SIZE - 1)
 
-        if (errRows) {
-          toast.error('Erro ao carregar movimentações')
-          return
-        }
-
         if (cancelado) return
 
-        const movsPeriodo = (rows as Movimento[]) || []
+        let movsPeriodo = (rows as Movimento[]) || []
+
+        // A view v_movimentacoes_com_saldos pode não refletir os lançamentos
+        // reais (gravados em movimentacoes_financeiras/movimentacoes).
+        // Se vier vazia ou com erro, busca direto nas tabelas.
+        if (errRows || movsPeriodo.length === 0) {
+          if (errRows) console.error('Erro na view de movimentações:', errRows)
+          for (const tabela of ['movimentacoes_financeiras', 'movimentacoes']) {
+            const { data: alt, error: errAlt } = await supabase
+              .from(tabela)
+              .select('*')
+              .eq('id_time', id_time)
+              .order('created_at', { ascending: false })
+              .limit(200)
+            if (errAlt || !alt?.length) continue
+            const filtradas = (alt as any[]).filter((m) => {
+              const quando = new Date(m.created_at || m.data || 0).getTime()
+              return quando >= new Date(startISO).getTime() && quando <= new Date(endISO).getTime()
+            })
+            if (!filtradas.length) continue
+            movsPeriodo = filtradas.map((m) => ({
+              id: String(m.id),
+              id_time: m.id_time,
+              time_nome: t?.nome || '',
+              descricao: m.descricao ?? null,
+              tipo: m.tipo ?? null,
+              valor: Number(m.valor || 0),
+              created_at: m.created_at || m.data,
+              saldo_antes: Number(m.saldo_antes || 0),
+              saldo_apos: Number(m.saldo_apos || 0),
+            })) as Movimento[]
+            break
+          }
+        }
         setMovs(movsPeriodo)
-        setTotalMovs(count || 0)
+        setTotalMovs(Math.max(count || 0, movsPeriodo.length))
 
         let abertura = 0
 
@@ -240,7 +274,7 @@ function PainelFinanceiro({ id_time }: { id_time: string }) {
             .limit(1)
             .maybeSingle()
 
-          abertura = Number(rowAntes?.saldo_apos ?? Number(t?.saldo || 0))
+          abertura = Number(rowAntes?.saldo_apos ?? Number(t?.saldo || 0)) || Number(t?.saldo || 0)
         }
 
         const fechamento = Number(t?.saldo || 0)

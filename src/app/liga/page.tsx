@@ -24,7 +24,7 @@ const TEMPORADA = process.env.NEXT_PUBLIC_TEMPORADA || "2025-26";
 
 /**
  * Premiação da Liga — ajuste livre.
- * Mantive parecido com o que você já vinha usando na LigaFut.
+ * Mantive parecido com o que você já vinha usando na ProLiga FC.
  */
 const LIGA_PARTICIPACAO_POR_JOGO = 1_000_000;
 const LIGA_VITORIA = 9_000_000;
@@ -601,7 +601,7 @@ export default function LigaPage() {
         .from("liga")
         .insert({
           temporada: TEMPORADA,
-          nome: "LigaFut Brasileirão",
+          nome: "ProLiga FC Brasileirão",
           status: "preparacao",
           campeao_id: null,
         })
@@ -685,7 +685,7 @@ export default function LigaPage() {
       .from("liga")
       .insert({
         temporada: TEMPORADA,
-        nome: "LigaFut Brasileirão",
+        nome: "ProLiga FC Brasileirão",
         status: "preparacao",
         campeao_id: null,
       })
@@ -829,7 +829,7 @@ export default function LigaPage() {
 
     await supabase.from("bid").insert({
       tipo_evento: "Sistema",
-      descricao: `LigaFut gerada em pontos corridos: ${ids.length} times, ida e volta, ${rows.length} jogos.`,
+      descricao: `ProLiga FC gerada em pontos corridos: ${ids.length} times, ida e volta, ${rows.length} jogos.`,
       valor: null,
       data_evento: new Date().toISOString(),
     });
@@ -1997,7 +1997,7 @@ export default function LigaPage() {
 
     await supabase.from("bid").insert({
       tipo_evento: "Sistema",
-      descricao: `🏆 ${nomeTime(campeao.id)} campeão da LigaFut ${TEMPORADA}.`,
+      descricao: `🏆 ${nomeTime(campeao.id)} campeão da ProLiga FC ${TEMPORADA}.`,
       id_time1: campeao.id,
       valor: null,
       data_evento: new Date().toISOString(),
@@ -2284,7 +2284,7 @@ export default function LigaPage() {
           <div>
             <h1 className="flex items-center gap-2 text-2xl font-black">
               <FiAward className="text-yellow-300 drop-shadow" />
-              LigaFut — Pontos Corridos • Ficha Técnica
+              ProLiga FC — Pontos Corridos • Ficha Técnica
             </h1>
             <p className="text-sm text-zinc-400">
               Formato Campeonato Brasileiro • ida e volta • ficha técnica salva • notas ilustrativas • temporada {TEMPORADA}

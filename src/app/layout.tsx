@@ -3,8 +3,8 @@ import { AuthProvider } from '@/components/AuthProvider'
 import LayoutWrapper from '@/components/LayoutWrapper'
 
 export const metadata = {
-  title: 'LigaFut',
-  description: 'Simule campeonatos com seus amigos',
+  title: 'ProLiga FC',
+  description: 'Sua Master Liga online, sem WhatsApp no meio. Com resenha de verdade.',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

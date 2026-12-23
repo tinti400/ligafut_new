@@ -440,7 +440,7 @@ export default function NegociacoesPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight">
-              ⚽ LigaFut Negociações <span className="ml-2 text-xs sm:text-sm font-semibold text-white/50">Central de propostas</span>
+              ⚽ ProLiga FC Negociações <span className="ml-2 text-xs sm:text-sm font-semibold text-white/50">Central de propostas</span>
             </h1>
             <div className="text-[11px] sm:text-xs text-white/40">
               Mercado entre clubes • Trocas • Percentual • Pendências em tempo real
@@ -464,7 +464,7 @@ export default function NegociacoesPage() {
         <div className="overflow-hidden rounded-[34px] border border-white/10 bg-[linear-gradient(135deg,rgba(16,185,129,.18),rgba(255,255,255,.055)_45%,rgba(250,204,21,.10))] p-5 shadow-2xl shadow-black/40 backdrop-blur-xl sm:p-7">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <div className="inline-flex rounded-full border border-yellow-300/20 bg-yellow-300/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.2em] text-yellow-200">LigaFut • Mercado de negociações</div>
+              <div className="inline-flex rounded-full border border-yellow-300/20 bg-yellow-300/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.2em] text-yellow-200">ProLiga FC • Mercado de negociações</div>
               <h2 className="mt-4 text-3xl font-black tracking-tight text-white sm:text-5xl">Negocie como dirigente</h2>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-white/60">Mantive sua lógica e dei upgrade no visual: cards em glass, fundo dark premium, detalhes neon e experiência melhor no mobile.</p>
             </div>

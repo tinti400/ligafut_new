@@ -49,7 +49,7 @@ type CardJogadorNegociacaoProps = {
 
 const formatBRL = (v: number | null | undefined) => `R$ ${Number(v || 0).toLocaleString('pt-BR')}`
 
-const textPatternSvg = (text = 'LIGAFUT') => {
+const textPatternSvg = (text = 'PROLIGA FC') => {
   const svg = `
   <svg xmlns="http://www.w3.org/2000/svg" width="260" height="200">
     <rect width="100%" height="100%" fill="transparent"/>
@@ -88,7 +88,7 @@ export default function CardJogadorNegociacao({
   const overallNumero = useMemo(() => Number(jogador.overall ?? 0), [jogador.overall])
   const tipoCarta = useMemo(() => getTipoCarta(overallNumero), [overallNumero])
 
-  const pattern = useMemo(() => textPatternSvg('LIGAFUT'), [])
+  const pattern = useMemo(() => textPatternSvg('PROLIGA FC'), [])
   const ovrBadge = clamp(overallNumero, 0, 99)
 
   const jogos = Number(jogador.jogos ?? 0)
@@ -172,8 +172,8 @@ export default function CardJogadorNegociacao({
       {/* Watermark (se não existir, não quebra) */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
         <img
-          src="/watermarks/ligafut26.png"
-          alt="Watermark LigaFut"
+          src="/escudo-proliga-fc.png"
+          alt="Watermark ProLiga FC"
           className="w-[92%] opacity-[0.12] blur-[0.2px] select-none"
           loading="lazy"
           decoding="async"

@@ -117,7 +117,7 @@ export default function EstadioPage() {
 
       const novo: EstadioRow = {
         id_time: idTime,
-        nome: nomeTime ? `Estádio ${nomeTime}` : 'Estádio LigaFut',
+        nome: nomeTime ? `Estádio ${nomeTime}` : 'Estádio ProLiga FC',
         nivel: 1,
         capacidade: 18000,
         ...Object.fromEntries(
@@ -459,11 +459,27 @@ export default function EstadioPage() {
     setMsg('Estádio evoluído com sucesso. Histórico registrado.')
   }
 
+  if (!idTime) {
+    return (
+      <div className="min-h-screen bg-[#05070b] text-white flex items-center justify-center px-4">
+        <div className="rounded-3xl border border-white/10 bg-white/[0.04] px-8 py-6 text-center">
+          <p className="font-black">Você precisa estar logado para ver o estádio do seu clube.</p>
+          <a
+            href="/login"
+            className="mt-4 inline-block rounded-2xl bg-emerald-500 px-5 py-3 text-sm font-black text-black hover:bg-emerald-400"
+          >
+            🔑 Entrar
+          </a>
+        </div>
+      </div>
+    )
+  }
+
   if (!estadio) {
     return (
       <div className="min-h-screen bg-[#05070b] text-white flex items-center justify-center">
         <div className="rounded-3xl border border-white/10 bg-white/[0.04] px-8 py-6 font-black">
-          Carregando Estádio LigaFut...
+          Carregando Estádio ProLiga FC...
         </div>
       </div>
     )
@@ -518,7 +534,7 @@ export default function EstadioPage() {
 
         <section className="grid gap-6 lg:grid-cols-[1fr_360px]">
           <div className="space-y-6">
-            <Card title="Estádio 3D LigaFut" tag="Visual nível FIFA">
+            <Card title="Estádio 3D ProLiga FC" tag="Visual nível FIFA">
               <Estadio3D
                 capacidade={capacity}
                 publico={result.totalAudience}

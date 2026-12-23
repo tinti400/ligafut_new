@@ -350,7 +350,7 @@ function LuzAmbiente({
 export default function Estadio3D({
   capacidade,
   publico,
-  nomeEstadio = 'LigaFut Arena',
+  nomeEstadio = 'ProLiga FC Arena',
   corPrimaria = '#22c55e',
   corSecundaria = '#facc15',
 }: Estadio3DProps) {

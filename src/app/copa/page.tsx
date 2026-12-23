@@ -447,7 +447,7 @@ export default function CopaPage() {
         .from("copa")
         .insert({
           temporada: TEMPORADA,
-          nome: "Copa LigaFut",
+          nome: "Copa ProLiga FC",
           formato: "champions",
           status: "selecao",
         })
@@ -1097,7 +1097,7 @@ export default function CopaPage() {
       .from("copa")
       .insert({
         temporada: TEMPORADA,
-        nome: "Copa LigaFut",
+        nome: "Copa ProLiga FC",
         formato: "champions",
         status: "selecao",
       })
@@ -1587,7 +1587,7 @@ export default function CopaPage() {
   function fatorDefensivoPorGolsSofridos(golsSofridos: number) {
     const gols = Number(golsSofridos || 0);
 
-    // Tabelamento defensivo LigaFut:
+    // Tabelamento defensivo ProLiga FC:
     // 0 gols sofridos = +0,5%
     // 1 ou 2 gols sofridos = +0,10%
     // 3, 4 ou 5 gols sofridos = sem alteração
@@ -2398,7 +2398,7 @@ export default function CopaPage() {
       .eq("id", copa.id);
     await supabase.from("bid").insert({
       tipo_evento: "campeao_copa",
-      descricao: `🏆 ${nomeTime(campeaoId)} é campeão da Copa LigaFut ${TEMPORADA}`,
+      descricao: `🏆 ${nomeTime(campeaoId)} é campeão da Copa ProLiga FC ${TEMPORADA}`,
       id_time1: campeaoId,
       valor: null,
       data_evento: new Date().toISOString(),
@@ -2942,7 +2942,7 @@ export default function CopaPage() {
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <h1 className="text-2xl font-black flex items-center gap-2">
-              <FiAward className="text-yellow-300 drop-shadow" /> Copa LigaFut —
+              <FiAward className="text-yellow-300 drop-shadow" /> Copa ProLiga FC —
               Champions
             </h1>
             <p className="text-sm text-zinc-400">

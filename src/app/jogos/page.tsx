@@ -636,7 +636,7 @@ export default function Jogos() {
 
   const carregarDados = async () => {
     const { data: times, error: et } = await supabase.from('times').select('id, nome, logo_url')
-    if (et) toast.error('Erro ao carregar times: ' + et.message)
+    if (et) { console.error('Erro ao carregar times:', et); toast.error('Não foi possível carregar os times agora.') }
 
     const map: Record<string, Time> = {}
     times?.forEach((t) => {
@@ -651,8 +651,67 @@ export default function Jogos() {
       .eq('divisao', divisao)
       .order('numero', { ascending: true })
 
-    if (er) toast.error('Erro ao carregar rodadas: ' + er.message)
-    setRodadas((rodadasData || []) as Rodada[])
+    if (er) console.error('Erro ao carregar rodadas:', er)
+
+    if (rodadasData && rodadasData.length > 0) {
+      setRodadas(rodadasData as Rodada[])
+      return
+    }
+
+    // Sistema atual: os jogos vivem em liga_jogos (página /liga), não em
+    // rodadas. Sem este fallback a página ficava vazia (0/0) mesmo com a
+    // liga em andamento. Exibição somente leitura neste caminho: editar
+    // placar continua sendo feito na página da liga.
+    try {
+      const temporadaLiga = process.env.NEXT_PUBLIC_TEMPORADA || '2025-26'
+      const { data: liga } = await supabase
+        .from('liga')
+        .select('id')
+        .eq('temporada', temporadaLiga)
+        .maybeSingle()
+
+      if (liga?.id) {
+        const { data: jogosLiga } = await supabase
+          .from('liga_jogos')
+          .select('*')
+          .eq('liga_id', liga.id)
+          .order('rodada', { ascending: true })
+          .order('ordem', { ascending: true })
+
+        const porRodada = new Map<number, any[]>()
+        for (const j of jogosLiga || []) {
+          const numero = Number(j.rodada || 1)
+          if (!porRodada.has(numero)) porRodada.set(numero, [])
+          porRodada.get(numero)!.push({
+            mandante: j.id_time1,
+            visitante: j.id_time2,
+            gols_mandante: j.gols_time1 ?? null,
+            gols_visitante: j.gols_time2 ?? null,
+            renda: j.renda ?? null,
+            publico: j.publico ?? null,
+            bonus_pago: j.bonus_pago ?? null,
+            simulado: j.simulado ?? null,
+          })
+        }
+
+        setRodadas(
+          Array.from(porRodada.entries())
+            .sort((a, b) => a[0] - b[0])
+            .map(([numero, jogos]) => ({
+              id: `liga-${liga.id}-rodada-${numero}`,
+              numero,
+              temporada,
+              divisao,
+              jogos,
+            })) as Rodada[]
+        )
+        return
+      }
+    } catch (e) {
+      console.error('Erro ao carregar jogos da liga:', e)
+    }
+
+    setRodadas([])
   }
 
   useEffect(() => {
@@ -804,7 +863,7 @@ export default function Jogos() {
       const { error: eupd } = await supabase.from('rodadas').update({ jogos: novaLista }).eq('id', rodadaId)
       if (eupd) throw new Error('Update rodadas falhou: ' + eupd.message)
 
-      const c = await fetch(`/api/classificacao?temporada=${temporada}`).catch(() => null)
+      const c = await fetch(`/api/classificacao-liga?temporada=${temporada}`).catch(() => null)
       if (c && !c.ok) toast('⚠️ Falha ao atualizar classificação', { icon: 'ℹ️' })
       const m = await fetch('/api/atualizar-moral').catch(() => null)
       if (m && !m.ok) toast('⚠️ Falha ao atualizar moral', { icon: 'ℹ️' })
@@ -867,7 +926,7 @@ export default function Jogos() {
       const { error: eupd } = await supabase.from('rodadas').update({ jogos: novaLista }).eq('id', rodadaId)
       if (eupd) throw new Error('Update rodadas falhou: ' + eupd.message)
 
-      const c = await fetch(`/api/classificacao?temporada=${temporada}`).catch(() => null)
+      const c = await fetch(`/api/classificacao-liga?temporada=${temporada}`).catch(() => null)
       if (c && !c.ok) toast('⚠️ Falha ao atualizar classificação', { icon: 'ℹ️' })
       const m = await fetch('/api/atualizar-moral').catch(() => null)
       if (m && !m.ok) toast('⚠️ Falha ao atualizar moral', { icon: 'ℹ️' })
@@ -1201,7 +1260,7 @@ export default function Jogos() {
       const { error: eupd } = await supabase.from('rodadas').update({ jogos: novaLista }).eq('id', rodadaId)
       if (eupd) throw new Error('Update rodadas (limpar placar) falhou: ' + eupd.message)
 
-      await fetch(`/api/classificacao?temporada=${temporada}`).catch(() => null)
+      await fetch(`/api/classificacao-liga?temporada=${temporada}`).catch(() => null)
       await fetch('/api/atualizar-moral').catch(() => null)
 
       setRodadas((prev) => prev.map((r) => (r.id === rodadaId ? { ...r, jogos: novaLista } : r)))
@@ -1240,7 +1299,7 @@ export default function Jogos() {
       {/* Cabeçalho */}
       <header className="max-w-7xl mx-auto px-6 pt-6">
         <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-emerald-300 to-sky-400 bg-clip-text text-transparent">
-          📅 Jogos da LigaFut
+          📅 Jogos da ProLiga FC
         </h1>
         <p className="text-sm text-white/60 mt-1">
           Lance resultados, processe finanças e simule partidas atrasadas no estilo manager.
@@ -1336,6 +1395,12 @@ export default function Jogos() {
 
       {/* Lista de rodadas */}
       <div className="max-w-7xl mx-auto px-6 mt-6">
+        {rodadasFiltradas.length === 0 && (
+          <div className="rounded-2xl border border-white/10 bg-white/5 p-8 text-center text-white/70">
+            Nenhum jogo encontrado para este filtro ainda. Quando a temporada
+            começar, os jogos aparecem aqui.
+          </div>
+        )}
         {rodadasFiltradas.map((rodada) => {
           const { feitos, total } = contagemDaRodada(rodada)
           return (
@@ -1406,7 +1471,7 @@ export default function Jogos() {
                           )}
 
                           {/* Ações (apenas admin) */}
-                          {isAdmin && !estaEditando && (
+                          {isAdmin && !estaEditando && !String(rodada.id).startsWith('liga-') && (
                             <div className="flex gap-2 ml-2">
                               {!temPlacar && (
                                 <button

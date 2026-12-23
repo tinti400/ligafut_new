@@ -650,7 +650,7 @@ export default function BaseJogadoresPage() {
               <div className="flex items-center gap-3 text-emerald-400 mb-2">
                 <Database size={24} />
                 <span className="text-sm font-black uppercase tracking-[0.25em]">
-                  LigaFut Admin
+                  ProLiga FC Admin
                 </span>
               </div>
 
