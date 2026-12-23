@@ -34,9 +34,9 @@ const SECOES = [
       'Cada clube pode ter 1 empréstimo ativo por vez. O limite é o menor entre o teto da divisão (Divisão 1: R$ 1,2 bilhão; 2: R$ 900 milhões; 3: R$ 600 milhões) e 25% do valor do elenco, e um jogador do elenco fica como garantia valendo pelo menos metade do valor emprestado. Juros por parcelamento: 1x = 8%, 2x = 16%, 3x = 25%, 4x = 35% sobre o valor liberado. O dinheiro cai no caixa na hora; as parcelas são pagas manualmente na página do Banco, a última ajusta o arredondamento para a soma bater exata com o total, e novo empréstimo só libera depois de quitar o atual. Contratação e parcelas ficam registradas no extrato financeiro.',
   },
   {
-    titulo: '🎯 Leilões',
+    titulo: '🔨 Leilão de Jogadores',
     texto:
-      'Jogadores vão a leilão com prazo para lances. Quem der o maior lance até o fim do prazo fica com o jogador, e o valor é debitado do caixa.',
+      'Jogadores vão ao Leilão de Jogadores com duração padrão de 90 segundos. O lance mínimo é sempre R$ 2 milhões acima do valor atual, o clube precisa ter saldo para o lance e quem já está liderando não pode dar lance contra si mesmo. Anti-snipe: lance nos últimos 15 segundos estende o prazo para 15 segundos restantes, para ninguém ganhar no último clique sem chance de resposta. Quem der o maior lance até o fim fica com o jogador com 100% dos direitos federativos, e o valor final é debitado do caixa uma única vez — perdedores não pagam nada. Leilão sem nenhum lance é cancelado sem débito e o jogador volta para a fila/base, podendo o admin mandar para o mercado. A finalização tem trava anti-duplicidade: dois cliques não debitam duas vezes.',
   },
   {
     titulo: '🏆 Liga',

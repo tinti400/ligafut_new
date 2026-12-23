@@ -51,6 +51,7 @@ type Props = {
   valorProposto: string
   setValorProposto: (v: string) => void
   logoVencedor?: string
+  meuTimeLiderando?: boolean
   onDarLanceManual: (valorPropostoNum: number) => void
   onDarLanceInc: (inc: number) => void
   onResetMinimo: () => void
@@ -99,6 +100,7 @@ export default function CardJogadorLeilao({
   valorProposto,
   setValorProposto,
   logoVencedor,
+  meuTimeLiderando,
   onDarLanceManual,
   onDarLanceInc,
   onResetMinimo,
@@ -123,6 +125,7 @@ export default function CardJogadorLeilao({
     (saldo !== null && valorPropostoNum > Number(saldo))
 
   const disabledLance =
+    !!meuTimeLiderando ||
     !!travadoPorIdentidade ||
     disabledPorCooldown ||
     encerrado ||
@@ -148,8 +151,8 @@ export default function CardJogadorLeilao({
           {/* TEMPO */}
           <div className="mb-4">
             <div className="mb-2 flex items-center justify-between text-[11px] font-bold uppercase tracking-wide text-white/70">
-              <span>Tempo restante</span>
-              <span className={encerrado ? 'text-red-200' : tempoRestante <= 15 ? 'text-amber-200' : 'text-emerald-200'}>
+              <span>⏱️ Tempo restante{tempoRestante <= 15 && !encerrado ? " • anti-snipe ativo" : ""}</span>
+              <span className={encerrado ? 'text-lg font-black tabular-nums text-red-200' : tempoRestante <= 15 ? 'animate-pulse text-lg font-black tabular-nums text-amber-200' : 'text-lg font-black tabular-nums text-emerald-200'}>
                 {encerrado ? 'Encerrado' : formatarTempo(tempoRestante)}
               </span>
             </div>
@@ -220,11 +223,16 @@ export default function CardJogadorLeilao({
                 🔗 SoFIFA
               </a>
 
-              <span className="rounded-xl bg-emerald-500/15 px-3 py-1 text-[12px] font-black text-emerald-100 ring-1 ring-emerald-400/25">
+              <span className="bg-gradient-to-r from-yellow-200 to-emerald-300 bg-clip-text text-xl font-black tabular-nums text-transparent sm:text-2xl">
                 {brl(leilao.valor_atual)}
               </span>
             </div>
 
+            {!hasVencedor && !encerrado && (
+              <div className="mt-3 rounded-2xl bg-black/45 px-3 py-2 text-center text-xs font-bold text-white/60 ring-1 ring-white/10">
+                Sem lances ainda — seja o primeiro
+              </div>
+            )}
             {hasVencedor && (
               <div className="mt-3 flex items-center justify-center gap-2 rounded-2xl bg-black/45 px-3 py-2 text-xs font-bold text-white/90 ring-1 ring-white/10">
                 👑 Liderando:
@@ -237,7 +245,7 @@ export default function CardJogadorLeilao({
                     onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')}
                   />
                 ) : null}
-                <span className="truncate">{vencedor}</span>
+                <span className="truncate">{vencedor}{meuTimeLiderando ? ' (você)' : ''}</span>
               </div>
             )}
 
@@ -276,7 +284,7 @@ export default function CardJogadorLeilao({
                         : 'border border-emerald-300/30 bg-emerald-600 text-white shadow-lg shadow-emerald-900/30 hover:bg-emerald-500 hover:scale-[1.03]',
                     )}
                   >
-                    Dar lance
+                    {meuTimeLiderando ? 'Você está liderando 👑' : 'Dar lance'}
                   </button>
                 </div>
 
@@ -297,6 +305,7 @@ export default function CardJogadorLeilao({
                 <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {INCS.map((inc) => {
                     const disabled =
+                      !!meuTimeLiderando ||
                       !!travadoPorIdentidade ||
                       disabledPorCooldown ||
                       encerrado ||

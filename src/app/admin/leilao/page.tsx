@@ -313,7 +313,7 @@ export default function AdminLeilaoPage() {
       setDuracaoSeg(90)
       setImagemFile(null)
       setImagemUrl('')
-      setMsg('✅ Leilão do sistema criado com sucesso!')
+      setMsg('✅ Leilão de Jogadores criado com sucesso!')
 
       await buscarLeiloesAtivos()
       setAba('ativos')
@@ -813,7 +813,7 @@ export default function AdminLeilaoPage() {
 
         {aba === 'ativos' && (
           <Card title="Leilões Ativos do Sistema" tag="Controle ao vivo">
-            <GridEmpty empty={!leiloesAtivos.length} text="Nenhum leilão do sistema em andamento.">
+            <GridEmpty empty={!leiloesAtivos.length} text="Nenhum leilão de jogadores em andamento.">
               {leiloesAtivos.map((leilao) => (
                 <AuctionCard
                   key={leilao.id}
