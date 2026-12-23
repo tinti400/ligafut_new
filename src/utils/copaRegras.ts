@@ -13,6 +13,68 @@ export const COPA_PREMIOS = {
   golSofrido: 40_000,
 } as const
 
+/**
+ * Prêmios finais da copa, pagos uma única vez ao definir o campeão.
+ * Para mudar os valores, edite só aqui — /regras lê desta constante.
+ */
+export const COPA_PREMIOS_FINAIS = {
+  campeao: 50_000_000,
+  vice: 25_000_000,
+  semifinalista: 10_000_000,
+} as const
+
+export type PremioFinalCopa = {
+  id_time: string
+  colocacao: 'campeao' | 'vice' | 'semifinalista'
+  valor: number
+}
+
+/**
+ * Lista de prêmios finais a partir dos confrontos de semi e da final.
+ * Semifinais incompletas/sem vencedor: semifinalistas não entram (não
+ * inventa classificado). Campeão e vice vêm da final decidida.
+ */
+export function premiosFinaisCopa(
+  jogosSemi: PartidaConfronto[],
+  final: PartidaConfronto | null | undefined,
+): PremioFinalCopa[] {
+  const premios: PremioFinalCopa[] = []
+  if (!final) return premios
+
+  const campeaoId = vencedorConfronto([final])
+  if (!campeaoId) return premios
+
+  const viceId = [final.id_time1, final.id_time2].find(
+    (id) => id && id !== campeaoId,
+  )
+  premios.push({ id_time: campeaoId, colocacao: 'campeao', valor: COPA_PREMIOS_FINAIS.campeao })
+  if (viceId) {
+    premios.push({ id_time: viceId, colocacao: 'vice', valor: COPA_PREMIOS_FINAIS.vice })
+  }
+
+  // Semifinalistas eliminados: participantes das semis que não foram à final.
+  const finalistas = new Set([final.id_time1, final.id_time2].filter(Boolean))
+  const participantesSemi = Array.from(
+    new Set(jogosSemi.flatMap((j) => [j.id_time1, j.id_time2]).filter(Boolean)),
+  ) as string[]
+  const vencedoresSemi = vencedoresDaFase(jogosSemi)
+  const semisDecididas =
+    vencedoresSemi.length === 2 && vencedoresSemi.every(Boolean)
+  if (semisDecididas) {
+    participantesSemi
+      .filter((id) => !finalistas.has(id))
+      .forEach((id) =>
+        premios.push({
+          id_time: id,
+          colocacao: 'semifinalista',
+          valor: COPA_PREMIOS_FINAIS.semifinalista,
+        }),
+      )
+  }
+
+  return premios
+}
+
 export type LinhaGrupo = {
   id: string
   pts: number

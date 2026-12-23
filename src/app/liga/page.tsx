@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 import toast from "react-hot-toast";
+import { aplicarFator, ehDefensorOuGoleiro, fatorDefensivo, fatorGolsAssistencias } from "@/utils/valorizacao";
 import { useAdmin } from "@/hooks/useAdmin";
 import {
   FiAward,
@@ -1443,7 +1444,7 @@ export default function LigaPage() {
 
         const { data: jogador, error } = await supabase
           .from("elenco")
-          .select("id,nome,valor")
+          .select("id,nome,posicao,valor")
           .eq("id", jogadorId)
           .maybeSingle();
 
@@ -1453,14 +1454,9 @@ export default function LigaPage() {
 
         if (!valorAtual || valorAtual <= 0) return;
 
-        const fatorGol = Math.pow(1.0005, quantidadeGols);
-        const fatorAssistencia = Math.pow(1.00025, quantidadeAssistencias);
-        const fatorTotal = fatorGol * fatorAssistencia;
+        const fatorTotal = fatorGolsAssistencias(jogador.posicao, quantidadeGols, quantidadeAssistencias);
 
-        const novoValor =
-          direcao === "valorizar"
-            ? Math.round(valorAtual * fatorTotal)
-            : Math.round(valorAtual / fatorTotal);
+        const novoValor = aplicarFator(valorAtual, fatorTotal, direcao);
 
         await supabase
           .from("elenco")
@@ -1470,37 +1466,14 @@ export default function LigaPage() {
     );
   }
 
-  function ehDefensorOuGoleiro(posicao?: string | null) {
-    const pos = normalizarPosicao(posicao);
 
-    return (
-      pos.includes("GL") ||
-      pos.includes("GOL") ||
-      pos.includes("GOLEIRO") ||
-      pos.includes("ZAG") ||
-      pos.includes("ZAGUEIRO") ||
-      pos.includes("LD") ||
-      pos.includes("LE") ||
-      pos.includes("LATERAL")
-    );
-  }
-
-  function fatorDefensivoPorGolsSofridos(golsSofridos: number) {
-    const gols = Number(golsSofridos || 0);
-
-    if (gols === 0) return 1.005;
-    if (gols <= 2) return 1.001;
-    if (gols > 5) return 0.995;
-
-    return 1;
-  }
 
   async function ajustarValorizacaoDefensiva(
     timeId: string,
     golsSofridos: number,
     direcao: "valorizar" | "estornar" = "valorizar",
   ) {
-    const fator = fatorDefensivoPorGolsSofridos(golsSofridos);
+    const fator = fatorDefensivo(golsSofridos);
 
     if (fator === 1) return;
 
@@ -1521,10 +1494,7 @@ export default function LigaPage() {
 
         if (!valorAtual || valorAtual <= 0) return;
 
-        const novoValor =
-          direcao === "valorizar"
-            ? Math.round(valorAtual * fator)
-            : Math.round(valorAtual / fator);
+        const novoValor = aplicarFator(valorAtual, fator, direcao);
 
         await supabase
           .from("elenco")
