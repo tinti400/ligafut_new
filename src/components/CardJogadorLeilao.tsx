@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { proxyFoto } from '@/utils/fotoJogador'
 import type { ReactNode } from 'react'
 import classNames from 'classnames'
 
@@ -358,7 +359,7 @@ export default function CardJogadorLeilao({
   onMandarMercado,
   mandandoMercado,
 }: Props) {
-  const [imgSrc, setImgSrc] = useState(leilao.imagem_url || '/player-placeholder.png')
+  const [imgSrc, setImgSrc] = useState(proxyFoto(leilao.imagem_url))
   const [flagOk, setFlagOk] = useState(true)
 
   const encerrado = tempoRestante === 0

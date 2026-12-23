@@ -399,25 +399,9 @@ export default function ElencoPage() {
       if (e1) throw e1
       if (e2) throw e2
 
-      // sincroniza salários
-      const needsUpdate = (elencoData || []).filter((j: any) => {
-        const esperado = calcularSalario(j.valor)
-        return Number(j.salario || 0) !== esperado
-      })
-      if (needsUpdate.length > 0) {
-        await Promise.all(
-          needsUpdate.map((j: any) =>
-            supabase
-              .from('elenco')
-              .update({ salario: calcularSalario(j.valor) })
-              .eq('id', j.id)
-          )
-        )
-      }
-
       const elencoComRegra = (elencoData || []).map((j: any) => ({
         ...j,
-        salario: calcularSalario(j.valor),
+        salario: j.salario ?? calcularSalario(j.valor),
       })) as Jogador[]
 
       // escalação salva

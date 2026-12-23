@@ -104,7 +104,7 @@ function formatarValorCurto(v?: number | null) {
 }
 
 function getImagem(jogador: Jogador) {
-  const url = String(jogador.imagem_url || jogador.foto || jogador.link_sofifa || '').trim()
+  const url = String(jogador.imagem_url || jogador.foto || (jogador.link_sofifa?.includes('cdn.') ? jogador.link_sofifa : '') || '').trim()
 
   if (!url || url === 'null' || url === 'undefined') {
     return '/player-placeholder.png'
