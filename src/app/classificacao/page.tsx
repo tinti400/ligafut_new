@@ -460,7 +460,7 @@ export default function ClassificacaoPage() {
           <div className="flex items-center gap-4 sm:gap-5">
             <img src="/escudo-proliga-fc.png" alt="ProLiga FC" className="h-16 w-16 sm:h-20 sm:w-20 shrink-0 rounded-3xl object-cover ring-2 ring-yellow-300/40 shadow-[0_0_36px_rgba(250,204,21,0.25)]" />
             <div className="min-w-0">
-              <p className="text-[11px] sm:text-xs font-black uppercase tracking-[0.3em] text-emerald-300">ProLiga FC · Temporada {temporadaSelecionada}{divisaoSelecionada ? ` · Divisão ${divisaoSelecionada}` : ''}</p>
+              <p className="text-[11px] sm:text-xs font-black uppercase tracking-[0.3em] text-emerald-300">ProLiga FC · Temporada {temporadaSelecionada}</p>
               <h1 className="mt-1 text-3xl sm:text-5xl font-black tracking-tight leading-none">
                 <span className="bg-gradient-to-r from-yellow-300 via-amber-400 to-emerald-400 bg-clip-text text-transparent drop-shadow">Classificação</span>
               </h1>
@@ -532,11 +532,12 @@ export default function ClassificacaoPage() {
         </div>
 
         <div className="mb-1 text-center text-xs text-emerald-300">
-          Estimativa total de prêmios (top {MAX_POSICOES}/divisão):{' '}
+          Estimativa total de prêmios (top {MAX_POSICOES}):{' '}
           <b>{fmtBRL(estimativaTotalPremiosTemporada)}</b>
         </div>
 
-        {/* Tabs de divisão */}
+        {/* Tabs de divisão — só quando a liga tem mais de uma */}
+        {divisoesDisponiveis.length > 1 && (
         <div className="mb-6 flex flex-wrap justify-center gap-2">
           {divisoesDisponiveis.map((div) => (
             <button
@@ -552,6 +553,7 @@ export default function ClassificacaoPage() {
             </button>
           ))}
         </div>
+        )}
       </div>
 
       {/* Painel de premiação por posição — só admin vê */}
@@ -561,7 +563,7 @@ export default function ClassificacaoPage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="text-lg font-semibold">
-                  Tabela de premiação por posição — Divisão {divisaoSelecionada}
+                  Tabela de premiação por posição
                 </div>
                 <div className="text-sm text-emerald-300">
                   Total (Top {MAX_POSICOES}): <b>{fmtBRL(totalPremiosTop10Divisao)}</b>
