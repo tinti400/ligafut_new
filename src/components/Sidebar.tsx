@@ -259,8 +259,17 @@ export default function Sidebar() {
               </NavLink>
             )}
 
+            <NavLink href="/inicio">
+              <Item emoji="🚪" label="Início" />
+            </NavLink>
             <NavLink href="/">
               <Item emoji="🏠" label="Painel" />
+            </NavLink>
+            <NavLink href="/vitrine">
+              <Item emoji="🏟️" label="Vitrine de Ligas" curto="Vitrine" />
+            </NavLink>
+            <NavLink href="/minhas-ligas">
+              <Item emoji="👑" label="Minhas Ligas" curto="Ligas" />
             </NavLink>
 
             <MenuButton

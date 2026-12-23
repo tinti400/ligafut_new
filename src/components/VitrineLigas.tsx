@@ -1,0 +1,237 @@
+'use client'
+
+import { useEffect, useMemo, useState } from 'react'
+import { createClient } from '@supabase/supabase-js'
+import {
+  REGIOES,
+  BASES,
+  nomeBase,
+  filtrarLigas,
+  solicitacaoDuplicada,
+  type PlataformaLiga,
+  type PlataformaSolicitacao,
+} from '@/utils/plataforma'
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+)
+
+const brl = (v: number) =>
+  v > 0
+    ? v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+    : 'Grátis'
+
+export default function VitrineLigas({ destaque = false }: { destaque?: boolean }) {
+  const [ligas, setLigas] = useState<PlataformaLiga[]>([])
+  const [carregando, setCarregando] = useState(true)
+  const [regiao, setRegiao] = useState('Todas')
+  const [base, setBase] = useState('Todas')
+  const [busca, setBusca] = useState('')
+  const [solicitando, setSolicitando] = useState<string | null>(null)
+  const [nome, setNome] = useState('')
+  const [contato, setContato] = useState('')
+  const [mensagem, setMensagem] = useState('')
+  const [enviando, setEnviando] = useState(false)
+
+  const usuarioLogado = useMemo(() => {
+    try {
+      const ud = JSON.parse(localStorage.getItem('userData') || 'null')
+      return ud?.usuario || ud?.nome || null
+    } catch {
+      return null
+    }
+  }, [])
+
+  useEffect(() => {
+    supabase
+      .from('plataforma_ligas')
+      .select('*')
+      .eq('ativa', true)
+      .order('created_at', { ascending: true })
+      .then(({ data }) => {
+        setLigas((data as PlataformaLiga[]) || [])
+        setCarregando(false)
+      })
+  }, [])
+
+  const visiveis = filtrarLigas(ligas, { regiao, base, busca })
+
+  async function solicitar(liga: PlataformaLiga) {
+    setMensagem('')
+    const nomeFinal = (nome || usuarioLogado || '').trim()
+    if (!nomeFinal) {
+      setMensagem('Informe seu nome pra solicitar acesso.')
+      return
+    }
+    setEnviando(true)
+    try {
+      const { data: existentes } = await supabase
+        .from('plataforma_solicitacoes')
+        .select('*')
+        .eq('liga_id', liga.id)
+        .eq('status', 'pendente')
+      if (
+        solicitacaoDuplicada((existentes as PlataformaSolicitacao[]) || [], {
+          liga_id: liga.id,
+          usuario: usuarioLogado,
+          contato,
+        })
+      ) {
+        setMensagem('Você já tem uma solicitação pendente nesta liga. Aguarde o dono responder.')
+        return
+      }
+      const { error } = await supabase.from('plataforma_solicitacoes').insert({
+        liga_id: liga.id,
+        usuario: usuarioLogado,
+        nome: nomeFinal,
+        contato: contato.trim() || null,
+        status: 'pendente',
+      })
+      if (error) throw error
+      setMensagem(`Solicitação enviada pra ${liga.nome}! O dono da liga decide no painel dele.`)
+      setSolicitando(null)
+    } catch {
+      setMensagem('Não foi possível enviar agora. Tente de novo em instantes.')
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  const chip = (ativo: boolean) =>
+    `rounded-full px-3 py-1.5 text-xs font-black ring-1 transition ${
+      ativo
+        ? 'bg-emerald-400 text-black ring-emerald-300'
+        : 'bg-white/5 text-white/80 ring-white/15 hover:bg-white/10'
+    }`
+
+  return (
+    <section className="w-full">
+      {!destaque && (
+        <div className="mb-4 flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-black uppercase tracking-widest text-white/50">Região</span>
+            {['Todas', ...REGIOES].map((r) => (
+              <button key={r} type="button" onClick={() => setRegiao(r)} className={chip(regiao === r)}>
+                {r}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-black uppercase tracking-widest text-white/50">Base</span>
+            {['Todas', ...BASES.map((b) => b.id)].map((b) => (
+              <button key={b} type="button" onClick={() => setBase(b)} className={chip(base === b)}>
+                {b === 'Todas' ? 'Todas' : nomeBase(b)}
+              </button>
+            ))}
+            <input
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+              placeholder="Buscar liga…"
+              className="ml-auto w-full max-w-[220px] rounded-xl bg-white/5 px-3 py-2 text-sm text-white ring-1 ring-white/15 outline-none placeholder:text-white/40 focus:ring-emerald-400/60"
+            />
+          </div>
+        </div>
+      )}
+
+      {mensagem && (
+        <div className="mb-4 rounded-2xl bg-emerald-500/10 px-4 py-3 text-sm font-bold text-emerald-200 ring-1 ring-emerald-400/30">
+          {mensagem}
+        </div>
+      )}
+
+      {carregando ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-44 animate-pulse rounded-3xl bg-white/5 ring-1 ring-white/10" />
+          ))}
+        </div>
+      ) : visiveis.length === 0 ? (
+        <div className="rounded-3xl bg-white/5 px-6 py-10 text-center ring-1 ring-white/10">
+          <div className="text-4xl">🏟️</div>
+          <p className="mt-2 font-black text-white">Nenhuma liga com esse filtro ainda.</p>
+          <p className="text-sm text-white/60">
+            Troque a região ou a base — ou crie a primeira liga da sua região como administrador.
+          </p>
+        </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {visiveis.map((liga) => (
+            <article
+              key={liga.id}
+              className="flex flex-col rounded-3xl bg-gradient-to-b from-white/10 to-white/[0.03] p-5 ring-1 ring-white/10 shadow-[0_18px_50px_rgba(0,0,0,0.45)] transition hover:-translate-y-0.5 hover:ring-emerald-400/40"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <h3 className="text-lg font-black leading-tight text-white">{liga.nome}</h3>
+                <span
+                  className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-black ${
+                    liga.base === 'ea_fc'
+                      ? 'bg-emerald-400/15 text-emerald-300 ring-1 ring-emerald-400/40'
+                      : 'bg-yellow-400/15 text-yellow-300 ring-1 ring-yellow-400/40'
+                  }`}
+                >
+                  {nomeBase(liga.base)}
+                </span>
+              </div>
+              <div className="mt-2 flex flex-wrap gap-2 text-xs font-bold text-white/70">
+                <span className="rounded-full bg-white/5 px-2.5 py-1 ring-1 ring-white/10">📍 {liga.regiao}</span>
+                <span className="rounded-full bg-white/5 px-2.5 py-1 ring-1 ring-white/10">
+                  {liga.vagas > 0 ? `${liga.vagas} vaga(s)` : 'Sem vagas abertas'}
+                </span>
+                <span className="rounded-full bg-white/5 px-2.5 py-1 ring-1 ring-white/10">{brl(Number(liga.preco || 0))}</span>
+              </div>
+              {liga.descricao && (
+                <p className="mt-3 line-clamp-3 text-sm text-white/60">{liga.descricao}</p>
+              )}
+              <div className="mt-auto pt-4">
+                {solicitando === liga.id ? (
+                  <div className="flex flex-col gap-2">
+                    {!usuarioLogado && (
+                      <input
+                        value={nome}
+                        onChange={(e) => setNome(e.target.value)}
+                        placeholder="Seu nome"
+                        className="rounded-xl bg-black/40 px-3 py-2 text-sm text-white ring-1 ring-white/15 outline-none placeholder:text-white/40"
+                      />
+                    )}
+                    <input
+                      value={contato}
+                      onChange={(e) => setContato(e.target.value)}
+                      placeholder="WhatsApp ou e-mail (opcional)"
+                      className="rounded-xl bg-black/40 px-3 py-2 text-sm text-white ring-1 ring-white/15 outline-none placeholder:text-white/40"
+                    />
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        disabled={enviando}
+                        onClick={() => solicitar(liga)}
+                        className="flex-1 rounded-xl bg-emerald-400 px-3 py-2.5 text-sm font-black text-black transition hover:bg-emerald-300 disabled:opacity-60"
+                      >
+                        {enviando ? 'Enviando…' : 'Enviar solicitação'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSolicitando(null)}
+                        className="rounded-xl bg-white/5 px-3 py-2.5 text-sm font-black text-white/80 ring-1 ring-white/15"
+                      >
+                        Cancelar
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setSolicitando(liga.id)}
+                    className="w-full rounded-xl bg-gradient-to-r from-emerald-400 to-yellow-300 px-3 py-2.5 text-sm font-black text-black transition hover:brightness-110"
+                  >
+                    Solicitar acesso
+                  </button>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}
