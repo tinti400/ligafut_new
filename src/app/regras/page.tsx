@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { COPA_PREMIOS_FINAIS } from '@/utils/copaRegras'
 import { VALORIZACAO } from '@/utils/valorizacao'
+import { ROUBO } from '@/utils/rouboRegras'
 
 const mi = (v: number) => `R$ ${(v / 1_000_000).toLocaleString('pt-BR')} milhões`
 const pct = (v: number) => `${(v * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`
@@ -47,6 +48,11 @@ const SECOES = [
     titulo: '🔨 Leilão de Jogadores',
     texto:
       'Jogadores vão ao Leilão de Jogadores com duração padrão de 90 segundos. O lance mínimo é sempre R$ 2 milhões acima do valor atual, o clube precisa ter saldo para o lance e quem já está liderando não pode dar lance contra si mesmo. Anti-snipe: lance nos últimos 15 segundos estende o prazo para 15 segundos restantes, para ninguém ganhar no último clique sem chance de resposta. Quem der o maior lance até o fim fica com o jogador com 100% dos direitos federativos, e o valor final é debitado do caixa uma única vez — perdedores não pagam nada. Leilão sem nenhum lance é cancelado sem débito e o jogador volta para a fila/base, podendo o admin mandar para o mercado. A finalização tem trava anti-duplicidade: dois cliques não debitam duas vezes.',
+  },
+  {
+    titulo: '⚔️ Evento Roubo',
+    texto:
+      'Evento especial aberto pelo administrador, com ordem de vez sorteada e ' + ROUBO.tempoPorVezSeg + ' segundos por clube. Antes do evento, cada clube protege até ' + ROUBO.bloqueiosPadrao + ' jogadores no bloqueio (patrocinador master Ambev dá +1) — jogador bloqueado não pode ser roubado. Na sua vez, você escolhe um clube-alvo e rouba um jogador pagando 50% do valor dele, direto do seu caixa: quem recebe é a vítima e, se o jogador tiver direitos fracionados, o preço divide entre os dois donos na proporção dos percentuais. O jogador entra no seu elenco com 100% dos direitos e fica protegido no evento seguinte. Limites por evento: cada clube rouba no máximo ' + ROUBO.limiteRoubosPorTimePadrao + ' jogadores, no máximo ' + ROUBO.limitePorAlvoPorTime + ' do mesmo alvo, e cada clube perde no máximo ' + ROUBO.limitePerdaPadrao + ' jogadores. Precisa ter saldo para pagar e vaga no elenco (máximo 25) — sem saldo, sem roubo. Tudo fica registrado no BID, no extrato dos dois clubes, e a vítima recebe notificação.',
   },
   {
     titulo: '🏆 Liga',
