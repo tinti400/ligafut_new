@@ -156,7 +156,7 @@ export default function JogadorCard({
                 {jogador.nome}
               </p>
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-white/55">
-                LigaFut Card
+                ProLiga FC Card
               </p>
             </div>
 

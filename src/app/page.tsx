@@ -376,18 +376,43 @@ export default function HomePage() {
         setLoading(true)
         setErro(null)
 
+        // Colunas reais de `times`: id, nome, saldo, logo_url, divisao.
+        // (escudo_url/total_salarios/divisao_* não existem e derrubavam a query inteira.)
         const timesRes = await supabase
           .from('times')
-          .select('id, nome, saldo, total_salarios, escudo_url, divisao, divisao_nome, divisao_id, divisao_numero')
+          .select('id, nome, saldo, logo_url, divisao')
 
-        if (timesRes.error) throw new Error('Falha ao carregar times')
+        if (timesRes.error) {
+          console.error('Erro ao carregar times:', timesRes.error)
+          throw new Error('Não foi possível carregar os dados do clube agora. Tente recarregar a página.')
+        }
 
-        const timesData = (timesRes.data || []) as TimeRow[]
+        const timesData = ((timesRes.data || []) as any[]).map((t) => ({
+          ...t,
+          escudo_url: t.logo_url ?? null,
+        })) as TimeRow[]
         setTimes(timesData)
 
         const meu = timesData.find((t) => (t.nome || '').toLowerCase() === (nomeTime || '').toLowerCase())
         setSaldoAtual(Number(meu?.saldo ?? 0))
-        setTotalSalariosMeuTime(Number(meu?.total_salarios ?? 0))
+
+        // Folha salarial vem do elenco (elenco.salario), não de coluna em `times`.
+        const elencoRes = await supabase.from('elenco').select('id_time, salario')
+        if (!elencoRes.error) {
+          const folhaPorTime = new Map<string, number>()
+          for (const j of (elencoRes.data || []) as any[]) {
+            folhaPorTime.set(j.id_time, (folhaPorTime.get(j.id_time) || 0) + Number(j.salario || 0))
+          }
+          setTimes((prev) =>
+            prev.map((t) => ({ ...t, total_salarios: folhaPorTime.get(t.id) || 0 }))
+          )
+          if (meu) setTotalSalariosMeuTime(folhaPorTime.get(meu.id) || 0)
+          setJogadoresCount(
+            meu
+              ? ((elencoRes.data || []) as any[]).filter((j) => j.id_time === meu.id).length
+              : (elencoRes.data || []).length
+          )
+        }
 
         const bidRes = await supabase
           .from('bid')
@@ -397,7 +422,7 @@ export default function HomePage() {
           .order('data_evento', { ascending: false })
           .limit(10)
 
-        if (bidRes.error) throw new Error('Falha ao carregar BID')
+        if (bidRes.error) console.error('Erro ao carregar BID:', bidRes.error)
         setEventosBID((bidRes.data || []) as BidEvent[])
 
         const jogosRes = await supabase
@@ -410,11 +435,24 @@ export default function HomePage() {
 
         if (!jogosRes.error) setUltimosJogos((jogosRes.data || []) as JogoRow[])
 
-        const jogadoresRes = await supabase.from('jogadores').select('id', { count: 'exact', head: true })
-        if (!jogadoresRes.error) setJogadoresCount(Number(jogadoresRes.count ?? 0))
-
-        const posRes = await supabase.from('classificacao').select('posicao').eq('time_nome', nomeTime).maybeSingle()
-        if (!posRes.error && posRes.data?.posicao) setPosicao(String(posRes.data.posicao))
+        // Posição calculada da classificação real da liga (mesma fonte de /classificacao).
+        try {
+          const res = await fetch('/api/classificacao-liga?temporada=1')
+          if (res.ok) {
+            const lista = (await res.json()) as any[]
+            const ordenada = [...lista].sort(
+              (a, b) =>
+                (b.pontos || 0) - (a.pontos || 0) ||
+                (b.gols_pro || 0) - (b.gols_contra || 0) - ((a.gols_pro || 0) - (a.gols_contra || 0))
+            )
+            const idx = ordenada.findIndex(
+              (it) => (it.times?.nome || '').toLowerCase() === (nomeTime || '').toLowerCase()
+            )
+            if (idx >= 0) setPosicao(String(idx + 1))
+          }
+        } catch (e) {
+          console.error('Erro ao buscar posição:', e)
+        }
       } catch (e: any) {
         setErro(e?.message || 'Erro ao carregar dados')
       } finally {

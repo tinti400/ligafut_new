@@ -340,7 +340,7 @@ export default function AssistenciasCopaPage() {
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-400/10 px-3 py-1 text-xs font-black text-sky-200">
               <FiAward />
-              COPA LIGAFUT
+              COPA PROLIGA FC
             </div>
 
             <h1 className="mt-3 text-3xl md:text-5xl font-black tracking-tight">

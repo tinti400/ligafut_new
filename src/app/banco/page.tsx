@@ -301,7 +301,7 @@ export default function BancoPage() {
     return (
       <main className="min-h-screen bg-[#05070b] text-white flex items-center justify-center">
         <div className="rounded-3xl border border-white/10 bg-white/[0.04] px-8 py-6 shadow-2xl">
-          <div className="animate-pulse text-lg font-bold">Carregando Banco LigaFut...</div>
+          <div className="animate-pulse text-lg font-bold">Carregando Banco ProLiga FC...</div>
         </div>
       </main>
     )
@@ -320,7 +320,7 @@ export default function BancoPage() {
             <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
               <div>
                 <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-4 py-1.5 text-xs font-black uppercase tracking-[0.2em] text-emerald-300">
-                  Banco Oficial LigaFut
+                  Banco Oficial ProLiga FC
                 </div>
 
                 <h1 className="text-3xl font-black tracking-tight md:text-5xl">

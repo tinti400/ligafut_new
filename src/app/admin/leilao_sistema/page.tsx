@@ -350,17 +350,7 @@ export default function LeilaoSistemaPage() {
     let cancelled = false
 
     async function resolveIsAdmin() {
-      if (process.env.NEXT_PUBLIC_FORCE_ADMIN === '1') {
-        if (!cancelled) setIsAdmin(true)
-        return
-      }
-      try {
-        const url = new URL(window.location.href)
-        if (url.searchParams.get('force_admin') === '1') {
-          if (!cancelled) setIsAdmin(true)
-          return
-        }
-      } catch {}
+      try { const raw = localStorage.getItem('user'); const obj = raw ? JSON.parse(raw) : null; if (obj?.administrador === true || obj?.isAdmin === true) { if (!cancelled) setIsAdmin(true); return } } catch {}
 
       try {
         const {
@@ -409,12 +399,8 @@ export default function LeilaoSistemaPage() {
             emailObj = normalizaEmail(obj?.email || obj?.Email || obj?.e_mail)
           }
         } catch {}
-        let emailURL = ''
-        try {
-          emailURL = normalizaEmail(new URL(window.location.href).searchParams.get('email'))
-        } catch {}
 
-        const email = emailAuth || emailLS1 || emailLS2 || emailObj || emailURL
+        const email = emailAuth || emailLS1 || emailLS2 || emailObj
         if (email) {
           localStorage.setItem('email', email)
           const { data, error } = await supabase.from('admins').select('email').ilike('email', email).maybeSingle()
@@ -867,7 +853,7 @@ export default function LeilaoSistemaPage() {
               </div>
               <div className="min-w-0">
                 <h1 className="truncate text-lg font-black tracking-tight sm:text-2xl">
-                  LEILÃO AO VIVO <span className="text-emerald-300">LIGAFUT</span>
+                  LEILÃO AO VIVO <span className="text-emerald-300">PROLIGA FC</span>
                 </h1>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/40">
                   relógio sincronizado • lances em tempo real • disputa por elenco

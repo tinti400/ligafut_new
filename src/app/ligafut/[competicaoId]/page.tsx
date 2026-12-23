@@ -213,7 +213,7 @@ export default function ClassificacaoPage() {
           <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">
-                LigaFut
+                ProLiga FC
               </div>
 
               <h1 className="mt-4 text-4xl sm:text-5xl font-black tracking-tight">

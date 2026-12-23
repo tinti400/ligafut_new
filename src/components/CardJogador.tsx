@@ -159,7 +159,7 @@ export default function CardJogador({
 
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
         <img
-          src="/watermarks/ligafut26.png"
+          src="/escudo-proliga-fc.png"
           alt=""
           className="w-[95%] rotate-[-8deg] select-none opacity-[0.10]"
           draggable={false}

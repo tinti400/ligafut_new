@@ -12,7 +12,7 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 )
 
-const WATERMARK_LOGO_SRC = '/watermarks/ligafut26.png'
+const WATERMARK_LOGO_SRC = '/escudo-proliga-fc.png'
 
 type IDEvt = string | number
 
@@ -102,7 +102,7 @@ function WatermarkBG() {
               key={i}
               className="text-[12px] font-black tracking-[0.35em] text-white/80 select-none"
             >
-              LIGAFUT26
+              PROLIGA FC
             </span>
           ))}
         </div>
@@ -1112,7 +1112,7 @@ export default function BIDPage() {
         <header className="mb-7 text-center">
           <div className="inline-block rounded-[2rem] border border-white/10 bg-white/[0.055] px-6 py-5 shadow-[0_24px_70px_rgba(0,0,0,0.42)] backdrop-blur-xl">
             <p className="text-[11px] uppercase tracking-[0.34em] text-emerald-300/80 font-black">
-              Central oficial da LigaFut
+              Central oficial da ProLiga FC
             </p>
 
             <h1 className="mt-2 text-5xl md:text-7xl font-black tracking-tight text-white drop-shadow-[0_0_28px_rgba(16,185,129,0.24)]">
@@ -1120,7 +1120,7 @@ export default function BIDPage() {
             </h1>
 
             <p className="mt-2 text-base md:text-lg text-emerald-300 font-black">
-              Central de Transferências da LigaFut
+              Central de Transferências da ProLiga FC
             </p>
 
             <p className="mx-auto mt-2 max-w-2xl text-xs md:text-sm text-gray-300/75">

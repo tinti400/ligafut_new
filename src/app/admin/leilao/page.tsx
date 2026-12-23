@@ -698,7 +698,7 @@ export default function AdminLeilaoPage() {
               </div>
 
               <h1 className="text-3xl font-black tracking-tight md:text-5xl">
-                Leilões LigaFut
+                Leilões ProLiga FC
               </h1>
 
               <p className="mt-3 max-w-2xl text-sm text-slate-300 md:text-base">

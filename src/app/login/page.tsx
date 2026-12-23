@@ -97,7 +97,7 @@ export default function LoginPage() {
 
       salvarSessao(userData, timeData)
 
-      alert(`✅ Bem-vindo ao LigaFut, ${timeData.nome}!`)
+      alert(`✅ Bem-vindo ao ProLiga FC, ${timeData.nome}!`)
       router.push('/')
     } catch (err) {
       console.error('Erro ao fazer login:', err)
@@ -182,7 +182,7 @@ export default function LoginPage() {
             </div>
 
             <h1 className="text-2xl font-black tracking-tight">
-              {tela === 'login' ? 'Login LigaFut' : 'Trocar Senha'}
+              {tela === 'login' ? 'Login ProLiga FC' : 'Trocar Senha'}
             </h1>
 
             <p className="mt-2 text-sm text-white/60">
@@ -256,7 +256,7 @@ export default function LoginPage() {
               {loading
                 ? 'Processando...'
                 : tela === 'login'
-                  ? 'Entrar no LigaFut'
+                  ? 'Entrar no ProLiga FC'
                   : 'Atualizar senha'}
             </button>
           </div>

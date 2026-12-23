@@ -2,6 +2,12 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { createClient } from '@supabase/supabase-js'
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+)
 
 export default function TopBar() {
   const [nomeTime, setNomeTime] = useState('Meu Clube')
@@ -12,10 +18,35 @@ export default function TopBar() {
 
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem('user') || '{}')
+    const nome = user?.nome_time || localStorage.getItem('nome_time') || 'Sem Nome'
+    setNomeTime(nome)
 
-    setNomeTime(user?.nome_time || 'Sem Nome')
-    setSaldo(user?.saldo || 0)
-    setPosicao(user?.posicao || '-')
+    // Saldo e posição vêm do banco: o login nunca gravou saldo/posicao
+    // no localStorage, por isso o cabeçalho mostrava sempre R$ 0 e #-.
+    const idTime = localStorage.getItem('id_time') || user?.id_time || user?.time_id
+    ;(async () => {
+      try {
+        if (idTime) {
+          const { data } = await supabase.from('times').select('saldo').eq('id', idTime).maybeSingle()
+          if (data) setSaldo(Number(data.saldo || 0))
+        }
+        const res = await fetch('/api/classificacao-liga?temporada=1')
+        if (res.ok) {
+          const lista = (await res.json()) as any[]
+          const ordenada = [...lista].sort(
+            (a, b) =>
+              (b.pontos || 0) - (a.pontos || 0) ||
+              (b.gols_pro || 0) - (b.gols_contra || 0) - ((a.gols_pro || 0) - (a.gols_contra || 0))
+          )
+          const idx = ordenada.findIndex(
+            (it) => (it.times?.nome || '').toLowerCase() === String(nome).toLowerCase()
+          )
+          if (idx >= 0) setPosicao(String(idx + 1))
+        }
+      } catch (e) {
+        console.error('Erro ao carregar saldo/ranking do cabeçalho:', e)
+      }
+    })()
   }, [])
 
   const formatar = (valor: number) => {

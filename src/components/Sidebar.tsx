@@ -4,6 +4,12 @@ import { useEffect, useMemo, useState, useCallback } from 'react'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
+import { createClient } from '@supabase/supabase-js'
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+)
 
 const HEADER_H = 74
 
@@ -61,6 +67,19 @@ export default function Sidebar() {
       setNomeTime(nome)
       setSaldo(saldoLS)
       setMoedas(moedasLS)
+
+      // Saldo real do banco (localStorage 'saldo' nunca é gravado no login).
+      const idTime = localStorage.getItem('id_time') || localStorage.getItem('time_id')
+      if (idTime) {
+        supabase
+          .from('times')
+          .select('saldo')
+          .eq('id', idTime)
+          .maybeSingle()
+          .then(({ data }) => {
+            if (data) setSaldo(Number(data.saldo || 0))
+          })
+      }
       setLogado(!!nome || !!localStorage.getItem('id_time') || !!localStorage.getItem('time_id'))
     } catch {}
   }, [])
@@ -145,13 +164,11 @@ export default function Sidebar() {
       >
         <div className="mx-auto flex h-full max-w-[1500px] items-center justify-between gap-3 px-3">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-emerald-400/25 to-sky-400/20 font-black text-white ring-1 ring-white/15">
-              LF
-            </div>
+            <img src="/escudo-proliga-fc.png" alt="ProLiga FC" className="h-11 w-11 shrink-0 rounded-2xl object-cover ring-1 ring-yellow-300/30" />
 
             <div className="hidden leading-tight sm:block">
-              <div className="text-sm font-black tracking-wide text-white">LigaFut</div>
-              <div className="text-[11px] text-white/50">Central do Clube</div>
+              <div className="text-sm font-black tracking-wide text-white">ProLiga FC</div>
+              <div className="text-[11px] text-white/50">Master Liga Online</div>
             </div>
           </div>
 
@@ -281,7 +298,7 @@ export default function Sidebar() {
                   <Item emoji="📊" label="Financeiro" />
                 </NavLink>
 
-                <NavLink href="/financas">
+                <NavLink href="/financeiro">
                   <Item emoji="💰" label="Finanças" />
                 </NavLink>
 
@@ -289,7 +306,7 @@ export default function Sidebar() {
                   <Item emoji="🏦" label="Banco" />
                 </NavLink>
 
-                <NavLink href="/patrocinios">
+                <NavLink href="/elenco/patrocinios">
                   <Item emoji="🤝" label="Patrocínios" />
                 </NavLink>
 
@@ -326,10 +343,6 @@ export default function Sidebar() {
 
                 <NavLink href="/leilao">
                   <Item emoji="🎯" label="Leilão do Sistema" />
-                </NavLink>
-
-                <NavLink href="/leiloar-jogador">
-                  <Item emoji="📢" label="Leiloar Jogador" />
                 </NavLink>
               </div>
             )}
@@ -369,10 +382,6 @@ export default function Sidebar() {
 
                 <NavLink href="/admin/leiloes_finalizados">
                   <Item emoji="📜" label="Leilões Finalizados" />
-                </NavLink>
-
-                <NavLink href="/admin/mercado">
-                  <Item emoji="💼" label="Admin Mercado" />
                 </NavLink>
               </div>
             )}

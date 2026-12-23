@@ -393,7 +393,7 @@ export default function PropostasEnviadasPage() {
               </h1>
 
               <p className="mt-3 max-w-2xl text-sm text-white/60">
-                Acompanhe suas ofertas, edite valores pendentes, cancele negociações e veja os jogadores no padrão visual LigaFut.
+                Acompanhe suas ofertas, edite valores pendentes, cancele negociações e veja os jogadores no padrão visual ProLiga FC.
               </p>
             </div>
 

@@ -93,11 +93,24 @@ export default function HomePage() {
             )
             .order('data_evento', { ascending: false })
             .limit(10),
-          supabase.from('times').select('id, nome, saldo, total_salarios, escudo_url'),
+          supabase.from('times').select('id, nome, saldo, logo_url'),
         ])
 
         if (!bidRes.error) setEventosBID(bidRes.data || [])
-        if (!timesRes.error) setTimes(timesRes.data || [])
+        if (!timesRes.error) {
+          const base = ((timesRes.data || []) as any[]).map((t) => ({ ...t, escudo_url: t.logo_url ?? null }))
+          // Folha salarial vem do elenco (elenco.salario).
+          const elencoRes = await supabase.from('elenco').select('id_time, salario')
+          if (!elencoRes.error) {
+            const folha = new Map<string, number>()
+            for (const j of (elencoRes.data || []) as any[]) {
+              folha.set(j.id_time, (folha.get(j.id_time) || 0) + Number(j.salario || 0))
+            }
+            setTimes(base.map((t) => ({ ...t, total_salarios: folha.get(t.id) || 0 })))
+          } else {
+            setTimes(base)
+          }
+        }
       } finally {
         setLoading(false)
       }
@@ -317,7 +330,7 @@ export default function HomePage() {
               <span className="text-green-300 text-lg">🏟️</span>
             </div>
             <div className="leading-tight">
-              <div className="text-lg font-extrabold text-green-300">LigaFut</div>
+              <div className="text-lg font-extrabold text-green-300">ProLiga FC</div>
               <div className="text-[12px] text-white/60 -mt-0.5">Home • Central da Liga</div>
             </div>
           </div>

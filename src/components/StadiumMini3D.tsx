@@ -156,7 +156,7 @@ export default memo(function StadiumMini3D({
           />
 
           <Html position={[0, 0, 0]} style={{ pointerEvents: 'none' }}>
-            <div className="sr-only">Maquete 3D premium do estádio LigaFut</div>
+            <div className="sr-only">Maquete 3D premium do estádio ProLiga FC</div>
           </Html>
         </Canvas>
       </div>

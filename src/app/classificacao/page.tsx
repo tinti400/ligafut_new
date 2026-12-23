@@ -115,7 +115,7 @@ export default function ClassificacaoPage() {
       setErro(null)
 
       const res = await fetch(`/api/classificacao-liga?temporada=${temporada}`)
-      if (!res.ok) throw new Error(`Erro HTTP: ${res.status}`)
+      if (!res.ok) throw new Error('classificacao-liga indisponível')
       const base = (await res.json()) as ClassificacaoItem[]
 
       const deducoes = await carregarDeducoesPorTime()
@@ -132,7 +132,8 @@ export default function ClassificacaoPage() {
 
       setClassificacao(ajustada)
     } catch (err: any) {
-      setErro(`Erro ao buscar dados: ${err.message}`)
+      console.error('Erro ao buscar classificação:', err)
+      setErro('Não foi possível carregar a classificação agora. Tente recarregar a página.')
     } finally {
       setCarregando(false)
     }
@@ -377,19 +378,25 @@ export default function ClassificacaoPage() {
         divsPagas++
       }
 
+      // Encerra de verdade no servidor; se falhar, avisa sem fingir sucesso
+      // (os prêmios já foram pagos e a checagem de duplicidade impede pagar de novo).
+      let encerrada = false
       try {
         const res = await fetch('/api/encerrar-temporada', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ temporada: temporadaSelecionada }),
         })
-        if (!res.ok) console.warn('encerrar-temporada retornou não-ok; ignorando.')
-      } catch {}
+        encerrada = res.ok
+        if (!res.ok) console.error('encerrar-temporada falhou:', res.status)
+      } catch (e) {
+        console.error('encerrar-temporada falhou:', e)
+      }
 
       alert(
-        `✅ Temporada ${temporadaSelecionada} encerrada!\nDivisões pagas: ${divsPagas}\nPagamentos: ${pagamentos}\nTotal: ${fmtBRL(
-          totalPago
-        )}`
+        encerrada
+          ? `✅ Temporada ${temporadaSelecionada} encerrada!\nDivisões pagas: ${divsPagas}\nPagamentos: ${pagamentos}\nTotal: ${fmtBRL(totalPago)}`
+          : `⚠️ Prêmios pagos (divisões: ${divsPagas}, pagamentos: ${pagamentos}, total: ${fmtBRL(totalPago)}), mas não foi possível marcar a temporada como encerrada no servidor. Tente encerrar novamente; a premiação não será paga em dobro.`
       )
       if (divisaoSelecionada) setJaPagoDivisao(await jaPagoDaDivisao(divisaoSelecionada))
     } catch (e: any) {

@@ -119,8 +119,7 @@ export default function LeilaoNoEscuroPage() {
   useEffect(() => {
     let cancelled = false
     async function resolveIsAdmin() {
-      if (process.env.NEXT_PUBLIC_FORCE_ADMIN === '1') { if (!cancelled) setIsAdmin(true); return }
-      try { const url = new URL(window.location.href); if (url.searchParams.get('force_admin') === '1') { if (!cancelled) setIsAdmin(true); return } } catch {}
+      try { const raw = localStorage.getItem('user'); const obj = raw ? JSON.parse(raw) : null; if (obj?.administrador === true || obj?.isAdmin === true) { if (!cancelled) setIsAdmin(true); return } } catch {}
       try {
         const { data:{ session } } = await supabase.auth.getSession()
         const u = session?.user
@@ -145,9 +144,7 @@ export default function LeilaoNoEscuroPage() {
         const emailLS2 = normalizaEmail(localStorage.getItem('Email'))
         let emailObj = ''
         try { const raw = localStorage.getItem('user') || localStorage.getItem('usuario'); if (raw) emailObj = normalizaEmail(JSON.parse(raw)?.email) } catch {}
-        let emailURL = ''
-        try { emailURL = normalizaEmail(new URL(window.location.href).searchParams.get('email')) } catch {}
-        const email = emailAuth || emailLS1 || emailLS2 || emailObj || emailURL
+        const email = emailAuth || emailLS1 || emailLS2 || emailObj
         if (email) {
           localStorage.setItem('email', email)
           const { data } = await supabase.from('admins').select('email').ilike('email', email).maybeSingle()

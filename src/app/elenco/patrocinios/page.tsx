@@ -475,9 +475,9 @@ export default function PatrociniosPage() {
 
           {!carregando && patrocinios.length === 0 && (
             <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 text-center text-zinc-300">
-              Nenhum patrocínio ativo para esta divisão.
+              Nenhum patrocínio disponível para a sua divisão no momento.
               <div className="text-zinc-400 text-sm mt-1">
-                Verifique se os registros têm <b>ativo = true</b>.
+                Volte em instantes ou fale com o administrador da liga.
               </div>
             </div>
           )}

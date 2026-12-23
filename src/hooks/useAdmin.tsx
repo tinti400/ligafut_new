@@ -47,9 +47,6 @@ export function useAdmin(): UseAdminResult {
       }
     } catch {}
 
-    // 4) query param ?email=
-    const urlEmail = norm(new URLSearchParams(window.location.search).get('email'))
-    if (urlEmail) return urlEmail
 
     return null
   }, [])
@@ -58,6 +55,17 @@ export function useAdmin(): UseAdminResult {
     setLoading(true)
     setReason(null)
     try {
+      // admin legítimo: flag salva no login a partir de usuarios.administrador
+      try {
+        const raw = localStorage.getItem('user')
+        const obj = raw ? JSON.parse(raw) : null
+        if (obj?.administrador === true || obj?.isAdmin === true) {
+          setEmail(norm(obj?.email) || null)
+          setIsAdmin(true)
+          return
+        }
+      } catch {}
+
       const found = await findEmail()
       setEmail(found)
 
