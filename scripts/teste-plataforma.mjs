@@ -59,5 +59,24 @@ t('liga válida', validarNovaLiga({ nome: 'X', base: 'efootball', regiao: 'Norte
 t('base inválida', validarNovaLiga({ nome: 'X', base: 'fifa', regiao: 'Sul', vagas: 16, preco: 0 }) === 'base')
 t('região inválida', validarNovaLiga({ nome: 'X', base: 'ea_fc', regiao: 'Leste', vagas: 16, preco: 0 }) === 'regiao')
 
-console.log(`${ok}/${total} testes da plataforma`)
+
+// ── Planos de administrador (espelha PLANOS/bloqueioPlano) ──
+const PLANOS = [
+  { id: 'basico', nome: 'Básico', limiteLigas: 1 },
+  { id: 'medio', nome: 'Médio', limiteLigas: 3 },
+  { id: 'premium', nome: 'Premium', limiteLigas: 6 },
+]
+const planoInfo = (plano) => PLANOS.find((p) => p.id === plano) || PLANOS[0]
+const bloqueioPlano = (plano, qtd) =>
+  qtd < planoInfo(plano).limiteLigas ? null : `limite ${planoInfo(plano).nome}`
+
+t('basico 0 ligas pode criar', bloqueioPlano('basico', 0) === null)
+t('basico 1 liga bloqueia', bloqueioPlano('basico', 1) !== null)
+t('medio 2 ligas pode criar', bloqueioPlano('medio', 2) === null)
+t('medio 3 ligas bloqueia', bloqueioPlano('medio', 3) !== null)
+t('premium 5 ligas pode criar', bloqueioPlano('premium', 5) === null)
+t('premium 6 ligas bloqueia', bloqueioPlano('premium', 6) !== null)
+t('plano desconhecido cai no basico', bloqueioPlano('xyz', 1) !== null)
+t('sem plano cai no basico', bloqueioPlano(null, 0) === null && bloqueioPlano(null, 1) !== null)
+console.log(`\n${ok}/${total} testes da plataforma`)
 if (ok !== total) process.exit(1)

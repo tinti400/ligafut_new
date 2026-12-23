@@ -21,6 +21,7 @@ export type PlataformaLiga = {
   descricao?: string | null
   whatsapp_opcional?: string | null
   ativa: boolean
+  base_id?: string | null
   created_at?: string
 }
 
@@ -80,4 +81,33 @@ export function validarNovaLiga(dados: {
     return 'Vagas entre 0 e 64.'
   if (!Number.isFinite(dados.preco) || dados.preco < 0) return 'Preço inválido.'
   return null
+}
+
+// ── Planos de administrador ──────────────────────────────────────────────
+export const PLANOS = [
+  { id: 'basico', nome: 'Básico', limiteLigas: 1, destaque: 'Pra começar sua primeira liga' },
+  { id: 'medio', nome: 'Médio', limiteLigas: 3, destaque: 'Pra quem comanda mais de uma resenha' },
+  { id: 'premium', nome: 'Premium', limiteLigas: 6, destaque: 'Operação completa, até 6 ligas ao mesmo tempo' },
+] as const
+export type PlanoAdmin = (typeof PLANOS)[number]['id']
+
+export const planoInfo = (plano?: string | null) =>
+  PLANOS.find((p) => p.id === plano) || PLANOS[0]
+
+export const limiteDoPlano = (plano?: string | null) => planoInfo(plano).limiteLigas
+
+/** Pode criar mais uma liga? Retorna null se pode, ou a mensagem de bloqueio. */
+export function bloqueioPlano(plano: string | null | undefined, ligasAtuais: number): string | null {
+  const info = planoInfo(plano)
+  if (ligasAtuais < info.limiteLigas) return null
+  return `Você já tem ${ligasAtuais} de ${info.limiteLigas} liga(s) do plano ${info.nome}. Faça upgrade do plano pra criar outra liga simultânea.`
+}
+
+export type PlataformaBase = {
+  id: string
+  dono_usuario: string
+  base: BaseLiga
+  nome: string
+  total_jogadores: number
+  created_at?: string
 }

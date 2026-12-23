@@ -1,16 +1,21 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import {
   REGIOES,
-  BASES,
+  PLANOS,
+  planoInfo,
+  bloqueioPlano,
   nomeBase,
   validarNovaLiga,
+  type BaseLiga,
+  type PlataformaBase,
   type PlataformaLiga,
   type PlataformaSolicitacao,
 } from '@/utils/plataforma'
+import { proxyFoto } from '@/utils/fotoJogador'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -18,40 +23,69 @@ const supabase = createClient(
 )
 
 type SolicitacaoComLiga = PlataformaSolicitacao & { liga_nome?: string }
+type JogadorBase = {
+  id: string
+  nome: string
+  posicao: string
+  overall: number
+  nacionalidade?: string | null
+  imagem_url?: string | null
+  foto?: string | null
+}
+
+const POSICOES = ['Todas', 'GOL', 'LD', 'LE', 'ZAG', 'VOL', 'MC', 'MEI', 'MD', 'ME', 'PD', 'PE', 'ATA']
 
 export default function MinhasLigasPage() {
   const [usuario, setUsuario] = useState<string | null>(null)
   const [isAdmin, setIsAdmin] = useState(false)
+  const [plano, setPlano] = useState<string>('basico')
   const [ligas, setLigas] = useState<PlataformaLiga[]>([])
+  const [bases, setBases] = useState<PlataformaBase[]>([])
   const [solicitacoes, setSolicitacoes] = useState<SolicitacaoComLiga[]>([])
   const [mensagem, setMensagem] = useState('')
   const [criando, setCriando] = useState(false)
 
+  const [jogo, setJogo] = useState<BaseLiga | null>(null)
   const [nome, setNome] = useState('')
-  const [base, setBase] = useState('ea_fc')
   const [regiao, setRegiao] = useState('Sudeste')
   const [vagas, setVagas] = useState(16)
   const [preco, setPreco] = useState(0)
   const [descricao, setDescricao] = useState('')
   const [whatsapp, setWhatsapp] = useState('')
 
+  const [buscaBase, setBuscaBase] = useState('')
+  const [posBase, setPosBase] = useState('Todas')
+  const [ovrBase, setOvrBase] = useState(68)
+  const [jogadoresBase, setJogadoresBase] = useState<JogadorBase[]>([])
+  const [totalBase, setTotalBase] = useState<number | null>(null)
+
+  const [alvoPlano, setAlvoPlano] = useState('')
+  const [novoPlano, setNovoPlano] = useState('medio')
+
+  const info = planoInfo(plano)
+  const bloqueio = bloqueioPlano(plano, ligas.length)
+
   const carregar = useCallback(async (dono: string) => {
-    const { data: minhasLigas } = await supabase
-      .from('plataforma_ligas')
-      .select('*')
-      .eq('dono_usuario', dono)
-      .order('created_at', { ascending: true })
+    const [{ data: minhasLigas }, { data: admin }, { data: minhasBases }] = await Promise.all([
+      supabase.from('plataforma_ligas').select('*').eq('dono_usuario', dono).order('created_at'),
+      supabase.from('plataforma_admins').select('*').eq('usuario', dono).maybeSingle(),
+      supabase.from('plataforma_bases').select('*').eq('dono_usuario', dono),
+    ])
     const lista = (minhasLigas as PlataformaLiga[]) || []
     setLigas(lista)
+    setBases((minhasBases as PlataformaBase[]) || [])
+    if (admin?.plano) setPlano(admin.plano)
+    else {
+      await supabase.from('plataforma_admins').insert({ usuario: dono, plano: 'basico' })
+      setPlano('basico')
+    }
     if (lista.length) {
       const { data: sols } = await supabase
         .from('plataforma_solicitacoes')
         .select('*, plataforma_ligas(nome)')
         .in('liga_id', lista.map((l) => l.id))
         .order('created_at', { ascending: false })
-      setSolicitacoes(
-        ((sols as any[]) || []).map((s) => ({ ...s, liga_nome: s.plataforma_ligas?.nome }))
-      )
+      setSolicitacoes(((sols as any[]) || []).map((s) => ({ ...s, liga_nome: s.plataforma_ligas?.nome })))
     }
   }, [])
 
@@ -65,16 +99,64 @@ export default function MinhasLigasPage() {
     } catch {}
   }, [carregar])
 
+  const buscarBase = useCallback(async () => {
+    let q = supabase
+      .from('jogadores_base_liga')
+      .select('id,nome,posicao,overall,nacionalidade,imagem_url,foto', { count: 'exact' })
+      .gte('overall', ovrBase)
+      .order('overall', { ascending: false })
+      .limit(24)
+    if (posBase !== 'Todas') q = q.eq('posicao', posBase)
+    if (buscaBase.trim()) q = q.ilike('nome', `%${buscaBase.trim()}%`)
+    const { data, count } = await q
+    setJogadoresBase((data as JogadorBase[]) || [])
+    setTotalBase(count)
+  }, [buscaBase, posBase, ovrBase])
+
+  useEffect(() => {
+    if (jogo === 'ea_fc') buscarBase()
+  }, [jogo, buscarBase])
+
+  const baseDoJogo = useMemo(() => bases.find((b) => b.base === jogo), [bases, jogo])
+
+  async function garantirBase(dono: string, base: BaseLiga): Promise<string | null> {
+    const existente = bases.find((b) => b.base === base)
+    if (existente) return existente.id
+    const { data, error } = await supabase
+      .from('plataforma_bases')
+      .insert({
+        dono_usuario: dono,
+        base,
+        nome: `Base ${nomeBase(base)} do ${dono}`,
+        total_jogadores: base === 'ea_fc' ? totalBase ?? 7151 : 0,
+      })
+      .select('id')
+      .single()
+    if (error) return null
+    return data.id
+  }
+
   async function criarLiga() {
     setMensagem('')
-    const erro = validarNovaLiga({ nome, base, regiao, vagas, preco })
-    if (erro) return setMensagem(erro)
     if (!usuario) return setMensagem('Entre na sua conta pra criar uma liga.')
+    if (!jogo) return setMensagem('Escolha primeiro o jogo da liga: EA FC ou eFootball.')
+    if (bloqueio) return setMensagem(bloqueio)
+    const erro = validarNovaLiga({ nome, base: jogo, regiao, vagas, preco })
+    if (erro) return setMensagem(erro)
     setCriando(true)
     try {
+      // Revalida o limite na hora de criar (outra aba pode ter criado).
+      const { count } = await supabase
+        .from('plataforma_ligas')
+        .select('id', { count: 'exact', head: true })
+        .eq('dono_usuario', usuario)
+      const bloqueioAgora = bloqueioPlano(plano, count ?? ligas.length)
+      if (bloqueioAgora) return setMensagem(bloqueioAgora)
+      const baseId = await garantirBase(usuario, jogo)
       const { error } = await supabase.from('plataforma_ligas').insert({
         nome: nome.trim(),
-        base,
+        base: jogo,
+        base_id: baseId,
         regiao,
         dono_usuario: usuario,
         vagas,
@@ -86,7 +168,7 @@ export default function MinhasLigasPage() {
       })
       if (error) throw error
       setMensagem(
-        `Liga "${nome.trim()}" criada e já aparece na vitrine. O motor de jogo isolado dela entra na próxima fase — por enquanto ela fica como "em preparação".`
+        `Liga "${nome.trim()}" (${nomeBase(jogo)}) criada e já aparece na vitrine, vinculada à sua base ${nomeBase(jogo)}. O motor de jogo isolado dela entra na próxima fase.`
       )
       setNome('')
       setDescricao('')
@@ -110,16 +192,21 @@ export default function MinhasLigasPage() {
       if (status === 'aceita') {
         const liga = ligas.find((l) => l.id === sol.liga_id)
         if (liga && liga.vagas > 0) {
-          await supabase
-            .from('plataforma_ligas')
-            .update({ vagas: liga.vagas - 1 })
-            .eq('id', liga.id)
-          setLigas((prev) =>
-            prev.map((l) => (l.id === liga.id ? { ...l, vagas: Math.max(0, l.vagas - 1) } : l))
-          )
+          await supabase.from('plataforma_ligas').update({ vagas: liga.vagas - 1 }).eq('id', liga.id)
+          setLigas((prev) => prev.map((l) => (l.id === liga.id ? { ...l, vagas: Math.max(0, l.vagas - 1) } : l)))
         }
       }
     }
+  }
+
+  async function alterarPlano() {
+    if (!alvoPlano.trim()) return setMensagem('Informe o usuário do administrador.')
+    const { error } = await supabase
+      .from('plataforma_admins')
+      .upsert({ usuario: alvoPlano.trim(), plano: novoPlano, updated_at: new Date().toISOString() })
+    if (error) return setMensagem('Não foi possível alterar o plano.')
+    setMensagem(`Plano de ${alvoPlano.trim()} alterado pra ${planoInfo(novoPlano).nome} (${planoInfo(novoPlano).limiteLigas} liga(s) simultânea(s)).`)
+    if (usuario && alvoPlano.trim() === usuario) carregar(usuario)
   }
 
   const input =
@@ -131,26 +218,14 @@ export default function MinhasLigasPage() {
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(234,179,8,0.18),transparent_45%),radial-gradient(circle_at_bottom_right,rgba(16,185,129,0.14),transparent_40%)]" />
       <div className="relative mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
         <header className="flex flex-wrap items-center gap-4">
-          <img
-            src="/escudo-proliga-fc.png"
-            alt="ProLiga FC"
-            className="h-16 w-16 rounded-3xl object-cover shadow-[0_0_45px_rgba(234,179,8,0.35)] ring-2 ring-yellow-300/40"
-          />
+          <img src="/escudo-proliga-fc.png" alt="ProLiga FC" className="h-16 w-16 rounded-3xl object-cover shadow-[0_0_45px_rgba(234,179,8,0.35)] ring-2 ring-yellow-300/40" />
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.3em] text-yellow-300">
-              Área do administrador
-            </p>
-            <h1 className="bg-gradient-to-r from-yellow-300 to-emerald-400 bg-clip-text text-4xl font-black text-transparent sm:text-5xl">
-              Minhas ligas
-            </h1>
+            <p className="text-xs font-black uppercase tracking-[0.3em] text-yellow-300">Área do administrador</p>
+            <h1 className="bg-gradient-to-r from-yellow-300 to-emerald-400 bg-clip-text text-4xl font-black text-transparent sm:text-5xl">Minhas ligas</h1>
           </div>
           <div className="ml-auto flex gap-2">
-            <Link href="/inicio" className="rounded-full bg-white/5 px-4 py-2 text-sm font-black ring-1 ring-white/15 hover:bg-white/10">
-              ← Início
-            </Link>
-            <Link href="/vitrine" className="rounded-full bg-white/5 px-4 py-2 text-sm font-black ring-1 ring-white/15 hover:bg-white/10">
-              Vitrine
-            </Link>
+            <Link href="/inicio" className="rounded-full bg-white/5 px-4 py-2 text-sm font-black ring-1 ring-white/15 hover:bg-white/10">← Início</Link>
+            <Link href="/vitrine" className="rounded-full bg-white/5 px-4 py-2 text-sm font-black ring-1 ring-white/15 hover:bg-white/10">Vitrine</Link>
           </div>
         </header>
 
@@ -159,158 +234,310 @@ export default function MinhasLigasPage() {
             <div className="text-5xl">👑</div>
             <h2 className="mt-3 text-2xl font-black">Entre pra comandar suas ligas</h2>
             <p className="mx-auto mt-2 max-w-md text-sm font-bold text-white/60">
-              Administrador cria liga na base EA FC ou eFootball, escolhe a região e aprova quem entra.
+              Administrador escolhe o jogo — EA FC ou eFootball — cria a liga na base dele, define a região e aprova quem entra.
             </p>
-            <Link
-              href="/login"
-              className="mt-5 inline-block rounded-full bg-gradient-to-r from-yellow-300 to-emerald-400 px-6 py-3 text-sm font-black text-black hover:brightness-110"
-            >
-              Entrar →
-            </Link>
+            <Link href="/login" className="mt-5 inline-block rounded-full bg-gradient-to-r from-yellow-300 to-emerald-400 px-6 py-3 text-sm font-black text-black hover:brightness-110">Entrar →</Link>
           </div>
         ) : (
           <>
             {mensagem && (
-              <div className="mt-6 rounded-2xl bg-emerald-500/10 px-4 py-3 text-sm font-bold text-emerald-200 ring-1 ring-emerald-400/30">
-                {mensagem}
-              </div>
+              <div className="mt-6 rounded-2xl bg-emerald-500/10 px-4 py-3 text-sm font-bold text-emerald-200 ring-1 ring-emerald-400/30">{mensagem}</div>
             )}
 
-            <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {ligas.map((liga) => (
-                <article key={liga.id} className="rounded-3xl bg-white/5 p-5 ring-1 ring-white/10">
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-lg font-black leading-tight">{liga.nome}</h3>
-                    <span className="shrink-0 rounded-full bg-emerald-400/15 px-2.5 py-1 text-[11px] font-black text-emerald-300 ring-1 ring-emerald-400/40">
-                      {nomeBase(liga.base)}
+            {/* Plano + contador */}
+            <section className="mt-8 rounded-[2rem] bg-white/5 p-6 ring-1 ring-white/10">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <p className={label}>Seu plano de administrador</p>
+                  <h2 className="mt-1 text-2xl font-black">
+                    {info.nome}{' '}
+                    <span className="text-base font-bold text-white/55">
+                      · {ligas.length} de {info.limiteLigas} liga(s) simultânea(s)
                     </span>
+                  </h2>
+                </div>
+                <div className="h-3 w-full max-w-xs overflow-hidden rounded-full bg-black/50 ring-1 ring-white/10">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-yellow-300 to-emerald-400"
+                    style={{ width: `${Math.min(100, (ligas.length / info.limiteLigas) * 100)}%` }}
+                  />
+                </div>
+              </div>
+              <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                {PLANOS.map((p) => (
+                  <article
+                    key={p.id}
+                    className={`rounded-3xl p-5 ring-1 ${p.id === plano ? 'bg-emerald-400/10 ring-2 ring-emerald-400/60' : 'bg-black/30 ring-white/10'}`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-lg font-black">{p.nome}</h3>
+                      {p.id === plano && (
+                        <span className="rounded-full bg-emerald-400 px-2.5 py-1 text-[11px] font-black text-black">SEU PLANO</span>
+                      )}
+                    </div>
+                    <p className="mt-2 text-4xl font-black">
+                      {p.limiteLigas} <span className="text-sm font-bold text-white/55">liga(s) simultânea(s)</span>
+                    </p>
+                    <p className="mt-1 text-sm font-bold text-white/55">{p.destaque}</p>
+                  </article>
+                ))}
+              </div>
+              <p className="mt-3 text-xs font-bold text-white/45">
+                Upgrade de plano é liberado pelo administrador master da plataforma nesta fase; pagamento de plano entra depois.
+              </p>
+              {isAdmin && (
+                <div className="mt-4 grid gap-3 rounded-2xl bg-black/30 p-4 ring-1 ring-yellow-300/25 sm:grid-cols-[1fr_auto_auto] sm:items-end">
+                  <div>
+                    <label className={label}>Admin master · usuário</label>
+                    <input value={alvoPlano} onChange={(e) => setAlvoPlano(e.target.value)} placeholder="usuário do administrador" className={input} />
                   </div>
-                  <p className="mt-2 text-xs font-bold text-white/60">
-                    📍 {liga.regiao} · {liga.vagas} vaga(s) ·{' '}
-                    {Number(liga.preco) > 0
-                      ? Number(liga.preco).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-                      : 'Grátis'}
-                  </p>
-                  {liga.descricao && <p className="mt-2 line-clamp-2 text-sm text-white/55">{liga.descricao}</p>}
-                  <p className="mt-3 text-xs font-black text-yellow-300/90">
-                    {liga.nome === 'ProLiga FC' && liga.dono_usuario === 'adm'
-                      ? 'Liga ativa no painel atual.'
-                      : 'Em preparação — motor isolado na próxima fase.'}
-                  </p>
-                </article>
-              ))}
-              {ligas.length === 0 && (
-                <div className="rounded-3xl bg-white/5 px-6 py-10 text-center ring-1 ring-white/10 sm:col-span-2 lg:col-span-3">
-                  <p className="font-black">Você ainda não tem liga na plataforma.</p>
-                  <p className="text-sm text-white/60">Crie a primeira no formulário abaixo.</p>
+                  <div>
+                    <label className={label}>Plano</label>
+                    <select value={novoPlano} onChange={(e) => setNovoPlano(e.target.value)} className={input}>
+                      {PLANOS.map((p) => (
+                        <option key={p.id} value={p.id} className="bg-[#07111f]">{p.nome} · {p.limiteLigas} liga(s)</option>
+                      ))}
+                    </select>
+                  </div>
+                  <button type="button" onClick={alterarPlano} className="rounded-xl bg-yellow-300 px-4 py-2.5 text-sm font-black text-black hover:bg-yellow-200">
+                    Alterar plano
+                  </button>
                 </div>
               )}
             </section>
 
-            <section className="mt-10 grid gap-6 lg:grid-cols-2">
-              <div className="rounded-[2rem] bg-white/5 p-6 ring-1 ring-white/10">
-                <h2 className="text-xl font-black">Criar nova liga</h2>
-                <div className="mt-4 grid gap-3">
-                  <div>
-                    <label className={label}>Nome da liga</label>
-                    <input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Master Liga Zona Leste" className={input} />
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className={label}>Base</label>
-                      <select value={base} onChange={(e) => setBase(e.target.value)} className={input}>
-                        {BASES.map((b) => (
-                          <option key={b.id} value={b.id} className="bg-[#07111f]">{b.nome}</option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className={label}>Região</label>
-                      <select value={regiao} onChange={(e) => setRegiao(e.target.value)} className={input}>
-                        {REGIOES.map((r) => (
-                          <option key={r} value={r} className="bg-[#07111f]">{r}</option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className={label}>Vagas</label>
-                      <input type="number" min={0} max={64} value={vagas} onChange={(e) => setVagas(Number(e.target.value))} className={input} />
-                    </div>
-                    <div>
-                      <label className={label}>Preço (R$)</label>
-                      <input type="number" min={0} step="0.01" value={preco} onChange={(e) => setPreco(Number(e.target.value))} className={input} />
-                    </div>
-                  </div>
-                  <div>
-                    <label className={label}>Descrição</label>
-                    <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} rows={3} placeholder="Regras resumidas, dias de jogo, nível da resenha…" className={input} />
-                  </div>
-                  <div>
-                    <label className={label}>WhatsApp (opcional)</label>
-                    <input value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="Só se quiser contato direto" className={input} />
-                  </div>
+            {/* Qual jogo? */}
+            <section className="mt-10">
+              <h2 className="text-center text-3xl font-black sm:text-4xl">
+                Qual jogo você quer fazer a <span className="bg-gradient-to-r from-yellow-300 to-emerald-400 bg-clip-text text-transparent">liga</span>?
+              </h2>
+              <p className="mt-2 text-center text-sm font-bold text-white/55">
+                Escolha o jogo primeiro — a liga nasce vinculada à sua base de dados daquele jogo.
+              </p>
+              <div className="mx-auto mt-6 grid max-w-3xl gap-4 sm:grid-cols-2">
+                {(
+                  [
+                    { id: 'ea_fc' as BaseLiga, titulo: 'EA FC', emoji: '🎮', texto: 'Base atual com 7.151 jogadores, overall 68–91, foto e atributos.' },
+                    { id: 'efootball' as BaseLiga, titulo: 'eFootball', emoji: '⚽', texto: 'Base própria do eFootball, com jogadores e times brasileiros. Em preparação.' },
+                  ]
+                ).map((op) => (
                   <button
+                    key={op.id}
                     type="button"
-                    disabled={criando}
-                    onClick={criarLiga}
-                    className="rounded-xl bg-gradient-to-r from-yellow-300 to-emerald-400 px-4 py-3 text-sm font-black text-black transition hover:brightness-110 disabled:opacity-60"
+                    onClick={() => setJogo(op.id)}
+                    className={`rounded-[2rem] p-6 text-left ring-1 transition hover:-translate-y-0.5 ${
+                      jogo === op.id
+                        ? 'bg-emerald-400/10 ring-2 ring-emerald-400/70 shadow-[0_0_40px_rgba(16,185,129,0.25)]'
+                        : 'bg-white/5 ring-white/10 hover:bg-white/10'
+                    }`}
                   >
-                    {criando ? 'Criando…' : 'Criar liga e publicar na vitrine'}
+                    <div className="text-5xl">{op.emoji}</div>
+                    <h3 className="mt-3 text-2xl font-black">{op.titulo}</h3>
+                    <p className="mt-1 text-sm font-bold text-white/60">{op.texto}</p>
+                    {jogo === op.id && <p className="mt-3 text-xs font-black uppercase tracking-widest text-emerald-300">Jogo escolhido ✓</p>}
                   </button>
-                  <p className="text-xs font-bold text-white/45">
-                    Nesta fase a liga entra na vitrine e recebe solicitações. O motor de jogo isolado
-                    de cada liga é a próxima fase.
-                  </p>
-                </div>
+                ))}
               </div>
+            </section>
 
-              <div className="rounded-[2rem] bg-white/5 p-6 ring-1 ring-white/10">
-                <h2 className="text-xl font-black">Solicitações recebidas</h2>
-                <div className="mt-4 grid gap-3">
-                  {solicitacoes.length === 0 && (
-                    <p className="text-sm font-bold text-white/55">
-                      Nenhuma solicitação ainda. Quando um jogador pedir acesso na vitrine, aparece aqui.
-                    </p>
-                  )}
-                  {solicitacoes.map((sol) => (
-                    <div key={sol.id} className="rounded-2xl bg-black/30 p-4 ring-1 ring-white/10">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <strong>{sol.nome}</strong>
-                        <span
-                          className={`rounded-full px-2.5 py-1 text-[11px] font-black ring-1 ${
-                            sol.status === 'aceita'
-                              ? 'bg-emerald-400/15 text-emerald-300 ring-emerald-400/40'
-                              : sol.status === 'recusada'
-                                ? 'bg-red-400/15 text-red-300 ring-red-400/40'
-                                : 'bg-yellow-400/15 text-yellow-300 ring-yellow-400/40'
-                          }`}
-                        >
-                          {sol.status}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-xs font-bold text-white/55">
-                        {sol.liga_nome || 'Liga'}
-                        {sol.contato ? ` · ${sol.contato}` : ''}
-                        {sol.created_at ? ` · ${new Date(sol.created_at).toLocaleDateString('pt-BR')}` : ''}
+            {jogo && (
+              <section className="mt-8 grid gap-6 lg:grid-cols-2">
+                {/* Base do jogo escolhido */}
+                <div className="rounded-[2rem] bg-white/5 p-6 ring-1 ring-white/10">
+                  <h2 className="text-xl font-black">
+                    Sua base {nomeBase(jogo)}
+                    {baseDoJogo && (
+                      <span className="ml-2 rounded-full bg-emerald-400/15 px-2.5 py-1 text-[11px] font-black text-emerald-300 ring-1 ring-emerald-400/40">
+                        {baseDoJogo.total_jogadores.toLocaleString('pt-BR')} jogadores
+                      </span>
+                    )}
+                  </h2>
+                  {jogo === 'efootball' ? (
+                    <div className="mt-4 rounded-2xl bg-black/30 px-5 py-8 text-center ring-1 ring-white/10">
+                      <div className="text-4xl">🚧</div>
+                      <p className="mt-2 font-black">Base eFootball em preparação</p>
+                      <p className="mx-auto mt-1 max-w-sm text-sm font-bold text-white/55">
+                        Estamos montando a base própria do eFootball, com jogadores e times brasileiros,
+                        overall e foto. Você já pode criar a liga e captar jogadores na vitrine; a base
+                        entra vinculada a ela quando ficar pronta.
                       </p>
-                      {sol.status === 'pendente' && (
-                        <div className="mt-3 flex gap-2">
-                          <button type="button" onClick={() => decidir(sol, 'aceita')} className="flex-1 rounded-xl bg-emerald-400 px-3 py-2 text-sm font-black text-black hover:bg-emerald-300">
-                            Aceitar
-                          </button>
-                          <button type="button" onClick={() => decidir(sol, 'recusada')} className="flex-1 rounded-xl bg-white/5 px-3 py-2 text-sm font-black text-white/80 ring-1 ring-white/15 hover:bg-white/10">
-                            Recusar
-                          </button>
-                        </div>
-                      )}
                     </div>
-                  ))}
+                  ) : (
+                    <>
+                      <div className="mt-4 grid grid-cols-3 gap-2">
+                        <input value={buscaBase} onChange={(e) => setBuscaBase(e.target.value)} placeholder="Buscar jogador" className={`${input} col-span-3 sm:col-span-1`} />
+                        <select value={posBase} onChange={(e) => setPosBase(e.target.value)} className={input}>
+                          {POSICOES.map((p) => (
+                            <option key={p} value={p} className="bg-[#07111f]">{p}</option>
+                          ))}
+                        </select>
+                        <select value={ovrBase} onChange={(e) => setOvrBase(Number(e.target.value))} className={input}>
+                          {[68, 75, 80, 85, 88].map((o) => (
+                            <option key={o} value={o} className="bg-[#07111f]">Overall {o}+</option>
+                          ))}
+                        </select>
+                      </div>
+                      <p className="mt-3 text-xs font-bold text-white/50">
+                        {totalBase === null ? 'Carregando…' : `${totalBase.toLocaleString('pt-BR')} jogador(es) no filtro · mostrando os melhores`}
+                      </p>
+                      <div className="mt-3 grid max-h-[420px] gap-2 overflow-y-auto pr-1">
+                        {jogadoresBase.map((j) => (
+                          <div key={j.id} className="flex items-center gap-3 rounded-2xl bg-black/30 px-3 py-2 ring-1 ring-white/10">
+                            <img
+                              src={proxyFoto(j.imagem_url || j.foto || '')}
+                              alt={j.nome}
+                              className="h-11 w-11 rounded-xl object-cover bg-white/5"
+                              onError={(e) => ((e.target as HTMLImageElement).src = '/player-placeholder.png')}
+                            />
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-sm font-black">{j.nome}</p>
+                              <p className="text-xs font-bold text-white/50">{j.posicao}{j.nacionalidade ? ` · ${j.nacionalidade}` : ''}</p>
+                            </div>
+                            <span className="rounded-full bg-yellow-300/15 px-2.5 py-1 text-sm font-black text-yellow-300 ring-1 ring-yellow-300/40">{j.overall}</span>
+                          </div>
+                        ))}
+                        {jogadoresBase.length === 0 && <p className="text-sm font-bold text-white/55">Nenhum jogador nesse filtro.</p>}
+                      </div>
+                    </>
+                  )}
                 </div>
-                {isAdmin && (
-                  <p className="mt-4 text-xs font-bold text-white/45">
-                    Você é administrador da plataforma. Painel do jogo atual continua no menu do clube.
-                  </p>
+
+                {/* Criar liga */}
+                <div className="rounded-[2rem] bg-white/5 p-6 ring-1 ring-white/10">
+                  <h2 className="text-xl font-black">
+                    Criar liga de {nomeBase(jogo)}
+                    <span className="ml-2 rounded-full bg-white/5 px-2.5 py-1 text-[11px] font-black text-white/60 ring-1 ring-white/15">
+                      {ligas.length}/{info.limiteLigas} do plano {info.nome}
+                    </span>
+                  </h2>
+                  {bloqueio ? (
+                    <div className="mt-4 rounded-2xl bg-yellow-400/10 px-4 py-4 text-sm font-bold text-yellow-200 ring-1 ring-yellow-400/30">
+                      {bloqueio} Veja os planos acima — Básico 1, Médio 3, Premium 6 ligas simultâneas.
+                    </div>
+                  ) : (
+                    <div className="mt-4 grid gap-3">
+                      <div>
+                        <label className={label}>Nome da liga</label>
+                        <input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Master Liga Zona Leste" className={input} />
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className={label}>Jogo (base)</label>
+                          <input value={nomeBase(jogo)} disabled className={`${input} opacity-70`} />
+                        </div>
+                        <div>
+                          <label className={label}>Região</label>
+                          <select value={regiao} onChange={(e) => setRegiao(e.target.value)} className={input}>
+                            {REGIOES.map((r) => (
+                              <option key={r} value={r} className="bg-[#07111f]">{r}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label className={label}>Vagas</label>
+                          <input type="number" min={0} max={64} value={vagas} onChange={(e) => setVagas(Number(e.target.value))} className={input} />
+                        </div>
+                        <div>
+                          <label className={label}>Preço (R$)</label>
+                          <input type="number" min={0} step="0.01" value={preco} onChange={(e) => setPreco(Number(e.target.value))} className={input} />
+                        </div>
+                      </div>
+                      <div>
+                        <label className={label}>Descrição</label>
+                        <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} rows={3} placeholder="Regras resumidas, dias de jogo, nível da resenha…" className={input} />
+                      </div>
+                      <div>
+                        <label className={label}>WhatsApp (opcional)</label>
+                        <input value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="Só se quiser contato direto" className={input} />
+                      </div>
+                      <button
+                        type="button"
+                        disabled={criando}
+                        onClick={criarLiga}
+                        className="rounded-xl bg-gradient-to-r from-yellow-300 to-emerald-400 px-4 py-3 text-sm font-black text-black transition hover:brightness-110 disabled:opacity-60"
+                      >
+                        {criando ? 'Criando…' : `Criar liga de ${nomeBase(jogo)} e publicar na vitrine`}
+                      </button>
+                      <p className="text-xs font-bold text-white/45">
+                        A liga nasce vinculada à sua base {nomeBase(jogo)}. O motor de jogo isolado de cada liga é a próxima fase.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
+
+            {/* Ligas existentes */}
+            <section className="mt-10">
+              <h2 className="text-xl font-black">Suas ligas</h2>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {ligas.map((liga) => {
+                  const baseLiga = bases.find((b) => b.id === (liga as any).base_id) || bases.find((b) => b.base === liga.base)
+                  return (
+                    <article key={liga.id} className="rounded-3xl bg-white/5 p-5 ring-1 ring-white/10">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="text-lg font-black leading-tight">{liga.nome}</h3>
+                        <span className="shrink-0 rounded-full bg-emerald-400/15 px-2.5 py-1 text-[11px] font-black text-emerald-300 ring-1 ring-emerald-400/40">{nomeBase(liga.base)}</span>
+                      </div>
+                      <p className="mt-2 text-xs font-bold text-white/60">
+                        📍 {liga.regiao} · {liga.vagas} vaga(s) ·{' '}
+                        {Number(liga.preco) > 0
+                          ? Number(liga.preco).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+                          : 'Grátis'}
+                      </p>
+                      <p className="mt-1 text-xs font-bold text-white/50">
+                        🗄️ Base {nomeBase(liga.base)}
+                        {baseLiga ? ` · ${baseLiga.total_jogadores.toLocaleString('pt-BR')} jogadores` : ' · em preparação'}
+                      </p>
+                      {liga.descricao && <p className="mt-2 line-clamp-2 text-sm text-white/55">{liga.descricao}</p>}
+                      <p className="mt-3 text-xs font-black text-yellow-300/90">
+                        {liga.nome === 'ProLiga FC' && liga.dono_usuario === 'adm'
+                          ? 'Liga ativa no painel atual.'
+                          : 'Em preparação — motor isolado na próxima fase.'}
+                      </p>
+                    </article>
+                  )
+                })}
+                {ligas.length === 0 && (
+                  <div className="rounded-3xl bg-white/5 px-6 py-10 text-center ring-1 ring-white/10 sm:col-span-2 lg:col-span-3">
+                    <p className="font-black">Você ainda não tem liga na plataforma.</p>
+                    <p className="text-sm text-white/60">Escolha o jogo acima e crie a primeira.</p>
+                  </div>
                 )}
+              </div>
+            </section>
+
+            {/* Solicitações */}
+            <section className="mt-10 rounded-[2rem] bg-white/5 p-6 ring-1 ring-white/10">
+              <h2 className="text-xl font-black">Solicitações recebidas</h2>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {solicitacoes.length === 0 && (
+                  <p className="text-sm font-bold text-white/55">Nenhuma solicitação ainda. Quando um jogador pedir acesso na vitrine, aparece aqui.</p>
+                )}
+                {solicitacoes.map((sol) => (
+                  <div key={sol.id} className="rounded-2xl bg-black/30 p-4 ring-1 ring-white/10">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <strong>{sol.nome}</strong>
+                      <span className={`rounded-full px-2.5 py-1 text-[11px] font-black ring-1 ${
+                        sol.status === 'aceita'
+                          ? 'bg-emerald-400/15 text-emerald-300 ring-emerald-400/40'
+                          : sol.status === 'recusada'
+                            ? 'bg-red-400/15 text-red-300 ring-red-400/40'
+                            : 'bg-yellow-400/15 text-yellow-300 ring-yellow-400/40'
+                      }`}>{sol.status}</span>
+                    </div>
+                    <p className="mt-1 text-xs font-bold text-white/55">
+                      {sol.liga_nome || 'Liga'}{sol.contato ? ` · ${sol.contato}` : ''}
+                      {sol.created_at ? ` · ${new Date(sol.created_at).toLocaleDateString('pt-BR')}` : ''}
+                    </p>
+                    {sol.status === 'pendente' && (
+                      <div className="mt-3 flex gap-2">
+                        <button type="button" onClick={() => decidir(sol, 'aceita')} className="flex-1 rounded-xl bg-emerald-400 px-3 py-2 text-sm font-black text-black hover:bg-emerald-300">Aceitar</button>
+                        <button type="button" onClick={() => decidir(sol, 'recusada')} className="flex-1 rounded-xl bg-white/5 px-3 py-2 text-sm font-black text-white/80 ring-1 ring-white/15 hover:bg-white/10">Recusar</button>
+                      </div>
+                    )}
+                  </div>
+                ))}
               </div>
             </section>
           </>
