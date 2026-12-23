@@ -60,10 +60,10 @@ type Emoji = (typeof EMOJIS)[number]
 const TIPOS_CHIP = [
   { key: 'todos', label: 'Todos' },
   { key: 'transfer', label: 'Transferência' },
-  { key: 'emprest', label: 'Empréstimo' },
-  { key: 'rescis', label: 'Rescisão' },
+  { key: 'venda', label: 'Venda' },
+  { key: 'despesas', label: 'Despesas' },
   { key: 'compra', label: 'Compra' },
-  { key: 'salario', label: 'Salário' },
+  { key: 'premiacao', label: 'Premiação' },
   { key: 'bonus', label: 'Bônus' },
 ] as const
 
@@ -206,10 +206,10 @@ function escapeRegExp(str: string) {
 function getTipoKey(tipo: string): TipoChipKey {
   const t = String(tipo || '').toLowerCase()
   if (t.includes('transfer')) return 'transfer'
-  if (t.includes('emprést') || t.includes('emprest')) return 'emprest'
-  if (t.includes('rescis')) return 'rescis'
+  if (t.includes('venda')) return 'venda'
+  if (t.includes('despesa')) return 'despesas'
   if (t.includes('compra')) return 'compra'
-  if (t.includes('salario')) return 'salario'
+  if (t.includes('premia')) return 'premiacao'
   if (t.includes('bonus') || t.includes('bônus')) return 'bonus'
   return 'todos'
 }
@@ -617,10 +617,10 @@ export default function BIDPage() {
       if (tipoFiltro !== 'todos') {
         const mapOr: Record<Exclude<TipoChipKey, 'todos'>, string> = {
           transfer: 'tipo_evento.ilike.*transfer*',
-          emprest: 'tipo_evento.ilike.*emprest*,tipo_evento.ilike.*emprést*',
-          rescis: 'tipo_evento.ilike.*rescis*',
+          venda: 'tipo_evento.ilike.*venda*',
+          despesas: 'tipo_evento.ilike.*despesa*',
           compra: 'tipo_evento.ilike.*compra*',
-          salario: 'tipo_evento.ilike.*salario*',
+          premiacao: 'tipo_evento.ilike.*premia*',
           bonus: 'tipo_evento.ilike.*bonus*,tipo_evento.ilike.*bônus*',
         }
 
