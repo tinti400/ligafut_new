@@ -45,6 +45,7 @@ export default function Sidebar() {
   const [abrirAdmin, setAbrirAdmin] = useState(false)
 
   const [logado, setLogado] = useState(false)
+  const [isAdmin, setIsAdmin] = useState(false)
   const [nomeTime, setNomeTime] = useState('')
   const [saldo, setSaldo] = useState(0)
   const [moedas, setMoedas] = useState(0)
@@ -81,6 +82,10 @@ export default function Sidebar() {
           })
       }
       setLogado(!!nome || !!localStorage.getItem('id_time') || !!localStorage.getItem('time_id'))
+      try {
+        const ud = JSON.parse(localStorage.getItem('userData') || 'null')
+        setIsAdmin(ud?.administrador === true || ud?.isAdmin === true)
+      } catch {}
     } catch {}
   }, [])
 
@@ -241,7 +246,7 @@ export default function Sidebar() {
             )}
 
             <NavLink href="/">
-              <Item emoji="🏠" label="Home" />
+              <Item emoji="🏠" label="Painel" />
             </NavLink>
 
             <MenuButton
@@ -253,6 +258,13 @@ export default function Sidebar() {
 
             {abrirCompeticoes && (
               <div className="space-y-2 pl-0 lg:pl-2">
+                <NavLink href="/jogos">
+                  <Item emoji="📅" label="Jogos" />
+                </NavLink>
+
+                <NavLink href="/classificacao">
+                  <Item emoji="📊" label="Classificação" />
+                </NavLink>
 
                 <NavLink href="/liga">
                   <Item emoji="🏆" label="Liga Brasileirão" />
@@ -298,9 +310,6 @@ export default function Sidebar() {
                   <Item emoji="📊" label="Financeiro" />
                 </NavLink>
 
-                <NavLink href="/financeiro">
-                  <Item emoji="💰" label="Finanças" />
-                </NavLink>
 
                 <NavLink href="/banco">
                   <Item emoji="🏦" label="Banco" />
@@ -351,6 +360,15 @@ export default function Sidebar() {
               <Item emoji="📰" label="BID" />
             </NavLink>
 
+            <NavLink href="/moedas">
+              <Item emoji="🪙" label="Moedas" />
+            </NavLink>
+
+            <NavLink href="/regras">
+              <Item emoji="📖" label="Regras" />
+            </NavLink>
+
+            {isAdmin && (<>
             <MenuButton
               icon="🛠️"
               label="Admin"
@@ -385,6 +403,7 @@ export default function Sidebar() {
                 </NavLink>
               </div>
             )}
+            </>)}
           </nav>
         </div>
 
