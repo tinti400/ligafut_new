@@ -12,6 +12,7 @@ type Jogador = {
   nacionalidade?: string | null
   idade?: number | null
   clube?: string | null
+  time_origem?: string | null
   nome_time?: string | null
   moral?: number | null
   contrato_ate?: string | number | null
@@ -257,10 +258,10 @@ export default function CardJogador({
             </div>
           )}
 
-          {(jogador.idade || jogador.clube || jogador.nome_time || jogador.contrato_ate) && (
+          {(jogador.idade || jogador.time_origem || jogador.clube || jogador.nome_time || jogador.contrato_ate) && (
             <div className="mt-1 truncate text-[11px] font-semibold text-white/70">
               {[jogador.idade ? `${jogador.idade} anos` : null,
-                jogador.clube || jogador.nome_time || null,
+                jogador.time_origem || jogador.clube || jogador.nome_time || null,
                 jogador.contrato_ate ? `contrato até ${jogador.contrato_ate}` : null]
                 .filter(Boolean).join(' • ')}
             </div>

@@ -184,6 +184,11 @@ export default function FichaJogadorPage() {
               <span className="rounded-full bg-emerald-500/15 px-3 py-1 font-black text-emerald-300 ring-1 ring-emerald-400/30">
                 {jogador.posicao || 'POS'} · OVR {jogador.overall || '—'}
               </span>
+              {jogador.time_origem && (
+                <span className="rounded-full bg-yellow-500/15 px-3 py-1 font-black text-yellow-200 ring-1 ring-yellow-400/30">
+                  🏟️ {jogador.time_origem}
+                </span>
+              )}
               {jogador.nacionalidade && (
                 <span className="rounded-full bg-white/10 px-3 py-1 font-bold ring-1 ring-white/10">
                   {jogador.nacionalidade}
@@ -234,6 +239,7 @@ export default function FichaJogadorPage() {
               valor: jogador.valor ?? undefined,
               salario: jogador.salario ?? undefined,
               clube: time?.nome,
+              time_origem: jogador.time_origem ?? undefined,
               pace: jogador.pace ?? jogador.pac ?? null,
               shooting: jogador.shooting ?? jogador.sho ?? null,
               passing: jogador.passing ?? jogador.pas ?? null,

@@ -356,6 +356,7 @@ export default function MercadoPage() {
   const [filtroOverallMax, setFiltroOverallMax] = useState<number | ''>('')
   const [filtroValorMax, setFiltroValorMax] = useState<number | ''>('')
   const [filtroNacionalidade, setFiltroNacionalidade] = useState('')
+  const [filtroClube, setFiltroClube] = useState('')
 
   const [excluirOverallMin, setExcluirOverallMin] = useState<number>(79)
   const [excluirOverallMax, setExcluirOverallMax] = useState<number>(80)
@@ -1104,10 +1105,11 @@ export default function MercadoPage() {
           ? nacionalidadeJogador.toLowerCase().includes(filtroNacionalidade.toLowerCase())
           : true
 
+        const clubeMatch = filtroClube ? (j.time_origem || '') === filtroClube : true
         const overallMatch = Number(j.overall || 0) >= overallMin && Number(j.overall || 0) <= overallMax
         const valorMatch = precoEfetivo(Number(j.valor || 0), j.data_listagem) <= valorMax
 
-        return nomeMatch && posicaoMatch && overallMatch && valorMatch && nacionalidadeMatch
+        return nomeMatch && posicaoMatch && overallMatch && valorMatch && nacionalidadeMatch && clubeMatch
       })
       .sort((a, b) => {
         if (ordenarPor === 'valor_asc') return precoEfetivo(a.valor, a.data_listagem) - precoEfetivo(b.valor, b.data_listagem)
@@ -1126,8 +1128,18 @@ export default function MercadoPage() {
     filtroOverallMax,
     filtroValorMax,
     filtroNacionalidade,
+    filtroClube,
     ordenarPor,
   ])
+
+  const clubesMercado = useMemo(() => {
+    const mapa = new Map<string, number>()
+    for (const j of jogadores) {
+      const c = (j.time_origem || '').trim()
+      if (c) mapa.set(c, (mapa.get(c) || 0) + 1)
+    }
+    return [...mapa.entries()].sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'))
+  }, [jogadores])
 
   const totalResultados = jogadoresFiltrados.length
   const totalPaginas = Math.max(1, Math.ceil(totalResultados / itensPorPagina))
@@ -1149,6 +1161,7 @@ export default function MercadoPage() {
     setFiltroOverallMax('')
     setFiltroValorMax('')
     setFiltroNacionalidade('')
+    setFiltroClube('')
     setOrdenarPor('')
     setPaginaAtual(1)
   }
@@ -1429,6 +1442,20 @@ export default function MercadoPage() {
               />
 
               <select
+                value={filtroClube}
+                onChange={(e) => {
+                  setFiltroClube(e.target.value)
+                  resetarPagina()
+                }}
+                className="w-full rounded-2xl border border-white/10 bg-gray-800 px-4 py-3 text-sm outline-none transition focus:border-green-500"
+              >
+                <option value="">🏟️ Todos os clubes</option>
+                {clubesMercado.map(([clube, qtd]) => (
+                  <option key={clube} value={clube}>{clube} ({qtd})</option>
+                ))}
+              </select>
+
+              <select
                 value={ordenarPor}
                 onChange={(e) => {
                   setOrdenarPor(e.target.value)
@@ -1594,6 +1621,7 @@ export default function MercadoPage() {
                       overall: jogador.overall ?? 0,
                       posicao: jogador.posicao,
                       nacionalidade: jogador.nacionalidade ?? undefined,
+                      time_origem: jogador.time_origem ?? undefined,
                       imagem_url: jogador.imagem_url ?? jogador.foto ?? jogador.link_sofifa ?? undefined,
                       link_sofifa: jogador.link_sofifa ?? undefined,
                       foto: jogador.foto ?? undefined,

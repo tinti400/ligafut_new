@@ -1395,6 +1395,7 @@ Regra: o jogador vai ao mercado pelo valor cheio e o clube recebe apenas 30%.`
                     overall: jogador.overall ?? 0,
                     posicao: jogador.posicao,
                     nacionalidade: jogador.nacionalidade ?? undefined,
+                    time_origem: (jogador as any).time_origem ?? undefined,
                     imagem_url: jogador.imagem_url ?? jogador.link_sofifa ?? undefined,
                     link_sofifa: jogador.link_sofifa ?? undefined,
                     valor: jogador.valor ?? undefined,
