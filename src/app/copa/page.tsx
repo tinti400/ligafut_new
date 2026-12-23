@@ -414,7 +414,7 @@ export default function CopaPage() {
         id: String(t.id),
         nome: t.nome || t.name || t.time || "Sem nome",
         logo: t.logo || null,
-        logo_url: t.logo_url || t.logo || t.escudo || "/default.png",
+        logo_url: t.logo_url || t.logo || t.escudo || "/escudo-proliga-fc.png",
         overall: Number(t.overall || t.ovr || 0),
         valor: Number(t.valor || t.value || t.saldo || 0),
         saldo: Number(t.saldo || 0),
@@ -500,8 +500,8 @@ export default function CopaPage() {
   }
 
   function logoTime(id?: string | null) {
-    if (!id) return "/default.png";
-    return timesMap[id]?.logo_url || timesMap[id]?.logo || "/default.png";
+    if (!id) return "/escudo-proliga-fc.png";
+    return timesMap[id]?.logo_url || timesMap[id]?.logo || "/escudo-proliga-fc.png";
   }
 
   async function buscarJogadoresDoTime(
@@ -3055,7 +3055,7 @@ export default function CopaPage() {
                       <div className="flex items-center gap-2">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={t.logo_url || t.logo || "/default.png"}
+                          src={t.logo_url || t.logo || "/escudo-proliga-fc.png"}
                           className="h-8 w-8 object-contain"
                           alt=""
                         />

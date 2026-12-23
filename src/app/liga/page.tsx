@@ -566,7 +566,7 @@ export default function LigaPage() {
         id: String(t.id),
         nome: t.nome || t.name || t.time || "Sem nome",
         logo: t.logo || null,
-        logo_url: t.logo_url || t.logo || t.escudo || "/default.png",
+        logo_url: t.logo_url || t.logo || t.escudo || "/escudo-proliga-fc.png",
         escudo: t.escudo || null,
         overall: Number(t.overall || t.ovr || 0),
         valor: Number(t.valor || t.value || t.saldo || 0),
@@ -653,8 +653,8 @@ export default function LigaPage() {
   }
 
   function logoTime(id?: string | null) {
-    if (!id) return "/default.png";
-    return timesMap[id]?.logo_url || timesMap[id]?.logo || timesMap[id]?.escudo || "/default.png";
+    if (!id) return "/escudo-proliga-fc.png";
+    return timesMap[id]?.logo_url || timesMap[id]?.logo || timesMap[id]?.escudo || "/escudo-proliga-fc.png";
   }
 
   async function garantirLigaAtual() {
@@ -2023,7 +2023,7 @@ export default function LigaPage() {
         className="rounded-full object-cover bg-white/10"
         style={{ width: size, height: size }}
         onError={(e) => {
-          e.currentTarget.src = "/default.png";
+          e.currentTarget.src = "/escudo-proliga-fc.png";
         }}
       />
     );
