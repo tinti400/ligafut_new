@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { proxyFoto } from '@/utils/fotoJogador'
-import { createClient } from '@supabase/supabase-js'
+import { createClient } from '@/lib/supabaseLiga'
 import { registrarMovimentacao } from '@/utils/registrarMovimentacao'
 import classNames from 'classnames'
 

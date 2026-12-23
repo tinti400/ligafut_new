@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { createClient } from '@supabase/supabase-js'
+import { createClient } from '@/lib/supabaseLiga'
 import toast, { Toaster } from 'react-hot-toast'
 import classNames from 'classnames'
 

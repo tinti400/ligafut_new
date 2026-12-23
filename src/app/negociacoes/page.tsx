@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { validarEnvio, ehDuplicada } from '@/utils/propostasRegras'
 import { proxyFoto } from '@/utils/fotoJogador'
-import { createClient } from '@supabase/supabase-js'
+import { createClient } from '@/lib/supabaseLiga'
 import toast from 'react-hot-toast'
 import ImagemComFallback from '@/components/ImagemComFallback'
 

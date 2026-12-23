@@ -1,6 +1,6 @@
 // app/api/liga-copa/gerar/route.ts
 import { NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
+import { createClient } from '@/lib/supabaseLiga'
 
 type UUID = string
 type TimeRow = { id: UUID; nome: string; divisao?: number | null }

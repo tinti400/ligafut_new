@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { createClient } from '@supabase/supabase-js'
+import { createClient } from '@/lib/supabaseLiga'
 import {
   REGIOES,
   PLANOS,
@@ -153,7 +153,7 @@ export default function MinhasLigasPage() {
       const bloqueioAgora = bloqueioPlano(plano, count ?? ligas.length)
       if (bloqueioAgora) return setMensagem(bloqueioAgora)
       const baseId = await garantirBase(usuario, jogo)
-      const { error } = await supabase.from('plataforma_ligas').insert({
+      const { data: novaLiga, error } = await supabase.from('plataforma_ligas').insert({
         nome: nome.trim(),
         base: jogo,
         base_id: baseId,
@@ -165,11 +165,20 @@ export default function MinhasLigasPage() {
         descricao: descricao.trim() || null,
         whatsapp_opcional: whatsapp.trim() || null,
         ativa: true,
-      })
+      }).select('id').single()
       if (error) throw error
-      setMensagem(
-        `Liga "${nome.trim()}" (${nomeBase(jogo)}) criada e já aparece na vitrine, vinculada à sua base ${nomeBase(jogo)}. O motor de jogo isolado dela entra na próxima fase.`
-      )
+      if (jogo === 'ea_fc' && novaLiga?.id) {
+        const { data: mundo } = await supabase.rpc('gerar_mundo_liga', { p_liga_id: novaLiga.id })
+        setMensagem(
+          mundo?.ok
+            ? `Liga "${nome.trim()}" criada com mundo próprio: ${mundo.clubes} clubes com R$ 1,6 bi cada, base de ${Number(mundo.base).toLocaleString('pt-BR')} jogadores copiada e mercado inicial com ${Number(mundo.mercado).toLocaleString('pt-BR')} atletas overall até 71. Já está na vitrine.`
+            : `Liga "${nome.trim()}" criada na vitrine, mas o mundo dela não gerou agora. Tente de novo pelo botão da liga.`
+        )
+      } else {
+        setMensagem(
+          `Liga "${nome.trim()}" (${nomeBase(jogo)}) criada e já aparece na vitrine, vinculada à sua base ${nomeBase(jogo)}. O mundo dela nasce quando a base eFootball for importada.`
+        )
+      }
       setNome('')
       setDescricao('')
       carregar(usuario)
@@ -181,6 +190,17 @@ export default function MinhasLigasPage() {
   }
 
   async function decidir(sol: SolicitacaoComLiga, status: 'aceita' | 'recusada') {
+    if (status === 'aceita') {
+      const { data: aceite } = await supabase.rpc('aceitar_solicitacao_liga', { p_solicitacao_id: sol.id })
+      if (aceite?.ok) {
+        setSolicitacoes((prev) => prev.map((s) => (s.id === sol.id ? { ...s, status } : s)))
+        setMensagem(`${sol.nome} aceito e já caiu no clube ${aceite.clube}. Vaga consumida.`)
+        if (usuario) carregar(usuario)
+      } else {
+        setMensagem('Não foi possível aceitar: sem clube livre nesta liga ou solicitação já decidida.')
+      }
+      return
+    }
     const { data } = await supabase
       .from('plataforma_solicitacoes')
       .update({ status })
@@ -189,13 +209,6 @@ export default function MinhasLigasPage() {
       .select('id')
     if (data && data.length) {
       setSolicitacoes((prev) => prev.map((s) => (s.id === sol.id ? { ...s, status } : s)))
-      if (status === 'aceita') {
-        const liga = ligas.find((l) => l.id === sol.liga_id)
-        if (liga && liga.vagas > 0) {
-          await supabase.from('plataforma_ligas').update({ vagas: liga.vagas - 1 }).eq('id', liga.id)
-          setLigas((prev) => prev.map((l) => (l.id === liga.id ? { ...l, vagas: Math.max(0, l.vagas - 1) } : l)))
-        }
-      }
     }
   }
 
@@ -491,10 +504,31 @@ export default function MinhasLigasPage() {
                       </p>
                       {liga.descricao && <p className="mt-2 line-clamp-2 text-sm text-white/55">{liga.descricao}</p>}
                       <p className="mt-3 text-xs font-black text-yellow-300/90">
-                        {liga.nome === 'ProLiga FC' && liga.dono_usuario === 'adm'
-                          ? 'Liga ativa no painel atual.'
-                          : 'Em preparação — motor isolado na próxima fase.'}
+                        {(liga as any).mundo_gerado
+                          ? 'Mundo isolado ativo: clubes, base e mercado próprios.'
+                          : liga.base === 'efootball'
+                            ? 'Em preparação — aguardando a base eFootball.'
+                            : 'Mundo ainda não gerado.'}
                       </p>
+                      {(liga as any).mundo_gerado && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            localStorage.setItem('liga_id', liga.id)
+                            const { data: clubes } = await supabase
+                              .from('times').select('id,nome').eq('liga_id', liga.id).order('nome').limit(1)
+                            if (clubes?.[0]) {
+                              localStorage.setItem('id_time', clubes[0].id)
+                              localStorage.setItem('time_id', clubes[0].id)
+                              localStorage.setItem('nome_time', clubes[0].nome)
+                            }
+                            window.location.href = '/'
+                          }}
+                          className="mt-3 w-full rounded-xl bg-gradient-to-r from-yellow-300 to-emerald-400 px-3 py-2 text-sm font-black text-black hover:brightness-110"
+                        >
+                          Entrar nesta liga →
+                        </button>
+                      )}
                     </article>
                   )
                 })}

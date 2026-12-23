@@ -5,7 +5,7 @@ import CardJogador from '@/components/CardJogador'
 import { proxyFoto } from '@/utils/fotoJogador'
 import { divisaoVendaMercado } from '@/utils/mercadoRegras'
 import { useEffect, useMemo, useState } from 'react'
-import { createClient } from '@supabase/supabase-js'
+import { createClient } from '@/lib/supabaseLiga'
 import toast from 'react-hot-toast'
 
 /** ===== Supabase ===== */

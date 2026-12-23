@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { createClient } from '@supabase/supabase-js'
+import { createClient } from '@/lib/supabaseLiga'
 import { useRouter } from 'next/navigation'
 
 const supabase = createClient(
@@ -23,7 +23,7 @@ export default function LoginPage() {
   const [showNovaSenha, setShowNovaSenha] = useState(false)
 
   useEffect(() => {
-    ;['user','userData','id_time','time_id','nome_time','admin','isAdmin','saldo','moedas'].forEach((k) => localStorage.removeItem(k))
+    ;['user','userData','id_time','time_id','nome_time','admin','isAdmin','saldo','moedas','liga_id'].forEach((k) => localStorage.removeItem(k))
   }, [])
 
   const limparTexto = (valor: string) => valor.trim().toLowerCase()
@@ -49,6 +49,8 @@ export default function LoginPage() {
     localStorage.setItem('id_time', String(timeData.id))
     localStorage.setItem('time_id', String(timeData.id))
     localStorage.setItem('nome_time', String(timeData.nome))
+    const ligaId = timeData.liga_id || userData.liga_id
+    if (ligaId) localStorage.setItem('liga_id', String(ligaId))
     localStorage.setItem('admin', admin ? 'true' : 'false')
     localStorage.setItem('isAdmin', admin ? 'true' : 'false')
   }

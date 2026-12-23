@@ -1,6 +1,6 @@
 // app/api/gerar-jogos-temporada/route.ts
 import { NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
+import { createClient } from '@/lib/supabaseLiga'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
