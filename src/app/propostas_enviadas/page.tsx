@@ -4,6 +4,9 @@ import CardJogador from '@/components/CardJogador'
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import toast, { Toaster } from 'react-hot-toast'
+import Link from 'next/link'
+import { proxyFoto } from '@/utils/fotoJogador'
+import { PROPOSTAS, propostaExpirada, diasRestantes } from '@/utils/propostasRegras'
 
 /** ================== Supabase ================== */
 const supabase = createClient(
@@ -12,12 +15,13 @@ const supabase = createClient(
 )
 
 /** ================== Tipos ================== */
-type StatusProposta = 'pendente' | 'aceita' | 'recusada' | 'cancelada'
+type StatusProposta = 'pendente' | 'aceita' | 'recusada' | 'cancelada' | 'expirada' | 'contraproposta'
 type TipoProposta = 'dinheiro' | 'troca_simples' | 'troca_composta' | 'comprar_percentual' | string
 
 interface Proposta {
   id: string
   id_time_origem: string
+  id_time_alvo?: string
   nome_time_alvo: string | null
   jogador_id: string
   valor_oferecido: number | null
@@ -77,7 +81,7 @@ const formatarData = (iso?: string | null) => {
 }
 
 const normalizarStatus = (status?: string | null): StatusProposta => {
-  if (status === 'aceita' || status === 'recusada' || status === 'cancelada') return status
+  if (status === 'aceita' || status === 'recusada' || status === 'cancelada' || status === 'expirada' || status === 'contraproposta') return status
   return 'pendente'
 }
 
@@ -105,6 +109,18 @@ const statusInfo: Record<StatusProposta, { label: string; cls: string; dot: stri
     cls: 'border-zinc-600/50 bg-zinc-700/20 text-zinc-300',
     dot: 'bg-zinc-400',
     icon: '🚫',
+  },
+  expirada: {
+    label: 'Expirada',
+    cls: 'border-orange-500/25 bg-orange-500/10 text-orange-300',
+    dot: 'bg-orange-400',
+    icon: '⌛',
+  },
+  contraproposta: {
+    label: 'Contraproposta',
+    cls: 'border-fuchsia-500/25 bg-fuchsia-500/10 text-fuchsia-300',
+    dot: 'bg-fuchsia-400',
+    icon: '🔁',
   },
 }
 
@@ -165,6 +181,8 @@ export default function PropostasEnviadasPage() {
 
   const [propostas, setPropostas] = useState<Proposta[]>([])
   const [jogadores, setJogadores] = useState<Record<string, Jogador>>({})
+  const [oferecidos, setOferecidos] = useState<Record<string, Jogador>>({})
+  const [logos, setLogos] = useState<Record<string, string>>({})
 
   const [editandoId, setEditandoId] = useState<string | null>(null)
   const [novoValor, setNovoValor] = useState<string>('')
@@ -211,8 +229,23 @@ export default function PropostasEnviadasPage() {
 
         if (error) throw error
 
-        const lista = (data ?? []).map((p) => ({ ...p, status: normalizarStatus(p.status) }))
+        let lista = (data ?? []).map((p) => ({ ...p, status: normalizarStatus(p.status) }))
+        const expiradas = lista.filter((x) => x.status === 'pendente' && propostaExpirada(x.created_at))
+        if (expiradas.length) {
+          await supabase.from('propostas_app').update({ status: 'expirada' }).in('id', expiradas.map((x) => x.id)).eq('status', 'pendente')
+          lista = lista.map((x) => (x.status === 'pendente' && propostaExpirada(x.created_at) ? { ...x, status: 'expirada' as StatusProposta } : x))
+        }
         setPropostas(lista)
+        const idsTimes = Array.from(new Set(lista.map((x) => x.id_time_alvo).filter(Boolean))) as string[]
+        if (idsTimes.length) {
+          const { data: timesLogo } = await supabase.from('times').select('id, logo_url').in('id', idsTimes)
+          setLogos(Object.fromEntries((timesLogo || []).filter((t: any) => t.logo_url).map((t: any) => [t.id, t.logo_url])))
+        }
+        const idsOf = Array.from(new Set(lista.flatMap((x) => (Array.isArray(x.jogadores_oferecidos) ? x.jogadores_oferecidos : []).map((it: any) => (typeof it === 'string' ? it : it?.id)).filter(Boolean))))
+        if (idsOf.length) {
+          const { data: dataOf } = await supabase.from('elenco').select('id, nome, imagem_url, foto, posicao, overall, valor').in('id', idsOf)
+          setOferecidos(Object.fromEntries((dataOf ?? []).map((j: any) => [j.id, j])))
+        }
 
         const idsJog = Array.from(new Set(lista.map((p) => p.jogador_id).filter(Boolean)))
         if (idsJog.length) {
@@ -265,7 +298,8 @@ export default function PropostasEnviadasPage() {
     setSalvandoId(id)
 
     try {
-      const { error } = await supabase.from('propostas_app').update({ valor_oferecido: Math.round(valor) }).eq('id', id)
+      const { data: reivindicada, error } = await supabase.from('propostas_app').update({ valor_oferecido: Math.round(valor) }).eq('id', id).eq('status', 'pendente').select('id')
+      if (!error && (!reivindicada || reivindicada.length === 0)) { toast.error('Esta proposta já foi respondida e não pode ser editada.'); setSalvandoId(null); return }
 
       if (error) throw error
 
@@ -286,7 +320,8 @@ export default function PropostasEnviadasPage() {
     setCancelandoId(id)
 
     try {
-      const { error } = await supabase.from('propostas_app').update({ status: 'cancelada' }).eq('id', id)
+      const { data: reivindicada, error } = await supabase.from('propostas_app').update({ status: 'cancelada' }).eq('id', id).eq('status', 'pendente').select('id')
+      if (!error && (!reivindicada || reivindicada.length === 0)) { toast.error('Esta proposta já foi respondida.'); setCancelandoId(null); return }
       if (error) throw error
 
       setPropostas((prev) => prev.map((p) => (p.id === id ? { ...p, status: 'cancelada' } : p)))
@@ -304,7 +339,7 @@ export default function PropostasEnviadasPage() {
     setExcluindoId(id)
 
     try {
-      const { error } = await supabase.from('propostas_app').delete().eq('id', id)
+      const { error } = await supabase.from('propostas_app').delete().eq('id', id).neq('status', 'pendente')
       if (error) throw error
 
       setPropostas((prev) => prev.filter((p) => p.id !== id))
@@ -324,7 +359,7 @@ export default function PropostasEnviadasPage() {
         acc[p.status] += 1
         return acc
       },
-      { total: 0, pendente: 0, aceita: 0, recusada: 0, cancelada: 0 } as Record<StatusProposta | 'total', number>
+      { total: 0, pendente: 0, aceita: 0, recusada: 0, cancelada: 0, expirada: 0, contraproposta: 0 } as Record<StatusProposta | 'total', number>
     )
   }, [propostas])
 
@@ -381,6 +416,14 @@ export default function PropostasEnviadasPage() {
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
+              <div className="mb-4 flex flex-wrap items-center gap-3">
+                <img src="/escudo-proliga-fc.png" alt="ProLiga FC" className="h-14 w-14 rounded-2xl object-cover ring-1 ring-yellow-300/40 shadow-[0_0_30px_rgba(250,204,21,.25)]" />
+                <nav className="flex gap-2">
+                  <Link href="/propostas_recebidas" className="rounded-2xl border border-white/10 bg-black/30 px-4 py-2.5 text-sm font-black text-white transition hover:bg-white/10">📥 Recebidas</Link>
+                  <span className="rounded-2xl bg-emerald-400 px-4 py-2.5 text-sm font-black text-black">📤 Enviadas</span>
+                  <Link href="/negociacoes" className="rounded-2xl border border-white/10 bg-black/30 px-4 py-2.5 text-sm font-black text-white transition hover:bg-white/10">🤝 Negociar</Link>
+                </nav>
+              </div>
               <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-emerald-300">
                 <span className="h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_18px_rgba(52,211,153,.9)]" />
                 Central de propostas
@@ -406,12 +449,13 @@ export default function PropostasEnviadasPage() {
       </header>
 
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        <section className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <section className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-6">
           <StatCard titulo="Total" valor={String(contadores.total)} subtitulo="Propostas enviadas" />
           <StatCard titulo="Pendentes" valor={String(contadores.pendente)} subtitulo="Aguardando resposta" />
           <StatCard titulo="Aceitas" valor={String(contadores.aceita)} subtitulo="Negócios fechados" />
           <StatCard titulo="Recusadas" valor={String(contadores.recusada)} subtitulo="Não aprovadas" />
           <StatCard titulo="Canceladas" valor={String(contadores.cancelada)} subtitulo="Encerradas por você" />
+          <StatCard titulo="Expiradas" valor={String(contadores.expirada)} subtitulo={`Sem resposta em ${PROPOSTAS.validadeDias} dias`} />
         </section>
 
         <section className="mb-7 rounded-3xl border border-white/10 bg-white/[0.055] p-4 shadow-2xl shadow-black/20 backdrop-blur-xl">
@@ -432,7 +476,7 @@ export default function PropostasEnviadasPage() {
           </div>
 
           <div className="mt-4 flex flex-wrap gap-2">
-            {(['todos', 'pendente', 'aceita', 'recusada', 'cancelada'] as const).map((tag) => {
+            {(['todos', 'pendente', 'aceita', 'recusada', 'cancelada', 'expirada', 'contraproposta'] as const).map((tag) => {
               const ativo = filtroStatus === tag
               const label = tag === 'todos' ? 'Todos' : statusInfo[tag].label
               const total = tag === 'todos' ? contadores.total : contadores[tag]
@@ -536,7 +580,13 @@ export default function PropostasEnviadasPage() {
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <div className="text-[11px] font-black uppercase tracking-[0.14em] text-white/35">Destino</div>
-                        <div className="mt-1 truncate text-sm font-bold text-white">{p.nome_time_alvo || '—'}</div>
+                        <div className="mt-1 flex items-center gap-2 truncate text-sm font-bold text-white">
+                          {p.id_time_alvo && logos[p.id_time_alvo] ? <img src={logos[p.id_time_alvo]} alt="" className="h-7 w-7 shrink-0 rounded-lg object-cover ring-1 ring-yellow-300/30" /> : null}
+                          <span className="truncate">{p.nome_time_alvo || '—'}</span>
+                        </div>
+                        {p.status === 'pendente' && diasRestantes(p.created_at) != null && (
+                          <div className="mt-1 text-[11px] font-bold text-yellow-200/80">⏳ Expira em {diasRestantes(p.created_at)} dia(s)</div>
+                        )}
                       </div>
                       <div>
                         <div className="text-[11px] font-black uppercase tracking-[0.14em] text-white/35">Data</div>
