@@ -58,6 +58,7 @@ const EMOJIS = ['👍', '❤️', '😂', '😮', '😢', '😡', '👏', '🔥'
 type Emoji = (typeof EMOJIS)[number]
 
 const TIPOS_CHIP = [
+  { key: 'negociacoes', label: 'Negociações' },
   { key: 'todos', label: 'Todos' },
   { key: 'transfer', label: 'Transferência' },
   { key: 'compra', label: 'Compra' },
@@ -216,19 +217,30 @@ function escapeRegExp(str: string) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
-function getTipoKey(tipo: string): TipoChipKey {
+// Tema do evento. A ordem importa: leilão/roubo/etc. vencem compra/venda,
+// pra compra de leilão (inclusive registros antigos com tipo "compra" e
+// descrição citando leilão) nunca cair em Negociações.
+function getTipoKey(tipo: string, descricao?: string | null): TipoChipKey {
   const t = String(tipo || '').toLowerCase()
-  if (t.includes('leilao') || t.includes('leilão')) return 'leilao'
+  const d = String(descricao || '').toLowerCase()
+  if (t.includes('leilao') || t.includes('leilão') || d.includes('no leilão') || d.includes('via leilão')) return 'leilao'
   if (t.includes('roubo')) return 'roubo'
-  if (t.includes('campeao') || t.includes('premia')) return 'premiacao'
   if (t.includes('emprest')) return 'emprestimo'
-  if (t.includes('patrocin')) return 'patrocinio'
-  if (t.includes('transfer')) return 'transfer'
-  if (t.includes('venda')) return 'venda'
   if (t.includes('despesa') || t.includes('estorno')) return 'despesas'
+  if (t.includes('patrocin')) return 'patrocinio'
+  if (t.includes('campeao') || t.includes('premia')) return 'premiacao'
+  if (t.includes('transfer') || t.includes('troca') || t.includes('proposta') || t.includes('negocia')) return 'transfer'
+  if (t.includes('venda')) return 'venda'
   if (t.includes('compra')) return 'compra'
   if (t.includes('bonus') || t.includes('bônus')) return 'bonus'
   return 'todos'
+}
+
+// Negociação = transferência/troca/proposta aceita entre clubes e
+// compra/venda no mercado. Todo o resto só aparece filtrando pelo tema.
+function isNegociacao(tipo: string, descricao?: string | null) {
+  const key = getTipoKey(tipo, descricao)
+  return key === 'transfer' || key === 'compra' || key === 'venda'
 }
 
 function useDebounce<T>(value: T, delay = 350) {
@@ -356,7 +368,7 @@ export default function BIDPage() {
   const [erro, setErro] = useState<string | null>(null)
 
   const [filtroTime, setFiltroTime] = useState('todos')
-  const [tipoFiltro, setTipoFiltro] = useState<TipoChipKey>('todos')
+  const [tipoFiltro, setTipoFiltro] = useState<TipoChipKey>('negociacoes')
   const [sortOrder, setSortOrder] = useState<SortOrder>('recente')
 
   const [buscaTexto, setBuscaTexto] = useState('')
@@ -393,7 +405,7 @@ export default function BIDPage() {
     const totalValor = eventos.reduce((acc, ev) => acc + safe(ev.valor), 0)
 
     const transferencias = eventos.filter((ev) =>
-      String(ev.tipo_evento || '').toLowerCase().includes('transfer')
+      isNegociacao(ev.tipo_evento, ev.descricao)
     ).length
 
     const compras = eventos.filter((ev) =>
@@ -633,11 +645,13 @@ export default function BIDPage() {
 
       if (tipoFiltro !== 'todos') {
         const mapOr: Record<Exclude<TipoChipKey, 'todos'>, string> = {
+          negociacoes:
+            'tipo_evento.ilike.*transfer*,tipo_evento.ilike.*compra*,tipo_evento.ilike.*venda*,tipo_evento.ilike.*troca*,tipo_evento.ilike.*proposta*,tipo_evento.ilike.*negocia*',
           transfer: 'tipo_evento.ilike.*transfer*',
           venda: 'tipo_evento.ilike.*venda*',
           despesas: 'tipo_evento.ilike.*despesa*,tipo_evento.ilike.*estorno*',
           compra: 'tipo_evento.ilike.*compra*',
-          leilao: 'tipo_evento.ilike.*leilao*',
+          leilao: 'tipo_evento.ilike.*leilao*,descricao.ilike.*no leilão*,descricao.ilike.*via leilão*',
           roubo: 'tipo_evento.ilike.*roubo*',
           premiacao: 'tipo_evento.ilike.*premia*,tipo_evento.ilike.*campeao*',
           emprestimo: 'tipo_evento.ilike.*emprest*',
@@ -1063,8 +1077,12 @@ export default function BIDPage() {
 
       if (!timeOK) return false
 
-      const tipoKey = getTipoKey(evento.tipo_evento)
-      const tipoOK = tipoFiltro === 'todos' || tipoKey === tipoFiltro
+      const tipoKey = getTipoKey(evento.tipo_evento, evento.descricao)
+      const tipoOK =
+        tipoFiltro === 'todos' ||
+        (tipoFiltro === 'negociacoes'
+          ? isNegociacao(evento.tipo_evento, evento.descricao)
+          : tipoKey === tipoFiltro)
 
       if (!tipoOK) return false
 
@@ -1138,7 +1156,7 @@ export default function BIDPage() {
             </p>
 
             <p className="mx-auto mt-2 max-w-2xl text-xs md:text-sm text-gray-300/75">
-              Feed oficial com compras, vendas, bônus, salários, empréstimos e movimentações financeiras em tempo real.
+              O BID abre nas negociações entre clubes e mercado. Leilão, roubo, premiação e o resto você vê filtrando pelo tema.
             </p>
           </div>
 
@@ -1340,19 +1358,18 @@ export default function BIDPage() {
                   onClick={() => {
                     setBuscaTexto('')
                     setFiltroTime('todos')
-                    setTipoFiltro('todos')
+                    setTipoFiltro('negociacoes')
                     setSortOrder('recente')
-                    carregarDados(1)
                   }}
                   className="rounded-2xl border border-emerald-500/25 bg-emerald-600/15 px-3 py-2 text-xs font-black text-emerald-200 transition hover:bg-emerald-600/25"
                 >
                   🔄 Atualizar BID
                 </button>
 
-                {(tipoFiltro !== 'todos' || filtroTime !== 'todos' || buscaAtiva) && (
+                {(tipoFiltro !== 'negociacoes' || filtroTime !== 'todos' || buscaAtiva) && (
                   <button
                     onClick={() => {
-                      setTipoFiltro('todos')
+                      setTipoFiltro('negociacoes')
                       setFiltroTime('todos')
                       setBuscaTexto('')
                       setSortOrder('recente')
