@@ -7,6 +7,7 @@ import classNames from 'classnames'
 import toast, { Toaster } from 'react-hot-toast'
 
 import CardJogadorLeilao from '@/components/CardJogadorLeilao'
+import { validarLance, LEILAO_INCREMENTO_MINIMO } from '@/utils/leilaoRegras'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -14,7 +15,7 @@ const supabase = createClient(
 )
 
 const MAX_ATIVOS = 200
-const INCREMENTO_MINIMO = 2_000_000 // +2mi
+const INCREMENTO_MINIMO = LEILAO_INCREMENTO_MINIMO
 const LANCE_TOAST_ID = 'lance-unico'
 
 type Leilao = {
@@ -40,7 +41,7 @@ type Leilao = {
   foto_url?: string | null
 }
 
-export default function LeilaoSistemaPage() {
+export default function LeilaoDeJogadoresPage() {
   // identidade do time
   const [idTime, setIdTime] = useState<string | null>(null)
   const [nomeTime, setNomeTime] = useState<string | null>(null)
@@ -799,7 +800,7 @@ export default function LeilaoSistemaPage() {
     try {
       const { data: atual, error: e1 } = await supabase
         .from('leiloes_sistema')
-        .select('status, valor_atual, fim')
+        .select('status, valor_atual, fim, id_time_vencedor')
         .eq('id', leilaoId)
         .single()
       if (e1 || !atual) throw new Error('Não foi possível validar o leilão.')
@@ -810,7 +811,8 @@ export default function LeilaoSistemaPage() {
       if (isNaN(fimMs) || fimMs - agoraSrv <= 0) throw new Error('Leilão encerrado.')
 
       const incremento = novoValor - Number((atual as any).valor_atual ?? valorAtual)
-      if (incremento < INCREMENTO_MINIMO) throw new Error(`O lance deve ser pelo menos ${brl(INCREMENTO_MINIMO)} acima.`)
+      const validacao = validarLance({ valorAtual: Number((atual as any).valor_atual ?? valorAtual), novoValor, saldo, idTime, idTimeVencedorAtual: (atual as any).id_time_vencedor, restanteSeg: (fimMs - agoraSrv) / 1000, status: (atual as any).status })
+      if (!validacao.ok) throw new Error(validacao.erro)
 
       const { error } = await supabase.rpc('dar_lance_no_leilao', {
         p_leilao_id: leilaoId,
@@ -859,7 +861,7 @@ export default function LeilaoSistemaPage() {
     try {
       const { data: atual, error: e1 } = await supabase
         .from('leiloes_sistema')
-        .select('status, valor_atual, fim')
+        .select('status, valor_atual, fim, id_time_vencedor')
         .eq('id', leilaoId)
         .single()
       if (e1 || !atual) throw new Error('Não foi possível validar o leilão.')
@@ -868,6 +870,8 @@ export default function LeilaoSistemaPage() {
       const fimMs = toMs((atual as any).fim)
       const agoraSrv = nowServerMs()
       if (isNaN(fimMs) || fimMs - agoraSrv <= 0) throw new Error('Leilão encerrado.')
+      const validacao = validarLance({ valorAtual: Number((atual as any).valor_atual ?? valorAtual), novoValor, saldo, idTime, idTimeVencedorAtual: (atual as any).id_time_vencedor, restanteSeg: (fimMs - agoraSrv) / 1000, status: (atual as any).status })
+      if (!validacao.ok) throw new Error(validacao.erro)
 
       const { error } = await supabase.rpc('dar_lance_no_leilao', {
         p_leilao_id: leilaoId,
@@ -934,7 +938,8 @@ export default function LeilaoSistemaPage() {
 
   // ================== RENDER ==================
   return (
-    <main className="min-h-screen bg-neutral-950 text-zinc-100">
+    <main className="min-h-screen bg-[#050b16] text-zinc-100">
+      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_top_left,rgba(234,179,8,0.16),transparent_32%),radial-gradient(circle_at_top_right,rgba(16,185,129,0.16),transparent_34%)]" />
       <audio ref={audioRef} src="/beep.mp3" preload="auto" />
 
       <Toaster
@@ -949,11 +954,13 @@ export default function LeilaoSistemaPage() {
         <div className="mx-auto w-full max-w-6xl px-3 py-3 sm:px-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
-              <div className="h-8 w-8 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-400 shadow ring-1 ring-emerald-400/30" />
-              <h1 className="text-xl font-black tracking-tight sm:text-2xl">
-                🎯 Leilão{' '}
-                <span className="ml-2 align-middle text-[11px] text-zinc-400">relógio sincronizado</span>
-              </h1>
+              <img src="/escudo-proliga-fc.png" alt="ProLiga FC" className="h-11 w-11 rounded-2xl object-cover shadow-[0_0_28px_rgba(234,179,8,0.45)] ring-1 ring-yellow-300/40" />
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-300/80">ProLiga FC • 90 segundos • anti-snipe +15s</p>
+                <h1 className="bg-gradient-to-r from-yellow-200 via-amber-400 to-emerald-300 bg-clip-text text-2xl font-black tracking-tight text-transparent sm:text-3xl">
+                  🔨 Leilão de Jogadores
+                </h1>
+              </div>
             </div>
 
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -1136,6 +1143,7 @@ export default function LeilaoSistemaPage() {
                     setPropostas((prev) => ({ ...prev, [leilao.id]: onlyDigits }))
                   }}
                   logoVencedor={logoVencedor}
+                  meuTimeLiderando={!!idTime && leilao.id_time_vencedor === idTime}
                   onDarLanceManual={(valorPropostoNumCard) =>
                     darLanceManual(leilao.id, leilao.valor_atual, valorPropostoNumCard)
                   }

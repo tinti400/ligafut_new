@@ -11,7 +11,7 @@ export default function AdminHome() {
           🎯 Leilão Manual
         </Link>
         <Link href="/admin/leilao_sistema" className="text-blue-400 hover:underline">
-          ⚙️ Leilão do Sistema
+          ⚙️ Leilão de Jogadores
         </Link>
         <Link href="/admin/leiloes_finalizados" className="text-blue-400 hover:underline">
           📜 Leilões Finalizados
