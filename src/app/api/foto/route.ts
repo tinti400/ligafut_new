@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-const HOSTS = new Set(['cdn.sofifa.net', 'cdn3.futbin.com', 'cdn.futbin.com'])
+const HOSTS = new Set(['cdn.sofifa.net', 'cdn3.futbin.com', 'cdn.futbin.com', 'www.pesmaster.com'])
 
 export async function GET(req: NextRequest) {
   const url = req.nextUrl.searchParams.get('url') || ''
@@ -8,7 +8,7 @@ export async function GET(req: NextRequest) {
   try { parsed = new URL(url) } catch { return new NextResponse('bad url', { status: 400 }) }
   if (!HOSTS.has(parsed.hostname)) return new NextResponse('host not allowed', { status: 403 })
 
-  const referer = parsed.hostname.includes('sofifa') ? 'https://sofifa.com/' : 'https://www.futbin.com/'
+  const referer = parsed.hostname.includes('sofifa') ? 'https://sofifa.com/' : parsed.hostname.includes('pesmaster') ? 'https://www.pesmaster.com/' : 'https://www.futbin.com/'
   const res = await fetch(parsed.toString(), {
     headers: { Referer: referer, 'User-Agent': 'Mozilla/5.0' },
     next: { revalidate: 86400 },
