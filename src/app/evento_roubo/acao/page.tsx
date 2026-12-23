@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState, ReactNode, useCallback, useRef } from 're
 import { createClient } from '@supabase/supabase-js'
 import toast from 'react-hot-toast'
 import { useAdmin } from '@/hooks/useAdmin'
+import { ROUBO, validarRoubo, dividirPrecoRoubo } from '@/utils/rouboRegras'
+import { registrarMovimentacao } from '@/utils/registrarMovimentacao'
 
 /** ===== Supabase ===== */
 const supabase = createClient(
@@ -40,11 +42,11 @@ type ConfigEvento = {
 
 /** ===== Regras/Constantes ===== */
 const CONFIG_ID = '56f3af29-a4ac-4a76-aeb3-35400aa2a773'
-const TEMPO_POR_VEZ = 240
-const LIMITE_POR_ALVO_POR_TIME = 2
-const LIMITE_PERDA_DEFAULT = 3
-const LIMITE_ROUBOS_POR_TIME_DEFAULT = 3
-const PERCENTUAL_ROUBO = 0.5
+const TEMPO_POR_VEZ = ROUBO.tempoPorVezSeg
+const LIMITE_POR_ALVO_POR_TIME = ROUBO.limitePorAlvoPorTime
+const LIMITE_PERDA_DEFAULT = ROUBO.limitePerdaPadrao
+const LIMITE_ROUBOS_POR_TIME_DEFAULT = ROUBO.limiteRoubosPorTimePadrao
+const PERCENTUAL_ROUBO = ROUBO.percentualPreco
 const brl = (n: number) => `R$ ${Number(n || 0).toLocaleString('pt-BR')}`
 
 /** ===== Util ===== */
@@ -401,28 +403,66 @@ export default function EventoRouboPage() {
 
       const valorPago = valorPagoCalculado != null ? valorPagoCalculado : Math.floor((jogador.valor || 0) * PERCENTUAL_ROUBO)
 
-      const [{ data: alvoInfo }, { data: meuInfo }] = await Promise.all([
+      const [{ data: alvoInfo }, { data: meuInfo }, { count: qtdElenco }] = await Promise.all([
         supabase.from('times').select('saldo,nome,logo_url,id').eq('id', jogador.id_time).single(),
-        supabase.from('times').select('saldo,nome,logo_url,id').eq('id', idTime).single()
+        supabase.from('times').select('saldo,nome,logo_url,id').eq('id', idTime).single(),
+        supabase.from('elenco').select('id', { count: 'exact', head: true }).eq('id_time', idTime)
       ])
       const nomeAlvo = alvoInfo?.nome || 'Time Alvo'
       const nomeMeu = meuInfo?.nome || 'Seu Time'
       const saldoAlvoAntes = Number(alvoInfo?.saldo || 0)
       const saldoMeuAntes = Number(meuInfo?.saldo || 0)
 
-      // 1) Transferência do jogador (otimista com condicional no id_time)
+      // Validação completa (saldo, elenco, limites) antes de mexer em qualquer coisa
+      const validacao = validarRoubo({
+        idTime, idAlvo: jogador.id_time, minhaVez: true, pausado: false,
+        saldo: saldoMeuAntes, valorJogador: jogador.valor, tamanhoElenco: qtdElenco ?? 0,
+        perdasDoAlvo: totalPerdasSrv, limitePerda: limitePerdaSrv,
+        roubosContraAlvo: jaRoubouDesseSrv, roubosTotais: totalMeuSrv,
+        limiteRoubosPorTime: limiteRoubosPorTimeSrv,
+      })
+      if (!validacao.ok) { toast.error(validacao.motivo); fecharConfirmacao(); return }
+
+      // Claim dos contadores primeiro (anti-duplo-clique/duas abas): só passa quem
+      // conseguir gravar sobre o estado lido; o outro aborta sem mexer em nada.
+      const atualizadoClaim: RoubosMap = JSON.parse(JSON.stringify(cfg?.roubos || {}))
+      if (!atualizadoClaim[idTime]) atualizadoClaim[idTime] = {}
+      atualizadoClaim[idTime][jogador.id_time] = (atualizadoClaim[idTime][jogador.id_time] || 0) + 1
+      const { data: claim } = await supabase.from('configuracoes')
+        .update({ roubos: atualizadoClaim })
+        .eq('id', CONFIG_ID)
+        .eq('roubos', JSON.stringify(cfg?.roubos || {}))
+        .select('id')
+      if (!claim || claim.length === 0) { toast.error('Outro roubo foi processado agora. Atualize e tente de novo.'); fecharConfirmacao(); return }
+      const desfazerClaim = async () => {
+        await supabase.from('configuracoes').update({ roubos: cfg?.roubos || {} }).eq('id', CONFIG_ID)
+      }
+
+      // 1) Débito do ladrão ANTES da transferência (sem saldo = sem roubo)
+      const debitei = await ajustarSaldoCompareAndSwap(idTime, -valorPago, saldoMeuAntes)
+      if (!debitei) { await desfazerClaim(); toast.error('Não foi possível debitar seu caixa. Roubo cancelado.'); fecharConfirmacao(); return }
+
+      // 2) Transferência do jogador (condicional no id_time); falhou = estorna débito e claim
       const { data: updJog, error: errJog } = await supabase
         .from('elenco')
-        .update({ id_time: idTime })
+        .update({ id_time: idTime, percentual: 100 })
         .eq('id', jogador.id)
         .eq('id_time', jogador.id_time)
         .select('id')
-      if (errJog || !updJog || updJog.length === 0) { toast.error('Outro time levou esse jogador primeiro.'); fecharConfirmacao(); return }
+      if (errJog || !updJog || updJog.length === 0) {
+        await ajustarSaldoCompareAndSwap(idTime, +valorPago)
+        await desfazerClaim()
+        toast.error('Outro time levou esse jogador primeiro.'); fecharConfirmacao(); return
+      }
 
-      // 2) Débito/Crédito
-      const debitei = await ajustarSaldoCompareAndSwap(idTime, -valorPago, saldoMeuAntes)
-      const creditei = await ajustarSaldoCompareAndSwap(jogador.id_time, +valorPago, saldoAlvoAntes)
-      if (!debitei || !creditei) toast.error('Conflito ao atualizar saldos. Verifique o extrato e recarregue.')
+      // 3) Crédito dividido entre os donos dos direitos (vítima e sócio, se fracionado)
+      const { data: donos } = await supabase.from('direitos_federativos')
+        .select('id_time, percentual').eq('elenco_id', jogador.id)
+      const partes = dividirPrecoRoubo(valorPago, (donos || []) as any, jogador.id_time)
+      for (const parte of partes) {
+        if (parte.valor > 0) await ajustarSaldoCompareAndSwap(parte.id_time, +parte.valor)
+      }
+      await supabase.from('direitos_federativos').delete().eq('elenco_id', jogador.id)
 
       const { data: timesFresh } = await supabase
         .from('times')
@@ -435,10 +475,7 @@ export default function EventoRouboPage() {
       const saldoAlvoDepois = Number(freshAlvo?.saldo ?? (saldoAlvoAntes + valorPago))
 
       // 3) Atualiza contadores/bloqueios
-      const atualizado: RoubosMap = { ...(cfg?.roubos || {}) }
-      if (!atualizado[idTime]) atualizado[idTime] = {}
-      if (!atualizado[idTime][jogador.id_time]) atualizado[idTime][jogador.id_time] = 0
-      atualizado[idTime][jogador.id_time]++
+      const atualizado: RoubosMap = atualizadoClaim
 
       const bloqAtual: BloqueadosMap = { ...(cfg?.bloqueios || {}) }
       const listaNovo = Array.isArray(bloqAtual[idTime]) ? bloqAtual[idTime] : []
@@ -453,7 +490,7 @@ export default function EventoRouboPage() {
       persist[jogador.id] = atualEvento + 1
 
       await supabase.from('configuracoes')
-        .update({ roubos: atualizado, bloqueios: bloqAtual, bloqueios_persistentes: persist })
+        .update({ bloqueios: bloqAtual, bloqueios_persistentes: persist })
         .eq('id', CONFIG_ID)
 
       // 4) BID
@@ -463,6 +500,17 @@ export default function EventoRouboPage() {
         id_time1: idTime,
         id_time2: jogador.id_time,
         valor: valorPago
+      })
+
+      // Extrato dos dois lados + aviso à vítima
+      await registrarMovimentacao({ id_time: idTime, tipo: 'saida', descricao: `Evento Roubo: ${jogador.nome} roubado de ${nomeAlvo}`, valor: valorPago, origem: 'evento_roubo', saldo_antes: saldoMeuAntes, saldo_depois: saldoMeuDepois })
+      for (const parte of partes) {
+        if (parte.valor > 0) await registrarMovimentacao({ id_time: parte.id_time, tipo: 'entrada', descricao: `Evento Roubo: ${jogador.nome} roubado por ${nomeMeu}`, valor: parte.valor, origem: 'evento_roubo' })
+      }
+      await supabase.from('notificacoes').insert({
+        id_time: jogador.id_time,
+        titulo: '⚔️ Seu jogador foi roubado!',
+        mensagem: `${nomeMeu} roubou ${jogador.nome} no Evento Roubo e pagou ${brl(valorPago)} (50% do valor). Veja no BID.`,
       })
 
       // 5) UI
@@ -805,8 +853,11 @@ export default function EventoRouboPage() {
       <div className="max-w-6xl mx-auto p-6 space-y-6">
 
         {/* Cabeçalho */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight">⚔ Evento de Roubo</h1>
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 rounded-3xl border border-amber-300/20 bg-gradient-to-br from-[#07111f] via-[#0a1a2e] to-[#07111f] p-5 shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
+          <div>
+            <h1 className="text-3xl md:text-4xl font-black tracking-tight bg-gradient-to-r from-amber-300 via-yellow-200 to-emerald-300 bg-clip-text text-transparent">⚔ Evento Roubo</h1>
+            <p className="text-sm text-white/60 mt-1">Na sua vez, roube um jogador pagando 50% do valor. Proteja até {ROUBO.bloqueiosPadrao} craques no bloqueio.</p>
+          </div>
           {ordem.length > 0 && (
             <div className="text-right">
               <p className="text-sm opacity-80">Agora:</p>
