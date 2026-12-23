@@ -1295,7 +1295,7 @@ Regra: o jogador vai ao mercado pelo valor cheio e o clube recebe apenas 30%.`
         {elencoFiltrado.length === 0 ? (
           <EmptyState onClear={limparFiltros} onReload={fetchElenco} />
         ) : viewMode === 'grid' ? (
-          <div className="mt-5 grid gap-4 sm:gap-6 grid-cols-2 sm:grid-cols-3 lg:grid-cols-[repeat(auto-fit,minmax(240px,1fr))]">
+          <div className="mt-5 grid gap-2.5 sm:gap-6 grid-cols-2 sm:grid-cols-3 lg:grid-cols-[repeat(auto-fit,minmax(240px,1fr))]">
             {elencoFiltrado.map((jogador) => (
               <div key={jogador.id} className="relative">
                 {/* Badge titular */}

@@ -1528,7 +1528,7 @@ export default function MercadoPage() {
             onChange={irParaPagina}
           />
 
-          <div className="mt-6 grid grid-cols-1 justify-items-center gap-7 px-1 sm:px-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+          <div className="mt-6 grid grid-cols-2 justify-items-center gap-2.5 px-0 sm:gap-7 sm:px-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
             {jogadoresPaginados.length > 0 ? (
               jogadoresPaginados.map((jogador) => (
                 <div

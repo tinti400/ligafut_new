@@ -303,7 +303,7 @@ export default function ClassificacaoPage() {
                     <td className="py-4 px-4">
                       <div className="flex items-center gap-3">
                         <img
-                          src={item.logo || '/logo-fallback.png'}
+                          src={item.logo || '/escudo-proliga-fc.png'}
                           alt={item.nome_time}
                           className="h-10 w-10 rounded-full object-cover ring-1 ring-white/10 bg-white"
                         />

@@ -143,7 +143,7 @@ export default function JogosPage() {
   }
 
   function logoDoTime(timeId: string) {
-    return times.find((t) => t.time_id === timeId)?.logo || '/logo-fallback.png'
+    return times.find((t) => t.time_id === timeId)?.logo || '/escudo-proliga-fc.png'
   }
 
   function corCategoria(categoria?: string | null) {

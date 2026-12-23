@@ -258,3 +258,6 @@ body {
 .card-leilao .card-botao {
   background: linear-gradient(135deg, #2563eb, #3b82f6);
 }
+/* Mobile: nada estoura a largura da tela */
+html, body { overflow-x: hidden; max-width: 100vw; }
+img { max-width: 100%; }

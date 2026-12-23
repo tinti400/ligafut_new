@@ -706,7 +706,7 @@ export default function ClassificacaoPage() {
                         <td className="py-2.5 px-4">
                           <div className="flex items-center gap-3">
                             <img
-                              src={item.times.logo_url || '/logo-fallback.png'}
+                              src={item.times.logo_url || '/escudo-proliga-fc.png'}
                               alt={item.times.nome}
                               className="w-7 h-7 rounded-full ring-1 ring-white/10 object-cover"
                             />

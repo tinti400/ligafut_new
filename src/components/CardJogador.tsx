@@ -188,7 +188,7 @@ export default function CardJogador({
       </div>
 
       <div className="absolute left-4 top-4 z-30 leading-none text-white">
-        <div className="text-[38px] font-black drop-shadow-[0_2px_2px_rgba(0,0,0,0.55)]">
+        <div className="text-[26px] font-black sm:text-[38px] drop-shadow-[0_2px_2px_rgba(0,0,0,0.55)]">
           {overall || '--'}
         </div>
         <div className="mt-1 text-[12px] font-black uppercase tracking-wider drop-shadow">
@@ -246,8 +246,8 @@ export default function CardJogador({
       </div>
 
       <div className="absolute bottom-3 left-0 z-40 w-full px-3">
-        <div className="rounded-[22px] border border-white/25 bg-black/60 px-3 py-3 text-center shadow-2xl backdrop-blur-md">
-          <div className="truncate text-[15px] font-black uppercase tracking-wide text-white">
+        <div className="rounded-[22px] border border-white/25 bg-black/60 px-2 py-2.5 sm:px-3 sm:py-3 text-center shadow-2xl backdrop-blur-md">
+          <div className="truncate text-[12px] font-black sm:text-[15px] uppercase tracking-wide text-white">
             {jogador.nome}
           </div>
 
@@ -279,12 +279,12 @@ export default function CardJogador({
             </div>
           )}
 
-          <div className="mt-3 grid grid-cols-3 gap-1 rounded-2xl border border-white/10 bg-black/35 px-2 py-2 text-[10px] font-black text-white">
+          <div className="mt-3 grid grid-cols-3 gap-x-1 gap-y-1.5 rounded-2xl border border-white/10 bg-black/35 px-1 py-2 text-[9px] font-black text-white sm:px-2 sm:text-[10px]">
             {(isGoleiro
               ? [['REF', stats.pace], ['POS', stats.defending], ['SAI', stats.physical], ['CHU', stats.shooting], ['PAS', stats.passing], ['FIS', stats.dribbling]]
               : [['PAC', stats.pace], ['SHO', stats.shooting], ['PAS', stats.passing], ['DRI', stats.dribbling], ['DEF', stats.defending], ['PHY', stats.physical]]
             ).map(([label, v]) => (
-              <span key={label as string}><span className="text-yellow-300">{v ? v : '--'}</span> {label}</span>
+              <span key={label as string} className="whitespace-nowrap"><span className="text-yellow-300">{v ? v : '--'}</span> {label}</span>
             ))}
           </div>
 

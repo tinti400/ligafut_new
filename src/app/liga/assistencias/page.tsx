@@ -81,7 +81,7 @@ function fotoJogador(j?: Jogador | null) {
 }
 
 function logoTime(time?: Time | null) {
-  return time?.logo_url || time?.logo || time?.escudo || "/default.png";
+  return time?.logo_url || time?.logo || time?.escudo || "/escudo-proliga-fc.png";
 }
 
 export default function LigaAssistenciasPage() {
@@ -356,7 +356,7 @@ export default function LigaAssistenciasPage() {
                           alt={linha.time_nome}
                           className="h-5 w-5 rounded-full object-cover"
                           onError={(e) => {
-                            e.currentTarget.src = "/default.png";
+                            e.currentTarget.src = "/escudo-proliga-fc.png";
                           }}
                         />
                         <span>{linha.time_nome}</span>
