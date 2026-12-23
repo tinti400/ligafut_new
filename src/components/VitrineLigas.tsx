@@ -6,6 +6,9 @@ import {
   REGIOES,
   BASES,
   nomeBase,
+  PLATAFORMAS,
+  seloPlataforma,
+  nomePlataforma,
   filtrarLigas,
   solicitacaoDuplicada,
   resumoRegras,
@@ -28,6 +31,7 @@ export default function VitrineLigas({ destaque = false }: { destaque?: boolean 
   const [carregando, setCarregando] = useState(true)
   const [regiao, setRegiao] = useState('Todas')
   const [base, setBase] = useState('Todas')
+  const [plataforma, setPlataforma] = useState('Todas')
   const [busca, setBusca] = useState('')
   const [solicitando, setSolicitando] = useState<string | null>(null)
   const [nome, setNome] = useState('')
@@ -64,7 +68,7 @@ export default function VitrineLigas({ destaque = false }: { destaque?: boolean 
       })
   }, [])
 
-  const visiveis = filtrarLigas(ligas, { regiao, base, busca })
+  const visiveis = filtrarLigas(ligas, { regiao, base, plataforma, busca })
 
   async function solicitar(liga: PlataformaLiga) {
     setMensagem('')
@@ -141,6 +145,15 @@ export default function VitrineLigas({ destaque = false }: { destaque?: boolean 
                 {b === 'Todas' ? 'Todas' : nomeBase(b)}
               </button>
             ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-black uppercase tracking-widest text-white/50">Plataforma</span>
+            <button type="button" onClick={() => setPlataforma('Todas')} className={chip(plataforma === 'Todas')}>Todas</button>
+            {PLATAFORMAS.map((p) => (
+              <button key={p.id} type="button" onClick={() => setPlataforma(p.id)} className={chip(plataforma === p.id)}>
+                {p.emoji} {p.nome}
+              </button>
+            ))}
             <input
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
@@ -191,6 +204,7 @@ export default function VitrineLigas({ destaque = false }: { destaque?: boolean 
                 </span>
               </div>
               <div className="mt-2 flex flex-wrap gap-2 text-xs font-bold text-white/70">
+                <span className="rounded-full bg-sky-400/15 px-2.5 py-1 font-black text-sky-300 ring-1 ring-sky-400/40">{seloPlataforma(liga.plataforma)}</span>
                 <span className="rounded-full bg-white/5 px-2.5 py-1 ring-1 ring-white/10">📍 {liga.regiao}</span>
                 <span className="rounded-full bg-white/5 px-2.5 py-1 ring-1 ring-white/10">
                   {liga.vagas > 0 ? `${liga.vagas} vaga(s)` : 'Sem vagas abertas'}
@@ -207,6 +221,9 @@ export default function VitrineLigas({ destaque = false }: { destaque?: boolean 
               <div className="mt-auto pt-4">
                 {solicitando === liga.id ? (
                   <div className="flex flex-col gap-2">
+                    <p className="rounded-xl bg-sky-400/10 px-3 py-2 text-xs font-bold text-sky-200 ring-1 ring-sky-400/30">
+                      {seloPlataforma(liga.plataforma)} — esta liga é {nomePlataforma(liga.plataforma)}. Celular não joga contra console: só solicite se você joga nessa plataforma.
+                    </p>
                     {!usuarioLogado && (
                       <input
                         value={nome}

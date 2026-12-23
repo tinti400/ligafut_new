@@ -9,6 +9,9 @@ import {
   planoInfo,
   bloqueioPlano,
   nomeBase,
+  PLATAFORMAS,
+  seloPlataforma,
+  type PlataformaJogo,
   validarNovaLiga,
   validarClubesCaixa,
   avisoCaixa,
@@ -59,6 +62,7 @@ export default function MinhasLigasPage() {
   const [jogo, setJogo] = useState<BaseLiga | null>(null)
   const [nome, setNome] = useState('')
   const [regiao, setRegiao] = useState('Sudeste')
+  const [plataforma, setPlataforma] = useState<PlataformaJogo>('console_pc')
   const [clubes, setClubes] = useState(16)
   const [caixa, setCaixa] = useState(CAIXA_PADRAO)
   const [regras, setRegras] = useState<RegrasLiga>(regrasDoPreset('classica'))
@@ -178,7 +182,7 @@ export default function MinhasLigasPage() {
     if (!usuario) return setMensagem('Entre na sua conta pra criar uma liga.')
     if (!jogo) return setMensagem('Escolha primeiro o jogo da liga: EA FC ou eFootball.')
     if (bloqueio) return setMensagem(bloqueio)
-    const erro = validarNovaLiga({ nome, base: jogo, regiao, vagas: clubes, preco }) || validarClubesCaixa(clubes, caixa)
+    const erro = validarNovaLiga({ nome, base: jogo, regiao, vagas: clubes, preco, plataforma }) || validarClubesCaixa(clubes, caixa)
     if (erro) return setMensagem(erro)
     setCriando(true)
     try {
@@ -194,6 +198,7 @@ export default function MinhasLigasPage() {
         nome: nome.trim(),
         base: jogo,
         base_id: baseId,
+        plataforma,
         regiao,
         dono_usuario: usuario,
         vagas: clubes,
@@ -488,6 +493,19 @@ export default function MinhasLigasPage() {
                         <label className={label}>Nome da liga</label>
                         <input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Master Liga Zona Leste" className={input} />
                       </div>
+                      <div>
+                        <label className={label}>Plataforma da liga</label>
+                        <div className="mt-1 grid grid-cols-2 gap-2">
+                          {PLATAFORMAS.map((p) => (
+                            <button key={p.id} type="button" onClick={() => setPlataforma(p.id)}
+                              className={`rounded-2xl p-3 text-left ring-1 transition ${plataforma === p.id ? 'bg-emerald-400/10 ring-2 ring-emerald-400/70' : 'bg-black/30 ring-white/10 hover:bg-white/5'}`}>
+                              <span className="font-black">{p.emoji} {p.nome}</span>
+                              <span className="mt-0.5 block text-xs font-bold text-white/55">{p.descricao}</span>
+                            </button>
+                          ))}
+                        </div>
+                        <p className="mt-1 text-xs font-bold text-yellow-200/90">⚠️ Celular não joga contra console. Escolha a plataforma de todos os jogadores da liga.</p>
+                      </div>
                       <div className="grid grid-cols-2 gap-3">
                         <div>
                           <label className={label}>Jogo (base)</label>
@@ -555,7 +573,7 @@ export default function MinhasLigasPage() {
                         <p className="mt-1 text-xs font-bold text-white/45">O preset preenche, não trava: ajuste item a item se quiser.</p>
                       </div>
                       <div className="rounded-2xl bg-black/40 px-4 py-3 text-sm font-bold text-white/75 ring-1 ring-white/10">
-                        <strong className="text-white">Resumo:</strong> {clubes} clubes × {caixa.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })} = {(clubes * caixa).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })} de orçamento total · base {nomeBase(jogo)} · mercado inicial overall até {regras.mercadoOverallMax} · {resumoRegras(regras)}
+                        <strong className="text-white">Resumo:</strong> {clubes} clubes × {caixa.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })} = {(clubes * caixa).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })} de orçamento total · base {nomeBase(jogo)} · {seloPlataforma(plataforma)} · mercado inicial overall até {regras.mercadoOverallMax} · {resumoRegras(regras)}
                       </div>
                       <div>
                         <label className={label}>Descrição</label>
@@ -595,7 +613,7 @@ export default function MinhasLigasPage() {
                         <span className="shrink-0 rounded-full bg-emerald-400/15 px-2.5 py-1 text-[11px] font-black text-emerald-300 ring-1 ring-emerald-400/40">{nomeBase(liga.base)}</span>
                       </div>
                       <p className="mt-2 text-xs font-bold text-white/60">
-                        📍 {liga.regiao} · {liga.total_clubes || liga.vagas} clube(s) · {liga.vagas} vaga(s) · caixa {Number(liga.caixa_inicial || 1600000000).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0})} ·{' '}
+                        {seloPlataforma(liga.plataforma)} · 📍 {liga.regiao} · {liga.total_clubes || liga.vagas} clube(s) · {liga.vagas} vaga(s) · caixa {Number(liga.caixa_inicial || 1600000000).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0})} ·{' '}
                         {Number(liga.preco) > 0
                           ? Number(liga.preco).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
                           : 'Grátis'}

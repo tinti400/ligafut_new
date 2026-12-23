@@ -9,10 +9,23 @@ export const BASES = [
 ] as const
 export type BaseLiga = (typeof BASES)[number]['id']
 
+export const PLATAFORMAS = [
+  { id: 'console_pc', nome: 'Console/PC', emoji: '🎮', descricao: 'Só console x console (e PC): PlayStation, Xbox e PC jogam entre si.' },
+  { id: 'mobile', nome: 'Mobile', emoji: '📱', descricao: 'Só celular x celular: Android e iPhone jogam entre si.' },
+] as const
+export type PlataformaJogo = (typeof PLATAFORMAS)[number]['id']
+export const nomePlataforma = (p?: string | null) =>
+  PLATAFORMAS.find((x) => x.id === p)?.nome || 'Console/PC'
+export const seloPlataforma = (p?: string | null) => {
+  const x = PLATAFORMAS.find((y) => y.id === p) || PLATAFORMAS[0]
+  return `${x.emoji} ${x.nome}`
+}
+
 export type PlataformaLiga = {
   id: string
   nome: string
   base: BaseLiga
+  plataforma?: PlataformaJogo | string | null
   regiao: Regiao
   dono_usuario: string
   vagas: number
@@ -42,13 +55,14 @@ export const nomeBase = (base: string) =>
 
 export function filtrarLigas(
   ligas: PlataformaLiga[],
-  filtro: { regiao?: string; base?: string; busca?: string }
+  filtro: { regiao?: string; base?: string; plataforma?: string; busca?: string }
 ): PlataformaLiga[] {
   const busca = (filtro.busca || '').trim().toLowerCase()
   return ligas.filter((l) => {
     if (!l.ativa) return false
     if (filtro.regiao && filtro.regiao !== 'Todas' && l.regiao !== filtro.regiao) return false
     if (filtro.base && filtro.base !== 'Todas' && l.base !== filtro.base) return false
+    if (filtro.plataforma && filtro.plataforma !== 'Todas' && (l.plataforma || 'console_pc') !== filtro.plataforma) return false
     if (busca && !l.nome.toLowerCase().includes(busca)) return false
     return true
   })
@@ -75,10 +89,12 @@ export function validarNovaLiga(dados: {
   regiao: string
   vagas: number
   preco: number
+  plataforma?: string
 }): string | null {
   if (!dados.nome.trim()) return 'Dê um nome pra liga.'
   if (!BASES.some((b) => b.id === dados.base)) return 'Escolha a base: EA FC ou eFootball.'
   if (!REGIOES.includes(dados.regiao as Regiao)) return 'Escolha a região da liga.'
+  if (dados.plataforma && !PLATAFORMAS.some((p) => p.id === dados.plataforma)) return 'Escolha a plataforma: Mobile ou Console/PC.'
   if (!Number.isFinite(dados.vagas) || dados.vagas < 0 || dados.vagas > 64)
     return 'Vagas entre 0 e 64.'
   if (!Number.isFinite(dados.preco) || dados.preco < 0) return 'Preço inválido.'

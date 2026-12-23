@@ -1,6 +1,9 @@
 'use client'
 
 import Link from 'next/link'
+import { useEffect, useState } from 'react'
+import { createClient } from '@/lib/supabaseLiga'
+import { seloPlataforma, nomePlataforma } from '@/utils/plataforma'
 import { COPA_PREMIOS_FINAIS } from '@/utils/copaRegras'
 import { VALORIZACAO } from '@/utils/valorizacao'
 import { ROUBO } from '@/utils/rouboRegras'
@@ -13,6 +16,11 @@ const SECOES = [
     titulo: '🚪 Plataforma: administrador × jogador',
     texto:
       'O ProLiga FC é uma plataforma de ligas. Na entrada (/inicio) você escolhe: Administrador cria e comanda ligas na base EA FC ou eFootball, define a região da liga, abre vagas na vitrine e aceita ou recusa quem solicita acesso. Jogador explora a vitrine de ligas filtrando por região (Sudeste, Sul, Nordeste, Centro-Oeste, Norte) e base — a região é a do criador da liga, pra você jogar contra gente do mesmo servidor, sem lag — e solicita acesso direto pelo site, sem depender de WhatsApp (o WhatsApp do dono é só contato opcional). Solicitação duplicada pendente na mesma liga é bloqueada. Nesta fase, liga nova entra na vitrine e recebe solicitações; o motor de jogo isolado de cada liga e a base de jogadores do eFootball são a próxima fase.',
+  },
+  {
+    titulo: '🎮 Plataforma da liga: console x console, celular x celular',
+    texto:
+      'Cada liga tem uma plataforma definida pelo administrador na criação: Console/PC ou Mobile. Celular não joga contra console — no eFootball, Android e iPhone só jogam entre si, enquanto PlayStation, Xbox e PC jogam entre si. Por isso a plataforma aparece no selo do card na vitrine, dá pra filtrar a vitrine por plataforma, e ao solicitar acesso você é avisado se a liga é console ou mobile: só solicite se você joga naquela plataforma. As ligas atuais do ProLiga FC são Console/PC — só console x console.',
   },
   {
     titulo: '📜 Regulamento da liga: clubes, caixa e presets',
@@ -132,6 +140,14 @@ const SECOES = [
 ]
 
 export default function RegrasPage() {
+  const [ligaAtual, setLigaAtual] = useState<{ nome: string; plataforma?: string | null } | null>(null)
+  useEffect(() => {
+    const ligaId = localStorage.getItem('liga_id')
+    if (!ligaId) return
+    const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!)
+    supabase.from('plataforma_ligas').select('nome,plataforma').eq('id', ligaId).maybeSingle()
+      .then(({ data }) => { if (data) setLigaAtual(data as any) })
+  }, [])
   return (
     <main className="min-h-screen bg-[#05070b] text-white">
       <div className="relative mx-auto max-w-4xl px-4 py-8 md:px-8">
@@ -139,6 +155,15 @@ export default function RegrasPage() {
         <p className="mt-3 text-sm text-zinc-400 md:text-base">
           Como o jogo funciona, área por área.
         </p>
+
+        {ligaAtual && (
+          <div className="mt-6 rounded-3xl border border-sky-400/40 bg-sky-400/10 p-5">
+            <p className="text-sm font-black text-sky-200">
+              {seloPlataforma(ligaAtual.plataforma)} · Liga atual: {ligaAtual.nome} — plataforma {nomePlataforma(ligaAtual.plataforma)}
+            </p>
+            <p className="mt-1 text-sm text-zinc-300">Celular não joga contra console: todos os jogos desta liga são {ligaAtual.plataforma === 'mobile' ? 'celular x celular' : 'console x console (e PC)'}.</p>
+          </div>
+        )}
 
         <div className="mt-8 space-y-4">
           {SECOES.map((s) => (
