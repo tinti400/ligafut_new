@@ -4,6 +4,7 @@ import Link from 'next/link'
 import CardJogador from '@/components/CardJogador'
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { limiteElencoLiga } from '@/utils/regrasLigaAtual'
 import { createClient } from '@/lib/supabaseLiga'
 import { useAdmin } from '@/hooks/useAdmin'
 import { registrarMovimentacao } from '@/utils/registrarMovimentacao'
@@ -860,8 +861,9 @@ export default function MercadoPage() {
 
       if (errorElenco) throw errorElenco
 
-      if ((elencoAtual?.length || 0) >= 25) {
-        toast.error('🚫 Você tem 25 ou mais jogadores no seu elenco. Venda para comprar do mercado!')
+      const limiteElenco = await limiteElencoLiga(supabase)
+      if ((elencoAtual?.length || 0) >= limiteElenco) {
+        toast.error(`🚫 Você tem ${limiteElenco} ou mais jogadores no seu elenco (limite desta liga). Venda para comprar do mercado!`)
         return
       }
 
