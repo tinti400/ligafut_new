@@ -68,7 +68,7 @@ type StatusMercadoCalculado = {
 }
 
 const calcularStatusMercado = (config: any): StatusMercadoCalculado => {
-  const abertoManual = !!config?.aberto
+  const abertoManual = config ? !!config.aberto : true // liga nova sem config: mercado nasce aberto
   const abreEm = config?.abre_em ?? null
   const fechaEm = config?.fecha_em ?? null
 
@@ -441,7 +441,7 @@ export default function MercadoPage() {
               physical
             `),
           supabase.from('times').select('saldo').eq('id', identidade.id_time).single(),
-          supabase.from('configuracoes').select('aberto, abre_em, fecha_em').eq('id', 'estado_mercado').single(),
+          supabase.from('configuracoes').select('aberto, abre_em, fecha_em').eq('id', 'estado_mercado').maybeSingle(),
         ])
 
         if (resMercado.error) throw resMercado.error
@@ -501,7 +501,7 @@ export default function MercadoPage() {
       .from('configuracoes')
       .select('aberto, abre_em, fecha_em')
       .eq('id', 'estado_mercado')
-      .single()
+      .maybeSingle()
 
     if (error) throw error
 
@@ -814,7 +814,7 @@ export default function MercadoPage() {
 
       const [resTime, resMarketStatus, resJogadorMercado] = await Promise.all([
         supabase.from('times').select('saldo').eq('id', idTimeComprador).single(),
-        supabase.from('configuracoes').select('aberto, abre_em, fecha_em').eq('id', 'estado_mercado').single(),
+        supabase.from('configuracoes').select('aberto, abre_em, fecha_em').eq('id', 'estado_mercado').maybeSingle(),
         supabase.from('mercado_transferencias').select('*').eq('id', jogadorParaComprar.id).maybeSingle(),
       ])
 
