@@ -199,6 +199,7 @@ function HeroManager({
   onGoMercado,
   onGoElenco,
   onGoBID,
+  onGoLogin,
   paused,
   onTogglePaused,
 }: {
@@ -211,6 +212,7 @@ function HeroManager({
   onGoMercado: () => void
   onGoElenco: () => void
   onGoBID: () => void
+  onGoLogin: () => void
   paused: boolean
   onTogglePaused: () => void
 }) {
@@ -232,11 +234,11 @@ function HeroManager({
           <div className="min-w-0 flex-1">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-black tracking-[0.18em] text-white/75">
               <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_18px_rgba(34,197,94,0.85)]" />
-              ARENA FC MANAGER • CENTRAL DO CLUBE
+              PROLIGA FC • PAINEL DO CLUBE
             </div>
 
             <h1 className="mt-4 text-[26px] md:text-[38px] font-black leading-tight tracking-tight">
-              Seu clube no{' '}
+              Painel do clube,{' '}
               <span className="bg-gradient-to-r from-green-300 via-emerald-200 to-lime-200 bg-clip-text text-transparent">
                 controle
               </span>
@@ -244,8 +246,7 @@ function HeroManager({
             </h1>
 
             <p className="mt-3 max-w-2xl text-sm md:text-base text-white/70">
-              Jogos, classificação, mercado, finanças e BID em tempo real. Uma central pensada
-              para gerir a sua temporada como um verdadeiro manager.
+              Sua Master Liga online, sem WhatsApp no meio. Com resenha de verdade.
             </p>
 
             <div className="mt-5 grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -284,12 +285,20 @@ function HeroManager({
                   </div>
                   <div className="rounded-xl border border-white/10 bg-black/30 p-3">
                     <div className="text-[11px] text-white/60">Saldo</div>
-                    <div className="mt-1 text-base font-black text-white truncate">
+                    <div className={`mt-1 text-base font-black truncate ${saldoAtual < 0 ? "text-red-300" : "text-white"}`}>
                       {formatarValor(saldoAtual)}
                     </div>
                   </div>
                 </div>
 
+                {!logado && (
+                  <button
+                    onClick={onGoLogin}
+                    className="mt-4 w-full rounded-2xl bg-emerald-500 px-4 py-3 text-sm font-black text-black transition hover:bg-emerald-400"
+                  >
+                    Entrar / criar conta
+                  </button>
+                )}
                 <button
                   onClick={onGoBID}
                   className="mt-4 w-full rounded-2xl border border-white/10 bg-white/10 px-4 py-3 text-sm font-black text-white transition hover:bg-white/15"
@@ -297,13 +306,6 @@ function HeroManager({
                   📰 Abrir BID
                 </button>
 
-                <button
-                  onClick={onTogglePaused}
-                  className="mt-2 w-full rounded-2xl border border-white/10 bg-white/10 px-4 py-2 text-sm font-black text-white transition hover:bg-white/15 flex items-center justify-center gap-2"
-                >
-                  {paused ? <FaPlayCircle /> : <FaRegPauseCircle />}
-                  {paused ? 'Retomar carrossel do BID' : 'Pausar carrossel do BID'}
-                </button>
               </div>
             </div>
           </div>
@@ -762,6 +764,7 @@ export default function HomePage() {
           onGoMercado={() => router.push('/mercado')}
           onGoElenco={() => router.push('/elenco')}
           onGoBID={() => router.push('/BID')}
+          onGoLogin={() => router.push('/login')}
         />
 
         <div className="mt-5 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
@@ -793,80 +796,6 @@ export default function HomePage() {
             tone="purple"
             helper="Custo atual do elenco"
           />
-        </div>
-
-        <div className="mt-5 grid grid-cols-1 xl:grid-cols-[1.3fr_0.9fr] gap-4">
-          <ShellCard className="p-4 md:p-5">
-            <SectionTitle
-              icon={<FaBolt className="text-yellow-300" />}
-              title="Centro da temporada"
-              subtitle="Resumo rápido do que mais importa na sua gestão"
-            />
-
-            <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div className="rounded-2xl border border-white/10 bg-black/25 p-4">
-                <div className="text-xs text-white/60 uppercase tracking-[0.18em]">Maior caixa</div>
-                <div className="mt-3 flex items-center gap-3">
-                  {destaqueTemporada.liderSaldo?.escudo_url ? (
-                    <img src={destaqueTemporada.liderSaldo.escudo_url} alt="" className="w-11 h-11 object-contain" />
-                  ) : (
-                    <div className="w-11 h-11 rounded-xl bg-white/10" />
-                  )}
-                  <div>
-                    <div className="font-extrabold text-white">{destaqueTemporada.liderSaldo?.nome || '—'}</div>
-                    <div className="text-sm text-emerald-300 font-black">
-                      {formatarValor(destaqueTemporada.liderSaldo?.saldo)}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-white/10 bg-black/25 p-4">
-                <div className="text-xs text-white/60 uppercase tracking-[0.18em]">Menor folha</div>
-                <div className="mt-3 flex items-center gap-3">
-                  {destaqueTemporada.menorFolha?.escudo_url ? (
-                    <img src={destaqueTemporada.menorFolha.escudo_url} alt="" className="w-11 h-11 object-contain" />
-                  ) : (
-                    <div className="w-11 h-11 rounded-xl bg-white/10" />
-                  )}
-                  <div>
-                    <div className="font-extrabold text-white">{destaqueTemporada.menorFolha?.nome || '—'}</div>
-                    <div className="text-sm text-sky-300 font-black">
-                      {formatarValor(destaqueTemporada.menorFolha?.total_salarios)}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-white/10 bg-black/25 p-4">
-                <div className="text-xs text-white/60 uppercase tracking-[0.18em]">Clubes ativos</div>
-                <div className="mt-4 flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-500/10 border border-emerald-400/20">
-                    <FaShieldAlt className="text-emerald-300" />
-                  </div>
-                  <div>
-                    <div className="text-2xl font-black text-white">{destaqueTemporada.totalClubes}</div>
-                    <div className="text-sm text-white/60">Na plataforma</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </ShellCard>
-
-          <ShellCard className="p-4 md:p-5">
-            <SectionTitle
-              icon={<FaClipboardList className="text-emerald-300" />}
-              title="Atalhos rápidos"
-              subtitle="Acesse as áreas principais em um toque"
-            />
-
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <ActionShortcut label="Jogos" icon={<FaFutbol />} onClick={() => router.push('/jogos')} accent="green" />
-              <ActionShortcut label="Classificação" icon={<FaTrophy />} onClick={() => router.push('/classificacao')} accent="yellow" />
-              <ActionShortcut label="Mercado" icon={<FaCoins />} onClick={() => router.push('/mercado')} accent="blue" />
-              <ActionShortcut label="Elenco" icon={<FaUsers />} onClick={() => router.push('/elenco')} accent="purple" />
-            </div>
-          </ShellCard>
         </div>
 
         <div className="mt-5 grid grid-cols-1 xl:grid-cols-[1.25fr_0.95fr] gap-4">
@@ -977,63 +906,6 @@ export default function HomePage() {
             </div>
           </ShellCard>
         </div>
-
-        <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
-          <RankingCard titulo="Top 3 Mais Saldo" lista={top.saldoDesc} cor="text-green-300" Icone={FaMoneyBillWave} />
-          <RankingCard titulo="Top 3 Menos Saldo" lista={top.saldoAsc} cor="text-red-300" Icone={FaArrowDown} />
-          <RankingCard titulo="Top 3 Maiores Salários" lista={top.salDesc} cor="text-yellow-200" Icone={FaChartLine} usaSalario />
-          <RankingCard titulo="Top 3 Menores Salários" lista={top.salAsc} cor="text-blue-300" Icone={FaArrowUp} usaSalario />
-        </div>
-
-        <ShellCard className="mt-5 p-4 md:p-5">
-          <SectionTitle
-            icon={<FaUniversity className="text-emerald-300" />}
-            title="Clubes por divisão"
-            subtitle="Visual institucional da liga com logos organizados"
-          />
-
-          <div className="mt-5 space-y-6">
-            {timesPorDivisao.ordem.map((div) => {
-              const lista = (timesPorDivisao.grupos[div] || []).slice().sort((a, b) => a.nome.localeCompare(b.nome))
-              const titulo = String(div).toLowerCase().includes('div') ? div : `Divisão ${div}`
-
-              return (
-                <div key={div}>
-                  <div className="mb-3 flex items-center justify-between">
-                    <div className="text-sm font-extrabold text-white/90">{titulo}</div>
-                    <div className="text-xs text-white/60">{lista.length} times</div>
-                  </div>
-
-                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-3">
-                    {lista.map((t) => (
-                      <div
-                        key={t.id}
-                        className="group relative flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-black/20 p-3 transition hover:bg-white/5"
-                        title={t.nome}
-                      >
-                        <div className="absolute inset-0 rounded-2xl opacity-0 transition group-hover:opacity-100 [background:radial-gradient(circle_at_top,rgba(34,197,94,0.18),transparent_60%)]" />
-
-                        {t.escudo_url ? (
-                          <img
-                            src={t.escudo_url}
-                            alt={t.nome}
-                            className="relative h-12 w-12 md:h-14 md:w-14 object-contain drop-shadow"
-                          />
-                        ) : (
-                          <div className="relative h-12 w-12 rounded-xl bg-white/10" />
-                        )}
-
-                        <div className="mt-2 text-[11px] font-semibold text-white/80 text-center line-clamp-2">
-                          {t.nome}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </ShellCard>
 
         {logado && !checkingAdmin && isAdmin && (
           <button
