@@ -3,6 +3,7 @@ import Link from 'next/link'
 
 import CardJogador from '@/components/CardJogador'
 import { proxyFoto } from '@/utils/fotoJogador'
+import { divisaoVendaMercado } from '@/utils/mercadoRegras'
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import toast from 'react-hot-toast'
@@ -632,8 +633,9 @@ Regra: o jogador vai ao mercado pelo valor cheio e o clube recebe apenas 30%.`
         // REGRA OFICIAL:
         // Mercado recebe pelo valor proporcional cheio.
         // Clube recebe só 30% desse valor.
-        const valorMercado = Math.round((baseValor * percentualNum) / 100)
-        const valorRecebidoClube = Math.round(valorMercado * 0.3)
+        const divisao = divisaoVendaMercado(baseValor, percentualNum)
+        const valorMercado = divisao.valorAnuncio
+        const valorRecebidoClube = divisao.recebidoDono
 
         const { data: jaExiste, error: erroBuscaMercado } = await supabase
           .from('mercado_transferencias')
@@ -707,6 +709,37 @@ Regra: o jogador vai ao mercado pelo valor cheio e o clube recebe apenas 30%.`
           toast.error(`${jogador.nome} foi anunciado, mas o saldo não atualizou.`)
         } else {
           setSaldo(saldoAtualizado)
+        }
+
+        // 3b) Sócio fracionado recebe sua parte dos 30% e os direitos são encerrados.
+        if (divisao.recebidoSocio > 0) {
+          try {
+            const { data: direitos } = await supabase
+              .from('direitos_federativos')
+              .select('id_time, percentual')
+              .eq('elenco_id', jogador.id)
+            const socio = (direitos || []).find((d: any) => String(d.id_time) !== String(id_time))
+            if (socio) {
+              const { data: timeSocio } = await supabase
+                .from('times')
+                .select('saldo')
+                .eq('id', socio.id_time)
+                .maybeSingle()
+              if (timeSocio) {
+                await supabase
+                  .from('times')
+                  .update({ saldo: Number(timeSocio.saldo || 0) + divisao.recebidoSocio })
+                  .eq('id', socio.id_time)
+              }
+            }
+            await supabase.from('direitos_federativos').delete().eq('elenco_id', jogador.id)
+          } catch (e) {
+            console.warn('Falha ao pagar sócio fracionado, venda mantida:', e)
+          }
+        } else {
+          try {
+            await supabase.from('direitos_federativos').delete().eq('elenco_id', jogador.id)
+          } catch {}
         }
 
         // 4) BID não trava a venda.

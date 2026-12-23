@@ -21,7 +21,7 @@ const SECOES = [
   {
     titulo: '💸 Mercado e negociações',
     texto:
-      'No mercado você compra jogadores livres, se tiver saldo. Nas negociações, envia propostas em dinheiro ou troca para jogadores de outros clubes. Só proposta pendente pode ser aceita, uma única vez, e o comprador precisa ter saldo para o valor combinado. Jogador recém-chegado só pode ser revendido ao mercado depois de disputar 3 jogos pelo clube.',
+      'No mercado você compra jogadores livres, se tiver saldo e vaga no elenco (máximo 25). O preço exibido é o preço cobrado: jogador parado no mercado ganha desconto de 5% a cada 3 dias, até o piso de 60% do valor anunciado. Quem confirmar a compra primeiro leva — a trava impede dois clubes comprarem o mesmo jogador. Para vender ao mercado, o jogador precisa ter pelo menos 3 jogos pelo clube: ele é anunciado pelo valor cheio e os clubes donos dos direitos dividem 30% desse valor na proporção dos percentuais (ex.: dono 80% e sócio 20% dividem os 30% em 80/20). Nas negociações entre clubes, só proposta pendente pode ser aceita, uma única vez, e o comprador precisa ter saldo para o valor combinado.',
   },
   {
     titulo: '📄 Direitos federativos fracionados',

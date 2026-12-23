@@ -1,0 +1,55 @@
+// Regras puras do Mercado de Transferências (testáveis sem banco).
+export const MERCADO = {
+  limiteElenco: 25,
+  jogosMinimosVenda: 3,
+  percentualRecebidoVenda: 0.3, // clube recebe 30% do valor anunciado
+  salarioFator: 0.075,
+  desgasteCicloDias: 3,
+  desgastePorCiclo: 0.05,
+  desgasteFatorMinimo: 0.6,
+} as const
+
+/** Preço real cobrado: valor anunciado com desconto de desgaste (5% a cada 3 dias, piso 60%). */
+export function precoEfetivo(valor: number, dataListagem?: string | null, agora = Date.now()): number {
+  const base = Number(valor || 0)
+  if (!dataListagem) return base
+  const listagem = new Date(dataListagem).getTime()
+  if (!Number.isFinite(listagem)) return base
+  const dias = Math.floor((agora - listagem) / 86400000)
+  const ciclos = Math.floor(Math.max(0, dias) / MERCADO.desgasteCicloDias)
+  const fator = Math.min(1, Math.max(1 - ciclos * MERCADO.desgastePorCiclo, MERCADO.desgasteFatorMinimo))
+  return Math.round(base * fator)
+}
+
+/** Salário que entra no elenco: o do anúncio, ou 7,5% do preço se não houver. */
+export function salarioCompra(salarioAnuncio: number | null | undefined, preco: number): number {
+  return salarioAnuncio && salarioAnuncio > 0 ? salarioAnuncio : Math.round(preco * MERCADO.salarioFator)
+}
+
+export function podeComprar(p: { saldo: number; preco: number; tamanhoElenco: number; jaNoElenco: boolean }) {
+  if (p.preco > p.saldo) return { ok: false, motivo: 'Saldo insuficiente.' }
+  if (p.tamanhoElenco >= MERCADO.limiteElenco)
+    return { ok: false, motivo: 'Elenco cheio (25). Venda alguém para comprar do mercado.' }
+  if (p.jaNoElenco) return { ok: false, motivo: 'Esse jogador já está no seu elenco.' }
+  return { ok: true, motivo: '' }
+}
+
+export function podeVenderAoMercado(jogos: number) {
+  return jogos >= MERCADO.jogosMinimosVenda
+}
+
+/**
+ * Venda ao mercado de jogador (possivelmente fracionado):
+ * anuncia pelo valor cheio proporcional ao percentual do clube dono do elenco;
+ * os clubes donos dividem os 30% recebidos na proporção dos direitos.
+ * Ex.: valor 100mi, dono 80% + sócio 20% → anuncia 80mi, recebe 24mi no total:
+ * dono 19,2mi, sócio 4,8mi. Sem sócio: anuncia 100mi, clube recebe 30mi.
+ */
+export function divisaoVendaMercado(valorJogador: number, percentualDono: number) {
+  const pct = Math.min(100, Math.max(0, percentualDono))
+  const valorAnuncio = Math.round((Number(valorJogador || 0) * pct) / 100)
+  const totalRecebido = Math.round(valorAnuncio * MERCADO.percentualRecebidoVenda)
+  const recebidoDono = Math.round((totalRecebido * pct) / 100)
+  const recebidoSocio = totalRecebido - recebidoDono
+  return { valorAnuncio, totalRecebido, recebidoDono, recebidoSocio, percentualSocio: 100 - pct }
+}
