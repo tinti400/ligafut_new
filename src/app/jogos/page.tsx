@@ -1313,14 +1313,26 @@ export default function Jogos() {
       <div className="pointer-events-none absolute -top-40 -right-40 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-40 -left-40 h-72 w-72 rounded-full bg-sky-500/10 blur-3xl" />
 
-      {/* Cabeçalho */}
-      <header className="max-w-7xl mx-auto px-6 pt-6">
-        <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-emerald-300 to-sky-400 bg-clip-text text-transparent">
-          📅 Jogos da ProLiga FC
-        </h1>
-        <p className="text-sm text-white/60 mt-1">
-          Lance resultados, processe finanças e simule partidas atrasadas no estilo manager.
-        </p>
+      {/* Hero premium */}
+      <header className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-6">
+        <div className="pl-hero pl-rise rounded-[2rem] px-5 py-7 sm:px-8 sm:py-9">
+          <div className="flex items-center gap-4 sm:gap-5">
+            <img src="/escudo-proliga-fc.png" alt="ProLiga FC" className="h-16 w-16 sm:h-20 sm:w-20 shrink-0 rounded-3xl object-cover ring-2 ring-emerald-300/40 shadow-[0_0_36px_rgba(52,255,170,0.25)]" />
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs font-black uppercase tracking-[0.3em] text-yellow-300">ProLiga FC · Temporada {temporada} · Divisão {divisao}</p>
+              <h1 className="mt-1 text-3xl sm:text-5xl font-black tracking-tight leading-none">
+                <span className="bg-gradient-to-r from-emerald-300 via-lime-300 to-yellow-300 bg-clip-text text-transparent drop-shadow">Jogos</span>
+                <span className="ml-3 hidden sm:inline text-lg sm:text-2xl font-extrabold text-white/85">rodada a rodada</span>
+              </h1>
+              <p className="mt-2 text-sm text-white/65">Confrontos, placares e a resenha da Master Liga — como na transmissão, sem WhatsApp no meio.</p>
+            </div>
+            <div className="ml-auto hidden md:block text-right shrink-0">
+              <div className="text-[11px] font-black uppercase tracking-widest text-white/40">Rodada atual</div>
+              <div className="mt-1 text-4xl font-black leading-none bg-gradient-to-r from-yellow-300 to-emerald-400 bg-clip-text text-transparent">{rodadaAtualNumero ?? '—'}</div>
+              <div className="mt-1 text-xs font-bold text-white/55">{feitosGlobais}/{totalGlobais} jogos com placar</div>
+            </div>
+          </div>
+        </div>
       </header>
 
       {/* Painel de filtros (sticky) */}
@@ -1421,7 +1433,7 @@ export default function Jogos() {
       </div>
 
       {/* Lista de rodadas */}
-      <div className="max-w-7xl mx-auto px-6 mt-6">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 mt-6">
         {rodadasFiltradas.length === 0 ? (
           <div className="rounded-2xl border border-white/10 bg-white/5 p-10 text-center">
             <div className="text-4xl mb-2">📅</div>
@@ -1452,14 +1464,18 @@ export default function Jogos() {
           const { feitos, total } = contagemDaRodada(rodada)
           return (
             <section key={rodada.id} className="mb-6">
-              <div className="flex items-center justify-between mb-3">
-                <h2 className="text-xl font-bold text-white">🏁 Rodada {rodada.numero}{rodada.numero===rodadaAtualNumero && <span className="ml-2 rounded-full bg-emerald-400 px-2 py-0.5 align-middle text-[10px] font-black text-black">ATUAL</span>}</h2>
-                <span className="text-xs px-2.5 py-1 rounded-full border border-white/10 bg-white/5 text-white/70">
+              <div className="pl-field mb-4 flex items-center justify-between gap-3 rounded-3xl border border-white/10 px-4 sm:px-5 py-3.5 shadow-[0_18px_44px_rgba(0,0,0,0.45)]">
+                <h2 className="flex items-center gap-2.5 text-xl sm:text-2xl font-black tracking-tight">
+                  <span className="grid h-9 w-9 place-items-center rounded-2xl bg-gradient-to-br from-yellow-300 to-amber-500 text-base shadow-lg shadow-yellow-500/25">🏁</span>
+                  Rodada {rodada.numero}
+                  {rodada.numero===rodadaAtualNumero && <span className="pl-glow rounded-full bg-emerald-400 px-2.5 py-0.5 text-[10px] font-black tracking-widest text-black shadow-[0_0_16px_rgba(52,255,170,0.55)]">ATUAL</span>}
+                </h2>
+                <span className="shrink-0 text-xs font-bold px-3 py-1.5 rounded-full border border-white/10 bg-black/35 text-white/75">
                   {feitos}/{total} com placar
                 </span>
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-3 sm:space-y-4">
                 {rodada.jogos.map((jogo, index) => {
                   const mandante = timesMap[jogo.mandante]
                   const visitante = timesMap[jogo.visitante]
@@ -1474,19 +1490,20 @@ export default function Jogos() {
                   return (
                     <article
                       key={index}
-                      className={`rounded-2xl border px-3 sm:px-4 py-3 transition ${
-                        temPlacar ? 'border-emerald-700/40 bg-emerald-500/[0.06]' : 'border-white/10 bg-white/5 hover:bg-white/10'
-                      } ${estaSimulando ? 'ring-2 ring-purple-400/40' : ''} ${meuTimeId && (jogo.mandante===meuTimeId || jogo.visitante===meuTimeId) ? 'outline outline-2 -outline-offset-2 outline-emerald-400 bg-emerald-400/10' : ''}`}
+                      style={{ animationDelay: `${Math.min(index, 10) * 60}ms` }}
+                      className={`pl-rise pl-field group relative overflow-hidden rounded-[1.6rem] border px-3 sm:px-5 py-4 sm:py-5 shadow-[0_20px_50px_rgba(0,0,0,0.5)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_26px_60px_rgba(0,0,0,0.6)] ${
+                        temPlacar ? 'border-emerald-400/25' : 'border-white/10 hover:border-emerald-300/30'
+                      } ${estaSimulando ? 'ring-2 ring-purple-400/50' : ''} ${meuTimeId && (jogo.mandante===meuTimeId || jogo.visitante===meuTimeId) ? 'outline outline-2 -outline-offset-2 outline-emerald-400 shadow-[0_0_38px_rgba(52,255,170,0.28)]' : ''}`}
                     >
                       <div className="grid grid-cols-12 items-center gap-2">
                         {/* Mandante */}
                         <div className="col-span-5 md:col-span-4 flex items-center justify-end gap-2">
-                          <span className={`text-right truncate ${temPlacar && gM>gV ? 'font-black text-white' : 'font-medium text-white/85'}`}>{mandante?.nome || 'A definir'}</span>
+                          <span className={`min-w-0 text-right truncate text-sm sm:text-lg ${temPlacar && gM>gV ? 'font-black text-white drop-shadow-[0_0_12px_rgba(52,255,170,0.45)]' : 'font-bold text-white/85'}`}>{mandante?.nome || 'A definir'}</span>
                           {mandante?.logo_url ? (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={mandante.logo_url} alt={mandante.nome} onError={(e)=>{(e.target as HTMLImageElement).src='/escudo-proliga-fc.png'}} className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-white/10" />
+                            <img src={mandante.logo_url} alt={mandante.nome} onError={(e)=>{(e.target as HTMLImageElement).src='/escudo-proliga-fc.png'}} className="h-12 w-12 sm:h-16 sm:w-16 shrink-0 rounded-full object-cover ring-2 ring-white/25 shadow-[0_10px_24px_rgba(0,0,0,0.55)] transition duration-300 group-hover:scale-105" />
                           ) : (
-                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-emerald-500/15 text-[11px] font-black text-emerald-300 ring-1 ring-emerald-400/30">{(mandante?.nome||'?').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase()}</span>
+                            <span className="grid h-12 w-12 sm:h-16 sm:w-16 shrink-0 place-items-center rounded-full bg-emerald-500/15 text-sm sm:text-base font-black text-emerald-300 ring-2 ring-emerald-400/40 shadow-lg">{(mandante?.nome||'?').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase()}</span>
                           )}
                         </div>
 
@@ -1503,11 +1520,13 @@ export default function Jogos() {
                               🎮 SIMULANDO...
                             </span>
                           ) : temPlacar ? (
-                            <span className="text-2xl md:text-3xl font-black tracking-tight text-white">
-                              {gM} <span className="text-emerald-400 text-lg align-middle">x</span> {gV}
+                            <span className="inline-flex items-baseline gap-1.5 sm:gap-2.5 rounded-2xl border border-white/10 bg-black/40 px-3 sm:px-5 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_14px_30px_rgba(0,0,0,0.45)]">
+                              <span className={`text-3xl sm:text-5xl font-black tracking-tight leading-none ${gM>gV ? 'bg-gradient-to-b from-yellow-200 to-amber-500 bg-clip-text text-transparent drop-shadow-[0_0_14px_rgba(250,204,21,0.4)]' : 'text-white'}`}>{gM}</span>
+                              <span className="text-emerald-400 text-base sm:text-xl font-black">×</span>
+                              <span className={`text-3xl sm:text-5xl font-black tracking-tight leading-none ${gV>gM ? 'bg-gradient-to-b from-yellow-200 to-amber-500 bg-clip-text text-transparent drop-shadow-[0_0_14px_rgba(250,204,21,0.4)]' : 'text-white'}`}>{gV}</span>
                             </span>
                           ) : (
-                            <span className="text-xl font-black text-white/40">x</span>
+                            <span className="inline-grid h-11 w-11 sm:h-14 sm:w-14 place-items-center rounded-full border border-yellow-300/30 bg-black/40 text-xs sm:text-sm font-black tracking-widest text-yellow-300 shadow-[0_0_22px_rgba(250,204,21,0.18)]">VS</span>
                           )}
                         </div>
 
@@ -1515,11 +1534,11 @@ export default function Jogos() {
                         <div className="col-span-5 md:col-span-4 flex items-center justify-start gap-2">
                           {visitante?.logo_url ? (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={visitante.logo_url} alt={visitante.nome} onError={(e)=>{(e.target as HTMLImageElement).src='/escudo-proliga-fc.png'}} className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-white/10" />
+                            <img src={visitante.logo_url} alt={visitante.nome} onError={(e)=>{(e.target as HTMLImageElement).src='/escudo-proliga-fc.png'}} className="h-12 w-12 sm:h-16 sm:w-16 shrink-0 rounded-full object-cover ring-2 ring-white/25 shadow-[0_10px_24px_rgba(0,0,0,0.55)] transition duration-300 group-hover:scale-105" />
                           ) : (
-                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sky-500/15 text-[11px] font-black text-sky-300 ring-1 ring-sky-400/30">{(visitante?.nome||'?').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase()}</span>
+                            <span className="grid h-12 w-12 sm:h-16 sm:w-16 shrink-0 place-items-center rounded-full bg-sky-500/15 text-sm sm:text-base font-black text-sky-300 ring-2 ring-sky-400/40 shadow-lg">{(visitante?.nome||'?').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase()}</span>
                           )}
-                          <span className={`text-left truncate ${temPlacar && gV>gM ? 'font-black text-white' : 'font-medium text-white/85'}`}>{visitante?.nome || 'A definir'}</span>
+                          <span className={`min-w-0 text-left truncate text-sm sm:text-lg ${temPlacar && gV>gM ? 'font-black text-white drop-shadow-[0_0_12px_rgba(52,255,170,0.45)]' : 'font-bold text-white/85'}`}>{visitante?.nome || 'A definir'}</span>
 
                           {/* Ações (apenas admin) */}
                           {isAdmin && !estaEditando && !String(rodada.id).startsWith('liga-') && (
@@ -1617,7 +1636,8 @@ export default function Jogos() {
 
                       {/* Rodapé do jogo */}
                       <div className="mt-2 flex flex-wrap items-center gap-2 justify-between">
-                        <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${temPlacar ? 'bg-white/5 border-white/10 text-white/60' : 'bg-yellow-400/10 border-yellow-400/30 text-yellow-300'}`}>
+                        <span className={`inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wide px-2.5 py-1 rounded-full border ${temPlacar ? 'bg-emerald-400/10 border-emerald-400/30 text-emerald-300' : 'bg-yellow-400/10 border-yellow-400/35 text-yellow-300'}`}>
+                          <span className={`h-1.5 w-1.5 rounded-full ${temPlacar ? 'bg-emerald-400' : 'bg-yellow-300 pl-glow'}`} />
                           {jogo.status ? String(jogo.status) : temPlacar ? 'Encerrado' : 'A jogar'}
                           {!temPlacar && jogo.data ? ` • ${new Date(jogo.data).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}` : ''}
                         </span>

@@ -266,15 +266,15 @@ export default function ClassificacaoPage() {
   }
   const posBadge = (pos: number) => {
     const base =
-      'inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold ring-1 ring-white/10'
+      'inline-flex items-center justify-center w-8 h-8 rounded-full text-[13px] font-black ring-2 shadow-lg'
     if (isPrimeiraDivisao) {
-      if (pos === 1) return `${base} bg-yellow-400 text-black`
-      if (pos <= 4) return `${base} bg-green-600 text-white`
+      if (pos === 1) return `${base} bg-gradient-to-br from-yellow-200 to-amber-500 text-black ring-yellow-200/60 shadow-yellow-500/30`
+      if (pos <= 4) return `${base} bg-gradient-to-br from-emerald-400 to-green-700 text-white ring-emerald-300/40 shadow-emerald-500/25`
     } else {
-      if (pos <= 2) return `${base} bg-green-600 text-white`
-      if (pos === 3) return `${base} bg-sky-600 text-white`
+      if (pos <= 2) return `${base} bg-gradient-to-br from-emerald-400 to-green-700 text-white ring-emerald-300/40 shadow-emerald-500/25`
+      if (pos === 3) return `${base} bg-gradient-to-br from-sky-400 to-sky-700 text-white ring-sky-300/40`
     }
-    return `${base} bg-gray-700 text-gray-200`
+    return `${base} bg-gradient-to-br from-slate-600 to-slate-800 text-slate-100 ring-white/15`
   }
   const iconePos = (idx: number, total: number) => {
     const last = total - 1
@@ -449,13 +449,25 @@ export default function ClassificacaoPage() {
 
   return (
     <div className="min-h-screen bg-[#07111f] text-white">
-      {/* Título */}
-      <div className="max-w-6xl mx-auto px-4 pt-10">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-center mb-6">
-          <span className="bg-gradient-to-r from-yellow-400 via-emerald-400 to-lime-300 bg-clip-text text-transparent">
-            🏆 Classificação da Liga
-          </span>
-        </h1>
+      {/* Hero premium */}
+      <div className="max-w-6xl mx-auto px-4 pt-8">
+        <div className="pl-hero pl-rise rounded-[2rem] px-5 py-7 sm:px-8 sm:py-9 mb-6">
+          <div className="flex items-center gap-4 sm:gap-5">
+            <img src="/escudo-proliga-fc.png" alt="ProLiga FC" className="h-16 w-16 sm:h-20 sm:w-20 shrink-0 rounded-3xl object-cover ring-2 ring-yellow-300/40 shadow-[0_0_36px_rgba(250,204,21,0.25)]" />
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs font-black uppercase tracking-[0.3em] text-emerald-300">ProLiga FC · Temporada {temporadaSelecionada}{divisaoSelecionada ? ` · Divisão ${divisaoSelecionada}` : ''}</p>
+              <h1 className="mt-1 text-3xl sm:text-5xl font-black tracking-tight leading-none">
+                <span className="bg-gradient-to-r from-yellow-300 via-amber-400 to-emerald-400 bg-clip-text text-transparent drop-shadow">Classificação</span>
+              </h1>
+              <p className="mt-2 text-sm text-white/65">A tabela da Master Liga, posição por posição — quem manda, quem sonha e quem luta pra não cair.</p>
+            </div>
+            <div className="ml-auto hidden md:block text-right shrink-0">
+              <div className="text-[11px] font-black uppercase tracking-widest text-white/40">Líder</div>
+              <div className="mt-1 max-w-[180px] truncate text-lg font-black text-yellow-300">{timesDaDivisao[0]?.times.nome || '—'}</div>
+              <div className="text-sm font-bold text-emerald-300">{timesDaDivisao[0] ? `${timesDaDivisao[0].pontos_ajustados ?? timesDaDivisao[0].pontos} pts` : ''}</div>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Controles */}
@@ -678,6 +690,37 @@ export default function ClassificacaoPage() {
       {/* Tabela de classificação principal */}
       {divisaoSelecionada && (classificacaoPorDivisao[divisaoSelecionada]?.length ?? 0) > 0 && (
         <div className="max-w-6xl mx-auto px-4 pb-12">
+          {/* Pódio top 3 */}
+          {timesDaDivisao.length >= 3 && (
+            <div className="mb-6 grid grid-cols-3 items-end gap-2 sm:gap-4">
+              {[1, 0, 2].map((idx) => {
+                const it = timesDaDivisao[idx]
+                const medal = idx === 0
+                  ? { ring: 'ring-yellow-300/70', glow: 'shadow-[0_0_44px_rgba(250,204,21,0.28)]', badge: 'bg-gradient-to-br from-yellow-200 to-amber-500 text-black', label: '1º · Líder', h: 'pt-7 pb-6 sm:pt-9' }
+                  : idx === 1
+                  ? { ring: 'ring-slate-300/60', glow: 'shadow-[0_0_30px_rgba(203,213,225,0.18)]', badge: 'bg-gradient-to-br from-slate-100 to-slate-400 text-black', label: '2º lugar', h: 'pt-5 pb-5' }
+                  : { ring: 'ring-amber-600/60', glow: 'shadow-[0_0_30px_rgba(217,119,6,0.20)]', badge: 'bg-gradient-to-br from-amber-400 to-amber-700 text-white', label: '3º lugar', h: 'pt-5 pb-5' }
+                return (
+                  <div key={it.id_time} style={{ animationDelay: `${idx * 90}ms` }}
+                    className={`pl-rise relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.09] to-white/[0.03] px-2 sm:px-4 text-center backdrop-blur transition duration-300 hover:-translate-y-1 ${medal.h} ${medal.glow} ${meuTimeId && it.id_time === meuTimeId ? 'outline outline-2 -outline-offset-2 outline-emerald-400' : ''}`}>
+                    <span className={`absolute left-1/2 top-2.5 -translate-x-1/2 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] sm:text-[11px] font-black ${medal.badge}`}>{medal.label}</span>
+                    {it.times.logo_url ? (
+                      <img src={it.times.logo_url} alt={it.times.nome}
+                        onError={(e) => { (e.target as HTMLImageElement).src = '/escudo-proliga-fc.png' }}
+                        className={`mx-auto mt-4 h-14 w-14 sm:h-20 sm:w-20 rounded-full object-cover ring-4 ${medal.ring}`} />
+                    ) : (
+                      <span className={`mx-auto mt-4 grid h-14 w-14 sm:h-20 sm:w-20 place-items-center rounded-full bg-emerald-500/15 text-base sm:text-xl font-black text-emerald-300 ring-4 ${medal.ring}`}>
+                        {it.times.nome.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase()}
+                      </span>
+                    )}
+                    <div className="mt-3 truncate text-sm sm:text-lg font-black">{it.times.nome}</div>
+                    <div className="mt-0.5 text-2xl sm:text-4xl font-black leading-none bg-gradient-to-r from-yellow-300 to-emerald-400 bg-clip-text text-transparent">{it.pontos_ajustados ?? it.pontos}<span className="ml-1 text-xs sm:text-sm font-bold text-white/50">pts</span></div>
+                    <div className="mt-1.5 text-[11px] sm:text-xs font-semibold text-white/55">{it.vitorias}V · {it.empates}E · {it.derrotas}D · SG {it.saldo_gols ?? it.gols_pro - it.gols_contra}</div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
           <div className="mb-3 flex justify-end">
             <a
               href={`https://wa.me/?text=${encodeURIComponent(
@@ -705,9 +748,9 @@ export default function ClassificacaoPage() {
               ))}
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-xl border border-white/10 bg-gray-900/60 shadow-2xl shadow-black/30">
+            <div className="overflow-x-auto rounded-[1.6rem] border border-white/10 bg-gradient-to-b from-white/[0.07] to-white/[0.02] shadow-[0_30px_70px_rgba(0,0,0,0.55)] backdrop-blur">
               <table className="min-w-full text-sm">
-                <thead className="bg-black/70 text-yellow-300 border-b border-white/10">
+                <thead className="bg-gradient-to-r from-[#0a1c33] via-black/70 to-[#04140d] text-yellow-300 border-b-2 border-yellow-400/25 text-[11px] uppercase tracking-wider">
                   <tr>
                     <th className="py-3 px-4 text-left">Pos</th>
                     <th className="py-3 px-4 text-left">Time</th>
@@ -735,7 +778,7 @@ export default function ClassificacaoPage() {
                     const premio = premioDaPosicao(pos, divisaoSelecionada || 1)
 
                     return (
-                      <tr key={item.id_time} className={`${linhaCor(index, total)} transition-colors ${meuTimeId && item.id_time===meuTimeId ? 'outline outline-2 -outline-offset-2 outline-emerald-400 bg-emerald-400/10' : ''}`}>
+                      <tr key={item.id_time} style={{ animationDelay: `${Math.min(index, 14) * 45}ms` }} className={`pl-rise ${linhaCor(index, total)} ${index % 2 === 1 ? 'bg-white/[0.025]' : ''} transition-colors ${meuTimeId && item.id_time===meuTimeId ? 'outline outline-2 -outline-offset-2 outline-emerald-400 bg-emerald-400/10 shadow-[inset_0_0_24px_rgba(52,255,170,0.12)]' : ''}`}>
                         <td className="py-2.5 px-4">
                           <div className="flex items-center gap-2">
                             <span className={posBadge(pos)}>{pos}</span>
@@ -748,7 +791,7 @@ export default function ClassificacaoPage() {
                             {item.times.logo_url ? (
                               <img src={item.times.logo_url} alt={item.times.nome}
                                 onError={(e)=>{(e.target as HTMLImageElement).src='/escudo-proliga-fc.png'}}
-                                className="w-8 h-8 shrink-0 rounded-full ring-1 ring-white/10 object-cover" />
+                                className="w-9 h-9 shrink-0 rounded-full ring-2 ring-white/20 object-cover shadow-lg" />
                             ) : (
                               <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-emerald-500/15 text-[11px] font-black text-emerald-300 ring-1 ring-emerald-400/30">
                                 {item.times.nome.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase()}
@@ -766,12 +809,12 @@ export default function ClassificacaoPage() {
                           </div>
                         </td>
 
-                        <td className="py-2.5 px-2 text-center font-bold text-yellow-300">{pts}</td>
+                        <td className="py-2.5 px-2 text-center text-lg font-black text-yellow-300 drop-shadow-[0_0_10px_rgba(250,204,21,0.35)]">{pts}</td>
 
                         <td className="hidden md:table-cell py-2.5 px-2">
                           <div className="flex flex-col items-center gap-1">
                             <div className="w-24 md:w-32 h-2 rounded-full bg-gray-700 overflow-hidden">
-                              <div className="h-2 bg-emerald-500" style={{ width: `${ap}%` }} />
+                              <div className="h-2 rounded-full bg-gradient-to-r from-emerald-500 via-lime-400 to-yellow-300 shadow-[0_0_10px_rgba(52,255,170,0.45)] transition-all duration-700" style={{ width: `${ap}%` }} />
                             </div>
                             <span className="text-xs text-gray-300">{ap}%</span>
                           </div>
@@ -791,7 +834,7 @@ export default function ClassificacaoPage() {
                               ? <span className="text-xs text-white/40">—</span>
                               : (formaRecente[item.id_time] || []).map((r, i) => (
                                   <span key={i} title={r==='V'?'Vitória':r==='E'?'Empate':'Derrota'}
-                                    className={`grid h-5 w-5 place-items-center rounded-full text-[10px] font-black ${r==='V'?'bg-emerald-500 text-black':r==='E'?'bg-gray-500 text-white':'bg-red-500 text-white'}`}>{r}</span>
+                                    className={`grid h-6 w-6 place-items-center rounded-full text-[10px] font-black ring-2 ring-black/30 shadow-md ${r==='V'?'bg-gradient-to-br from-emerald-300 to-green-600 text-black shadow-emerald-500/40':r==='E'?'bg-gradient-to-br from-slate-400 to-slate-600 text-white':'bg-gradient-to-br from-red-400 to-red-700 text-white shadow-red-500/40'}`}>{r}</span>
                                 ))}
                           </div>
                         </td>
