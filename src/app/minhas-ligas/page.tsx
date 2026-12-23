@@ -258,7 +258,7 @@ export default function MinhasLigasPage() {
             <p className="mx-auto mt-2 max-w-md text-sm font-bold text-white/60">
               Administrador escolhe o jogo — EA FC ou eFootball — cria a liga na base dele, define a região e aprova quem entra.
             </p>
-            <Link href="/login" className="mt-5 inline-block rounded-full bg-gradient-to-r from-yellow-300 to-emerald-400 px-6 py-3 text-sm font-black text-black hover:brightness-110">Entrar →</Link>
+            <Link href="/login?returnTo=/minhas-ligas" className="mt-5 inline-block rounded-full bg-gradient-to-r from-yellow-300 to-emerald-400 px-6 py-3 text-sm font-black text-black hover:brightness-110">Entrar →</Link>
           </div>
         ) : (
           <>

@@ -71,7 +71,7 @@ export default function VitrinePage() {
               ← Início
             </Link>
             <Link
-              href={logado ? '/' : '/login'}
+              href={logado ? '/' : '/login?returnTo=/vitrine'}
               className="rounded-full bg-gradient-to-r from-emerald-400 to-yellow-300 px-4 py-2 text-sm font-black text-black hover:brightness-110"
             >
               {logado ? 'Meu painel' : 'Entrar'}
