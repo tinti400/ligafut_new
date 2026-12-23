@@ -417,19 +417,33 @@ export default function EstadioPage() {
     const novaCapacidade = Math.round(capacity * GROWTH_PER_LEVEL)
     const novoSaldo = saldo - custoUpgrade
 
+    // Débito condicional primeiro: só debita se o saldo ainda for o lido
+    // (dois cliques/abas não evoluem duas vezes pelo mesmo dinheiro).
+    const { data: debitado, error: e2 } = await supabase
+      .from('times')
+      .update({ saldo: novoSaldo })
+      .eq('id', idTime)
+      .eq('saldo', saldo)
+      .select('id')
+
+    if (e2 || !debitado?.length) {
+      setUpgrading(false)
+      setMsg(e2?.message || 'Saldo mudou durante a operação. Atualize e tente de novo.')
+      await loadSaldo()
+      return
+    }
+
     const { error: e1 } = await supabase
       .from('estadios')
       .update({ nivel: novoNivel, capacidade: novaCapacidade })
       .eq('id_time', idTime)
+      .eq('nivel', level)
 
-    const { error: e2 } = await supabase
-      .from('times')
-      .update({ saldo: novoSaldo })
-      .eq('id', idTime)
-
-    if (e1 || e2) {
+    if (e1) {
+      // rollback do débito
+      await supabase.from('times').update({ saldo }).eq('id', idTime)
       setUpgrading(false)
-      setMsg(e1?.message || e2?.message || 'Erro ao evoluir estádio.')
+      setMsg(e1.message || 'Erro ao evoluir estádio.')
       return
     }
 
@@ -538,6 +552,7 @@ export default function EstadioPage() {
               <Estadio3D
                 capacidade={capacity}
                 publico={result.totalAudience}
+                nivel={level}
                 nomeEstadio={estadio.nome}
                 corPrimaria="#22c55e"
                 corSecundaria="#facc15"

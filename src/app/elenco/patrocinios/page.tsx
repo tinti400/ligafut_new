@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import toast from 'react-hot-toast'
+import { deltaAssinatura } from '@/utils/patrocinioRegras'
 
 /* ================= SUPABASE ================= */
 const supabase = createClient(
@@ -222,7 +223,8 @@ export default function PatrociniosPage() {
       if (eNov) { toast.error(`Erro lendo seleções: ${eNov.message}`); return }
 
       const totalNovo = (patsNov ?? []).reduce((a,b)=> a + (Number(b?.valor_fixo) || 0), 0)
-      const delta = await calcularDelta(totalNovo)
+      const jaTinha = !!(timesRow?.patrocinio_master_id || timesRow?.patrocinio_fornecedor_id || timesRow?.patrocinio_secundario_id)
+      const delta = deltaAssinatura({ totalNovo, jaTinhaPatrocinio: jaTinha })
 
       // Mesma escolha? (compara com o que está no times)
       const antigos = [
@@ -237,7 +239,7 @@ export default function PatrociniosPage() {
       // Confirmação
       const linhasResumo = (patsNov ?? []).map(p => `• ${p.nome} (${p.categoria}) — Fixo ${formatarBRL(p.valor_fixo)}`).join('\n')
       const ok = typeof window !== 'undefined'
-        ? window.confirm(`Confirmar estes patrocínios?\n\n${linhasResumo}\n\nFixo total novo: ${formatarBRL(totalNovo)}\nΔ no caixa: ${formatarBRL(delta)}`)
+        ? window.confirm(`Confirmar estes patrocínios?\n\n${linhasResumo}\n\nFixo total novo: ${formatarBRL(totalNovo)}\nCrédito no caixa: ${formatarBRL(delta)}`)
         : true
       if (!ok) { toast('Operação cancelada.', { icon: '🛑' }); setIsSaving(false); return }
 
@@ -307,7 +309,7 @@ export default function PatrociniosPage() {
         const bonusTxt = partes.length ? ` | Bônus: ${partes.join(' + ')}` : ''
         return `${p.nome} (${p.categoria}) — Fixo ${formatarBRL(p.valor_fixo)}${bonusTxt}`
       }).join('\n')
-      toast.success(`✅ Tudo pronto!\n${linhas}\nΔ no caixa: ${formatarBRL(delta)}\nSaldo: ${formatarBRL(novoSaldo)}`, { duration: 9000 })
+      toast.success(`✅ Tudo pronto!\n${linhas}\nCrédito no caixa: ${formatarBRL(delta)}\nSaldo: ${formatarBRL(novoSaldo)}`, { duration: 9000 })
 
     } catch (e: any) {
       console.error(e)
@@ -329,7 +331,8 @@ export default function PatrociniosPage() {
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-300/80">ProLiga FC • contratos do clube</p>
+              <h1 className="bg-gradient-to-r from-yellow-200 via-amber-400 to-emerald-300 bg-clip-text text-3xl sm:text-5xl font-black tracking-tight text-transparent">
                 💼 Patrocínios
               </h1>
               <p className="mt-1 text-zinc-300">

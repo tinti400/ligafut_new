@@ -11,6 +11,7 @@ interface Estadio3DProps {
   nomeEstadio?: string
   corPrimaria?: string
   corSecundaria?: string
+  nivel?: number
 }
 
 function Campo() {
@@ -353,6 +354,7 @@ export default function Estadio3D({
   nomeEstadio = 'ProLiga FC Arena',
   corPrimaria = '#22c55e',
   corSecundaria = '#facc15',
+  nivel = 1,
 }: Estadio3DProps) {
   const capacidadeSegura = Math.max(1, capacidade || 1)
   const publicoSeguro = Math.max(0, Math.min(publico || 0, capacidadeSegura))
@@ -361,7 +363,7 @@ export default function Estadio3D({
   const intensidade = publicoSeguro / capacidadeSegura
 
   return (
-    <div className="relative h-[520px] w-full overflow-hidden rounded-3xl border border-white/10 bg-black shadow-2xl">
+    <div className="relative h-[420px] w-full sm:h-[520px] overflow-hidden rounded-3xl border border-white/10 bg-black shadow-2xl">
       {/* HUD */}
       <div className="absolute left-4 top-4 z-10 rounded-2xl border border-white/10 bg-black/75 px-4 py-3 text-sm shadow-xl backdrop-blur">
         <p className="font-black text-green-400">🏟️ {nomeEstadio}</p>
@@ -370,7 +372,7 @@ export default function Estadio3D({
           {capacidadeSegura.toLocaleString('pt-BR')}
         </p>
         <p className="font-bold text-yellow-400">
-          {lotado ? '🔥 CASA LOTADA' : `Ocupação: ${ocupacao}%`}
+          {lotado ? '🔥 CASA LOTADA' : `Ocupação: ${ocupacao}%`} • Nível {nivel}
         </p>
       </div>
 
@@ -405,6 +407,8 @@ export default function Estadio3D({
         </Suspense>
 
         <OrbitControls
+          autoRotate
+          autoRotateSpeed={0.7}
           enablePan={false}
           minDistance={9}
           maxDistance={24}
