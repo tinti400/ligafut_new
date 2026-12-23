@@ -107,12 +107,12 @@ const SECOES = [
   {
     titulo: '📰 BID',
     texto:
-      'O BID registra as movimentações do jogo: transferências, bônus e premiações, para todo mundo acompanhar o que aconteceu.',
+      'O BID é o feed oficial do jogo: transferências, compras, vendas, leilão de jogadores, roubo, premiações, empréstimos, patrocínios e bônus, em tempo real. Dá pra filtrar por clube e tipo de evento, buscar por jogador ou clube, reagir e comentar.',
   },
   {
     titulo: '🪙 Moedas',
     texto:
-      'Moedas podem ser compradas via Pix na página de moedas e ficam como saldo de moedas da sua conta.',
+      'Moedas são compradas via Pix na página Moedas, em pacotes de R$ 5 a R$ 100 (R$ 1 = 5 milhões de moedas, com bônus nos pacotes maiores). O crédito é automático após a confirmação do pagamento, uma única vez por compra, e o saldo fica na sua carteira sem prazo de validade. Compras e movimentações aparecem no histórico da página Moedas.',
   },
 ]
 
