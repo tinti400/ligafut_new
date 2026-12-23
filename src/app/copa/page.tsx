@@ -1024,8 +1024,7 @@ export default function CopaPage() {
     }
 
     const updatePayload: Partial<Jogo> = {
-      play_time1: ehTime1 ? true : !!jogo.play_time1,
-      play_time2: ehTime2 ? true : !!jogo.play_time2,
+      ...(ehTime1 ? { play_time1: true } : { play_time2: true }),
       play_solicitado_por: idTimeLogado,
       metodo_resultado: "simulado",
     };
@@ -1782,6 +1781,20 @@ export default function CopaPage() {
             ),
           );
         }
+        await carregarTudo();
+        return;
+      }
+
+      // Trava anti-duplicidade: reivindica a premiação no banco antes de pagar.
+      // Se outro clique/admin já reivindicou, nenhuma linha volta e nada é pago de novo.
+      const { data: travaBonus } = await supabase
+        .from("copa_jogos")
+        .update({ bonus_pago: true })
+        .eq("id", jogo.id)
+        .eq("bonus_pago", false)
+        .select("id");
+      if (!travaBonus || travaBonus.length === 0) {
+        toast.error("Premiação deste jogo já foi paga (ou está sendo paga). Nada foi pago de novo.");
         await carregarTudo();
         return;
       }
