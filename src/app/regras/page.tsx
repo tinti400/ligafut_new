@@ -15,6 +15,11 @@ const SECOES = [
       'O ProLiga FC é uma plataforma de ligas. Na entrada (/inicio) você escolhe: Administrador cria e comanda ligas na base EA FC ou eFootball, define a região da liga, abre vagas na vitrine e aceita ou recusa quem solicita acesso. Jogador explora a vitrine de ligas filtrando por região (Sudeste, Sul, Nordeste, Centro-Oeste, Norte) e base — a região é a do criador da liga, pra você jogar contra gente do mesmo servidor, sem lag — e solicita acesso direto pelo site, sem depender de WhatsApp (o WhatsApp do dono é só contato opcional). Solicitação duplicada pendente na mesma liga é bloqueada. Nesta fase, liga nova entra na vitrine e recebe solicitações; o motor de jogo isolado de cada liga e a base de jogadores do eFootball são a próxima fase.',
   },
   {
+    titulo: '👑 Planos de administrador e base de cada liga',
+    texto:
+      'Ao entrar como administrador, você escolhe primeiro o jogo da liga: EA FC ou eFootball. A liga nasce vinculada à sua base de dados daquele jogo — na base EA FC são 7.151 jogadores (overall 68 a 91) pra consultar antes de criar; a base eFootball, com jogadores e times brasileiros, está em preparação. Planos de administrador: Básico permite 1 liga simultânea, Médio permite 3 e Premium permite 6. Atingiu o limite do plano, só cria outra liga depois de fazer upgrade; nesta fase o upgrade é liberado pelo administrador master da plataforma, e o pagamento de plano entra depois. A cópia isolada de jogadores de cada liga faz parte do motor multi-liga, próxima fase.',
+  },
+  {
     titulo: '🏟️ Seu clube',
     texto:
       'Você comanda um clube: elenco, caixa, folha salarial e estádio. O saldo do clube aparece no topo das páginas e muda com compras, vendas, premiações e receitas de jogo.',
