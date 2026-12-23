@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import RankingJogadores, { LinhaRanking } from '@/components/RankingJogadores'
-import { createClient } from "@supabase/supabase-js";
+import { createClient } from "@/lib/supabaseLiga";
 import toast from "react-hot-toast";
 import {
   FiAward,

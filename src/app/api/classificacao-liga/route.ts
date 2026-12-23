@@ -16,6 +16,7 @@ type Linha = {
   gols_contra: number
   jogos: number
   divisao: any
+  dono: string | null
   times: { nome: string; logo_url: string | null }
 }
 
@@ -52,15 +53,26 @@ function aplicarResultado(mapa: Record<string, Linha>, mandante: string, visitan
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
   const temporadaParam = searchParams.get('temporada') || '1'
+  // A rota roda no servidor, sem localStorage: a liga ativa vem explícita
+  // do cliente. Sem ela, misturava os clubes de todas as ligas (duplicado).
+  const ligaId = searchParams.get('ligaId') || searchParams.get('liga_id')
 
-  const { data: times, error: errorTimes } = await supabase
-    .from('times')
-    .select('id, nome, logo_url, divisao')
+  let queryTimes = supabase.from('times').select('id, nome, logo_url, divisao')
+  if (ligaId) queryTimes = queryTimes.eq('liga_id', ligaId)
+  const { data: times, error: errorTimes } = await queryTimes
 
   if (errorTimes || !times) {
     console.error('classificacao-liga: erro ao buscar times', errorTimes)
     return Response.json({ erro: 'Erro ao buscar times' }, { status: 500 })
   }
+
+  const { data: vinculos } = await supabase
+    .from('usuario_clubes')
+    .select('time_id, usuario')
+    .in('time_id', (times || []).map((t: any) => t.id))
+  const donoPorTime = new Map<string, string>(
+    (vinculos || []).map((v: any) => [String(v.time_id), String(v.usuario)])
+  )
 
   const novoMapa = (): Record<string, Linha> => {
     const mapa: Record<string, Linha> = {}
@@ -75,6 +87,7 @@ export async function GET(req: NextRequest) {
         gols_contra: 0,
         jogos: 0,
         divisao: time.divisao,
+        dono: donoPorTime.get(String(time.id)) || null,
         times: { nome: time.nome, logo_url: time.logo_url },
       }
     }
@@ -88,18 +101,16 @@ export async function GET(req: NextRequest) {
   const candidatas = Array.from(new Set([temporadaParam, temporadaLiga]))
 
   for (const temporada of candidatas) {
-    const { data: liga } = await supabase
-      .from('liga')
-      .select('id, temporada')
-      .eq('temporada', temporada)
-      .maybeSingle()
+    let queryLiga = supabase.from('liga').select('id, temporada').eq('temporada', temporada)
+    if (ligaId) queryLiga = queryLiga.eq('liga_id', ligaId)
+    const { data: liga } = await queryLiga.maybeSingle()
 
     if (!liga?.id) continue
 
     const { data: jogosLiga, error: errorJogos } = await supabase
       .from('liga_jogos')
       .select('id_time1, id_time2, gols_time1, gols_time2')
-      .eq('liga_id', liga.id)
+      .eq('liga_id', ligaId || liga.id)
 
     if (errorJogos || !jogosLiga?.length) continue
 
@@ -116,10 +127,9 @@ export async function GET(req: NextRequest) {
 
   // Legado: rodadas (JSONB) por temporada numérica.
   const temporada = Number(temporadaParam) || 1
-  const { data: rodadas, error: errorRodadas } = await supabase
-    .from('rodadas')
-    .select('*')
-    .eq('temporada', temporada)
+  let queryRodadas = supabase.from('rodadas').select('*').eq('temporada', temporada)
+  if (ligaId) queryRodadas = queryRodadas.eq('liga_id', ligaId)
+  const { data: rodadas, error: errorRodadas } = await queryRodadas
 
   if (errorRodadas) {
     console.error('classificacao-liga: erro ao buscar rodadas', errorRodadas)

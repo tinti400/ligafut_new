@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
 import { useAdmin } from '@/hooks/useAdmin'
+import { lerSessao } from '@/utils/sessao'
+import { UniformesClube } from '@/components/CamisaClube'
 
 /** === Supabase (client) === */
 const supabase = createClient(
@@ -36,6 +38,7 @@ interface ClassificacaoItem {
   jogos: number
   saldo_gols?: number
   divisao: number
+  dono?: string | null
   times: Time
   pontos_deduzidos?: number
   pontos_ajustados?: number
@@ -96,7 +99,7 @@ export default function ClassificacaoPage() {
   const { isAdmin, loading } = useAdmin()
   const [meuTimeId, setMeuTimeId] = useState<string>('')
   const [formaRecente, setFormaRecente] = useState<Record<string, ('V'|'E'|'D')[]>>({})
-  useEffect(() => { try { setMeuTimeId(localStorage.getItem('id_time') || '') } catch {} }, [])
+  useEffect(() => { try { setMeuTimeId(lerSessao()?.time_id || '') } catch {} }, [])
   useEffect(() => {
     ;(async () => {
       try {
@@ -148,7 +151,7 @@ export default function ClassificacaoPage() {
       setCarregando(true)
       setErro(null)
 
-      const res = await fetch(`/api/classificacao-liga?temporada=${temporada}`)
+      const res = await fetch(`/api/classificacao-liga?temporada=${temporada}&ligaId=${encodeURIComponent(localStorage.getItem('liga_id') || '')}`)
       if (!res.ok) throw new Error('classificacao-liga indisponível')
       const base = (await res.json()) as ClassificacaoItem[]
 
@@ -797,10 +800,20 @@ export default function ClassificacaoPage() {
                                 {item.times.nome.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase()}
                               </span>
                             )}
-                            <span className="font-semibold truncate">{item.times.nome}</span>
-                            {meuTimeId && item.id_time===meuTimeId && (
-                              <span className="shrink-0 rounded-full bg-emerald-400 px-2 py-0.5 text-[10px] font-black text-black">SEU CLUBE</span>
-                            )}
+                            <span className="min-w-0">
+                              <span className="flex items-center gap-2">
+                                <span className="font-semibold truncate">{item.times.nome}</span>
+                                {meuTimeId && item.id_time===meuTimeId && (
+                                  <span className="shrink-0 rounded-full bg-emerald-400 px-2 py-0.5 text-[10px] font-black text-black">SEU CLUBE</span>
+                                )}
+                              </span>
+                              {item.dono ? (
+                                <span className="mt-0.5 inline-block rounded-full bg-sky-400/15 px-2 py-0.5 text-[10px] font-black text-sky-300 ring-1 ring-sky-400/30">👤 @{item.dono}</span>
+                              ) : (
+                                <span className="mt-0.5 inline-block rounded-full bg-white/5 px-2 py-0.5 text-[10px] font-black text-white/45 ring-1 ring-white/10">Livre · sem usuário</span>
+                              )}
+                            </span>
+                            <span className="hidden shrink-0 sm:block"><UniformesClube clube={item.times.nome} className="h-9 w-9" /></span>
                             {item.pontos_deduzidos && item.pontos_deduzidos > 0 && (
                               <span className="ml-2 text-[11px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded">
                                 −{item.pontos_deduzidos} pts

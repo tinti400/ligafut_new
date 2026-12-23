@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { proxyFoto } from '@/utils/fotoJogador'
 import { createClient } from '@/lib/supabaseLiga'
+import { lerSessao } from '@/utils/sessao'
+import { UniformesClube } from '@/components/CamisaClube'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import {
@@ -291,6 +293,7 @@ function CampinhoFormacao({ titulares, logado, nomeTime }: { titulares: Titular[
 
 function HeroManager({
   nomeTime,
+  modoAdmin = false,
   logoUrl,
   logado,
   saldoAtual,
@@ -305,6 +308,7 @@ function HeroManager({
   onTogglePaused,
 }: {
   nomeTime: string
+  modoAdmin?: boolean
   logoUrl?: string | null
   logado: boolean
   saldoAtual: number
@@ -336,11 +340,11 @@ function HeroManager({
           <div className="min-w-0 flex-1">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-black tracking-[0.18em] text-white/75">
               <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_18px_rgba(34,197,94,0.85)]" />
-              PROLIGA FC • PAINEL DO CLUBE
+              {modoAdmin ? 'PROLIGA FC • ADMINISTRAÇÃO DA LIGA' : 'PROLIGA FC • PAINEL DO CLUBE'}
             </div>
 
             <h1 className="mt-4 text-[26px] md:text-[38px] font-black leading-tight tracking-tight">
-              Painel do clube,{' '}
+              {modoAdmin ? 'Visão da liga, ' : 'Painel do clube, '}{' '}
               <span className="bg-gradient-to-r from-green-300 via-emerald-200 to-lime-200 bg-clip-text text-transparent">
                 controle
               </span>
@@ -362,7 +366,7 @@ function HeroManager({
           <div className="w-full lg:w-[360px] shrink-0">
             <div className="rounded-3xl border border-white/10 bg-black/35 p-4 shadow-xl">
               <div className="flex items-center justify-between">
-                <div className="text-xs font-black text-white/65">STATUS DO CLUBE</div>
+                <div className="text-xs font-black text-white/65">{modoAdmin ? 'STATUS DA LIGA' : 'STATUS DO CLUBE'}</div>
                 <div
                   className={`text-xs font-black px-2 py-1 rounded-full border ${
                     logado
@@ -389,10 +393,13 @@ function HeroManager({
                       {logado && nomeTime ? nomeTime.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase() : '⚽'}
                     </div>
                   )}
+                  {logado && !modoAdmin && nomeTime && (
+                    <div className="ml-auto shrink-0"><UniformesClube clube={nomeTime} className="h-12 w-12" /></div>
+                  )}
                   <div className="min-w-0">
-                    <div className="text-xs text-white/60">Clube em gestão</div>
+                    <div className="text-xs text-white/60">{modoAdmin ? 'Administrador da liga' : 'Clube em gestão'}</div>
                     <div className="mt-1 text-xl font-black text-white truncate">
-                      {logado ? nomeTime : 'Faça login para continuar'}
+                      {logado ? (modoAdmin ? 'Sem clube vinculado' : nomeTime) : 'Faça login para continuar'}
                     </div>
                   </div>
                 </div>
@@ -441,6 +448,7 @@ export default function HomePage() {
   const [logado, setLogado] = useState(false)
 
   const [isAdmin, setIsAdmin] = useState(false)
+  const [modoAdmin, setModoAdmin] = useState(false)
   const [checkingAdmin, setCheckingAdmin] = useState(true)
 
   const [loading, setLoading] = useState(true)
@@ -474,14 +482,16 @@ export default function HomePage() {
 
     try {
       const userData = JSON.parse(userStr) as LocalUser
+      const sessao = lerSessao()
       // Jogador logado ainda sem clube: painel não faz sentido, vai pra vitrine
       // solicitar acesso (o admin linka o login dele a um clube ao aceitar).
-      const temClube = !!(userData as any).time_id || !!(userData as any).id_time || ((userData as any).clubes?.length > 0)
+      const temClube = !!sessao?.time_id
       if (!temClube && !(userData as any).administrador && !(userData as any).isAdmin) {
         window.location.href = '/vitrine'
         return
       }
-      setNomeTime(userData.nome_time || userData.nome || '')
+      setNomeTime(sessao?.nome_time || '')
+      setModoAdmin(!!sessao?.administrador && !sessao?.time_id)
       setLogado(true)
 
       const email = (userData.email || userData.usuario || '').trim()
@@ -523,7 +533,7 @@ export default function HomePage() {
         })) as TimeRow[]
         setTimes(timesData)
 
-        const meu = timesData.find((t) => (t.nome || '').toLowerCase() === (nomeTime || '').toLowerCase())
+        const meu = timesData.find((t) => String(t.id) === String(lerSessao()?.time_id || ''))
         setSaldoAtual(Number(meu?.saldo ?? 0))
 
         // Folha salarial vem do elenco (elenco.salario), não de coluna em `times`.
@@ -571,7 +581,7 @@ export default function HomePage() {
 
         // Posição calculada da classificação real da liga (mesma fonte de /classificacao).
         try {
-          const res = await fetch('/api/classificacao-liga?temporada=1')
+          const res = await fetch(`/api/classificacao-liga?temporada=1&ligaId=${encodeURIComponent(localStorage.getItem('liga_id') || '')}`)
           if (res.ok) {
             const lista = (await res.json()) as any[]
             const ordenada = [...lista].sort(
@@ -886,6 +896,7 @@ export default function HomePage() {
 
         <HeroManager
           nomeTime={nomeTime}
+          modoAdmin={modoAdmin}
           logoUrl={logoTime}
           logado={logado}
           saldoAtual={saldoAtual}

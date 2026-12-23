@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { createClient } from "@/lib/supabaseLiga";
 import toast from "react-hot-toast";
 import { aplicarFator, ehDefensorOuGoleiro, fatorDefensivo, fatorGolsAssistencias } from "@/utils/valorizacao";
 import { useAdmin } from "@/hooks/useAdmin";
