@@ -3,9 +3,11 @@
 // Botão "Gerar jogos dos times novos" — entrada tardia sempre em dupla.
 // Fica ao lado do botão Gerar jogos/rodadas: quando entram mais dois times
 // (clubes com usuário fora da tabela de jogos), o administrador clica e o
-// sistema gera só os jogos dos times novos, em rodadas extras, sem apagar
-// nem regenerar jogo existente. Se a quantidade for ímpar, avisa pra
-// esperar o par.
+// sistema redistribui os confrontos ainda não disputados já com os novos —
+// nada de rodadas extras no fim: o campeonato passa a ter o número de
+// rodadas do novo total de clubes e os novos jogam desde as rodadas que
+// faltam. Jogo com placar nunca é apagado nem alterado. Se a quantidade
+// for ímpar, avisa pra esperar o par.
 import { useCallback, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { getLigaAtivaId } from '@/utils/ligaAtiva'
@@ -78,7 +80,7 @@ export default function IncluirClubesCampeonato({
     const nomes = candidatos.map((c) => c.nome).join(', ')
     if (
       !confirm(
-        `Gerar só os jogos dos times novos (${nomes})?\n\nEles entram com 0 pontos, jogam contra todo mundo nas rodadas extras e nenhum jogo existente é apagado ou regenerado.`,
+        `Incluir ${nomes} no campeonato?\n\nOs confrontos ainda não disputados serão redistribuídos já com os times novos — o campeonato passa a ter o número de rodadas do novo total de clubes, sem rodadas extras. Eles entram com 0 pontos e nenhum placar já lançado é apagado ou alterado.`,
       )
     )
       return
@@ -100,7 +102,7 @@ export default function IncluirClubesCampeonato({
 
       const detalhe = dados.ligaJogos || dados.rodadas
       toast.success(
-        `✅ Jogos de ${dados.clubesIncluidos.join(' e ')} gerados! ${detalhe?.jogosNovos ?? 0} jogos novos a partir da rodada ${detalhe?.primeiraRodada ?? 'extra'}.`,
+        `✅ ${dados.clubesIncluidos.join(' e ')} incluídos! Campeonato redistribuído em ${detalhe?.totalRodadas ?? '?'} rodadas, placares preservados.`,
       )
       await carregar()
       onIncluiu?.()
@@ -113,12 +115,12 @@ export default function IncluirClubesCampeonato({
 
   const esperando = candidatos.length
   const titulo = !campeonatoComecou
-    ? 'Dê start no campeonato primeiro; depois este botão gera só os jogos dos times novos que entrarem'
+    ? 'Dê start no campeonato primeiro; depois este botão inclui os times novos redistribuindo os confrontos'
     : esperando === 0
       ? 'Nenhum time novo esperando'
       : esperando % 2 !== 0
         ? `${esperando} time esperando — inclua sempre em dupla, espere o par`
-        : `Gerar só os jogos de ${candidatos.map((c) => c.nome).join(', ')}`
+        : `Incluir ${candidatos.map((c) => c.nome).join(', ')} redistribuindo os confrontos não disputados`
 
   return (
     <button
