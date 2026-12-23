@@ -37,6 +37,7 @@ export default function Sidebar() {
   const pathname = usePathname()
 
   const [isOpen, setIsOpen] = useState(true)
+  const [mobileOpen, setMobileOpen] = useState(false)
   const [headerVisible, setHeaderVisible] = useState(true)
 
   const [abrirCompeticoes, setAbrirCompeticoes] = useState(true)
@@ -120,9 +121,10 @@ export default function Sidebar() {
     return (
       <Link
         href={href}
+        onClick={() => setMobileOpen(false)}
         title={typeof children === 'string' ? children : undefined}
         className={[
-          'flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-center text-sm font-bold transition ring-1 ring-inset lg:flex-row lg:justify-start lg:gap-2 lg:px-3 lg:text-left',
+          'flex min-h-[48px] flex-row items-center justify-start gap-3 rounded-xl px-3 py-2 text-left text-sm font-bold transition ring-1 ring-inset',
           active
             ? 'bg-emerald-500/15 text-emerald-300 ring-emerald-400/30 shadow-[inset_0_0_18px_rgba(16,185,129,0.08)]'
             : 'text-white/85 ring-white/10 hover:bg-white/10 hover:text-white',
@@ -138,14 +140,14 @@ export default function Sidebar() {
       type="button"
       onClick={onClick}
       title={label}
-      className="flex min-h-[48px] w-full flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-sm font-black text-white/90 ring-1 ring-white/10 transition hover:bg-white/10 lg:flex-row lg:justify-between lg:gap-2 lg:px-3"
+      className="flex min-h-[48px] w-full flex-row items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-black text-white/90 ring-1 ring-white/10 transition hover:bg-white/10"
     >
       <span className="flex items-center gap-2">
         <span className="text-xl">{icon}</span>
-        <span className="max-w-full break-words text-center text-[9px] leading-tight lg:text-left lg:text-sm">{label}</span>
+        <span className="text-left text-sm">{label}</span>
       </span>
 
-      <span className="hidden text-white/60 lg:inline">
+      <span className="text-white/60">
         {open ? '▾' : '▸'}
       </span>
     </button>
@@ -154,8 +156,7 @@ export default function Sidebar() {
   const Item = ({ emoji, label, curto }: { emoji: string; label: string; curto?: string }) => (
     <>
       <span className="text-lg lg:text-xl">{emoji}</span>
-      <span className="max-w-full break-words text-[9px] leading-tight lg:hidden">{curto || label}</span>
-      <span className="hidden truncate lg:inline lg:text-sm">{label}</span>
+      <span className="truncate text-sm">{label}</span>
     </>
   )
 
@@ -170,6 +171,8 @@ export default function Sidebar() {
       >
         <div className="mx-auto flex h-full max-w-[1500px] items-center justify-between gap-3 px-3">
           <div className="flex min-w-0 items-center gap-3">
+            <button type="button" onClick={() => setMobileOpen(true)} title="Abrir menu"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-lg text-white ring-1 ring-white/10 transition hover:bg-white/10 lg:hidden">☰</button>
             <img src="/escudo-proliga-fc.png" alt="ProLiga FC" className="h-11 w-11 shrink-0 rounded-2xl object-cover ring-1 ring-yellow-300/30" />
 
             <div className="hidden leading-tight sm:block">
@@ -199,11 +202,16 @@ export default function Sidebar() {
         </div>
       </div>
 
+      {mobileOpen && (
+        <button type="button" aria-label="Fechar menu" onClick={() => setMobileOpen(false)}
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden" />
+      )}
       <aside
         className={[
-          'relative flex h-screen flex-col justify-between border-r border-white/10 text-white transition-all duration-300',
+          'fixed inset-y-0 left-0 z-50 flex h-screen w-72 flex-col justify-between border-r border-white/10 text-white transition-transform duration-300 lg:static lg:z-auto lg:translate-x-0',
           'bg-[#07111f]/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-xl',
-          isOpen ? 'w-[68px] lg:w-72' : 'w-[68px]',
+          mobileOpen ? 'translate-x-0' : '-translate-x-full',
+          isOpen ? 'lg:w-72' : 'lg:w-20',
         ].join(' ')}
         style={{
           paddingTop: (headerVisible ? HEADER_H : 0) + 12,
