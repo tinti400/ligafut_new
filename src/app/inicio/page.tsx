@@ -44,7 +44,7 @@ export default function InicioPage() {
 
         <section className="mt-10 grid gap-4 sm:grid-cols-2">
           <Link
-            href="/minhas-ligas"
+            href={logado ? "/minhas-ligas" : "/login?returnTo=/minhas-ligas"}
             className="group rounded-[2rem] bg-gradient-to-b from-yellow-400/15 to-white/[0.03] p-6 ring-1 ring-yellow-300/30 shadow-[0_24px_60px_rgba(0,0,0,0.5)] transition hover:-translate-y-1 hover:ring-yellow-300/60 sm:p-8"
           >
             <div className="text-5xl">👑</div>

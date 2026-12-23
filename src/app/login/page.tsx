@@ -28,6 +28,23 @@ export default function LoginPage() {
 
   const limparTexto = (valor: string) => valor.trim().toLowerCase()
 
+  // Destino de retorno pós-login (?returnTo=/minhas-ligas): só rota interna,
+  // sem open redirect. Sem returnTo válido, cai no painel como antes.
+  const destinoRetorno = () => {
+    try {
+      const bruto = new URLSearchParams(window.location.search).get('returnTo') || ''
+      if (
+        bruto.startsWith('/') &&
+        !bruto.startsWith('//') &&
+        !bruto.includes('\\') &&
+        !bruto.startsWith('/login')
+      ) {
+        return bruto
+      }
+    } catch {}
+    return '/'
+  }
+
   const salvarSessao = (userData: any, timeData: any) => {
     const admin = userData.administrador === true
 
@@ -46,6 +63,7 @@ export default function LoginPage() {
     }
 
     localStorage.setItem('user', JSON.stringify(sessao))
+    localStorage.setItem('userData', JSON.stringify(sessao))
     localStorage.setItem('id_time', String(timeData.id))
     localStorage.setItem('time_id', String(timeData.id))
     localStorage.setItem('nome_time', String(timeData.nome))
@@ -99,7 +117,7 @@ export default function LoginPage() {
       salvarSessao(userData, timeData)
 
       alert(`✅ Bem-vindo ao ProLiga FC, ${timeData.nome}!`)
-      router.push('/')
+      router.push(destinoRetorno())
     } catch (err) {
       console.error('Erro ao fazer login:', err)
       alert('❌ Ocorreu um erro ao tentar fazer login.')
