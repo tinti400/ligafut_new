@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { proxyFoto } from '@/utils/fotoJogador'
 import { useEffect, useMemo, useState, type ChangeEvent } from 'react'
-import { createClient } from '@supabase/supabase-js'
+import { createClient } from '@/lib/supabaseLiga'
 import * as XLSX from 'xlsx'
 import ImagemComFallback from '@/components/ImagemComFallback'
 

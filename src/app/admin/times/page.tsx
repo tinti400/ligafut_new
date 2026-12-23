@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { createClient } from '@supabase/supabase-js'
+import { createClient } from '@/lib/supabaseLiga'
 import toast from 'react-hot-toast'
 import { FaCoins, FaFloppyDisk } from 'react-icons/fa6'
 import { FiSearch, FiRefreshCw, FiDownload, FiSave, FiX } from 'react-icons/fi'

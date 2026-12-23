@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
+import { createClient } from '@/lib/supabaseLiga'
 import { validateMatchPlayers } from '@/lib/ligafut/validateLineup'
 
 const supabase = createClient(

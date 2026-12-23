@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { createClient } from '@supabase/supabase-js'
+import { createClient } from '@/lib/supabaseLiga'
 import VitrineLigas from '@/components/VitrineLigas'
 import type { PlataformaSolicitacao } from '@/utils/plataforma'
 

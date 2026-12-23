@@ -2,7 +2,7 @@
 'use client'
 
 import { useEffect, useMemo, useState, ReactNode, useCallback, useRef } from 'react'
-import { createClient } from '@supabase/supabase-js'
+import { createClient } from '@/lib/supabaseLiga'
 import toast from 'react-hot-toast'
 import { useAdmin } from '@/hooks/useAdmin'
 import { ROUBO, validarRoubo, dividirPrecoRoubo } from '@/utils/rouboRegras'

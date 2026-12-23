@@ -1,5 +1,6 @@
 // src/lib/supabase-browser.ts
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { SupabaseClient } from '@supabase/supabase-js';
+import { createClient } from '@/lib/supabaseLiga';
 
 declare global {
   // evita recriar em hot-reload
