@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
 import { useAdmin } from '@/hooks/useAdmin'
 import { lerSessao } from '@/utils/sessao'
-import { UniformesClube } from '@/components/CamisaClube'
 
 /** === Supabase (client) === */
 const supabase = createClient(
@@ -215,6 +214,9 @@ export default function ClassificacaoPage() {
       // Mantém a classificação limpa: não mostra Divisão 0, 99 ou valores inválidos.
       // Assim cada página/aba exibe somente os times da divisão real.
       if (!Number.isFinite(d) || d <= 0 || d === 99) continue
+
+      // Só clube com usuário vinculado entra na tabela (e no pódio).
+      if (!item.dono) continue
 
       map[d] ??= []
       map[d].push(item)
@@ -685,8 +687,8 @@ export default function ClassificacaoPage() {
         <div className="max-w-6xl mx-auto px-4 pb-12">
           <div className="rounded-2xl border border-white/10 bg-white/5 p-10 text-center">
             <div className="text-4xl mb-2">🏆</div>
-            <p className="font-bold">A classificação ainda não começou</p>
-            <p className="text-sm text-white/60 mt-1">Quando a temporada for gerada e os primeiros jogos acontecerem, a tabela aparece aqui.</p>
+            <p className="font-bold">Nenhum clube com jogador ainda</p>
+            <p className="text-sm text-white/60 mt-1">A tabela mostra só os clubes que já têm usuário vinculado. Assim que um jogador entrar num clube, ele aparece aqui.</p>
           </div>
         </div>
       )}
@@ -807,13 +809,10 @@ export default function ClassificacaoPage() {
                                   <span className="shrink-0 rounded-full bg-emerald-400 px-2 py-0.5 text-[10px] font-black text-black">SEU CLUBE</span>
                                 )}
                               </span>
-                              {item.dono ? (
+                              {item.dono && (
                                 <span className="mt-0.5 inline-block rounded-full bg-sky-400/15 px-2 py-0.5 text-[10px] font-black text-sky-300 ring-1 ring-sky-400/30">👤 @{item.dono}</span>
-                              ) : (
-                                <span className="mt-0.5 inline-block rounded-full bg-white/5 px-2 py-0.5 text-[10px] font-black text-white/45 ring-1 ring-white/10">Livre · sem usuário</span>
                               )}
                             </span>
-                            <span className="hidden shrink-0 sm:block"><UniformesClube clube={item.times.nome} className="h-9 w-9" /></span>
                             {item.pontos_deduzidos && item.pontos_deduzidos > 0 && (
                               <span className="ml-2 text-[11px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded">
                                 −{item.pontos_deduzidos} pts
