@@ -102,8 +102,8 @@ export default function MinhasLigasPage() {
 
   useEffect(() => {
     try {
-      const ud = JSON.parse(localStorage.getItem('userData') || 'null')
-      const u = ud?.usuario || ud?.nome || null
+      const ud = JSON.parse(localStorage.getItem('userData') || localStorage.getItem('user') || 'null')
+      const u = ud?.usuario || ud?.nome || ud?.email || null
       setUsuario(u)
       setIsAdmin(ud?.administrador === true || ud?.isAdmin === true)
       if (u) carregar(u)
@@ -339,24 +339,31 @@ export default function MinhasLigasPage() {
               <div className="mx-auto mt-6 grid max-w-3xl gap-4 sm:grid-cols-2">
                 {(
                   [
-                    { id: 'ea_fc' as BaseLiga, titulo: 'EA FC', emoji: '🎮', texto: 'Base atual com 7.151 jogadores, overall 68–91, foto e atributos.' },
-                    { id: 'efootball' as BaseLiga, titulo: 'eFootball', emoji: '⚽', texto: 'Base própria com 13.853 jogadores, 950 brasileiros, overall 68–89 e foto.' },
+                    { id: 'ea_fc' as BaseLiga, titulo: 'EA FC', capa: '/capa-ea-fc.webp', texto: 'Base com 7.151 jogadores · overall 68–91 · foto e atributos' },
+                    { id: 'efootball' as BaseLiga, titulo: 'eFootball', capa: '/capa-efootball.webp', texto: 'Base com 13.853 jogadores · 950 brasileiros · overall 68–89 · foto' },
                   ]
                 ).map((op) => (
                   <button
                     key={op.id}
                     type="button"
                     onClick={() => setJogo(op.id)}
-                    className={`rounded-[2rem] p-6 text-left ring-1 transition hover:-translate-y-0.5 ${
+                    className={`group relative overflow-hidden rounded-[2rem] text-left ring-1 transition hover:-translate-y-1 ${
                       jogo === op.id
-                        ? 'bg-emerald-400/10 ring-2 ring-emerald-400/70 shadow-[0_0_40px_rgba(16,185,129,0.25)]'
-                        : 'bg-white/5 ring-white/10 hover:bg-white/10'
+                        ? 'ring-4 ring-emerald-400 shadow-[0_0_55px_rgba(16,185,129,0.45)]'
+                        : 'ring-white/15 hover:ring-emerald-300/50'
                     }`}
                   >
-                    <div className="text-5xl">{op.emoji}</div>
-                    <h3 className="mt-3 text-2xl font-black">{op.titulo}</h3>
-                    <p className="mt-1 text-sm font-bold text-white/60">{op.texto}</p>
-                    {jogo === op.id && <p className="mt-3 text-xs font-black uppercase tracking-widest text-emerald-300">Jogo escolhido ✓</p>}
+                    <img src={op.capa} alt={`Capa ${op.titulo}`} className="aspect-[4/5] w-full object-cover transition duration-500 group-hover:scale-105" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 p-5">
+                      <h3 className="text-4xl font-black italic tracking-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]">{op.titulo}</h3>
+                      <p className="mt-1 text-sm font-bold text-white/85">{op.texto}</p>
+                      {jogo === op.id && (
+                        <p className="mt-3 inline-block rounded-full bg-emerald-400 px-3 py-1 text-xs font-black uppercase tracking-widest text-black">
+                          Jogo escolhido ✓
+                        </p>
+                      )}
+                    </div>
                   </button>
                 ))}
               </div>

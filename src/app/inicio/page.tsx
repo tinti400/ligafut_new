@@ -9,7 +9,7 @@ export default function InicioPage() {
 
   useEffect(() => {
     try {
-      setLogado(!!localStorage.getItem('userData'))
+      setLogado(!!(localStorage.getItem('userData') || localStorage.getItem('user')))
     } catch {}
   }, [])
 
