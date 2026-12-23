@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useMemo, useState } from 'react'
+import { proxyFoto } from '@/utils/fotoJogador'
 import { createClient } from '@supabase/supabase-js'
 
 const supabase = createClient(
@@ -623,7 +624,7 @@ function GuaranteeCard({ jogador, small }: { jogador: any; small?: boolean }) {
         <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/10">
           {jogador.imagem_url ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={jogador.imagem_url} alt={jogador.nome} className="h-full w-full object-cover" />
+            <img src={proxyFoto(jogador.imagem_url)} alt={jogador.nome} className="h-full w-full object-cover" />
           ) : (
             <span className="text-2xl font-black">LF</span>
           )}

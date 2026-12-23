@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { proxyFoto } from '@/utils/fotoJogador'
 import { createClient } from "@supabase/supabase-js";
 import toast from "react-hot-toast";
 import {
@@ -85,7 +86,7 @@ function normalizarTexto(texto?: string | null) {
 }
 
 function fotoJogador(j?: RankingAssistencia) {
-  return j?.imagem_url || "/default-player.png";
+  return j?.imagem_url || "/player-placeholder.png";
 }
 
 function medalha(posicao: number) {
@@ -419,11 +420,11 @@ export default function AssistenciasCopaPage() {
                 <div className="relative flex items-center gap-4">
                   <div className="relative h-28 w-28 overflow-hidden rounded-3xl border border-white/10 bg-black/50">
                     <img
-                      src={fotoJogador(jogador)}
+                      src={proxyFoto(fotoJogador(jogador))}
                       alt={jogador.nome_jogador}
                       className="h-full w-full object-cover"
                       onError={(e) => {
-                        e.currentTarget.src = "/default-player.png";
+                        e.currentTarget.src = "/player-placeholder.png";
                       }}
                     />
                   </div>
@@ -504,11 +505,11 @@ export default function AssistenciasCopaPage() {
                 <div className="relative grid gap-4 md:grid-cols-[120px_1fr_auto] md:items-center">
                   <div className="relative h-32 w-full md:w-28 overflow-hidden rounded-3xl border border-white/10 bg-black/50 shadow-xl">
                     <img
-                      src={fotoJogador(jogador)}
+                      src={proxyFoto(fotoJogador(jogador))}
                       alt={jogador.nome_jogador}
                       className="h-full w-full object-cover"
                       onError={(e) => {
-                        e.currentTarget.src = "/default-player.png";
+                        e.currentTarget.src = "/player-placeholder.png";
                       }}
                     />
 

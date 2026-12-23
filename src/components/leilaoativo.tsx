@@ -18,7 +18,7 @@ type Props = Omit<ImageProps, 'src' | 'alt'> & {
   showLoadingSkeleton?: boolean
 }
 
-const DEFAULT_FALLBACK = '/sem-foto.png'
+const DEFAULT_FALLBACK = '/player-placeholder.png'
 
 function normalizarImagem(src?: string | null) {
   if (!src) return ''

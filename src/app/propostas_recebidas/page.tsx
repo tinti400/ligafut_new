@@ -1,6 +1,7 @@
 'use client'
 
 import CardJogador from '@/components/CardJogador'
+import { proxyFoto } from '@/utils/fotoJogador'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
@@ -826,11 +827,11 @@ export default function PropostasRecebidasPage() {
                         >
                           <div className="flex items-center gap-3">
                             <img
-                              src={j.imagem_url || j.foto || '/jogador_padrao.png'}
+                              src={proxyFoto(j.imagem_url || j.foto)}
                               alt={j.nome}
                               className="h-12 w-12 rounded-2xl object-cover ring-1 ring-white/10"
                               onError={(e) => {
-                                ;(e.currentTarget as HTMLImageElement).src = '/jogador_padrao.png'
+                                ;(e.currentTarget as HTMLImageElement).src = '/player-placeholder.png'
                               }}
                             />
 

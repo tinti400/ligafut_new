@@ -3,6 +3,7 @@
 import { useMemo } from 'react'
 import ImagemComFallback from '@/components/ImagemComFallback'
 import { getTipoCarta } from '@/utils/cardUtils'
+import { proxyFoto } from '@/utils/fotoJogador'
 
 /* ================= TIPOS ================= */
 
@@ -257,7 +258,7 @@ export default function CardJogadorNegociacao({
         ].join(' ')}
       >
         <ImagemComFallback
-          src={jogador.imagem_url || jogador.foto || '/player-placeholder.png'}
+          src={proxyFoto(jogador.imagem_url || jogador.foto)}
           alt={jogador.nome}
           width={200}
           height={200}

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { proxyFoto } from '@/utils/fotoJogador'
 import { createClient } from '@supabase/supabase-js'
 import toast from 'react-hot-toast'
 import ImagemComFallback from '@/components/ImagemComFallback'
@@ -908,7 +909,7 @@ export default function NegociacoesPage() {
                                           />
 
                                           <ImagemComFallback
-                                            src={j.imagem_url ?? '/jogador_padrao.png'}
+                                            src={proxyFoto(j.imagem_url)}
                                             alt={j.nome}
                                             width={28}
                                             height={28}

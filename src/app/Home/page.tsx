@@ -278,9 +278,9 @@ export default function HomePage() {
             <div className="relative">
               <div className="absolute -inset-2 bg-white/10 blur-2xl rounded-full" />
               <img
-                src={ev.jogador_imagem_url || '/jogador_padrao.png'}
+                src={ev.jogador_imagem_url || '/player-placeholder.png'}
                 onError={(e) => {
-                  ;(e.currentTarget as HTMLImageElement).src = '/jogador_padrao.png'
+                  ;(e.currentTarget as HTMLImageElement).src = '/player-placeholder.png'
                 }}
                 alt={ev.jogador_nome || 'Jogador'}
                 className="relative w-16 h-16 rounded-full object-cover ring-2 ring-white/25"

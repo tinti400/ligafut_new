@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { proxyFoto } from '@/utils/fotoJogador'
 import { createClient } from '@supabase/supabase-js'
 import toast from 'react-hot-toast'
 import * as XLSX from 'xlsx'
@@ -914,7 +915,7 @@ export default function BaseJogadoresPage() {
                         <div className="flex justify-center mt-1">
                           <div className="w-28 h-28 overflow-hidden flex items-end justify-center">
                             <img
-                              src={imagem}
+                              src={proxyFoto(imagem)}
                               alt={j.nome}
                               className="w-full h-full object-contain drop-shadow-[0_8px_10px_rgba(0,0,0,.35)]"
                               loading="lazy"

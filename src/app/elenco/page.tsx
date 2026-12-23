@@ -1,6 +1,7 @@
 'use client'
 
 import CardJogador from '@/components/CardJogador'
+import { proxyFoto } from '@/utils/fotoJogador'
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import toast from 'react-hot-toast'
@@ -1560,7 +1561,7 @@ Regra: o jogador vai ao mercado pelo valor cheio e o clube recebe apenas 30%.`
                   <div className="relative mx-auto mt-5 h-44 w-44 overflow-hidden rounded-[2rem] border border-white/10 bg-black/30 shadow-inner">
                     {animacaoVenda.imagem_url ? (
                       <img
-                        src={animacaoVenda.imagem_url}
+                        src={proxyFoto(animacaoVenda.imagem_url)}
                         alt={animacaoVenda.nome}
                         className="h-full w-full object-cover animate-[cardFloat_1.3s_ease-in-out_infinite]"
                       />

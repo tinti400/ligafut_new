@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState, KeyboardEvent } from 'react'
+import { proxyFoto } from '@/utils/fotoJogador'
 
 type Tamanho = 'sm' | 'md' | 'lg'
 
@@ -50,7 +51,7 @@ export default function JogadorCard({
   size = 'md',
   className,
 }: JogadorCardProps) {
-  const [src, setSrc] = useState<string>(jogador.imagem_url || '/player-placeholder.png')
+  const [src, setSrc] = useState<string>(proxyFoto(jogador.imagem_url))
 
   const overall = Number(jogador.overall || 0)
   const raridade = getRaridade(overall)

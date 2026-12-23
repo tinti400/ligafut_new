@@ -1,6 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
+import { proxyFoto } from '@/utils/fotoJogador'
 import { useEffect, useMemo, useState, type ChangeEvent } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import * as XLSX from 'xlsx'
@@ -1142,7 +1143,7 @@ function PreviewCard({
       <div className="flex justify-center">
         <ImagemComFallback
           variant="elenco-card"
-          src={imagem}
+          src={proxyFoto(imagem)}
           alt={nome}
           playerName={nome}
           position={posicao}
@@ -1213,7 +1214,7 @@ function AuctionCard({
       <div className="flex justify-center">
         <ImagemComFallback
           variant="elenco-card"
-          src={item.imagem_url}
+          src={proxyFoto(item.imagem_url)}
           alt={nome}
           playerName={nome}
           position={item.posicao}
@@ -1271,7 +1272,7 @@ function QueueCard({
       <div className="flex justify-center">
         <ImagemComFallback
           variant="elenco-card"
-          src={item.imagem_url}
+          src={proxyFoto(item.imagem_url)}
           alt={nome}
           playerName={nome}
           position={item.posicao}
