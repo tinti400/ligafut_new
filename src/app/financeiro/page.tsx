@@ -54,26 +54,24 @@ export default function Page() {
   }, [])
 
   return (
-    <div className="min-h-screen overflow-hidden bg-[#030305] text-white">
+    <div className="min-h-screen overflow-hidden bg-[#050b16] text-white">
       <Toaster position="top-right" />
 
       <div className="pointer-events-none fixed inset-0">
-        <div className="absolute left-[-120px] top-[-120px] h-[360px] w-[360px] rounded-full bg-red-600/20 blur-[120px]" />
-        <div className="absolute right-[-120px] top-[180px] h-[420px] w-[420px] rounded-full bg-red-700/10 blur-[130px]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(239,68,68,.12),transparent_35%),linear-gradient(to_bottom,rgba(255,255,255,.03),transparent)]" />
+        <div className="absolute left-[-120px] top-[-120px] h-[360px] w-[360px] rounded-full bg-emerald-500/15 blur-[120px]" />
+        <div className="absolute right-[-120px] top-[180px] h-[420px] w-[420px] rounded-full bg-yellow-500/10 blur-[130px]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(52,255,170,.10),transparent_35%),linear-gradient(to_bottom,rgba(255,255,255,.03),transparent)]" />
       </div>
 
       <main className="relative mx-auto max-w-7xl px-4 py-6 md:px-8">
-        <header className="mb-6 rounded-[28px] border border-red-500/20 bg-zinc-950/80 p-5 shadow-[0_0_40px_rgba(220,38,38,.12)] backdrop-blur md:p-8">
+        <header className="mb-6 rounded-[28px] border border-white/10 bg-zinc-950/80 p-5 shadow-2xl backdrop-blur md:p-8">
           <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
             <div>
-              <div className="mb-3 inline-flex rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1 text-xs font-black uppercase tracking-[0.25em] text-red-300">
+              <div className="mb-3 inline-flex rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-black uppercase tracking-[0.25em] text-emerald-300">
                 PROLIGA FC • FINANCEIRO
               </div>
 
-              <h1 className="text-3xl font-black tracking-tight md:text-5xl">
-                Painel Financeiro
-              </h1>
+              <h1 className="bg-gradient-to-r from-yellow-300 via-emerald-300 to-lime-300 bg-clip-text text-3xl font-black tracking-tight text-transparent md:text-5xl">Painel Financeiro</h1>
 
               <p className="mt-2 max-w-2xl text-sm text-zinc-400 md:text-base">
                 Controle de caixa, créditos, débitos, folha salarial e extrato dos últimos 30 dias.
@@ -89,12 +87,12 @@ export default function Page() {
 
         <section className="mb-6 rounded-[24px] border border-white/10 bg-white/[0.04] p-4 shadow-2xl backdrop-blur">
           <div className="flex flex-col gap-3 md:flex-row md:items-center">
-            <label className="text-xs font-black uppercase tracking-[0.22em] text-red-300">
+            <label className="text-xs font-black uppercase tracking-[0.22em] text-emerald-300">
               Selecionar clube
             </label>
 
             <select
-              className="w-full flex-1 rounded-2xl border border-white/10 bg-zinc-950 px-4 py-3 text-sm text-white outline-none transition focus:border-red-500/70 focus:ring-2 focus:ring-red-500/20"
+              className="w-full flex-1 rounded-2xl border border-white/10 bg-zinc-950 px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-400/70 focus:ring-2 focus:ring-emerald-400/20"
               value={timeSelecionado}
               onChange={(e) => setTimeSelecionado(e.target.value)}
             >
@@ -111,8 +109,8 @@ export default function Page() {
         {timeSelecionado ? (
           <PainelFinanceiro id_time={timeSelecionado} />
         ) : (
-          <div className="rounded-[28px] border border-dashed border-red-500/20 bg-zinc-950/60 px-6 py-20 text-center">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-red-500/30 bg-red-500/10 text-3xl">
+          <div className="rounded-[28px] border border-dashed border-white/10 bg-zinc-950/60 px-6 py-20 text-center">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-emerald-400/30 bg-emerald-400/10 text-3xl">
               💼
             </div>
             <h2 className="text-xl font-black">Escolha um clube para abrir o painel</h2>
@@ -244,10 +242,10 @@ function PainelFinanceiro({ id_time }: { id_time: string }) {
               time_nome: t?.nome || '',
               descricao: m.descricao ?? null,
               tipo: m.tipo ?? null,
-              valor: Number(m.valor || 0),
+              valor: (m.tipo === 'saida' ? -1 : 1) * Math.abs(Number(m.valor || 0)),
               created_at: m.created_at || m.data,
               saldo_antes: Number(m.saldo_antes || 0),
-              saldo_apos: Number(m.saldo_apos || 0),
+              saldo_apos: Number(m.saldo_apos ?? m.saldo_depois ?? 0),
             })) as Movimento[]
             break
           }
@@ -255,10 +253,40 @@ function PainelFinanceiro({ id_time }: { id_time: string }) {
         setMovs(movsPeriodo)
         setTotalMovs(Math.max(count || 0, movsPeriodo.length))
 
+        // KPIs e consistência usam TODAS as movimentações do período,
+        // não só a página atual do extrato.
+        let movsTodas = movsPeriodo
+        {
+          const { data: todas } = await supabase
+            .from('movimentacoes')
+            .select('*')
+            .eq('id_time', id_time)
+            .order('created_at', { ascending: false })
+            .limit(1000)
+          if (todas?.length) {
+            movsTodas = (todas as any[])
+              .filter((m) => {
+                const quando = new Date(m.created_at || m.data || 0).getTime()
+                return quando >= new Date(startISO).getTime() && quando <= new Date(endISO).getTime()
+              })
+              .map((m) => ({
+                id: String(m.id),
+                id_time: m.id_time,
+                time_nome: t?.nome || '',
+                descricao: m.descricao ?? null,
+                tipo: m.tipo ?? null,
+                valor: (m.tipo === 'saida' ? -1 : 1) * Math.abs(Number(m.valor || 0)),
+                created_at: m.created_at || m.data,
+                saldo_antes: Number(m.saldo_antes || 0),
+                saldo_apos: Number(m.saldo_apos ?? m.saldo_depois ?? 0),
+              })) as Movimento[]
+          }
+        }
+
         let abertura = 0
 
-        if (movsPeriodo.length > 0) {
-          const maisAntiga = [...movsPeriodo].sort(
+        if (movsTodas.length > 0) {
+          const maisAntiga = [...movsTodas].sort(
             (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
           )[0]
 
@@ -293,30 +321,28 @@ function PainelFinanceiro({ id_time }: { id_time: string }) {
           debitos: 0,
         }
 
-        for (const m of movsPeriodo) {
+        for (const m of movsTodas) {
           const v = Number(m.valor || 0)
           const tipo = (m.tipo || '').toLowerCase()
 
           if (v >= 0) k.creditos += v
           else k.debitos += Math.abs(v)
 
-          if (tipo === 'venda') k.vendas += Math.max(0, v)
-          if (tipo === 'compra') k.compras += Math.abs(Math.min(0, v))
-
-          if (tipo === 'leilao') {
+          const desc = (m.descricao || '').toLowerCase()
+          if (tipo === 'venda' || desc.includes('venda') || desc.includes('colocou')) k.vendas += Math.max(0, v)
+          if (tipo === 'compra' || desc.includes('compra no mercado')) k.compras += Math.abs(Math.min(0, v))
+          if (tipo === 'leilao' || desc.includes('leil')) {
             const out = Math.abs(Math.min(0, v))
             k.leiloes += out
-            k.compras += out
           }
-
-          if (tipo === 'bonus') k.bonus_resultado += Math.max(0, v)
-          if (tipo === 'bonus_gol') k.bonus_gols += Math.max(0, v)
-          if (tipo === 'salario') k.salariosPagos += Math.abs(Math.min(0, v))
+          if (tipo === 'bonus' || desc.includes('premia') || desc.includes('participa')) k.bonus_resultado += Math.max(0, v)
+          if (tipo === 'bonus_gol' || desc.includes('bônus gol') || desc.includes('bonus gol')) k.bonus_gols += Math.max(0, v)
+          if (tipo === 'salario' || desc.includes('salár') || desc.includes('folha')) k.salariosPagos += Math.abs(Math.min(0, v))
         }
 
         setKpis(k)
 
-        const somaPeriodo = movsPeriodo.reduce((acc, m) => acc + Number(m.valor || 0), 0)
+        const somaPeriodo = movsTodas.reduce((acc, m) => acc + Number(m.valor || 0), 0)
         const diff = Math.abs(abertura + somaPeriodo - fechamento)
 
         setInconsistencia(diff)
@@ -343,10 +369,10 @@ function PainelFinanceiro({ id_time }: { id_time: string }) {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-[30px] border border-red-500/20 bg-gradient-to-br from-zinc-950 via-zinc-950 to-red-950/30 p-5 shadow-[0_0_45px_rgba(220,38,38,.15)] md:p-7">
+      <section className="rounded-[30px] border border-white/10 bg-gradient-to-br from-zinc-950 via-zinc-950 to-emerald-950/30 p-5 shadow-2xl md:p-7">
         <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
           <div>
-            <div className="text-xs font-black uppercase tracking-[0.25em] text-red-300">
+            <div className="text-xs font-black uppercase tracking-[0.25em] text-emerald-300">
               Clube selecionado
             </div>
 
@@ -413,7 +439,7 @@ function PainelFinanceiro({ id_time }: { id_time: string }) {
         <div className="text-xs font-black uppercase tracking-[0.2em] text-zinc-500">
           Folha salarial atual
         </div>
-        <div className="mt-1 text-2xl font-black text-red-300">
+        <div className="mt-1 text-2xl font-black text-emerald-300">
           {fmtBRL(folhaSalarial)}
         </div>
       </section>
@@ -423,13 +449,13 @@ function PainelFinanceiro({ id_time }: { id_time: string }) {
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
           placeholder="Buscar por descrição ou tipo..."
-          className="w-full rounded-2xl border border-white/10 bg-black/40 px-4 py-3 text-sm outline-none transition focus:border-red-500/70 focus:ring-2 focus:ring-red-500/20 md:max-w-md"
+          className="w-full rounded-2xl border border-white/10 bg-black/40 px-4 py-3 text-sm outline-none transition focus:border-emerald-400/70 focus:ring-2 focus:ring-emerald-400/20 md:max-w-md"
         />
 
         <button
           onClick={() => exportarCSV(movs, nomeTime)}
           disabled={!movs.length}
-          className="rounded-2xl border border-red-500/30 bg-red-600 px-5 py-3 text-sm font-black uppercase tracking-wide text-white shadow-lg shadow-red-950/40 transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-2xl border border-emerald-400/30 bg-emerald-600 px-5 py-3 text-sm font-black uppercase tracking-wide text-white shadow-lg shadow-emerald-950/40 transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-40"
         >
           Exportar CSV
         </button>
@@ -466,7 +492,7 @@ function PainelFinanceiro({ id_time }: { id_time: string }) {
                   const isDeb = Number(m.valor) < 0
 
                   return (
-                    <tr key={m.id} className="border-b border-white/5 transition hover:bg-red-500/[0.06]">
+                    <tr key={m.id} className="border-b border-white/5 transition hover:bg-emerald-400/[0.06]">
                       <Td>{new Date(m.created_at).toLocaleString('pt-BR')}</Td>
                       <Td>
                         <span className="font-medium text-zinc-200">
@@ -479,7 +505,7 @@ function PainelFinanceiro({ id_time }: { id_time: string }) {
                         </span>
                       </Td>
                       <Td align="right">
-                        <span className={isDeb ? 'font-black text-red-300' : 'font-black text-emerald-300'}>
+                        <span className={isDeb ? 'font-black text-emerald-300' : 'font-black text-emerald-300'}>
                           {isDeb ? '-' : '+'} {fmtBRL(Math.abs(Number(m.valor || 0)))}
                         </span>
                       </Td>
@@ -538,7 +564,7 @@ function KpiCard({
 }) {
   const styles = {
     positive: 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300',
-    negative: 'border-red-400/30 bg-red-400/10 text-red-300',
+    negative: 'border-red-400/30 bg-red-400/10 text-emerald-300',
     neutral: 'border-white/10 bg-white/[0.04] text-white',
     gold: 'border-yellow-400/30 bg-yellow-400/10 text-yellow-200',
   }
@@ -557,7 +583,7 @@ function KpiCard({
 
 function KpiMini({ title, value, icon }: { title: string; value: string; icon: string }) {
   return (
-    <div className="rounded-[22px] border border-white/10 bg-white/[0.04] p-4 transition hover:border-red-500/30 hover:bg-red-500/[0.05]">
+    <div className="rounded-[22px] border border-white/10 bg-white/[0.04] p-4 transition hover:border-emerald-400/30 hover:bg-emerald-400/[0.05]">
       <div className="text-xl">{icon}</div>
       <div className="mt-2 text-xs font-black uppercase tracking-[0.16em] text-zinc-500">
         {title}

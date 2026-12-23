@@ -29,6 +29,11 @@ const SECOES = [
       'Um jogador pode ter no máximo 2 clubes donos dos direitos, nunca 3. Exemplo: o clube A vende 80% pro B — o jogador joga no B, mas o A fica com 20% dos direitos. Se o B vender 100% pro C, cada um recebe sua parte do preço (A 20%, B 80%) e o C fica com 100%. Se o B vender só 80% pro C, esses 80% já incluem os 20% do A: o A sai da sociedade recebendo 25% do preço (20 de 80), o B recebe 75% e fica com os 20% restantes, e o C fica com 80% — só B e C donos. Por isso a fatia mínima de compra é a fatia do sócio: não dá pra fracionar em três clubes.',
   },
   {
+    titulo: '🏦 Banco e empréstimos',
+    texto:
+      'Cada clube pode ter 1 empréstimo ativo por vez. O limite é o menor entre o teto da divisão (Divisão 1: R$ 1,2 bilhão; 2: R$ 900 milhões; 3: R$ 600 milhões) e 25% do valor do elenco, e um jogador do elenco fica como garantia valendo pelo menos metade do valor emprestado. Juros por parcelamento: 1x = 8%, 2x = 16%, 3x = 25%, 4x = 35% sobre o valor liberado. O dinheiro cai no caixa na hora; as parcelas são pagas manualmente na página do Banco, a última ajusta o arredondamento para a soma bater exata com o total, e novo empréstimo só libera depois de quitar o atual. Contratação e parcelas ficam registradas no extrato financeiro.',
+  },
+  {
     titulo: '🎯 Leilões',
     texto:
       'Jogadores vão a leilão com prazo para lances. Quem der o maior lance até o fim do prazo fica com o jogador, e o valor é debitado do caixa.',

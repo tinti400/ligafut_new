@@ -3,6 +3,8 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { proxyFoto } from '@/utils/fotoJogador'
 import { createClient } from '@supabase/supabase-js'
+import { BANCO, limiteEfetivo, simularEmprestimo, valorProximaParcela, podeContratar } from '@/utils/bancoRegras'
+import { registrarMovimentacao } from '@/utils/registrarMovimentacao'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || '',
@@ -17,18 +19,7 @@ function formatBRL(valor: number) {
   })
 }
 
-const jurosPorTurno: Record<number, number> = {
-  1: 0.08,
-  2: 0.16,
-  3: 0.25,
-  4: 0.35,
-}
-
-const limitesDivisao: Record<string, number> = {
-  '1': 1_200_000_000,
-  '2': 900_000_000,
-  '3': 600_000_000,
-}
+const jurosPorTurno = BANCO.jurosPorParcelas
 
 export default function BancoPage() {
   const [loading, setLoading] = useState(true)
@@ -77,11 +68,9 @@ export default function BancoPage() {
         }
 
         const div = String(timeData.divisao ?? '1').trim()
-        const limite = limitesDivisao[div] ?? 600_000_000
 
         setDivisao(div)
         setSaldoAtual(Number(timeData.saldo || 0))
-        setLimiteMaximo(limite)
 
         const { data: emprestimos, error: errorEmprestimo } = await supabase
           .from('emprestimos')
@@ -113,6 +102,9 @@ export default function BancoPage() {
           return
         }
 
+        const valorElenco = elenco.reduce((acc, j) => acc + Number(j.valor || 0), 0)
+        setLimiteMaximo(limiteEfetivo(div, valorElenco))
+
         const jogadoresTop7 = [...elenco]
           .sort((a, b) => Number(b.valor || 0) - Number(a.valor || 0))
           .slice(0, 7)
@@ -136,13 +128,9 @@ export default function BancoPage() {
     return Math.max(0, valorEmprestimoMilhoes * 1_000_000)
   }, [valorEmprestimoMilhoes])
 
-  const valorTotal = useMemo(() => {
-    return Math.round(valorEmprestimo * (1 + juros))
-  }, [valorEmprestimo, juros])
-
-  const valorParcela = useMemo(() => {
-    return Math.round(valorTotal / parcelas)
-  }, [valorTotal, parcelas])
+  const simulacao = useMemo(() => simularEmprestimo(valorEmprestimo, parcelas), [valorEmprestimo, parcelas])
+  const valorTotal = simulacao.total
+  const valorParcela = simulacao.parcela
 
   const usoDoLimitePct = useMemo(() => {
     if (limiteMaximo <= 0) return 0
@@ -162,8 +150,14 @@ export default function BancoPage() {
       return
     }
 
-    if (valorEmprestimo > limiteMaximo) {
-      setMensagem('Valor solicitado excede o limite da divisão.')
+    const checagem = podeContratar({
+      valor: valorEmprestimo,
+      limite: limiteMaximo,
+      valorGarantia: Number(jogadorSelecionado?.valor || 0),
+      temEmprestimoAtivo: !!emprestimoAtivo,
+    })
+    if (!checagem.ok) {
+      setMensagem(checagem.motivo)
       return
     }
 
@@ -176,7 +170,18 @@ export default function BancoPage() {
     setMensagem(null)
 
     try {
-      const { error: insertError } = await supabase.from('emprestimos').insert({
+      const { data: jaAtivo } = await supabase
+        .from('emprestimos')
+        .select('id')
+        .eq('id_time', idTime)
+        .eq('status', 'ativo')
+        .limit(1)
+      if (jaAtivo && jaAtivo.length > 0) {
+        setMensagem('Você já tem um empréstimo ativo. Quite para contratar outro.')
+        return
+      }
+
+      const { data: novoEmprestimo, error: insertError } = await supabase.from('emprestimos').insert({
         id_time: idTime,
         nome_time: nomeTime,
         valor_total: valorTotal,
@@ -194,28 +199,44 @@ export default function BancoPage() {
           overall: jogadorSelecionado.overall || null,
           imagem_url: jogadorSelecionado.imagem_url || null,
         },
-      })
+      }).select('id').single()
 
       if (insertError) {
         setMensagem(`Erro ao solicitar empréstimo: ${insertError.message}`)
         return
       }
 
-      const novoSaldo = saldoAtual + valorEmprestimo
+      const { data: timeAgora } = await supabase.from('times').select('saldo').eq('id', idTime).single()
+      const saldoBase = Number(timeAgora?.saldo ?? saldoAtual)
+      const novoSaldo = saldoBase + valorEmprestimo
 
-      const { error: saldoError } = await supabase
+      const { data: saldoClaim, error: saldoError } = await supabase
         .from('times')
         .update({ saldo: novoSaldo })
         .eq('id', idTime)
+        .eq('saldo', saldoBase)
+        .select('id')
 
-      if (saldoError) {
-        setMensagem(`Erro ao atualizar saldo: ${saldoError.message}`)
+      if (saldoError || !saldoClaim || saldoClaim.length === 0) {
+        if (novoEmprestimo?.id) await supabase.from('emprestimos').delete().eq('id', novoEmprestimo.id)
+        setMensagem('Saldo mudou durante a contratação. Tente de novo.')
         return
       }
+
+      await registrarMovimentacao({
+        id_time: idTime,
+        tipo: 'entrada',
+        descricao: `Empréstimo Banco ProLiga FC (${parcelas}x)`,
+        valor: valorEmprestimo,
+        origem: 'banco_emprestimo',
+        saldo_antes: saldoBase,
+        saldo_depois: novoSaldo,
+      })
 
       setSaldoAtual(novoSaldo)
 
       setEmprestimoAtivo({
+        id: novoEmprestimo?.id,
         valor_total: valorTotal,
         parcelas_totais: parcelas,
         parcelas_restantes: parcelas,
@@ -236,7 +257,13 @@ export default function BancoPage() {
   async function pagarParcela() {
     if (!idTime || !emprestimoAtivo) return
 
-    if (saldoAtual < Number(emprestimoAtivo.valor_parcela || 0)) {
+    const valorDevido = valorProximaParcela(
+      Number(emprestimoAtivo.valor_total || 0),
+      Number(emprestimoAtivo.valor_parcela || 0),
+      Number(emprestimoAtivo.parcelas_totais || 1),
+      Number(emprestimoAtivo.parcelas_restantes || 0)
+    )
+    if (saldoAtual < valorDevido) {
       setMensagem('Saldo insuficiente para pagar a parcela.')
       return
     }
@@ -245,29 +272,51 @@ export default function BancoPage() {
     setMensagem(null)
 
     try {
-      const novoSaldo = saldoAtual - Number(emprestimoAtivo.valor_parcela || 0)
+      const { data: timeAgora } = await supabase.from('times').select('saldo').eq('id', idTime).single()
+      const saldoBase = Number(timeAgora?.saldo ?? saldoAtual)
+      if (saldoBase < valorDevido) {
+        setMensagem('Saldo insuficiente para pagar a parcela.')
+        return
+      }
+      const novoSaldo = saldoBase - valorDevido
 
-      const { error: saldoError } = await supabase
+      const { data: saldoClaim, error: saldoError } = await supabase
         .from('times')
         .update({ saldo: novoSaldo })
         .eq('id', idTime)
+        .eq('saldo', saldoBase)
+        .select('id')
 
-      if (saldoError) {
-        setMensagem(`Erro ao debitar saldo: ${saldoError.message}`)
+      if (saldoError || !saldoClaim || saldoClaim.length === 0) {
+        setMensagem('Saldo mudou durante o pagamento. Tente de novo.')
         return
       }
 
       const parcelasRestantesNovas = Number(emprestimoAtivo.parcelas_restantes || 0) - 1
       const statusNovo = parcelasRestantesNovas <= 0 ? 'quitado' : 'ativo'
 
-      const { error: emprestimoError } = await supabase
+      const { data: empClaim, error: emprestimoError } = await supabase
         .from('emprestimos')
         .update({
           parcelas_restantes: Math.max(0, parcelasRestantesNovas),
           status: statusNovo,
         })
-        .eq('id_time', idTime)
+        .eq('id', emprestimoAtivo.id)
         .eq('status', 'ativo')
+        .eq('parcelas_restantes', Number(emprestimoAtivo.parcelas_restantes || 0))
+        .select('id')
+
+      if (!emprestimoError && empClaim && empClaim.length > 0) {
+        await registrarMovimentacao({
+          id_time: idTime,
+          tipo: 'saida',
+          descricao: 'Parcela de empréstimo Banco ProLiga FC',
+          valor: valorDevido,
+          origem: 'banco_emprestimo',
+          saldo_antes: saldoBase,
+          saldo_depois: novoSaldo,
+        })
+      }
 
       if (emprestimoError) {
         setMensagem(`Erro ao atualizar empréstimo: ${emprestimoError.message}`)
@@ -324,9 +373,12 @@ export default function BancoPage() {
                   Banco Oficial ProLiga FC
                 </div>
 
-                <h1 className="text-3xl font-black tracking-tight md:text-5xl">
-                  Crédito para o seu clube
-                </h1>
+                <div className="flex items-center gap-4">
+                  <img src="/escudo-proliga-fc.png" alt="ProLiga FC" className="h-14 w-14 rounded-2xl object-cover shadow-[0_0_35px_rgba(52,255,170,0.35)] ring-1 ring-emerald-300/40 md:h-20 md:w-20" />
+                  <h1 className="bg-gradient-to-r from-yellow-300 via-emerald-300 to-lime-300 bg-clip-text text-3xl font-black tracking-tight text-transparent md:text-5xl">
+                    Crédito para o seu clube
+                  </h1>
+                </div>
 
                 <p className="mt-3 max-w-2xl text-sm text-slate-300 md:text-base">
                   Simule empréstimos, escolha parcelas por turno e use um jogador do elenco como
@@ -382,6 +434,26 @@ export default function BancoPage() {
                 <Stat label="Valor por turno" value={formatBRL(Number(emprestimoAtivo.valor_parcela || 0))} />
                 <Stat label="Juros" value={`${(Number(emprestimoAtivo.juros || 0) * 100).toFixed(0)}%`} />
                 <Stat label="Saldo atual" value={formatBRL(saldoAtual)} green />
+              </div>
+
+              <div className="mt-6 rounded-3xl border border-white/10 bg-black/30 p-5">
+                <div className="mb-2 flex items-center justify-between text-sm font-bold">
+                  <span className="text-slate-300">Parcelas pagas</span>
+                  <span className="text-emerald-300">
+                    {Number(emprestimoAtivo.parcelas_totais || 0) - Number(emprestimoAtivo.parcelas_restantes || 0)}/{emprestimoAtivo.parcelas_totais}
+                  </span>
+                </div>
+                <div className="h-3 overflow-hidden rounded-full bg-white/10">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-lime-300 transition-all"
+                    style={{ width: `${emprestimoAtivo.parcelas_totais ? ((Number(emprestimoAtivo.parcelas_totais) - Number(emprestimoAtivo.parcelas_restantes || 0)) / Number(emprestimoAtivo.parcelas_totais)) * 100 : 0}%` }}
+                  />
+                </div>
+                {Number(emprestimoAtivo.parcelas_restantes || 0) > 0 && (
+                  <p className="mt-3 text-sm text-slate-300">
+                    Próxima parcela: <strong className="text-yellow-300">{formatBRL(valorProximaParcela(Number(emprestimoAtivo.valor_total || 0), Number(emprestimoAtivo.valor_parcela || 0), Number(emprestimoAtivo.parcelas_totais || 1), Number(emprestimoAtivo.parcelas_restantes || 0)))}</strong>
+                  </p>
+                )}
               </div>
 
               {Number(emprestimoAtivo.parcelas_restantes || 0) > 0 && emprestimoAtivo.status === 'ativo' && (
