@@ -38,6 +38,7 @@ type JogadorBase = {
   posicao: string
   overall: number
   nacionalidade?: string | null
+  time_origem?: string | null
   imagem_url?: string | null
   foto?: string | null
 }
@@ -66,6 +67,8 @@ export default function MinhasLigasPage() {
 
   const [buscaBase, setBuscaBase] = useState('')
   const [posBase, setPosBase] = useState('Todas')
+  const [clubeBase, setClubeBase] = useState('')
+  const [clubesBase, setClubesBase] = useState<{ clube: string; qtd: number }[]>([])
   const [ovrBase, setOvrBase] = useState(68)
   const [jogadoresBase, setJogadoresBase] = useState<JogadorBase[]>([])
   const [totalBase, setTotalBase] = useState<number | null>(null)
@@ -113,20 +116,30 @@ export default function MinhasLigasPage() {
   const buscarBase = useCallback(async () => {
     let q = supabase
       .from(jogo === 'efootball' ? 'jogadores_base_efootball' : 'jogadores_base_liga')
-      .select('id,nome,posicao,overall,nacionalidade,imagem_url,foto', { count: 'exact' })
+      .select('id,nome,posicao,overall,nacionalidade,time_origem,imagem_url,foto', { count: 'exact' })
       .gte('overall', ovrBase)
       .order('overall', { ascending: false })
       .limit(24)
     if (posBase !== 'Todas') q = q.eq('posicao', posBase)
+    if (clubeBase) q = q.eq('time_origem', clubeBase)
     if (buscaBase.trim()) q = q.ilike('nome', `%${buscaBase.trim()}%`)
     const { data, count } = await q
     setJogadoresBase((data as JogadorBase[]) || [])
     setTotalBase(count)
-  }, [buscaBase, posBase, ovrBase, jogo])
+  }, [buscaBase, posBase, clubeBase, ovrBase, jogo])
 
   useEffect(() => {
     if (jogo) buscarBase()
   }, [jogo, buscarBase])
+
+  useEffect(() => {
+    if (!jogo) return
+    setClubeBase('')
+    ;(async () => {
+      const { data } = await supabase.rpc('clubes_da_base', { p_base: jogo })
+      setClubesBase(((data as any[]) || []).map((c) => ({ clube: c.clube, qtd: Number(c.qtd) })))
+    })()
+  }, [jogo])
 
   const baseDoJogo = useMemo(() => bases.find((b) => b.base === jogo), [bases, jogo])
 
@@ -390,6 +403,12 @@ export default function MinhasLigasPage() {
                             <option key={p} value={p} className="bg-[#07111f]">{p}</option>
                           ))}
                         </select>
+                        <select value={clubeBase} onChange={(e) => setClubeBase(e.target.value)} className={`${input} col-span-3 sm:col-span-1`}>
+                          <option value="" className="bg-[#07111f]">🏟️ Todos os clubes</option>
+                          {clubesBase.map((c) => (
+                            <option key={c.clube} value={c.clube} className="bg-[#07111f]">{c.clube} ({c.qtd})</option>
+                          ))}
+                        </select>
                         <select value={ovrBase} onChange={(e) => setOvrBase(Number(e.target.value))} className={input}>
                           {[68, 75, 80, 85, 88].map((o) => (
                             <option key={o} value={o} className="bg-[#07111f]">Overall {o}+</option>
@@ -410,7 +429,7 @@ export default function MinhasLigasPage() {
                             />
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-sm font-black">{j.nome}</p>
-                              <p className="text-xs font-bold text-white/50">{j.posicao}{j.nacionalidade ? ` · ${j.nacionalidade}` : ''}</p>
+                              <p className="truncate text-xs font-bold text-white/50">{j.posicao}{j.time_origem ? ` · 🏟️ ${j.time_origem}` : ''}{j.nacionalidade ? ` · ${j.nacionalidade}` : ''}</p>
                             </div>
                             <span className="rounded-full bg-yellow-300/15 px-2.5 py-1 text-sm font-black text-yellow-300 ring-1 ring-yellow-300/40">{j.overall}</span>
                           </div>
