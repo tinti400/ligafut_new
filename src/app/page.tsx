@@ -474,6 +474,13 @@ export default function HomePage() {
 
     try {
       const userData = JSON.parse(userStr) as LocalUser
+      // Jogador logado ainda sem clube: painel não faz sentido, vai pra vitrine
+      // solicitar acesso (o admin linka o login dele a um clube ao aceitar).
+      const temClube = !!(userData as any).time_id || !!(userData as any).id_time || ((userData as any).clubes?.length > 0)
+      if (!temClube && !(userData as any).administrador && !(userData as any).isAdmin) {
+        window.location.href = '/vitrine'
+        return
+      }
       setNomeTime(userData.nome_time || userData.nome || '')
       setLogado(true)
 

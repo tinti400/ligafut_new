@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
 import VitrineLigas from '@/components/VitrineLigas'
-import type { PlataformaSolicitacao } from '@/utils/plataforma'
+import { nomeBase, type PlataformaSolicitacao } from '@/utils/plataforma'
+import { lerSessao, ativarClube, type ClubeDoUsuario } from '@/utils/sessao'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -16,14 +17,13 @@ type MinhaSolicitacao = PlataformaSolicitacao & { liga_nome?: string }
 export default function VitrinePage() {
   const [minhas, setMinhas] = useState<MinhaSolicitacao[]>([])
   const [logado, setLogado] = useState(false)
+  const [meusClubes, setMeusClubes] = useState<ClubeDoUsuario[]>([])
 
   useEffect(() => {
-    let usuario: string | null = null
-    try {
-      const ud = JSON.parse(localStorage.getItem('userData') || localStorage.getItem('user') || 'null')
-      usuario = ud?.usuario || ud?.nome || ud?.email || null
-      setLogado(!!ud)
-    } catch {}
+    const sessao = lerSessao()
+    const usuario = sessao?.usuario || null
+    setLogado(!!sessao)
+    setMeusClubes(sessao?.clubes || [])
     if (!usuario) return
     supabase
       .from('plataforma_solicitacoes')
@@ -71,10 +71,10 @@ export default function VitrinePage() {
               ← Início
             </Link>
             <Link
-              href={logado ? '/' : '/login?returnTo=/vitrine'}
+              href={logado ? (meusClubes.length ? '/' : '/vitrine') : '/login?modo=cadastro&returnTo=/vitrine'}
               className="rounded-full bg-gradient-to-r from-emerald-400 to-yellow-300 px-4 py-2 text-sm font-black text-black hover:brightness-110"
             >
-              {logado ? 'Meu painel' : 'Entrar'}
+              {logado ? (meusClubes.length ? 'Meu painel' : 'Logado ✓') : 'Criar login'}
             </Link>
           </div>
         </header>
@@ -82,6 +82,39 @@ export default function VitrinePage() {
         <div className="mt-8">
           <VitrineLigas />
         </div>
+
+        {meusClubes.length > 0 && (
+          <section className="mt-10">
+            <h2 className="text-xl font-black">Meus clubes</h2>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {meusClubes.map((c) => (
+                <div key={c.time_id} className="rounded-3xl bg-emerald-400/10 p-4 ring-1 ring-emerald-400/30">
+                  <strong className="block truncate">⚽ {c.clube}</strong>
+                  <p className="mt-1 text-xs font-bold text-white/55">
+                    {c.liga || 'Liga'}{c.base ? ` · ${nomeBase(c.base)}` : ''}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => { ativarClube(c); window.location.href = '/' }}
+                    className="mt-3 w-full rounded-xl bg-gradient-to-r from-emerald-400 to-yellow-300 px-3 py-2 text-sm font-black text-black hover:brightness-110"
+                  >
+                    Entrar no painel →
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {logado && meusClubes.length === 0 && minhas.length === 0 && (
+          <section className="mt-10 rounded-3xl bg-white/5 px-6 py-6 text-center ring-1 ring-white/10">
+            <p className="font-black">Você está logado, mas ainda não tem clube.</p>
+            <p className="mt-1 text-sm text-white/60">
+              Solicite acesso numa liga acima — quando o administrador aceitar, ele linka seu login a um clube
+              e você cai direto no painel dele.
+            </p>
+          </section>
+        )}
 
         {minhas.length > 0 && (
           <section className="mt-10">

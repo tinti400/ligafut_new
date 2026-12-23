@@ -73,6 +73,8 @@ export default function MinhasLigasPage() {
   const [jogadoresBase, setJogadoresBase] = useState<JogadorBase[]>([])
   const [totalBase, setTotalBase] = useState<number | null>(null)
 
+  const [clubesLivres, setClubesLivres] = useState<Record<string, { id: string; nome: string }[]>>({})
+  const [clubeEscolhido, setClubeEscolhido] = useState<Record<string, string>>({})
   const [alvoPlano, setAlvoPlano] = useState('')
   const [novoPlano, setNovoPlano] = useState('medio')
 
@@ -99,7 +101,17 @@ export default function MinhasLigasPage() {
         .select('*, plataforma_ligas(nome)')
         .in('liga_id', lista.map((l) => l.id))
         .order('created_at', { ascending: false })
-      setSolicitacoes(((sols as any[]) || []).map((s) => ({ ...s, liga_nome: s.plataforma_ligas?.nome })))
+      const listaSols = ((sols as any[]) || []).map((s) => ({ ...s, liga_nome: s.plataforma_ligas?.nome }))
+      setSolicitacoes(listaSols)
+      const ligasPendentes = [...new Set(listaSols.filter((s: any) => s.status === 'pendente').map((s: any) => s.liga_id))]
+      const livres: Record<string, { id: string; nome: string }[]> = {}
+      await Promise.all(
+        ligasPendentes.map(async (ligaId) => {
+          const { data } = await supabase.rpc('clubes_livres_liga', { p_liga_id: ligaId })
+          livres[ligaId as string] = ((data as any[]) || []).map((c) => ({ id: c.id, nome: c.nome }))
+        })
+      )
+      setClubesLivres(livres)
     }
   }, [])
 
@@ -213,13 +225,29 @@ export default function MinhasLigasPage() {
 
   async function decidir(sol: SolicitacaoComLiga, status: 'aceita' | 'recusada') {
     if (status === 'aceita') {
-      const { data: aceite } = await supabase.rpc('aceitar_solicitacao_liga', { p_solicitacao_id: sol.id })
+      if (!sol.usuario) {
+        setMensagem('Essa solicitação antiga não tem login vinculado. Peça pro jogador criar a conta e solicitar de novo pela vitrine.')
+        return
+      }
+      const clubeId = clubeEscolhido[sol.id] || clubesLivres[sol.liga_id]?.[0]?.id || null
+      if (!clubeId) {
+        setMensagem('Sem clube livre nesta liga pra linkar o jogador.')
+        return
+      }
+      const { data: aceite } = await supabase.rpc('aceitar_solicitacao_liga', {
+        p_solicitacao_id: sol.id,
+        p_clube_id: clubeId,
+      })
       if (aceite?.ok) {
         setSolicitacoes((prev) => prev.map((s) => (s.id === sol.id ? { ...s, status } : s)))
-        setMensagem(`${sol.nome} aceito e já caiu no clube ${aceite.clube}. Vaga consumida.`)
+        setMensagem(`${sol.nome} (@${sol.usuario}) aceito e linkado ao clube ${aceite.clube}. Vaga consumida — no próximo login ele cai direto no painel desse clube.`)
         if (usuario) carregar(usuario)
       } else {
-        setMensagem('Não foi possível aceitar: sem clube livre nesta liga ou solicitação já decidida.')
+        setMensagem(
+          aceite?.erro === 'jogador ja tem clube nesta liga'
+            ? 'Esse jogador já tem clube nesta liga.'
+            : 'Não foi possível aceitar: clube não está livre ou solicitação já decidida.'
+        )
       }
       return
     }
@@ -645,13 +673,38 @@ export default function MinhasLigasPage() {
                       }`}>{sol.status}</span>
                     </div>
                     <p className="mt-1 text-xs font-bold text-white/55">
-                      {sol.liga_nome || 'Liga'}{sol.contato ? ` · ${sol.contato}` : ''}
+                      {sol.liga_nome || 'Liga'}
+                      {sol.usuario ? ` · login @${sol.usuario}` : ' · sem login vinculado'}
+                      {sol.contato ? ` · ${sol.contato}` : ''}
                       {sol.created_at ? ` · ${new Date(sol.created_at).toLocaleDateString('pt-BR')}` : ''}
                     </p>
                     {sol.status === 'pendente' && (
-                      <div className="mt-3 flex gap-2">
-                        <button type="button" onClick={() => decidir(sol, 'aceita')} className="flex-1 rounded-xl bg-emerald-400 px-3 py-2 text-sm font-black text-black hover:bg-emerald-300">Aceitar</button>
-                        <button type="button" onClick={() => decidir(sol, 'recusada')} className="flex-1 rounded-xl bg-white/5 px-3 py-2 text-sm font-black text-white/80 ring-1 ring-white/15 hover:bg-white/10">Recusar</button>
+                      <div className="mt-3 grid gap-2">
+                        {sol.usuario ? (
+                          <div>
+                            <label className={label}>Linkar o login dele a qual clube?</label>
+                            <select
+                              value={clubeEscolhido[sol.id] || clubesLivres[sol.liga_id]?.[0]?.id || ''}
+                              onChange={(e) => setClubeEscolhido((prev) => ({ ...prev, [sol.id]: e.target.value }))}
+                              className={input}
+                            >
+                              {(clubesLivres[sol.liga_id] || []).map((c) => (
+                                <option key={c.id} value={c.id} className="bg-[#07111f]">{c.nome}</option>
+                              ))}
+                              {(clubesLivres[sol.liga_id] || []).length === 0 && (
+                                <option value="" className="bg-[#07111f]">Nenhum clube livre</option>
+                              )}
+                            </select>
+                          </div>
+                        ) : (
+                          <p className="rounded-xl bg-yellow-400/10 px-3 py-2 text-xs font-bold text-yellow-200 ring-1 ring-yellow-400/30">
+                            Solicitação antiga sem login: peça pro jogador criar a conta e solicitar de novo.
+                          </p>
+                        )}
+                        <div className="flex gap-2">
+                          <button type="button" onClick={() => decidir(sol, 'aceita')} className="flex-1 rounded-xl bg-emerald-400 px-3 py-2 text-sm font-black text-black hover:bg-emerald-300">Aceitar e linkar</button>
+                          <button type="button" onClick={() => decidir(sol, 'recusada')} className="flex-1 rounded-xl bg-white/5 px-3 py-2 text-sm font-black text-white/80 ring-1 ring-white/15 hover:bg-white/10">Recusar</button>
+                        </div>
                       </div>
                     )}
                   </div>
