@@ -57,7 +57,7 @@ export async function GET(req: NextRequest) {
   // do cliente. Sem ela, misturava os clubes de todas as ligas (duplicado).
   const ligaId = searchParams.get('ligaId') || searchParams.get('liga_id')
 
-  let queryTimes = supabase.from('times').select('id, nome, logo_url, divisao')
+  let queryTimes = supabase.from('times').select('id, nome, logo_url, logo, divisao')
   if (ligaId) queryTimes = queryTimes.eq('liga_id', ligaId)
   const { data: times, error: errorTimes } = await queryTimes
 
@@ -88,7 +88,7 @@ export async function GET(req: NextRequest) {
         jogos: 0,
         divisao: time.divisao,
         dono: donoPorTime.get(String(time.id)) || null,
-        times: { nome: time.nome, logo_url: time.logo_url },
+        times: { nome: time.nome, logo_url: time.logo_url || time.logo || null },
       }
     }
     return mapa

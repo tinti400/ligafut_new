@@ -101,10 +101,13 @@ export default function MinhasLigasPage() {
       setPlano('basico')
     }
     if (lista.length) {
+      // Painel do ADM mostra só pendentes: atendida (aceita/recusada) some
+      // daqui, mas o registro continua no banco pro status do jogador.
       const { data: sols } = await supabase
         .from('plataforma_solicitacoes')
         .select('*, plataforma_ligas(nome)')
         .in('liga_id', lista.map((l) => l.id))
+        .eq('status', 'pendente')
         .order('created_at', { ascending: false })
       const listaSols = ((sols as any[]) || []).map((s) => ({ ...s, liga_nome: s.plataforma_ligas?.nome }))
       setSolicitacoes(listaSols)
@@ -245,7 +248,7 @@ export default function MinhasLigasPage() {
         p_clube_id: clubeId,
       })
       if (aceite?.ok) {
-        setSolicitacoes((prev) => prev.map((s) => (s.id === sol.id ? { ...s, status } : s)))
+        setSolicitacoes((prev) => prev.filter((s) => s.id !== sol.id))
         setMensagem(`${sol.nome} (@${sol.usuario}) aceito e linkado ao clube ${aceite.clube}. Vaga consumida — no próximo login ele cai direto no painel desse clube.`)
         if (usuario) carregar(usuario)
       } else {
@@ -264,7 +267,8 @@ export default function MinhasLigasPage() {
       .eq('status', 'pendente')
       .select('id')
     if (data && data.length) {
-      setSolicitacoes((prev) => prev.map((s) => (s.id === sol.id ? { ...s, status } : s)))
+      setSolicitacoes((prev) => prev.filter((s) => s.id !== sol.id))
+      setMensagem(`Solicitação de ${sol.nome} recusada.`)
     }
   }
 
@@ -678,7 +682,7 @@ export default function MinhasLigasPage() {
               <h2 className="text-xl font-black">Solicitações recebidas</h2>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {solicitacoes.length === 0 && (
-                  <p className="text-sm font-bold text-white/55">Nenhuma solicitação ainda. Quando um jogador pedir acesso na vitrine, aparece aqui.</p>
+                  <p className="text-sm font-bold text-white/55">Nenhuma solicitação pendente. Quando um jogador pedir acesso na vitrine, aparece aqui — aceitou ou recusou, sai da lista.</p>
                 )}
                 {solicitacoes.map((sol) => (
                   <div key={sol.id} className="rounded-2xl bg-black/30 p-4 ring-1 ring-white/10">
