@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import VitrineLigas from '@/components/VitrineLigas'
+import BotaoSair from '@/components/BotaoSair'
 
 export default function InicioPage() {
   const [logado, setLogado] = useState(false)
@@ -36,14 +37,17 @@ export default function InicioPage() {
             Sua Master Liga online, sem WhatsApp no meio. Com resenha de verdade.
           </p>
           {logado && (
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             <Link
               href={temClube ? '/' : '/vitrine'}
-              className="mt-5 rounded-full bg-white/10 px-5 py-2.5 text-sm font-black text-white ring-1 ring-white/20 transition hover:bg-white/20"
+              className="rounded-full bg-white/10 px-5 py-2.5 text-sm font-black text-white ring-1 ring-white/20 transition hover:bg-white/20"
             >
               {temClube
                 ? 'Você já está logado — ir pro painel do clube →'
                 : 'Você já está logado — escolha uma liga na vitrine →'}
             </Link>
+            <BotaoSair />
+            </div>
           )}
         </header>
 

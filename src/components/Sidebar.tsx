@@ -3,8 +3,10 @@
 import { useEffect, useMemo, useState, useCallback } from 'react'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { createClient } from '@/lib/supabaseLiga'
+import { lerSessao, deslogar } from '@/utils/sessao'
+import BotaoSair from '@/components/BotaoSair'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -33,7 +35,6 @@ type MenuButtonProps = {
 }
 
 export default function Sidebar() {
-  const router = useRouter()
   const pathname = usePathname()
 
   const [isOpen, setIsOpen] = useState(true)
@@ -46,6 +47,7 @@ export default function Sidebar() {
   const [abrirAdmin, setAbrirAdmin] = useState(false)
 
   const [logado, setLogado] = useState(false)
+  const [usuario, setUsuario] = useState('')
   const [isAdmin, setIsAdmin] = useState(false)
   const [nomeTime, setNomeTime] = useState('')
   const [saldo, setSaldo] = useState(0)
@@ -87,11 +89,10 @@ export default function Sidebar() {
             if (data) setSaldo(Number(data.saldo || 0))
           })
       }
-      setLogado(!!nome || !!localStorage.getItem('id_time') || !!localStorage.getItem('time_id'))
-      try {
-        const ud = JSON.parse(localStorage.getItem('userData') || 'null')
-        setIsAdmin(ud?.administrador === true || ud?.isAdmin === true)
-      } catch {}
+      const sessao = lerSessao()
+      setLogado(!!sessao || !!nome || !!localStorage.getItem('id_time') || !!localStorage.getItem('time_id'))
+      setUsuario(sessao?.usuario || '')
+      setIsAdmin(sessao?.administrador === true)
     } catch {}
   }, [])
 
@@ -101,13 +102,7 @@ export default function Sidebar() {
     } catch {}
   }, [isOpen])
 
-  const logout = () => {
-    try {
-      localStorage.clear()
-    } catch {}
-
-    router.push('/login')
-  }
+  const logout = deslogar
 
   const isActive = useCallback(
     (href: string) => {
@@ -196,6 +191,8 @@ export default function Sidebar() {
             </div>
           </div>
 
+          {logado && <BotaoSair className="shrink-0" />}
+
           <button
             type="button"
             onClick={() => setHeaderVisible(!headerVisible)}
@@ -249,6 +246,7 @@ export default function Sidebar() {
               <div className="truncate text-sm font-black">
                 {logado ? nomeTime || 'Usuário Logado' : 'Não logado'}
               </div>
+              {usuario && <div className="truncate text-[11px] font-bold text-white/50">@{usuario}</div>}
             </div>
           )}
 
@@ -430,46 +428,38 @@ export default function Sidebar() {
           </nav>
         </div>
 
-        <div className="relative shrink-0 border-t border-white/10 p-3">
-          {isOpen ? (
-            <div className="hidden space-y-2 lg:block">
-              <div className="rounded-2xl bg-white/5 p-3 text-xs ring-1 ring-white/10">
-                <div className="text-white/50">Caixa do clube</div>
-                <div className="mt-1 font-black text-emerald-300">{saldoFmt}</div>
-              </div>
-
-              {logado && (
-                <button
-                  type="button"
-                  onClick={logout}
-                  className="w-full rounded-xl bg-rose-600 px-3 py-2 text-xs font-bold transition hover:bg-rose-700"
-                >
-                  🚪 Sair
-                </button>
-              )}
+        <div className="relative shrink-0 space-y-2 border-t border-white/10 p-3">
+          {isOpen && (
+            <div className="hidden rounded-2xl bg-white/5 p-3 text-xs ring-1 ring-white/10 lg:block">
+              <div className="text-white/50">Caixa do clube</div>
+              <div className="mt-1 font-black text-emerald-300">{saldoFmt}</div>
             </div>
-          ) : null}
+          )}
 
-          <div className="grid place-items-center lg:hidden">
-            {logado ? (
+          {logado ? (
+            <div className="space-y-1.5">
+              {usuario && (
+                <div className="truncate px-1 text-center text-[11px] font-bold text-white/50 lg:text-left">
+                  Logado como @{usuario}
+                </div>
+              )}
               <button
                 type="button"
                 onClick={logout}
-                title="Sair"
-                className="grid h-11 w-11 place-items-center rounded-xl bg-rose-600 text-sm ring-1 ring-white/10 transition hover:bg-rose-700"
+                title={usuario ? `Sair da conta @${usuario}` : 'Sair'}
+                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-rose-600 px-3 py-2 text-sm font-black text-white transition hover:bg-rose-500"
               >
-                🚪
+                🚪 Sair
               </button>
-            ) : (
-              <Link
-                href="/login"
-                title="Login"
-                className="grid h-11 w-11 place-items-center rounded-xl bg-emerald-600 text-sm ring-1 ring-white/10 transition hover:bg-emerald-700"
-              >
-                🔑
-              </Link>
-            )}
-          </div>
+            </div>
+          ) : (
+            <Link
+              href="/login"
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 py-2 text-sm font-black text-white transition hover:bg-emerald-500"
+            >
+              🔑 Entrar
+            </Link>
+          )}
         </div>
       </aside>
     </>
