@@ -148,7 +148,8 @@ export default function ClassificacaoPage() {
       .eq('tipo', 'entrada')
       .ilike('descricao', like)
       .limit(1)
-    if (error) return false
+    // Em erro de checagem, bloqueia (true): liberar pagaria premiação em dobro.
+    if (error) return true
     return (data?.length || 0) > 0
   }
 
