@@ -71,6 +71,13 @@ function premioDaPosicao(pos: number, divisao: number) {
 const fmtBRL = (v: number) =>
   v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
 
+const compararClassificacao = (a: ClassificacaoItem, b: ClassificacaoItem) =>
+  (b.pontos_ajustados ?? b.pontos) - (a.pontos_ajustados ?? a.pontos) ||
+  b.vitorias - a.vitorias ||
+  (b.gols_pro - b.gols_contra) - (a.gols_pro - a.gols_contra) ||
+  b.gols_pro - a.gols_pro ||
+  a.times.nome.localeCompare(b.times.nome)
+
 export default function ClassificacaoPage() {
   const [classificacao, setClassificacao] = useState<ClassificacaoItem[]>([])
   const [erro, setErro] = useState<string | null>(null)
@@ -87,6 +94,33 @@ export default function ClassificacaoPage() {
   const [mostrarTodasDivisoes, setMostrarTodasDivisoes] = useState<boolean>(false)
 
   const { isAdmin, loading } = useAdmin()
+  const [meuTimeId, setMeuTimeId] = useState<string>('')
+  const [formaRecente, setFormaRecente] = useState<Record<string, ('V'|'E'|'D')[]>>({})
+  useEffect(() => { try { setMeuTimeId(localStorage.getItem('id_time') || '') } catch {} }, [])
+  useEffect(() => {
+    ;(async () => {
+      try {
+        const resultados: { rodada: number; m: string; v: string; gm: number; gv: number }[] = []
+        const { data: lj } = await supabase.from('liga_jogos')
+          .select('rodada,id_time1,id_time2,gols_time1,gols_time2')
+          .not('gols_time1','is',null).not('gols_time2','is',null)
+          .order('rodada',{ascending:true})
+        for (const j of lj || []) resultados.push({rodada:Number(j.rodada||0),m:String(j.id_time1),v:String(j.id_time2),gm:Number(j.gols_time1),gv:Number(j.gols_time2)})
+        if (resultados.length===0) {
+          const { data: rd } = await supabase.from('rodadas').select('numero,jogos').eq('temporada',temporadaSelecionada).order('numero',{ascending:true})
+          for (const r of rd || []) for (const j of (r.jogos||[])) if (j.gols_mandante!=null&&j.gols_visitante!=null)
+            resultados.push({rodada:Number(r.numero||0),m:String(j.mandante),v:String(j.visitante),gm:Number(j.gols_mandante),gv:Number(j.gols_visitante)})
+        }
+        const mapa: Record<string,('V'|'E'|'D')[]> = {}
+        for (const r of resultados.sort((a,b)=>a.rodada-b.rodada)) {
+          const resM = r.gm>r.gv?'V':r.gm<r.gv?'D':'E'; const resV = r.gv>r.gm?'V':r.gv<r.gm?'D':'E'
+          ;(mapa[r.m] ??= []).push(resM as any); (mapa[r.v] ??= []).push(resV as any)
+        }
+        for (const k of Object.keys(mapa)) mapa[k]=mapa[k].slice(-5)
+        setFormaRecente(mapa)
+      } catch { setFormaRecente({}) }
+    })()
+  }, [temporadaSelecionada])
 
   /** -- punições -> mapa id_time -> soma -- */
   async function carregarDeducoesPorTime() {
@@ -201,11 +235,7 @@ export default function ClassificacaoPage() {
   const timesDaDivisao = useMemo(() => {
     if (!divisaoSelecionada) return []
     const arr = classificacaoPorDivisao[divisaoSelecionada] || []
-    return [...arr].sort(
-      (a, b) =>
-        (b.pontos_ajustados ?? b.pontos) - (a.pontos_ajustados ?? a.pontos) ||
-        (b.gols_pro - b.gols_contra) - (a.gols_pro - a.gols_contra)
-    )
+    return [...arr].sort(compararClassificacao)
   }, [classificacaoPorDivisao, divisaoSelecionada])
 
   const premiosCalculados = useMemo(() => {
@@ -238,7 +268,8 @@ export default function ClassificacaoPage() {
     const base =
       'inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold ring-1 ring-white/10'
     if (isPrimeiraDivisao) {
-      if (pos === 1) return `${base} bg-green-600 text-white`
+      if (pos === 1) return `${base} bg-yellow-400 text-black`
+      if (pos <= 4) return `${base} bg-green-600 text-white`
     } else {
       if (pos <= 2) return `${base} bg-green-600 text-white`
       if (pos === 3) return `${base} bg-sky-600 text-white`
@@ -266,7 +297,8 @@ export default function ClassificacaoPage() {
     if (idx === pen || idx === last) return 'bg-red-950/40 hover:bg-red-900/40'
     if (idx === ante) return 'bg-yellow-950/40 hover:bg-yellow-900/40'
     if (isPrimeiraDivisao) {
-      if (idx === 0) return 'bg-green-950/40 hover:bg-green-900/40'
+      if (idx === 0) return 'bg-yellow-500/15 hover:bg-yellow-500/25'
+      if (idx <= 3) return 'bg-green-950/40 hover:bg-green-900/40'
     } else {
       if (idx === 0 || idx === 1) return 'bg-green-950/40 hover:bg-green-900/40'
       if (idx === 2) return 'bg-sky-950/40 hover:bg-sky-900/40'
@@ -359,11 +391,7 @@ export default function ClassificacaoPage() {
         const jaPago = await jaPagoDaDivisao(div)
         if (jaPago) continue
 
-        const arr = [...(classificacaoPorDivisao[div] || [])].sort(
-          (a, b) =>
-            (b.pontos_ajustados ?? b.pontos) - (a.pontos_ajustados ?? a.pontos) ||
-            (b.gols_pro - b.gols_contra) - (a.gols_pro - a.gols_contra)
-        )
+        const arr = [...(classificacaoPorDivisao[div] || [])].sort(compararClassificacao)
         const limite = Math.min(MAX_POSICOES, arr.length)
 
         for (let i = 0; i < limite; i++) {
@@ -420,7 +448,7 @@ export default function ClassificacaoPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-950 via-gray-900 to-black text-white">
+    <div className="min-h-screen bg-[#07111f] text-white">
       {/* Título */}
       <div className="max-w-6xl mx-auto px-4 pt-10">
         <h1 className="text-3xl sm:text-4xl font-extrabold text-center mb-6">
@@ -611,9 +639,14 @@ export default function ClassificacaoPage() {
       <div className="max-w-6xl mx-auto px-4 mt-4 mb-3">
         <div className="flex flex-wrap items-center gap-2 text-xs text-gray-300">
           {divisaoSelecionada === 1 ? (
+            <>
             <span className="inline-flex items-center gap-2 bg-green-900/40 ring-1 ring-green-800/50 px-2.5 py-1 rounded-full">
-              <span className="w-2.5 h-2.5 rounded-full bg-green-500" /> Campeão
+              <span className="w-2.5 h-2.5 rounded-full bg-yellow-400" /> Líder
+              </span>
+              <span className="inline-flex items-center gap-2 bg-green-900/40 ring-1 ring-green-800/50 px-2.5 py-1 rounded-full">
+              <span className="w-2.5 h-2.5 rounded-full bg-green-500" /> G4 (classificação)
             </span>
+            </>
           ) : (
             <>
               <span className="inline-flex items-center gap-2 bg-green-900/40 ring-1 ring-green-800/50 px-2.5 py-1 rounded-full">
@@ -633,6 +666,15 @@ export default function ClassificacaoPage() {
         </div>
       </div>
 
+      {!carregando && divisoesDisponiveis.length === 0 && (
+        <div className="max-w-6xl mx-auto px-4 pb-12">
+          <div className="rounded-2xl border border-white/10 bg-white/5 p-10 text-center">
+            <div className="text-4xl mb-2">🏆</div>
+            <p className="font-bold">A classificação ainda não começou</p>
+            <p className="text-sm text-white/60 mt-1">Quando a temporada for gerada e os primeiros jogos acontecerem, a tabela aparece aqui.</p>
+          </div>
+        </div>
+      )}
       {/* Tabela de classificação principal */}
       {divisaoSelecionada && (classificacaoPorDivisao[divisaoSelecionada]?.length ?? 0) > 0 && (
         <div className="max-w-6xl mx-auto px-4 pb-12">
@@ -641,11 +683,7 @@ export default function ClassificacaoPage() {
               href={`https://wa.me/?text=${encodeURIComponent(
                 `📊 Classificação da Divisão ${divisaoSelecionada} (Temp. ${temporadaSelecionada}):\n\n` +
                   (classificacaoPorDivisao[divisaoSelecionada] || [])
-                    .sort(
-                      (a, b) =>
-                        (b.pontos_ajustados ?? b.pontos) - (a.pontos_ajustados ?? a.pontos) ||
-                        (b.gols_pro - b.gols_contra) - (a.gols_pro - a.gols_contra)
-                    )
+                    .sort(compararClassificacao)
                     .map(
                       (item, i) =>
                         `${i + 1}º ${item.times.nome} - ${item.pontos_ajustados ?? item.pontos} pts (${item.vitorias}V ${item.empates}E ${item.derrotas}D)`
@@ -674,15 +712,16 @@ export default function ClassificacaoPage() {
                     <th className="py-3 px-4 text-left">Pos</th>
                     <th className="py-3 px-4 text-left">Time</th>
                     <th className="py-3 px-2 text-center">Pts</th>
-                    <th className="py-3 px-2 text-center">Aprove.</th>
+                    <th className="hidden md:table-cell py-3 px-2 text-center">Aprove.</th>
                     <th className="py-3 px-2 text-center">J</th>
                     <th className="py-3 px-2 text-center">V</th>
                     <th className="py-3 px-2 text-center">E</th>
                     <th className="py-3 px-2 text-center">D</th>
-                    <th className="py-3 px-2 text-center">GP</th>
-                    <th className="py-3 px-2 text-center">GC</th>
+                    <th className="hidden sm:table-cell py-3 px-2 text-center">GP</th>
+                    <th className="hidden sm:table-cell py-3 px-2 text-center">GC</th>
                     <th className="py-3 px-2 text-center">SG</th>
-                    <th className="py-3 px-2 text-center">Prêmio</th>
+                    <th className="hidden lg:table-cell py-3 px-2 text-center">Últimos 5</th>
+                    <th className="hidden md:table-cell py-3 px-2 text-center">Prêmio</th>
                     {isAdmin && <th className="py-3 px-2 text-center">✏️</th>}
                   </tr>
                 </thead>
@@ -696,7 +735,7 @@ export default function ClassificacaoPage() {
                     const premio = premioDaPosicao(pos, divisaoSelecionada || 1)
 
                     return (
-                      <tr key={item.id_time} className={`${linhaCor(index, total)} transition-colors`}>
+                      <tr key={item.id_time} className={`${linhaCor(index, total)} transition-colors ${meuTimeId && item.id_time===meuTimeId ? 'outline outline-2 -outline-offset-2 outline-emerald-400 bg-emerald-400/10' : ''}`}>
                         <td className="py-2.5 px-4">
                           <div className="flex items-center gap-2">
                             <span className={posBadge(pos)}>{pos}</span>
@@ -706,12 +745,19 @@ export default function ClassificacaoPage() {
 
                         <td className="py-2.5 px-4">
                           <div className="flex items-center gap-3">
-                            <img
-                              src={item.times.logo_url || '/escudo-proliga-fc.png'}
-                              alt={item.times.nome}
-                              className="w-7 h-7 rounded-full ring-1 ring-white/10 object-cover"
-                            />
-                            <span className="font-medium">{item.times.nome}</span>
+                            {item.times.logo_url ? (
+                              <img src={item.times.logo_url} alt={item.times.nome}
+                                onError={(e)=>{(e.target as HTMLImageElement).src='/escudo-proliga-fc.png'}}
+                                className="w-8 h-8 shrink-0 rounded-full ring-1 ring-white/10 object-cover" />
+                            ) : (
+                              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-emerald-500/15 text-[11px] font-black text-emerald-300 ring-1 ring-emerald-400/30">
+                                {item.times.nome.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase()}
+                              </span>
+                            )}
+                            <span className="font-semibold truncate">{item.times.nome}</span>
+                            {meuTimeId && item.id_time===meuTimeId && (
+                              <span className="shrink-0 rounded-full bg-emerald-400 px-2 py-0.5 text-[10px] font-black text-black">SEU CLUBE</span>
+                            )}
                             {item.pontos_deduzidos && item.pontos_deduzidos > 0 && (
                               <span className="ml-2 text-[11px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded">
                                 −{item.pontos_deduzidos} pts
@@ -722,7 +768,7 @@ export default function ClassificacaoPage() {
 
                         <td className="py-2.5 px-2 text-center font-bold text-yellow-300">{pts}</td>
 
-                        <td className="py-2.5 px-2">
+                        <td className="hidden md:table-cell py-2.5 px-2">
                           <div className="flex flex-col items-center gap-1">
                             <div className="w-24 md:w-32 h-2 rounded-full bg-gray-700 overflow-hidden">
                               <div className="h-2 bg-emerald-500" style={{ width: `${ap}%` }} />
@@ -735,11 +781,21 @@ export default function ClassificacaoPage() {
                         <td className="py-2.5 px-2 text-center">{item.vitorias}</td>
                         <td className="py-2.5 px-2 text-center">{item.empates}</td>
                         <td className="py-2.5 px-2 text-center">{item.derrotas}</td>
-                        <td className="py-2.5 px-2 text-center">{item.gols_pro}</td>
-                        <td className="py-2.5 px-2 text-center">{item.gols_contra}</td>
+                        <td className="hidden sm:table-cell py-2.5 px-2 text-center">{item.gols_pro}</td>
+                        <td className="hidden sm:table-cell py-2.5 px-2 text-center">{item.gols_contra}</td>
                         <td className="py-2.5 px-2 text-center">{item.saldo_gols}</td>
 
-                        <td className="py-2.5 px-2 text-center font-semibold text-emerald-300">
+                        <td className="hidden lg:table-cell py-2.5 px-2">
+                          <div className="flex justify-center gap-1">
+                            {(formaRecente[item.id_time] || []).length === 0
+                              ? <span className="text-xs text-white/40">—</span>
+                              : (formaRecente[item.id_time] || []).map((r, i) => (
+                                  <span key={i} title={r==='V'?'Vitória':r==='E'?'Empate':'Derrota'}
+                                    className={`grid h-5 w-5 place-items-center rounded-full text-[10px] font-black ${r==='V'?'bg-emerald-500 text-black':r==='E'?'bg-gray-500 text-white':'bg-red-500 text-white'}`}>{r}</span>
+                                ))}
+                          </div>
+                        </td>
+                        <td className="hidden md:table-cell py-2.5 px-2 text-center font-semibold text-emerald-300">
                           {pos <= MAX_POSICOES ? fmtBRL(premio) : '—'}
                         </td>
 
