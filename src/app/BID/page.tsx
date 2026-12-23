@@ -60,11 +60,15 @@ type Emoji = (typeof EMOJIS)[number]
 const TIPOS_CHIP = [
   { key: 'todos', label: 'Todos' },
   { key: 'transfer', label: 'Transferência' },
-  { key: 'venda', label: 'Venda' },
-  { key: 'despesas', label: 'Despesas' },
   { key: 'compra', label: 'Compra' },
+  { key: 'venda', label: 'Venda' },
+  { key: 'leilao', label: 'Leilão' },
+  { key: 'roubo', label: 'Roubo' },
   { key: 'premiacao', label: 'Premiação' },
+  { key: 'emprestimo', label: 'Empréstimo' },
+  { key: 'patrocinio', label: 'Patrocínio' },
   { key: 'bonus', label: 'Bônus' },
+  { key: 'despesas', label: 'Despesas' },
 ] as const
 
 type TipoChipKey = (typeof TIPOS_CHIP)[number]['key']
@@ -125,6 +129,15 @@ function tipoToStyle(tipo: string) {
     }
   }
 
+  if (t.includes('leilao') || t.includes('leilão')) {
+    return { ring: 'ring-yellow-500/35', chip: 'bg-yellow-500/15 text-yellow-200 border-yellow-500/25', dot: 'bg-yellow-400', bar: 'from-yellow-400 to-amber-600', icon: '🔨' }
+  }
+  if (t.includes('roubo')) {
+    return { ring: 'ring-rose-500/35', chip: 'bg-rose-500/15 text-rose-200 border-rose-500/25', dot: 'bg-rose-400', bar: 'from-rose-400 to-red-700', icon: '🥷' }
+  }
+  if (t.includes('campeao') || t.includes('premia')) {
+    return { ring: 'ring-amber-400/40', chip: 'bg-amber-400/15 text-amber-200 border-amber-400/30', dot: 'bg-amber-300', bar: 'from-amber-300 to-yellow-600', icon: '🏆' }
+  }
   if (t.includes('emprést') || t.includes('emprest')) {
     return {
       ring: 'ring-blue-500/35',
@@ -205,11 +218,15 @@ function escapeRegExp(str: string) {
 
 function getTipoKey(tipo: string): TipoChipKey {
   const t = String(tipo || '').toLowerCase()
+  if (t.includes('leilao') || t.includes('leilão')) return 'leilao'
+  if (t.includes('roubo')) return 'roubo'
+  if (t.includes('campeao') || t.includes('premia')) return 'premiacao'
+  if (t.includes('emprest')) return 'emprestimo'
+  if (t.includes('patrocin')) return 'patrocinio'
   if (t.includes('transfer')) return 'transfer'
   if (t.includes('venda')) return 'venda'
-  if (t.includes('despesa')) return 'despesas'
+  if (t.includes('despesa') || t.includes('estorno')) return 'despesas'
   if (t.includes('compra')) return 'compra'
-  if (t.includes('premia')) return 'premiacao'
   if (t.includes('bonus') || t.includes('bônus')) return 'bonus'
   return 'todos'
 }
@@ -618,9 +635,13 @@ export default function BIDPage() {
         const mapOr: Record<Exclude<TipoChipKey, 'todos'>, string> = {
           transfer: 'tipo_evento.ilike.*transfer*',
           venda: 'tipo_evento.ilike.*venda*',
-          despesas: 'tipo_evento.ilike.*despesa*',
+          despesas: 'tipo_evento.ilike.*despesa*,tipo_evento.ilike.*estorno*',
           compra: 'tipo_evento.ilike.*compra*',
-          premiacao: 'tipo_evento.ilike.*premia*',
+          leilao: 'tipo_evento.ilike.*leilao*',
+          roubo: 'tipo_evento.ilike.*roubo*',
+          premiacao: 'tipo_evento.ilike.*premia*,tipo_evento.ilike.*campeao*',
+          emprestimo: 'tipo_evento.ilike.*emprest*',
+          patrocinio: 'tipo_evento.ilike.*patrocin*',
           bonus: 'tipo_evento.ilike.*bonus*,tipo_evento.ilike.*bônus*',
         }
 
@@ -635,7 +656,7 @@ export default function BIDPage() {
         q = q.order('data_evento', { ascending: false })
       }
 
-      const { data, error } = await q
+      const { data, error } = await q.limit(200)
       if (error) throw error
 
       const lista = ((data as EventoBID[]) || []).slice()
@@ -688,16 +709,9 @@ export default function BIDPage() {
         .select('*')
         .ilike('descricao', `%${termoTrim}%`)
         .order('data_evento', { ascending: false })
+        .limit(200)
 
       if (errDesc) throw errDesc
-
-      const { data: porJogador, error: errJog } = await supabase
-        .from('bid')
-        .select('*')
-        .ilike('nome_jogador', `%${termoTrim}%`)
-        .order('data_evento', { ascending: false })
-
-      if (errJog) throw errJog
 
       let porTime1: EventoBID[] = []
 
@@ -729,7 +743,6 @@ export default function BIDPage() {
 
       ;[
         ...((porDesc as EventoBID[]) || []),
-        ...((porJogador as EventoBID[]) || []),
         ...porTime1,
         ...porTime2,
       ].forEach((ev) => {
@@ -860,7 +873,7 @@ export default function BIDPage() {
       agrupado[cfix.id_evento].push(cfix)
     }
 
-    setComentariosMap(agrupado)
+    setComentariosMap((prev) => ({ ...prev, ...agrupado }))
   }
 
   const MAX_CHARS = 400
@@ -984,8 +997,8 @@ export default function BIDPage() {
       }
     }
 
-    setReacoesCount(countMap)
-    setMinhasReacoes(mineMap)
+    setReacoesCount((prev) => ({ ...prev, ...countMap }))
+    setMinhasReacoes((prev) => ({ ...prev, ...mineMap }))
   }
 
   async function toggleReacao(idEventoRaw: IDEvt, emoji: Emoji) {
@@ -1116,7 +1129,7 @@ export default function BIDPage() {
               Central oficial da ProLiga FC
             </p>
 
-            <h1 className="mt-2 text-3xl sm:text-5xl md:text-7xl font-black tracking-tight text-white drop-shadow-[0_0_28px_rgba(16,185,129,0.24)]">
+            <h1 className="mt-2 bg-gradient-to-r from-yellow-300 via-amber-200 to-emerald-400 bg-clip-text text-3xl font-black tracking-tight text-transparent sm:text-5xl md:text-7xl">
               📰 BID
             </h1>
 

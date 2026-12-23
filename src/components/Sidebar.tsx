@@ -64,11 +64,16 @@ export default function Sidebar() {
         ''
 
       const saldoLS = Number(localStorage.getItem('saldo')) || 0
-      const moedasLS = Number(localStorage.getItem('moedas')) || 0
-
       setNomeTime(nome)
       setSaldo(saldoLS)
-      setMoedas(moedasLS)
+      // Moedas reais da carteira (localStorage 'moedas' nunca era gravado).
+      try {
+        const u = JSON.parse(localStorage.getItem('user') || 'null')
+        if (u?.usuario_id) {
+          supabase.from('carteiras').select('saldo').eq('id_usuario', String(u.usuario_id)).maybeSingle()
+            .then(({ data }) => { if (data) setMoedas(Number(data.saldo || 0)) })
+        }
+      } catch {}
 
       // Saldo real do banco (localStorage 'saldo' nunca é gravado no login).
       const idTime = localStorage.getItem('id_time') || localStorage.getItem('time_id')

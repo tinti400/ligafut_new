@@ -1,6 +1,6 @@
 // /src/server/pixAdapter.ts
 import { MercadoPagoConfig, Payment } from 'mercadopago';
-import crypto from 'crypto';
+import { verificarAssinaturaWebhookMP } from '@/utils/pixAssinatura';
 
 export type PixCharge = {
   txid: string;
@@ -60,36 +60,11 @@ export async function createPixCharge(args: CreateArgs): Promise<PixCharge> {
 
 // -------- Webhook --------
 
-function parseSignatureHeader(sigHeader: string | null) {
-  if (!sigHeader) return {};
-  // formato: "ts=1699999999, v1=hexhmac..."
-  const parts = sigHeader.split(',').map(s => s.trim());
-  const out: Record<string, string> = {};
-  for (const p of parts) {
-    const [k, v] = p.split('=');
-    if (k && v) out[k] = v;
-  }
-  return out; // { ts: "...", v1: "..." }
-}
-
-function verifyWebhookSignature({
-  signature,
-  requestId,
-  dataId,
-  secret,
-}: { signature: string | null; requestId: string | null; dataId: string | number | undefined; secret?: string }) {
-  if (!secret || !signature || !requestId || !dataId) return true; // se não configurou, não bloqueia
-  const { ts, v1 } = parseSignatureHeader(signature) as any;
-  if (!ts || !v1) return false;
-  const manifest = `id:${dataId};request-id:${requestId};ts:${ts};`;
-  const hmac = crypto.createHmac('sha256', secret).update(manifest).digest('hex');
-  return crypto.timingSafeEqual(Buffer.from(v1), Buffer.from(hmac));
-}
-
 export async function parseWebhookAndGetStatus(req: Request): Promise<{
   pedidoId?: string;
   txid?: string;
   paid: boolean;
+  assinaturaValida: boolean;
   raw: any;
 }> {
   const signature = req.headers.get('x-signature');
@@ -98,14 +73,15 @@ export async function parseWebhookAndGetStatus(req: Request): Promise<{
 
   // notificação típica: { type: 'payment', data: { id: '...'} }
   if (body?.type === 'payment' && body?.data?.id) {
-    const ok = verifyWebhookSignature({
+    // Falha fechado: sem MP_WEBHOOK_SECRET ou assinatura errada, rejeita.
+    const ok = verificarAssinaturaWebhookMP({
       signature,
       requestId,
       dataId: body.data.id,
       secret: process.env.MP_WEBHOOK_SECRET,
     });
     if (!ok) {
-      return { paid: false, raw: { error: 'invalid_signature', body } };
+      return { paid: false, assinaturaValida: false, raw: { error: 'invalid_signature' } };
     }
 
     const payment = new Payment(mpClient);
@@ -115,10 +91,11 @@ export async function parseWebhookAndGetStatus(req: Request): Promise<{
       pedidoId: (p as any).external_reference || undefined,
       txid: String(p.id),
       paid: p.status === 'approved',
+      assinaturaValida: true,
       raw: p,
     };
   }
 
   // fallback (outras notificações)
-  return { paid: false, raw: body };
+  return { paid: false, assinaturaValida: false, raw: body };
 }
