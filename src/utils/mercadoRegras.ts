@@ -1,9 +1,10 @@
 // Regras puras do Mercado de Transferências (testáveis sem banco).
+import { SALARIO_FATOR, calcularSalario } from './salario'
 export const MERCADO = {
   limiteElenco: 25,
   jogosMinimosVenda: 3,
   percentualRecebidoVenda: 0.3, // clube recebe 30% do valor anunciado
-  salarioFator: 0.075,
+  salarioFator: SALARIO_FATOR, // 0,75% do valor (regra única em salario.ts)
   desgasteCicloDias: 3,
   desgastePorCiclo: 0.05,
   desgasteFatorMinimo: 0.6,
@@ -21,9 +22,9 @@ export function precoEfetivo(valor: number, dataListagem?: string | null, agora 
   return Math.round(base * fator)
 }
 
-/** Salário que entra no elenco: o do anúncio, ou 7,5% do preço se não houver. */
-export function salarioCompra(salarioAnuncio: number | null | undefined, preco: number): number {
-  return salarioAnuncio && salarioAnuncio > 0 ? salarioAnuncio : Math.round(preco * MERCADO.salarioFator)
+/** Salário que entra no elenco: 0,75% do valor de mercado do jogador. */
+export function salarioCompra(_salarioAnuncio: number | null | undefined, preco: number): number {
+  return calcularSalario(preco)
 }
 
 export function podeComprar(p: { saldo: number; preco: number; tamanhoElenco: number; jaNoElenco: boolean }) {

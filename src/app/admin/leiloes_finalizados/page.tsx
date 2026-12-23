@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { proxyFoto } from '@/utils/fotoJogador'
 import { createClient } from '@/lib/supabaseLiga'
 import { registrarMovimentacao } from '@/utils/registrarMovimentacao'
+import { calcularSalario } from '@/utils/salario'
 import classNames from 'classnames'
 
 const supabase = createClient(
@@ -13,9 +14,6 @@ const supabase = createClient(
 
 const POSICOES = ['GL', 'LD', 'ZAG', 'LE', 'VOL', 'MC', 'MD', 'MEI', 'ME', 'PD', 'PE', 'SA', 'CA']
 
-// salário padrão (1% do valor)
-const calcularSalario = (valor: number | null | undefined) =>
-  Math.round(Number(valor || 0) * 0.01)
 
 async function registrarNoBID({
   tipo_evento,
@@ -257,7 +255,7 @@ export default function LeiloesFinalizadosPage() {
       }
 
       const valor = Number(leilao.valor_atual || 0)
-      const salario = Math.round(valor * 0.007)
+      const salario = calcularSalario(valor)
 
       // 1) Insere no elenco do destino
       const { error: erroInsert } = await supabase.from('elenco').insert({
