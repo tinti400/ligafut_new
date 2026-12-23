@@ -179,7 +179,7 @@ export default function BaseJogadoresPage() {
   const [selecionados, setSelecionados] = useState<string[]>([])
   const [precosEditados, setPrecosEditados] = useState<Record<string, string>>({})
   const [novoPrecoSelecionados, setNovoPrecoSelecionados] = useState('')
-  const [duracaoLeilaoMinutos, setDuracaoLeilaoMinutos] = useState('2')
+  const [duracaoLeilaoSegundos, setDuracaoLeilaoSegundos] = useState('90')
 
   async function carregarJogadores() {
     setLoading(true)
@@ -491,7 +491,7 @@ export default function BaseJogadoresPage() {
 
   function montarPayloadLeilao(j: JogadorBase) {
     const imagem = pegarImagemJogador(j)
-    const minutos = Math.max(1, Number(duracaoLeilaoMinutos) || 2)
+    const segundos = Math.max(10, Number(duracaoLeilaoSegundos) || 90)
     const valorAtualizado = getValorAtualizado(j)
 
     return {
@@ -522,7 +522,7 @@ export default function BaseJogadoresPage() {
       physical: j.physical || j.phy || 0,
 
       status: 'ativo',
-      fim: new Date(Date.now() + minutos * 60 * 1000).toISOString(),
+      fim: new Date(Date.now() + segundos * 1000).toISOString(),
     }
   }
 
@@ -588,10 +588,10 @@ export default function BaseJogadoresPage() {
       return
     }
 
-    const minutos = Math.max(1, Number(duracaoLeilaoMinutos) || 2)
+    const segundos = Math.max(10, Number(duracaoLeilaoSegundos) || 90)
 
     const confirmar = window.confirm(
-      `Enviar ${lista.length} jogador(es) para o leilão com duração de ${minutos} minuto(s)?`
+      `Enviar ${lista.length} jogador(es) para o leilão com duração de ${segundos} segundo(s)?`
     )
 
     if (!confirmar) return
@@ -632,7 +632,7 @@ export default function BaseJogadoresPage() {
         if (updateError) throw updateError
       }
 
-      toast.success(`Jogadores enviados para o leilão por ${minutos} minuto(s).`)
+      toast.success(`Jogadores enviados para o leilão por ${segundos} segundo(s).`)
       await carregarJogadores()
     } catch (err: any) {
       console.error(err)
@@ -856,12 +856,12 @@ export default function BaseJogadoresPage() {
               <span className="text-xs text-zinc-400 whitespace-nowrap">Duração</span>
               <input
                 type="number"
-                min="1"
-                value={duracaoLeilaoMinutos}
-                onChange={(e) => setDuracaoLeilaoMinutos(e.target.value)}
+                min="10"
+                value={duracaoLeilaoSegundos}
+                onChange={(e) => setDuracaoLeilaoSegundos(e.target.value)}
                 className="w-20 bg-transparent outline-none text-yellow-300 font-black"
               />
-              <span className="text-xs text-zinc-400">min</span>
+              <span className="text-xs text-zinc-400">seg</span>
             </div>
 
             <button disabled={enviando} onClick={enviarParaLeilao} className="h-11 px-4 rounded-xl bg-yellow-400 hover:bg-yellow-300 disabled:opacity-50 text-black font-black flex items-center justify-center gap-2">

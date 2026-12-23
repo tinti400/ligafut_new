@@ -101,7 +101,7 @@ export default function AdminLeilaoPage() {
   const [origem, setOrigem] = useState('')
   const [nacionalidade, setNacionalidade] = useState('')
   const [linkSofifa, setLinkSofifa] = useState('')
-  const [duracaoMin, setDuracaoMin] = useState(2)
+  const [duracaoSeg, setDuracaoSeg] = useState(90)
   const [imagemFile, setImagemFile] = useState<File | null>(null)
   const [imagemUrl, setImagemUrl] = useState('')
 
@@ -116,7 +116,7 @@ export default function AdminLeilaoPage() {
   const [escFinalizacao, setEscFinalizacao] = useState<number | ''>('')
   const [escCabeceio, setEscCabeceio] = useState<number | ''>('')
   const [escValorInicial, setEscValorInicial] = useState(35_000_000)
-  const [escDuracaoMin, setEscDuracaoMin] = useState(2)
+  const [escDuracaoSeg, setEscDuracaoSeg] = useState(90)
   const [escImagemFile, setEscImagemFile] = useState<File | null>(null)
   const [escImagemUrl, setEscImagemUrl] = useState('')
   const [escIniciarAgora, setEscIniciarAgora] = useState(true)
@@ -180,7 +180,7 @@ export default function AdminLeilaoPage() {
     setFila(data || [])
 
     const init: Record<string, number> = {}
-    ;(data || []).forEach((j) => (init[j.id] = duracaoMin))
+    ;(data || []).forEach((j) => (init[j.id] = duracaoSeg))
     setDuracoesFila((prev) => ({ ...init, ...prev }))
   }
 
@@ -214,7 +214,7 @@ export default function AdminLeilaoPage() {
     setFilaEscuro(data || [])
 
     const init: Record<string, number> = {}
-    ;(data || []).forEach((j) => (init[j.id] = escDuracaoMin))
+    ;(data || []).forEach((j) => (init[j.id] = escDuracaoSeg))
     setDuracoesFilaEscuro((prev) => ({ ...init, ...prev }))
   }
 
@@ -255,7 +255,7 @@ export default function AdminLeilaoPage() {
     if (!POSICOES.includes(posicao)) return 'Informe uma posição válida.'
     if (overall < 1 || overall > 99) return 'Overall precisa estar entre 1 e 99.'
     if (valorInicial <= 0) return 'Valor inicial precisa ser maior que zero.'
-    if (duracaoMin < 1) return 'Duração precisa ser no mínimo 1 minuto.'
+    if (duracaoSeg < 10) return 'Duração precisa ser no mínimo 10 segundos.'
     return ''
   }
 
@@ -263,7 +263,7 @@ export default function AdminLeilaoPage() {
     if (!POSICOES.includes(escPosicao)) return 'Informe uma posição válida.'
     if (escOverall < 1 || escOverall > 99) return 'Overall precisa estar entre 1 e 99.'
     if (escValorInicial <= 0) return 'Valor inicial precisa ser maior que zero.'
-    if (escDuracaoMin < 1) return 'Duração precisa ser no mínimo 1 minuto.'
+    if (escDuracaoSeg < 10) return 'Duração precisa ser no mínimo 10 segundos.'
     return ''
   }
 
@@ -283,7 +283,7 @@ export default function AdminLeilaoPage() {
       }
 
       const agora = new Date()
-      const fim = new Date(agora.getTime() + Math.max(1, duracaoMin) * 60000)
+      const fim = new Date(agora.getTime() + Math.max(10, duracaoSeg) * 1000)
 
       const { error } = await supabase.from('leiloes_sistema').insert({
         nome: jogador.trim(),
@@ -310,7 +310,7 @@ export default function AdminLeilaoPage() {
       setOrigem('')
       setNacionalidade('')
       setLinkSofifa('')
-      setDuracaoMin(2)
+      setDuracaoSeg(90)
       setImagemFile(null)
       setImagemUrl('')
       setMsg('✅ Leilão do sistema criado com sucesso!')
@@ -339,7 +339,7 @@ export default function AdminLeilaoPage() {
       }
 
       const agora = new Date()
-      const fim = new Date(agora.getTime() + Math.max(1, escDuracaoMin) * 60000)
+      const fim = new Date(agora.getTime() + Math.max(10, escDuracaoSeg) * 1000)
       const status = escIniciarAgora ? 'ativo' : 'fila'
 
       const { error } = await supabase.from('leiloes_escuros').insert({
@@ -367,7 +367,7 @@ export default function AdminLeilaoPage() {
       setEscFinalizacao('')
       setEscCabeceio('')
       setEscValorInicial(35_000_000)
-      setEscDuracaoMin(2)
+      setEscDuracaoSeg(90)
       setEscImagemFile(null)
       setEscImagemUrl('')
       setEscIniciarAgora(true)
@@ -385,9 +385,9 @@ export default function AdminLeilaoPage() {
 
   async function iniciarLeilaoDaFila(jog: any) {
     try {
-      const minutos = Math.max(1, Number(duracoesFila[jog.id] || duracaoMin))
+      const segundos = Math.max(10, Number(duracoesFila[jog.id] || duracaoSeg))
       const agora = new Date()
-      const fim = new Date(agora.getTime() + minutos * 60000)
+      const fim = new Date(agora.getTime() + segundos * 1000)
 
       const { error } = await supabase
         .from('leiloes_sistema')
@@ -414,9 +414,9 @@ export default function AdminLeilaoPage() {
 
   async function iniciarLeilaoEscuroDaFila(item: any) {
     try {
-      const minutos = Math.max(1, Number(duracoesFilaEscuro[item.id] || escDuracaoMin))
+      const segundos = Math.max(10, Number(duracoesFilaEscuro[item.id] || escDuracaoSeg))
       const agora = new Date()
-      const fim = new Date(agora.getTime() + minutos * 60000)
+      const fim = new Date(agora.getTime() + segundos * 1000)
 
       const { error } = await supabase
         .from('leiloes_escuros')
@@ -614,7 +614,7 @@ export default function AdminLeilaoPage() {
           ])
 
           const criado_em = new Date()
-          const fim = new Date(criado_em.getTime() + 60_000)
+          const fim = new Date(criado_em.getTime() + 90_000)
 
           return {
             nome,
@@ -756,8 +756,8 @@ export default function AdminLeilaoPage() {
                 setNacionalidade={setNacionalidade}
                 linkSofifa={linkSofifa}
                 setLinkSofifa={setLinkSofifa}
-                duracaoMin={duracaoMin}
-                setDuracaoMin={setDuracaoMin}
+                duracaoSeg={duracaoSeg}
+                setDuracaoSeg={setDuracaoSeg}
                 imagemUrl={imagemUrl}
                 setImagemUrl={setImagemUrl}
                 setImagemFile={setImagemFile}
@@ -772,7 +772,7 @@ export default function AdminLeilaoPage() {
                 imagem={imagemPreview}
                 origem={origem}
                 nacionalidade={nacionalidade}
-                duracao={duracaoMin}
+                duracao={duracaoSeg}
                 link={linkSofifa}
               />
             </div>
@@ -836,7 +836,7 @@ export default function AdminLeilaoPage() {
                 <QueueCard
                   key={jog.id}
                   item={jog}
-                  duracao={duracoesFila[jog.id] ?? duracaoMin}
+                  duracao={duracoesFila[jog.id] ?? duracaoSeg}
                   setDuracao={(v) => setDuracoesFila((prev) => ({ ...prev, [jog.id]: v }))}
                   onStart={() => iniciarLeilaoDaFila(jog)}
                   onDelete={() => apagarFilaSistema(jog.id)}
@@ -865,8 +865,8 @@ export default function AdminLeilaoPage() {
                 setEscCabeceio={setEscCabeceio}
                 escValorInicial={escValorInicial}
                 setEscValorInicial={setEscValorInicial}
-                escDuracaoMin={escDuracaoMin}
-                setEscDuracaoMin={setEscDuracaoMin}
+                escDuracaoSeg={escDuracaoSeg}
+                setEscDuracaoSeg={setEscDuracaoSeg}
                 escImagemUrl={escImagemUrl}
                 setEscImagemUrl={setEscImagemUrl}
                 setEscImagemFile={setEscImagemFile}
@@ -883,7 +883,7 @@ export default function AdminLeilaoPage() {
                 imagem={imagemEscuroPreview}
                 origem="Oculto"
                 nacionalidade={escNacionalidade}
-                duracao={escDuracaoMin}
+                duracao={escDuracaoSeg}
                 escuro
               />
             </div>
@@ -917,7 +917,7 @@ export default function AdminLeilaoPage() {
                 <QueueCard
                   key={item.id}
                   item={item}
-                  duracao={duracoesFilaEscuro[item.id] ?? escDuracaoMin}
+                  duracao={duracoesFilaEscuro[item.id] ?? escDuracaoSeg}
                   setDuracao={(v) => setDuracoesFilaEscuro((prev) => ({ ...prev, [item.id]: v }))}
                   onStart={() => iniciarLeilaoEscuroDaFila(item)}
                   onDelete={() => apagarFilaEscuro(item.id)}
@@ -1043,8 +1043,8 @@ function FormSistema(props: any) {
         <InputBase type="url" value={props.linkSofifa} onChange={(e) => props.setLinkSofifa(e.target.value)} placeholder="https://sofifa.com/player/..." />
       </Field>
 
-      <Field label="Duração em minutos">
-        <InputBase type="number" min={1} value={props.duracaoMin} onChange={(e) => props.setDuracaoMin(Number(e.target.value))} />
+      <Field label="Duração em segundos">
+        <InputBase type="number" min={10} value={props.duracaoSeg} onChange={(e) => props.setDuracaoSeg(Number(e.target.value))} />
       </Field>
 
       <div className="md:col-span-2 grid gap-3">
@@ -1094,8 +1094,8 @@ function FormEscuro(props: any) {
         <p className="mt-1 text-xs text-emerald-300">{formatMoeda(props.escValorInicial)}</p>
       </Field>
 
-      <Field label="Duração em minutos">
-        <InputBase type="number" min={1} value={props.escDuracaoMin} onChange={(e) => props.setEscDuracaoMin(Number(e.target.value))} />
+      <Field label="Duração em segundos">
+        <InputBase type="number" min={10} value={props.escDuracaoSeg} onChange={(e) => props.setEscDuracaoSeg(Number(e.target.value))} />
       </Field>
 
       <div className="md:col-span-2 flex items-center gap-3 rounded-2xl border border-white/10 bg-black/30 p-4">
@@ -1158,7 +1158,7 @@ function PreviewCard({
         <KV k="Valor" v={formatMoeda(valor)} />
         <KV k="Origem" v={origem || '—'} />
         <KV k="Nacionalidade" v={nacionalidade || '—'} />
-        <KV k="Duração" v={`${duracao} min`} />
+        <KV k="Duração" v={`${duracao}s`} />
         {link && (
           <a href={link} target="_blank" rel="noreferrer" className="block rounded-2xl border border-yellow-400/30 bg-yellow-400/10 px-4 py-3 text-center text-sm font-black text-yellow-300">
             Ver no SoFIFA
@@ -1292,10 +1292,10 @@ function QueueCard({
       <div className="mt-4 grid grid-cols-[1fr_auto] gap-2">
         <InputBase
           type="number"
-          min={1}
+          min={10}
           value={duracao}
           onChange={(e) => setDuracao(Number(e.target.value))}
-          title="Duração em minutos"
+          title="Duração em segundos"
         />
 
         <button onClick={onStart} className="rounded-2xl bg-yellow-400 px-5 py-3 text-sm font-black text-black hover:bg-yellow-300">
