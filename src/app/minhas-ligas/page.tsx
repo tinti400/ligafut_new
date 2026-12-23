@@ -10,6 +10,15 @@ import {
   bloqueioPlano,
   nomeBase,
   validarNovaLiga,
+  validarClubesCaixa,
+  avisoCaixa,
+  CLUBES_PRESETS,
+  CAIXA_PRESETS,
+  CAIXA_PADRAO,
+  PRESETS_REGULAMENTO,
+  regrasDoPreset,
+  resumoRegras,
+  type RegrasLiga,
   type BaseLiga,
   type PlataformaBase,
   type PlataformaLiga,
@@ -48,7 +57,9 @@ export default function MinhasLigasPage() {
   const [jogo, setJogo] = useState<BaseLiga | null>(null)
   const [nome, setNome] = useState('')
   const [regiao, setRegiao] = useState('Sudeste')
-  const [vagas, setVagas] = useState(16)
+  const [clubes, setClubes] = useState(16)
+  const [caixa, setCaixa] = useState(CAIXA_PADRAO)
+  const [regras, setRegras] = useState<RegrasLiga>(regrasDoPreset('classica'))
   const [preco, setPreco] = useState(0)
   const [descricao, setDescricao] = useState('')
   const [whatsapp, setWhatsapp] = useState('')
@@ -141,7 +152,7 @@ export default function MinhasLigasPage() {
     if (!usuario) return setMensagem('Entre na sua conta pra criar uma liga.')
     if (!jogo) return setMensagem('Escolha primeiro o jogo da liga: EA FC ou eFootball.')
     if (bloqueio) return setMensagem(bloqueio)
-    const erro = validarNovaLiga({ nome, base: jogo, regiao, vagas, preco })
+    const erro = validarNovaLiga({ nome, base: jogo, regiao, vagas: clubes, preco }) || validarClubesCaixa(clubes, caixa)
     if (erro) return setMensagem(erro)
     setCriando(true)
     try {
@@ -159,8 +170,10 @@ export default function MinhasLigasPage() {
         base_id: baseId,
         regiao,
         dono_usuario: usuario,
-        vagas,
-        total_clubes: vagas,
+        vagas: clubes,
+        total_clubes: clubes,
+        caixa_inicial: caixa,
+        regras,
         preco,
         descricao: descricao.trim() || null,
         whatsapp_opcional: whatsapp.trim() || null,
@@ -171,7 +184,7 @@ export default function MinhasLigasPage() {
         const { data: mundo } = await supabase.rpc('gerar_mundo_liga', { p_liga_id: novaLiga.id })
         setMensagem(
           mundo?.ok
-            ? `Liga "${nome.trim()}" criada com mundo próprio: ${mundo.clubes} clubes com R$ 1,6 bi cada, base de ${Number(mundo.base).toLocaleString('pt-BR')} jogadores copiada e mercado inicial com ${Number(mundo.mercado).toLocaleString('pt-BR')} atletas overall até 71. Já está na vitrine.`
+            ? `Liga "${nome.trim()}" criada com mundo próprio: ${mundo.clubes} clubes com ${Number(mundo.caixa).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0})} cada, base de ${Number(mundo.base).toLocaleString('pt-BR')} jogadores copiada e mercado inicial com ${Number(mundo.mercado).toLocaleString('pt-BR')} atletas overall até ${regras.mercadoOverallMax}. Regulamento ${resumoRegras(regras)}. Já está na vitrine.`
             : `Liga "${nome.trim()}" criada na vitrine, mas o mundo dela não gerou agora. Tente de novo pelo botão da liga.`
         )
       } else {
@@ -447,13 +460,60 @@ export default function MinhasLigasPage() {
                           </select>
                         </div>
                         <div>
-                          <label className={label}>Vagas</label>
-                          <input type="number" min={0} max={64} value={vagas} onChange={(e) => setVagas(Number(e.target.value))} className={input} />
-                        </div>
-                        <div>
                           <label className={label}>Preço (R$)</label>
                           <input type="number" min={0} step="0.01" value={preco} onChange={(e) => setPreco(Number(e.target.value))} className={input} />
                         </div>
+                      </div>
+                      <div>
+                        <label className={label}>Quantos clubes?</label>
+                        <div className="mt-1 flex flex-wrap gap-2">
+                          {CLUBES_PRESETS.map((c) => (
+                            <button key={c} type="button" onClick={() => setClubes(c)}
+                              className={`rounded-full px-3 py-1.5 text-sm font-black ring-1 ${clubes === c ? 'bg-emerald-400 text-black ring-emerald-300' : 'bg-white/5 text-white/75 ring-white/15 hover:bg-white/10'}`}>{c} clubes</button>
+                          ))}
+                          <input type="number" min={4} max={32} step={2} value={clubes} onChange={(e) => setClubes(Number(e.target.value))} className="w-24 rounded-full bg-black/40 px-3 py-1.5 text-sm font-black text-white ring-1 ring-white/15 outline-none" aria-label="Quantidade de clubes (4 a 32, par)" />
+                        </div>
+                        <p className="mt-1 text-xs font-bold text-white/45">De 4 a 32, sempre par pra tabela fechar. Vagas na vitrine = clubes livres.</p>
+                      </div>
+                      <div>
+                        <label className={label}>Caixa inicial de cada clube</label>
+                        <div className="mt-1 flex flex-wrap gap-2">
+                          {CAIXA_PRESETS.map((v) => (
+                            <button key={v} type="button" onClick={() => setCaixa(v)}
+                              className={`rounded-full px-3 py-1.5 text-sm font-black ring-1 ${caixa === v ? 'bg-yellow-300 text-black ring-yellow-200' : 'bg-white/5 text-white/75 ring-white/15 hover:bg-white/10'}`}>
+                              {v >= 1e9 ? `R$ ${(v / 1e9).toFixed(1).replace('.', ',')} bi` : `R$ ${v / 1e6} mi`}
+                            </button>
+                          ))}
+                          <input type="number" min={1} value={Math.round(caixa / 1e6)} onChange={(e) => setCaixa(Number(e.target.value) * 1e6)} className="w-28 rounded-full bg-black/40 px-3 py-1.5 text-sm font-black text-white ring-1 ring-white/15 outline-none" aria-label="Caixa inicial em milhões de reais" />
+                          <span className="self-center text-xs font-bold text-white/45">milhões por clube</span>
+                        </div>
+                        {avisoCaixa(caixa) && <p className="mt-2 rounded-xl bg-yellow-400/10 px-3 py-2 text-xs font-bold text-yellow-200 ring-1 ring-yellow-400/30">{avisoCaixa(caixa)}</p>}
+                      </div>
+                      <div>
+                        <label className={label}>Regulamento da liga</label>
+                        <div className="mt-1 grid gap-2">
+                          {PRESETS_REGULAMENTO.map((p) => (
+                            <button key={p.id} type="button" onClick={() => setRegras(regrasDoPreset(p.id))}
+                              className={`rounded-2xl p-3 text-left ring-1 transition ${regras.preset === p.id ? 'bg-emerald-400/10 ring-2 ring-emerald-400/70' : 'bg-black/30 ring-white/10 hover:bg-white/5'}`}>
+                              <span className="font-black">{p.emoji} {p.nome}</span>
+                              <span className="mt-0.5 block text-xs font-bold text-white/55">{p.descricao}</span>
+                            </button>
+                          ))}
+                        </div>
+                        <div className="mt-2 grid grid-cols-2 gap-2 text-xs font-bold text-white/60 sm:grid-cols-3">
+                          <label>Mercado até
+                            <input type="number" min={65} max={85} value={regras.mercadoOverallMax} onChange={(e) => setRegras({ ...regras, mercadoOverallMax: Number(e.target.value) })} className={input} /></label>
+                          <label>Leilão (segundos)
+                            <input type="number" min={30} max={300} step={15} value={regras.leilaoSegundos} onChange={(e) => setRegras({ ...regras, leilaoSegundos: Number(e.target.value) })} className={input} /></label>
+                          <label>Limite de elenco
+                            <input type="number" min={18} max={35} value={regras.limiteElenco} onChange={(e) => setRegras({ ...regras, limiteElenco: Number(e.target.value) })} className={input} /></label>
+                          <label className="flex items-center gap-2 pt-5"><input type="checkbox" checked={regras.roubo} onChange={(e) => setRegras({ ...regras, roubo: e.target.checked })} /> Evento roubo</label>
+                          <label className="flex items-center gap-2 pt-5"><input type="checkbox" checked={regras.direitosFracionados} onChange={(e) => setRegras({ ...regras, direitosFracionados: e.target.checked })} /> Direitos fracionados</label>
+                        </div>
+                        <p className="mt-1 text-xs font-bold text-white/45">O preset preenche, não trava: ajuste item a item se quiser.</p>
+                      </div>
+                      <div className="rounded-2xl bg-black/40 px-4 py-3 text-sm font-bold text-white/75 ring-1 ring-white/10">
+                        <strong className="text-white">Resumo:</strong> {clubes} clubes × {caixa.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })} = {(clubes * caixa).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })} de orçamento total · base {nomeBase(jogo)} · mercado inicial overall até {regras.mercadoOverallMax} · {resumoRegras(regras)}
                       </div>
                       <div>
                         <label className={label}>Descrição</label>
@@ -493,7 +553,7 @@ export default function MinhasLigasPage() {
                         <span className="shrink-0 rounded-full bg-emerald-400/15 px-2.5 py-1 text-[11px] font-black text-emerald-300 ring-1 ring-emerald-400/40">{nomeBase(liga.base)}</span>
                       </div>
                       <p className="mt-2 text-xs font-bold text-white/60">
-                        📍 {liga.regiao} · {liga.vagas} vaga(s) ·{' '}
+                        📍 {liga.regiao} · {liga.total_clubes || liga.vagas} clube(s) · {liga.vagas} vaga(s) · caixa {Number(liga.caixa_inicial || 1600000000).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0})} ·{' '}
                         {Number(liga.preco) > 0
                           ? Number(liga.preco).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
                           : 'Grátis'}
@@ -502,6 +562,7 @@ export default function MinhasLigasPage() {
                         🗄️ Base {nomeBase(liga.base)}
                         {baseLiga ? ` · ${baseLiga.total_jogadores.toLocaleString('pt-BR')} jogadores` : ' · em preparação'}
                       </p>
+                      <p className="mt-1 text-xs font-bold text-white/50">📜 {resumoRegras(liga.regras)}</p>
                       {liga.descricao && <p className="mt-2 line-clamp-2 text-sm text-white/55">{liga.descricao}</p>}
                       <p className="mt-3 text-xs font-black text-yellow-300/90">
                         {(liga as any).mundo_gerado
