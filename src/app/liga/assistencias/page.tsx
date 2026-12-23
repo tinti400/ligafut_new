@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { createClient } from "@/lib/supabaseLiga";
 import RankingJogadores, { LinhaRanking } from "@/components/RankingJogadores";
 
 const supabase = createClient(

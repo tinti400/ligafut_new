@@ -60,10 +60,8 @@ export default function Sidebar() {
         setIsOpen(open === '1')
       }
 
-      const nome =
-        localStorage.getItem('nome_time') ||
-        localStorage.getItem('time_nome') ||
-        ''
+      const sessaoInicial = lerSessao()
+      const nome = sessaoInicial?.nome_time || ''
 
       const saldoLS = Number(localStorage.getItem('saldo')) || 0
       setNomeTime(nome)
@@ -78,7 +76,7 @@ export default function Sidebar() {
       } catch {}
 
       // Saldo real do banco (localStorage 'saldo' nunca é gravado no login).
-      const idTime = localStorage.getItem('id_time') || localStorage.getItem('time_id')
+      const idTime = sessaoInicial?.time_id || null
       if (idTime) {
         supabase
           .from('times')
@@ -90,7 +88,7 @@ export default function Sidebar() {
           })
       }
       const sessao = lerSessao()
-      setLogado(!!sessao || !!nome || !!localStorage.getItem('id_time') || !!localStorage.getItem('time_id'))
+      setLogado(!!sessao)
       setUsuario(sessao?.usuario || '')
       setIsAdmin(sessao?.administrador === true)
     } catch {}
@@ -242,9 +240,9 @@ export default function Sidebar() {
 
           {isOpen && (
             <div className="mb-3 hidden shrink-0 rounded-2xl bg-emerald-500/10 p-3 ring-1 ring-emerald-400/25 lg:block">
-              <div className="text-[11px] text-white/50">Time logado</div>
+              <div className="text-[11px] text-white/50">{isAdmin && !nomeTime ? 'Administrador' : 'Time logado'}</div>
               <div className="truncate text-sm font-black">
-                {logado ? nomeTime || 'Usuário Logado' : 'Não logado'}
+                {logado ? nomeTime || (isAdmin ? 'Sem clube vinculado' : 'Sem clube ainda') : 'Não logado'}
               </div>
               {usuario && <div className="truncate text-[11px] font-bold text-white/50">@{usuario}</div>}
             </div>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabaseLiga'
+import { lerSessao } from '@/utils/sessao'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -17,20 +18,20 @@ export default function TopBar() {
   const router = useRouter()
 
   useEffect(() => {
-    const user = JSON.parse(localStorage.getItem('user') || '{}')
-    const nome = user?.nome_time || localStorage.getItem('nome_time') || 'Sem Nome'
+    const sessao = lerSessao()
+    const nome = sessao?.nome_time || (sessao?.administrador ? 'Administrador' : 'Sem clube')
     setNomeTime(nome)
 
     // Saldo e posição vêm do banco: o login nunca gravou saldo/posicao
     // no localStorage, por isso o cabeçalho mostrava sempre R$ 0 e #-.
-    const idTime = localStorage.getItem('id_time') || user?.id_time || user?.time_id
+    const idTime = sessao?.time_id || null
     ;(async () => {
       try {
         if (idTime) {
           const { data } = await supabase.from('times').select('saldo').eq('id', idTime).maybeSingle()
           if (data) setSaldo(Number(data.saldo || 0))
         }
-        const res = await fetch('/api/classificacao-liga?temporada=1')
+        const res = await fetch(`/api/classificacao-liga?temporada=1&ligaId=${encodeURIComponent(localStorage.getItem('liga_id') || '')}`)
         if (res.ok) {
           const lista = (await res.json()) as any[]
           const ordenada = [...lista].sort(
@@ -71,7 +72,7 @@ export default function TopBar() {
 
           {/* Nome */}
           <div>
-            <p className="text-sm text-gray-400">Seu Clube</p>
+            <p className="text-sm text-gray-400">{nomeTime === 'Administrador' ? 'Administração' : 'Seu Clube'}</p>
             <h1 className="text-lg font-bold leading-none">{nomeTime}</h1>
           </div>
         </div>

@@ -93,6 +93,10 @@ export function lerSessao(): Sessao | null {
     if (!bruto) return null
     const ud = JSON.parse(bruto)
     if (!ud?.usuario && !ud?.nome && !ud?.email) return null
+    const clubes: ClubeDoUsuario[] = Array.isArray(ud.clubes) ? ud.clubes : []
+    // Clube ativo só vale se estiver vinculado ao login (usuario_clubes).
+    // Administrador sem vínculo não ganha clube forçado de sessão antiga.
+    const ativo = clubes.find((c) => String(c.time_id) === String(ud.time_id || ud.id_time || '')) || null
     return {
       usuario_id: ud.usuario_id,
       usuario: (ud.usuario || ud.email || ud.nome || '').toLowerCase(),
@@ -101,10 +105,10 @@ export function lerSessao(): Sessao | null {
       administrador: ud.administrador === true || ud.isAdmin === true,
       isAdmin: ud.administrador === true || ud.isAdmin === true,
       admin: ud.administrador === true || ud.isAdmin === true,
-      clubes: Array.isArray(ud.clubes) ? ud.clubes : [],
-      time_id: ud.time_id || ud.id_time || null,
-      id_time: ud.id_time || ud.time_id || null,
-      nome_time: ud.nome_time || null,
+      clubes,
+      time_id: ativo?.time_id || null,
+      id_time: ativo?.time_id || null,
+      nome_time: ativo?.clube || null,
       liga_id: ud.liga_id || localStorage.getItem('liga_id'),
     }
   } catch {
