@@ -3,6 +3,7 @@ import Link from 'next/link'
 
 import CardJogador from '@/components/CardJogador'
 import { proxyFoto } from '@/utils/fotoJogador'
+import { calcularSalario } from '@/utils/salario'
 import { divisaoVendaMercado } from '@/utils/mercadoRegras'
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
@@ -53,10 +54,7 @@ interface Jogador {
   fisico?: number | null
 }
 
-/** ===== Regra de salário (7.5%) ===== */
-const SALARIO_PERCENTUAL = 0.075
-const calcularSalario = (valor: number | null | undefined) =>
-  Math.round(Number(valor || 0) * SALARIO_PERCENTUAL)
+/** ===== Regra de salário: 0,75% do valor (fonte única em utils/salario) ===== */
 
 /** ===== Util ===== */
 const bandeiras: Record<string, string> = {

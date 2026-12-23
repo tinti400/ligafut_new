@@ -1,9 +1,10 @@
 // Regras puras das propostas entre clubes (recebidas/enviadas/negociações).
+import { SALARIO_FATOR, calcularSalario } from './salario'
 export const PROPOSTAS = {
   validadeDias: 7,
   limiteElenco: 25,
   jogosMinimos: 3,
-  salarioFator: 0.075, // mesmo fator do mercado: salário = 7,5% do valor
+  salarioFator: SALARIO_FATOR, // salário = 0,75% do valor (regra única em salario.ts)
 } as const
 
 export type StatusProposta = 'pendente' | 'aceita' | 'recusada' | 'cancelada' | 'expirada' | 'contraproposta'
@@ -96,5 +97,5 @@ export function validarContraproposta(p: {
 }
 
 export function salarioPosTransferencia(valorTransacao: number): number {
-  return Math.round(Math.max(0, valorTransacao) * PROPOSTAS.salarioFator)
+  return calcularSalario(valorTransacao)
 }
