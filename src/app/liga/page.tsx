@@ -2589,16 +2589,11 @@ export default function LigaPage() {
 
       {aba === "artilharia" && (
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-          <h2 className="text-xl font-black">Artilharia da Liga</h2>
-          <p className="mt-2 text-sm text-zinc-400">
-            A artilharia pode usar a mesma lógica da sua página atual, lendo os
-            eventos_simulacao de liga_jogos. Nesta primeira versão, a Liga já
-            salva jogador, assistência e eventos de gol para alimentar esse ranking.
-          </p>
-
-          <div className="mt-4 rounded-xl border border-yellow-500/20 bg-yellow-500/10 p-4 text-yellow-100">
-            Próximo passo: se quiser, eu monto a página completa de artilharia
-            lendo diretamente todos os gols da tabela <b>liga_jogos</b>.
+          <h2 className="text-xl font-black">Artilharia e assistências da Liga</h2>
+          <p className="mt-2 text-sm text-zinc-400">Rankings completos, atualizados a cada jogo finalizado.</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <a href="/liga/artilharia" className="rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-black text-black hover:bg-emerald-400">⚽ Artilharia</a>
+            <a href="/liga/assistencias" className="rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm font-black hover:bg-white/15">🎯 Assistências</a>
           </div>
         </div>
       )}

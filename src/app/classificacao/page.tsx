@@ -742,18 +742,6 @@ export default function ClassificacaoPage() {
                           {pos <= MAX_POSICOES ? fmtBRL(premio) : '—'}
                         </td>
 
-                        {isAdmin && (
-                          <td className="py-2.5 px-2 text-center">
-                            <button
-                              onClick={() => {
-                                alert(`📝 Editar classificação do time: ${item.times.nome}`)
-                              }}
-                              className="text-yellow-300 hover:text-yellow-200 text-xs underline underline-offset-4"
-                            >
-                              Editar
-                            </button>
-                          </td>
-                        )}
                       </tr>
                     )
                   })}

@@ -413,7 +413,7 @@ export default function HomePage() {
           setJogadoresCount(
             meu
               ? ((elencoRes.data || []) as any[]).filter((j) => j.id_time === meu.id).length
-              : (elencoRes.data || []).length
+              : 0
           )
         }
 
@@ -436,7 +436,7 @@ export default function HomePage() {
           .order('created_at', { ascending: false })
           .limit(10)
 
-        if (!jogosRes.error) setUltimosJogos((jogosRes.data || []) as JogoRow[])
+        if (!jogosRes.error) setUltimosJogos(((jogosRes.data || []) as JogoRow[]).filter((j:any) => j.gols_mandante != null && j.gols_visitante != null))
 
         // Posição calculada da classificação real da liga (mesma fonte de /classificacao).
         try {
