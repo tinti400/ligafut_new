@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { proxyFoto } from '@/utils/fotoJogador'
 import { createClient } from '@supabase/supabase-js'
 import { useAutoAnimate } from '@formkit/auto-animate/react'
 import classNames from 'classnames'
@@ -290,7 +291,7 @@ function CardJogador({
     <div className="rounded-3xl bg-black/35 border border-white/10 p-3 flex gap-3 items-center shadow-inner">
       {j.foto_url ? (
         <img
-          src={j.foto_url}
+          src={proxyFoto(j.foto_url)}
           alt={j.nome || 'Jogador'}
           loading="lazy"
           className="size-16 rounded-2xl object-cover ring-1 ring-white/15 bg-black/30"

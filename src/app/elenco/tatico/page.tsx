@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { proxyFoto } from '@/utils/fotoJogador'
 import { createClient } from '@supabase/supabase-js'
 import Image from 'next/image'
 
@@ -392,7 +393,7 @@ function PlayerAvatar({ nome, imagem_url, size=64 }:{
   if (imagem_url) {
     return (
       <Image
-        src={imagem_url}
+        src={proxyFoto(imagem_url)}
         alt={nome || 'Jogador'}
         width={size}
         height={size}

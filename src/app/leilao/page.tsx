@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { proxyFoto } from '@/utils/fotoJogador'
 import { createClient } from '@supabase/supabase-js'
 import classNames from 'classnames'
 import toast, { Toaster } from 'react-hot-toast'
@@ -1169,7 +1170,7 @@ export default function LeilaoSistemaPage() {
                 <div className="mx-auto mt-5 h-44 w-44 overflow-hidden rounded-[2rem] border border-white/10 bg-black/30 shadow-inner">
                   {vitoriaLeilao.imagem_url ? (
                     <img
-                      src={vitoriaLeilao.imagem_url}
+                      src={proxyFoto(vitoriaLeilao.imagem_url)}
                       alt={vitoriaLeilao.nome}
                       className="h-full w-full object-cover animate-[lfCardFloat_1.3s_ease-in-out_infinite]"
                     />

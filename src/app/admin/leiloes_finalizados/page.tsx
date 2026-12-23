@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { proxyFoto } from '@/utils/fotoJogador'
 import { createClient } from '@supabase/supabase-js'
 import { registrarMovimentacao } from '@/utils/registrarMovimentacao'
 import classNames from 'classnames'
@@ -524,7 +525,7 @@ export default function LeiloesFinalizadosPage() {
                   {leilao.imagem_url && (
                     <div className="relative">
                       <img
-                        src={leilao.imagem_url}
+                        src={proxyFoto(leilao.imagem_url)}
                         alt={leilao.nome}
                         className="w-full h-48 object-cover"
                         loading="lazy"

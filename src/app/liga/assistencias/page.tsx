@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { proxyFoto } from '@/utils/fotoJogador'
 import { createClient } from "@supabase/supabase-js";
 import Link from "next/link";
 import { FiRefreshCw, FiTarget, FiTrendingUp, FiAward } from "react-icons/fi";
@@ -76,7 +77,7 @@ function dinheiro(v?: number | null) {
 }
 
 function fotoJogador(j?: Jogador | null) {
-  return j?.imagem_url || j?.foto || "/default-player.png";
+  return j?.imagem_url || j?.foto || "/player-placeholder.png";
 }
 
 function logoTime(time?: Time | null) {
@@ -333,11 +334,11 @@ export default function LigaAssistenciasPage() {
 
                   <div className="flex min-w-0 items-center gap-3">
                     <img
-                      src={linha.foto || "/default-player.png"}
+                      src={proxyFoto(linha.foto)}
                       alt={linha.nome}
                       className="h-14 w-14 rounded-2xl bg-white/10 object-cover"
                       onError={(e) => {
-                        e.currentTarget.src = "/default-player.png";
+                        e.currentTarget.src = "/player-placeholder.png";
                       }}
                     />
 
