@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabaseLiga";
 import toast from "react-hot-toast";
 import { aplicarFator, ehDefensorOuGoleiro, fatorDefensivo, fatorGolsAssistencias } from "@/utils/valorizacao";
 import { useAdmin } from "@/hooks/useAdmin";
+import IncluirClubesCampeonato from "@/components/IncluirClubesCampeonato";
 import {
   FiAward,
   FiRefreshCw,
@@ -2370,6 +2371,9 @@ export default function LigaPage() {
                 >
                   <FiCalendar /> Gerar rodadas
                 </button>
+
+                {/* Entrada tardia em dupla, ao lado do Gerar rodadas */}
+                <IncluirClubesCampeonato onIncluiu={carregarTudo} />
 
                 <button
                   onClick={finalizarLiga}

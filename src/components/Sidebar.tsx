@@ -285,10 +285,6 @@ export default function Sidebar() {
                   <Item emoji="📊" label="Classificação" curto="Tabela" />
                 </NavLink>
 
-                <NavLink href="/liga">
-                  <Item emoji="🏆" label="Liga Brasileirão" curto="Liga" />
-                </NavLink>
-
                 <NavLink href="/liga/artilharia">
                   <Item emoji="⚽" label="Artilharia Liga" curto="Gols Liga" />
                 </NavLink>

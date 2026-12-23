@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
 import { useAdmin } from '@/hooks/useAdmin'
+import IncluirClubesCampeonato from '@/components/IncluirClubesCampeonato'
 import toast from 'react-hot-toast'
 
 // 🔽 motor do estádio (público/renda reais do mandante)
@@ -1427,6 +1428,14 @@ export default function Jogos() {
               >
                 {gerando ? 'Processando…' : '⚙️ Gerar Temporada 4'}
               </button>
+
+              {/* Entrada tardia em dupla, ao lado do Gerar jogos */}
+              <IncluirClubesCampeonato
+                temporada={temporada}
+                divisao={divisao}
+                onIncluiu={carregarDados}
+                className="ml-2 text-sm"
+              />
             </div>
           )}
         </div>
