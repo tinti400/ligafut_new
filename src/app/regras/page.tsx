@@ -22,7 +22,7 @@ const SECOES = [
   {
     titulo: '👑 Planos de administrador e base de cada liga',
     texto:
-      'Ao entrar como administrador, você escolhe primeiro o jogo da liga: EA FC ou eFootball. A liga nasce vinculada à sua base de dados daquele jogo — na base EA FC são 7.151 jogadores (overall 68 a 91) pra consultar antes de criar; a base eFootball, com jogadores e times brasileiros, está em preparação. Planos de administrador: Básico permite 1 liga simultânea, Médio permite 3 e Premium permite 6. Atingiu o limite do plano, só cria outra liga depois de fazer upgrade; nesta fase o upgrade é liberado pelo administrador master da plataforma, e o pagamento de plano entra depois. A cópia isolada de jogadores de cada liga faz parte do motor multi-liga, próxima fase.',
+      'Ao entrar como administrador, você escolhe primeiro o jogo da liga: EA FC ou eFootball. A liga nasce vinculada à sua base de dados daquele jogo — na base EA FC são 7.151 jogadores (overall 68 a 91) pra consultar antes de criar; a base eFootball tem 13.853 jogadores (overall 68 a 89), com 950 brasileiros e clubes do Brasileirão como Santos, Flamengo, Palmeiras, Corinthians e São Paulo. Planos de administrador: Básico permite 1 liga simultânea, Médio permite 3 e Premium permite 6. Atingiu o limite do plano, só cria outra liga depois de fazer upgrade; nesta fase o upgrade é liberado pelo administrador master da plataforma, e o pagamento de plano entra depois. Cada liga nasce com cópia isolada da base escolhida: clubes, mercado e leilão próprios, sem misturar com outra liga.',
   },
   {
     titulo: '🏟️ Seu clube',

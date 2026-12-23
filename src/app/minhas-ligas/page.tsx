@@ -112,7 +112,7 @@ export default function MinhasLigasPage() {
 
   const buscarBase = useCallback(async () => {
     let q = supabase
-      .from('jogadores_base_liga')
+      .from(jogo === 'efootball' ? 'jogadores_base_efootball' : 'jogadores_base_liga')
       .select('id,nome,posicao,overall,nacionalidade,imagem_url,foto', { count: 'exact' })
       .gte('overall', ovrBase)
       .order('overall', { ascending: false })
@@ -122,10 +122,10 @@ export default function MinhasLigasPage() {
     const { data, count } = await q
     setJogadoresBase((data as JogadorBase[]) || [])
     setTotalBase(count)
-  }, [buscaBase, posBase, ovrBase])
+  }, [buscaBase, posBase, ovrBase, jogo])
 
   useEffect(() => {
-    if (jogo === 'ea_fc') buscarBase()
+    if (jogo) buscarBase()
   }, [jogo, buscarBase])
 
   const baseDoJogo = useMemo(() => bases.find((b) => b.base === jogo), [bases, jogo])
@@ -139,7 +139,7 @@ export default function MinhasLigasPage() {
         dono_usuario: dono,
         base,
         nome: `Base ${nomeBase(base)} do ${dono}`,
-        total_jogadores: base === 'ea_fc' ? totalBase ?? 7151 : 0,
+        total_jogadores: totalBase ?? (base === 'ea_fc' ? 7151 : 0),
       })
       .select('id')
       .single()
@@ -180,16 +180,12 @@ export default function MinhasLigasPage() {
         ativa: true,
       }).select('id').single()
       if (error) throw error
-      if (jogo === 'ea_fc' && novaLiga?.id) {
+      if (novaLiga?.id) {
         const { data: mundo } = await supabase.rpc('gerar_mundo_liga', { p_liga_id: novaLiga.id })
         setMensagem(
           mundo?.ok
             ? `Liga "${nome.trim()}" criada com mundo próprio: ${mundo.clubes} clubes com ${Number(mundo.caixa).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0})} cada, base de ${Number(mundo.base).toLocaleString('pt-BR')} jogadores copiada e mercado inicial com ${Number(mundo.mercado).toLocaleString('pt-BR')} atletas overall até ${regras.mercadoOverallMax}. Regulamento ${resumoRegras(regras)}. Já está na vitrine.`
             : `Liga "${nome.trim()}" criada na vitrine, mas o mundo dela não gerou agora. Tente de novo pelo botão da liga.`
-        )
-      } else {
-        setMensagem(
-          `Liga "${nome.trim()}" (${nomeBase(jogo)}) criada e já aparece na vitrine, vinculada à sua base ${nomeBase(jogo)}. O mundo dela nasce quando a base eFootball for importada.`
         )
       }
       setNome('')
@@ -344,7 +340,7 @@ export default function MinhasLigasPage() {
                 {(
                   [
                     { id: 'ea_fc' as BaseLiga, titulo: 'EA FC', emoji: '🎮', texto: 'Base atual com 7.151 jogadores, overall 68–91, foto e atributos.' },
-                    { id: 'efootball' as BaseLiga, titulo: 'eFootball', emoji: '⚽', texto: 'Base própria do eFootball, com jogadores e times brasileiros. Em preparação.' },
+                    { id: 'efootball' as BaseLiga, titulo: 'eFootball', emoji: '⚽', texto: 'Base própria com 13.853 jogadores, 950 brasileiros, overall 68–89 e foto.' },
                   ]
                 ).map((op) => (
                   <button
@@ -378,17 +374,7 @@ export default function MinhasLigasPage() {
                       </span>
                     )}
                   </h2>
-                  {jogo === 'efootball' ? (
-                    <div className="mt-4 rounded-2xl bg-black/30 px-5 py-8 text-center ring-1 ring-white/10">
-                      <div className="text-4xl">🚧</div>
-                      <p className="mt-2 font-black">Base eFootball em preparação</p>
-                      <p className="mx-auto mt-1 max-w-sm text-sm font-bold text-white/55">
-                        Estamos montando a base própria do eFootball, com jogadores e times brasileiros,
-                        overall e foto. Você já pode criar a liga e captar jogadores na vitrine; a base
-                        entra vinculada a ela quando ficar pronta.
-                      </p>
-                    </div>
-                  ) : (
+                  {(
                     <>
                       <div className="mt-4 grid grid-cols-3 gap-2">
                         <input value={buscaBase} onChange={(e) => setBuscaBase(e.target.value)} placeholder="Buscar jogador" className={`${input} col-span-3 sm:col-span-1`} />
@@ -560,17 +546,28 @@ export default function MinhasLigasPage() {
                       </p>
                       <p className="mt-1 text-xs font-bold text-white/50">
                         🗄️ Base {nomeBase(liga.base)}
-                        {baseLiga ? ` · ${baseLiga.total_jogadores.toLocaleString('pt-BR')} jogadores` : ' · em preparação'}
+                        {baseLiga ? ` · ${baseLiga.total_jogadores.toLocaleString('pt-BR')} jogadores` : ''}
                       </p>
                       <p className="mt-1 text-xs font-bold text-white/50">📜 {resumoRegras(liga.regras)}</p>
                       {liga.descricao && <p className="mt-2 line-clamp-2 text-sm text-white/55">{liga.descricao}</p>}
                       <p className="mt-3 text-xs font-black text-yellow-300/90">
                         {(liga as any).mundo_gerado
                           ? 'Mundo isolado ativo: clubes, base e mercado próprios.'
-                          : liga.base === 'efootball'
-                            ? 'Em preparação — aguardando a base eFootball.'
-                            : 'Mundo ainda não gerado.'}
+                          : 'Mundo ainda não gerado.'}
                       </p>
+                      {!(liga as any).mundo_gerado && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const { data: mundo } = await supabase.rpc('gerar_mundo_liga', { p_liga_id: liga.id })
+                            setMensagem(mundo?.ok ? `Mundo da liga "${liga.nome}" gerado: ${mundo.clubes} clubes, base de ${Number(mundo.base).toLocaleString('pt-BR')} jogadores e mercado inicial com ${Number(mundo.mercado).toLocaleString('pt-BR')} atletas.` : 'Não foi possível gerar o mundo agora.')
+                            if (usuario) carregar(usuario)
+                          }}
+                          className="mt-3 w-full rounded-xl bg-gradient-to-r from-yellow-300 to-emerald-400 px-3 py-2 text-sm font-black text-black hover:brightness-110"
+                        >
+                          Gerar mundo da liga
+                        </button>
+                      )}
                       {(liga as any).mundo_gerado && (
                         <button
                           type="button"
