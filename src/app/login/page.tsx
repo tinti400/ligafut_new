@@ -23,9 +23,7 @@ export default function LoginPage() {
   const [showNovaSenha, setShowNovaSenha] = useState(false)
 
   useEffect(() => {
-    localStorage.removeItem('user')
-    localStorage.removeItem('id_time')
-    localStorage.removeItem('nome_time')
+    ;['user','userData','id_time','time_id','nome_time','admin','isAdmin','saldo','moedas'].forEach((k) => localStorage.removeItem(k))
   }, [])
 
   const limparTexto = (valor: string) => valor.trim().toLowerCase()
@@ -56,6 +54,7 @@ export default function LoginPage() {
   }
 
   const handleLogin = async () => {
+    if (loading) return
     const usuarioLimpo = limparTexto(usuario)
     const senhaLimpa = senha.trim()
 
