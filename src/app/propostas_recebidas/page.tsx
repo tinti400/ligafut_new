@@ -8,6 +8,8 @@ import { createClient } from '@supabase/supabase-js'
 import toast, { Toaster } from 'react-hot-toast'
 import { registrarMovimentacao } from '@/utils/registrarMovimentacao'
 import { buscarDonos, calcularDivisaoDireitos, gravarDonos, textoDireitos } from '@/utils/direitosFederativos'
+import { PROPOSTAS, propostaExpirada, diasRestantes, validarAceite, validarContraproposta, salarioPosTransferencia } from '@/utils/propostasRegras'
+import Link from 'next/link'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -18,6 +20,9 @@ const STATUS = {
   PENDENTE: 'pendente',
   ACEITA: 'aceita',
   RECUSADA: 'recusada',
+  CANCELADA: 'cancelada',
+  EXPIRADA: 'expirada',
+  CONTRAPROPOSTA: 'contraproposta',
 } as const
 
 type StatusProposta = (typeof STATUS)[keyof typeof STATUS]
@@ -133,12 +138,18 @@ const statusStyle: Record<StatusProposta, string> = {
   pendente: 'border-yellow-400/30 bg-yellow-400/10 text-yellow-200 shadow-yellow-500/10',
   aceita: 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200 shadow-emerald-500/10',
   recusada: 'border-red-400/30 bg-red-400/10 text-red-200 shadow-red-500/10',
+  cancelada: 'border-zinc-500/30 bg-zinc-500/10 text-zinc-300 shadow-zinc-500/10',
+  expirada: 'border-orange-400/30 bg-orange-400/10 text-orange-200 shadow-orange-500/10',
+  contraproposta: 'border-fuchsia-400/30 bg-fuchsia-400/10 text-fuchsia-200 shadow-fuchsia-500/10',
 }
 
 const statusLabel: Record<StatusProposta, string> = {
   pendente: 'Pendente',
   aceita: 'Aceita',
   recusada: 'Recusada',
+  cancelada: 'Cancelada',
+  expirada: 'Expirada',
+  contraproposta: 'Contraproposta enviada',
 }
 
 const pageFade = {
@@ -271,6 +282,10 @@ export default function PropostasRecebidasPage() {
   const [deletingPropostaId, setDeletingPropostaId] = useState<string | null>(null)
   const [aba, setAba] = useState<AbaFiltro>('pendentes')
   const [ultimaAtualizacao, setUltimaAtualizacao] = useState<string>('')
+  const [contraId, setContraId] = useState<string | null>(null)
+  const [contraValor, setContraValor] = useState<string>('')
+  const [contraPerc, setContraPerc] = useState<string>('')
+  const [logos, setLogos] = useState<Record<string, string>>({})
 
   useEffect(() => {
     const id_time = localStorage.getItem('id_time') || ''
@@ -382,8 +397,21 @@ export default function PropostasRecebidasPage() {
       if (resPendentes.error) throw resPendentes.error
       if (resConcluidas.error) throw resConcluidas.error
 
-      const pendentesData = (resPendentes.data || []) as Proposta[]
+      let pendentesData = (resPendentes.data || []) as Proposta[]
       const concluidasData = (resConcluidas.data || []) as Proposta[]
+      // Expiração: proposta pendente há mais de 7 dias expira (claim, uma vez).
+      const expiradas = pendentesData.filter((x) => propostaExpirada(x.created_at))
+      if (expiradas.length) {
+        await supabase.from('propostas_app').update({ status: STATUS.EXPIRADA })
+          .in('id', expiradas.map((x) => x.id)).eq('status', STATUS.PENDENTE)
+        pendentesData = pendentesData.filter((x) => !propostaExpirada(x.created_at))
+        concluidasData.unshift(...expiradas.map((x) => ({ ...x, status: STATUS.EXPIRADA })))
+      }
+      const idsTimes = Array.from(new Set([...pendentesData, ...concluidasData].flatMap((x) => [x.id_time_origem, x.id_time_alvo]).filter(Boolean)))
+      if (idsTimes.length) {
+        const { data: timesLogo } = await supabase.from('times').select('id, logo_url').in('id', idsTimes)
+        setLogos(Object.fromEntries((timesLogo || []).filter((t: any) => t.logo_url).map((t: any) => [t.id, t.logo_url])))
+      }
 
       setPendentes(pendentesData)
       setConcluidas(concluidasData)
@@ -426,12 +454,24 @@ export default function PropostasRecebidasPage() {
       return
     }
 
-    if ((jogadorData.jogos ?? 0) < 3) {
+    if ((jogadorData.jogos ?? 0) < PROPOSTAS.jogosMinimos) {
       toast.error('Este jogador ainda não pode ser negociado. Precisa ter ao menos 3 jogos.')
       return
     }
+    // Contraproposta: quem propôs é o vendedor; comprador é o alvo.
+    const ehContraproposta = jogadorData.id_time === proposta.id_time_origem
+    const idComprador = ehContraproposta ? proposta.id_time_alvo : proposta.id_time_origem
+    const idVendedor = ehContraproposta ? proposta.id_time_origem : proposta.id_time_alvo
+    if (jogadorData.id_time !== idVendedor) {
+      toast.error('O jogador não está mais no elenco do clube vendedor.')
+      return
+    }
+    if (propostaExpirada(proposta.created_at)) {
+      toast.error('Esta proposta expirou (validade de 7 dias).')
+      return
+    }
 
-    if (!window.confirm(`Aceitar proposta por ${jogadorData.nome}?`)) return
+    if (!window.confirm(`Aceitar proposta por ${jogadorData.nome} por ${toBRL(proposta.valor_oferecido ?? null)}? O valor sai do caixa do comprador na hora.`)) return
     if (loadingPropostaId === proposta.id) return
 
     setLoadingPropostaId(proposta.id)
@@ -493,7 +533,7 @@ export default function PropostasRecebidasPage() {
         divisao = calcularDivisaoDireitos({
           donos: estado.donos,
           idVendedor: jogadorData.id_time,
-          idComprador: proposta.id_time_origem,
+          idComprador,
           percentualVendido: percProposta,
           preco: valorTransacao,
         })
@@ -515,13 +555,36 @@ export default function PropostasRecebidasPage() {
     // Trava de saldo: comprador precisa ter caixa para o valor da transação.
     if (valorTransacao > 0) {
       const { data: compradorCheck } = await supabase
-        .from('times').select('saldo').eq('id', proposta.id_time_origem).single()
+        .from('times').select('saldo').eq('id', idComprador).single()
       if (Number(compradorCheck?.saldo || 0) < valorTransacao) {
         toast.error('O clube comprador não tem saldo suficiente para esta proposta.')
         setLoadingPropostaId(null)
         return
       }
     }
+
+    // Oferecidos precisam estar no elenco do comprador, com 3+ jogos; limite de elenco dos dois lados.
+    const offeredIdsCheck = extractOfferedIds(proposta.jogadores_oferecidos)
+    let oferecidosOk = true
+    if (offeredIdsCheck.length) {
+      const { data: ofRows } = await supabase.from('elenco').select('id, id_time, jogos').in('id', offeredIdsCheck)
+      oferecidosOk = (ofRows || []).length === offeredIdsCheck.length &&
+        (ofRows || []).every((r: any) => r.id_time === idComprador && (r.jogos ?? 0) >= PROPOSTAS.jogosMinimos)
+    }
+    const [{ count: qtdComprador }, { count: qtdVendedor }, { data: saldoRow }] = await Promise.all([
+      supabase.from('elenco').select('id', { count: 'exact', head: true }).eq('id_time', idComprador),
+      supabase.from('elenco').select('id', { count: 'exact', head: true }).eq('id_time', idVendedor),
+      supabase.from('times').select('saldo').eq('id', idComprador).single(),
+    ])
+    const validacao = validarAceite({
+      status: proposta.status, expirada: propostaExpirada(proposta.created_at),
+      jogadorNoAlvo: jogadorData.id_time === idVendedor, oferecidosOk,
+      saldoComprador: Number(saldoRow?.saldo || 0), valor: valorTransacao,
+      elencoComprador: qtdComprador || 0, elencoVendedor: qtdVendedor || 0,
+      qtdOferecidos: offeredIdsCheck.length,
+      jogadorMudaDeClube: !(divisao && divisao.ok) || divisao.clubeDoJogador !== jogadorData.id_time,
+    })
+    if (!validacao.ok) { toast.error(validacao.erro || 'Proposta inválida.'); setLoadingPropostaId(null); return }
 
     try {
       // Reivindica a proposta: só aceita se ainda estiver pendente (anti clique duplo).
@@ -546,22 +609,22 @@ export default function PropostasRecebidasPage() {
       if (valorTransacao > 0) {
         const pagamentos = divisao && divisao.ok
           ? divisao.pagamentos
-          : [{ id_time: proposta.id_time_alvo, valor: valorTransacao, motivo: 'venda via proposta' }]
-        const idsEnvolvidos = Array.from(new Set([proposta.id_time_origem, proposta.id_time_alvo, ...pagamentos.map((pg) => pg.id_time)]))
+          : [{ id_time: idVendedor, valor: valorTransacao, motivo: 'venda via proposta' }]
+        const idsEnvolvidos = Array.from(new Set([idComprador, idVendedor, ...pagamentos.map((pg) => pg.id_time)]))
         const { data: timesRows, error: eTimes } = await supabase
           .from('times').select('id, saldo, nome').in('id', idsEnvolvidos)
         if (eTimes) throw eTimes
         const porId: Record<string, any> = Object.fromEntries((timesRows || []).map((t: any) => [t.id, t]))
         idsEnvolvidos.forEach((id) => { nomesTimes[id] = porId[id]?.nome || 'Clube' })
-        comprador = porId[proposta.id_time_origem]
-        vendedor = porId[proposta.id_time_alvo]
+        comprador = porId[idComprador]
+        vendedor = porId[idVendedor]
 
         const saldoCompradorAntes = Number(comprador?.saldo || 0)
         const saldoCompradorDepois = saldoCompradorAntes - valorTransacao
-        const eDeb = await supabase.from('times').update({ saldo: saldoCompradorDepois }).eq('id', proposta.id_time_origem)
+        const eDeb = await supabase.from('times').update({ saldo: saldoCompradorDepois }).eq('id', idComprador)
         if (eDeb.error) throw eDeb.error
         await registrarMovimentacao({
-          id_time: proposta.id_time_origem, tipo: 'saida', valor: valorTransacao,
+          id_time: idComprador, tipo: 'saida', valor: valorTransacao,
           descricao: `Compra de ${percProposta}% dos direitos de ${jogadorData.nome} via proposta`,
           origem: 'propostas_recebidas', id_referencia: proposta.id,
           saldo_antes: saldoCompradorAntes, saldo_depois: saldoCompradorDepois,
@@ -586,8 +649,8 @@ export default function PropostasRecebidasPage() {
         await supabase.from('bid').insert({
           tipo_evento: 'transferencia',
           descricao: `O ${vendedor?.nome} vendeu ${percProposta}% dos direitos de ${jogadorData.nome} ao ${comprador?.nome} por ${toBRL(valorTransacao)}${extraTroca}.${textoDonos}`,
-          id_time1: proposta.id_time_alvo,
-          id_time2: proposta.id_time_origem,
+          id_time1: idVendedor,
+          id_time2: idComprador,
           valor: valorTransacao,
           nome_jogador: jogadorData.nome,
           foto_jogador_url: jogadorData.imagem_url || jogadorData.foto || null,
@@ -596,19 +659,19 @@ export default function PropostasRecebidasPage() {
         toast(`Caixa do ${comprador?.nome}: ${toBRL(saldoCompradorAntes)} → ${toBRL(saldoCompradorDepois)}`, { icon: '🏦' })
       } else {
         const [rComprador, rVendedor] = await Promise.all([
-          supabase.from('times').select('nome').eq('id', proposta.id_time_origem).single(),
-          supabase.from('times').select('nome').eq('id', proposta.id_time_alvo).single(),
+          supabase.from('times').select('nome').eq('id', idComprador).single(),
+          supabase.from('times').select('nome').eq('id', idVendedor).single(),
         ])
         comprador = rComprador.data
         vendedor = rVendedor.data
-        nomesTimes[proposta.id_time_origem] = comprador?.nome || 'Clube'
-        nomesTimes[proposta.id_time_alvo] = vendedor?.nome || 'Clube'
+        nomesTimes[idComprador] = comprador?.nome || 'Clube'
+        nomesTimes[idVendedor] = vendedor?.nome || 'Clube'
         const listaTroca = offeredNamesForBid.length ? ` + ${offeredNamesForBid.join(', ')}` : ''
         await supabase.from('bid').insert({
           tipo_evento: 'transferencia',
           descricao: `Troca: ${vendedor?.nome || 'time A'} ↔ ${comprador?.nome || 'time B'} envolvendo ${jogadorData.nome}${listaTroca}.`,
-          id_time1: proposta.id_time_alvo,
-          id_time2: proposta.id_time_origem,
+          id_time1: idVendedor,
+          id_time2: idComprador,
           valor: 0,
           nome_jogador: jogadorData.nome,
           foto_jogador_url: jogadorData.imagem_url || jogadorData.foto || null,
@@ -617,7 +680,7 @@ export default function PropostasRecebidasPage() {
         toast('Troca realizada sem movimentação de caixa.', { icon: '🤝' })
       }
 
-      const clubeFinal = divisao && divisao.ok ? divisao.clubeDoJogador : proposta.id_time_origem
+      const clubeFinal = divisao && divisao.ok ? divisao.clubeDoJogador : idComprador
       const updatesAlvo: any = {
         id_time: clubeFinal,
         jogos: clubeFinal === jogadorData.id_time ? jogadorData.jogos ?? 0 : 0,
@@ -625,7 +688,7 @@ export default function PropostasRecebidasPage() {
       if (divisao && divisao.ok) updatesAlvo.percentual = divisao.percentualElenco
       if (isDinheiro) {
         updatesAlvo.valor = valorTransacao
-        updatesAlvo.salario = Math.round(valorTransacao * 0.0075)
+        updatesAlvo.salario = salarioPosTransferencia(valorTransacao)
       }
 
       const eAlvo = await supabase
@@ -645,7 +708,7 @@ export default function PropostasRecebidasPage() {
         if (oferecidosIds.length) {
           const { data: moved, error: eOf } = await supabase
             .from('elenco')
-            .update({ id_time: proposta.id_time_alvo, jogos: 0 })
+            .update({ id_time: idVendedor, jogos: 0 })
             .in('id', oferecidosIds)
             .select('id')
 
@@ -662,7 +725,7 @@ export default function PropostasRecebidasPage() {
       }
 
       await supabase.from('notificacoes').insert({
-        id_time: proposta.id_time_origem,
+        id_time: ehContraproposta ? idVendedor : idComprador,
         titulo: '✅ Proposta aceita!',
         mensagem: `Sua proposta pelo jogador ${jogadorData.nome} foi aceita.`,
       })
@@ -681,19 +744,76 @@ export default function PropostasRecebidasPage() {
     }
   }
 
+  const enviarContraproposta = async (proposta: Proposta) => {
+    const tipo = normalizarTipo(proposta.tipo_proposta)
+    if (tipo !== 'dinheiro' && tipo !== 'comprar_percentual' && tipo !== 'percentual') {
+      toast.error('Contraproposta é para propostas em dinheiro ou percentual. Em troca, recuse e negocie de novo.')
+      return
+    }
+    const novoValor = Number(contraValor || 0)
+    const novoPerc = tipo === 'dinheiro' ? undefined : Number(contraPerc || proposta.percentual_desejado || proposta.percentual || 0)
+    const v = validarContraproposta({
+      valorAtual: Number(proposta.valor_oferecido || 0), novoValor,
+      percentualAtual: Number(proposta.percentual_desejado || proposta.percentual || 0), novoPercentual: novoPerc,
+    })
+    if (!v.ok) { toast.error(v.erro || 'Contraproposta inválida.'); return }
+    if (!window.confirm(`Contrapropor ${toBRL(novoValor)}${novoPerc ? ` por ${novoPerc}%` : ''}? A proposta atual é encerrada e o outro clube decide.`)) return
+    setLoadingPropostaId(proposta.id)
+    try {
+      const { data: reivindicada, error: eClaim } = await supabase
+        .from('propostas_app').update({ status: STATUS.CONTRAPROPOSTA })
+        .eq('id', proposta.id).eq('status', STATUS.PENDENTE).select('id')
+      if (eClaim) throw eClaim
+      if (!reivindicada || reivindicada.length === 0) { toast.error('Esta proposta já foi respondida.'); return }
+      const { error: eInsert } = await supabase.from('propostas_app').insert([{
+        id_time_origem: proposta.id_time_alvo,
+        nome_time_origem: proposta.nome_time_alvo,
+        id_time_alvo: proposta.id_time_origem,
+        nome_time_alvo: proposta.nome_time_origem,
+        jogador_id: proposta.jogador_id,
+        tipo_proposta: proposta.tipo_proposta,
+        valor_oferecido: Math.round(novoValor),
+        percentual_desejado: novoPerc || 0,
+        percentual: novoPerc || 0,
+        jogadores_oferecidos: [],
+        status: STATUS.PENDENTE,
+        created_at: new Date().toISOString(),
+      }])
+      if (eInsert) throw eInsert
+      const jog = jogadores[proposta.jogador_id]
+      await supabase.from('notificacoes').insert({
+        id_time: proposta.id_time_origem,
+        titulo: '🔁 Contraproposta recebida',
+        mensagem: `${proposta.nome_time_alvo || 'O clube'} contrapropôs ${toBRL(novoValor)}${novoPerc ? ` por ${novoPerc}%` : ''} de ${jog?.nome || 'jogador'}. Veja em Propostas Recebidas.`,
+      })
+      setPendentes((prev) => prev.filter((x) => x.id !== proposta.id))
+      setConcluidas((prev) => [{ ...proposta, status: STATUS.CONTRAPROPOSTA }, ...prev].slice(0, 12))
+      setContraId(null); setContraValor(''); setContraPerc('')
+      toast.success('Contraproposta enviada!')
+    } catch (e) {
+      console.error(e); toast.error('Erro ao enviar contraproposta.')
+    } finally { setLoadingPropostaId(null) }
+  }
+
   const recusarProposta = async (id: string) => {
     const recusada = pendentes.find((p) => p.id === id)
     if (!recusada) return
 
     if (!window.confirm('Recusar esta proposta?')) return
 
-    const { error } = await supabase
+    const { data: reivindicada, error } = await supabase
       .from('propostas_app')
       .update({ status: STATUS.RECUSADA })
       .eq('id', id)
+      .eq('status', STATUS.PENDENTE)
+      .select('id')
 
     if (error) {
       toast.error('Erro ao recusar proposta.')
+      return
+    }
+    if (!reivindicada || reivindicada.length === 0) {
+      toast.error('Esta proposta já foi respondida.')
       return
     }
 
@@ -715,6 +835,10 @@ export default function PropostasRecebidasPage() {
   }
 
   const excluirProposta = async (p: Proposta) => {
+    if (p.status === STATUS.PENDENTE) {
+      toast.error('Proposta pendente não se exclui: aceite, recuse ou contraproponha.')
+      return
+    }
     const textoAviso =
       p.status === STATUS.ACEITA
         ? 'Excluir esta proposta do histórico? Isso NÃO desfaz a transferência.'
@@ -829,7 +953,17 @@ export default function PropostasRecebidasPage() {
           <div className="min-w-0">
             <div className="rounded-3xl border border-white/10 bg-black/25 p-4">
               <div className="text-xs font-black uppercase tracking-[0.2em] text-white/40">Proposta recebida de</div>
-              <div className="mt-1 text-2xl font-black text-white">{p.nome_time_origem || 'Clube interessado'}</div>
+              <div className="mt-1 flex items-center gap-3">
+                {logos[p.id_time_origem] ? (
+                  <img src={logos[p.id_time_origem]} alt="" className="h-11 w-11 rounded-2xl object-cover ring-1 ring-yellow-300/30" />
+                ) : (
+                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-emerald-500/15 text-sm font-black text-emerald-300 ring-1 ring-emerald-400/25">{(p.nome_time_origem || '?').slice(0, 2).toUpperCase()}</span>
+                )}
+                <div className="text-2xl font-black text-white">{p.nome_time_origem || 'Clube interessado'}</div>
+              </div>
+              {isPendente && diasRestantes(p.created_at) != null && (
+                <div className="mt-2 text-xs font-bold text-yellow-200/80">⏳ Expira em {diasRestantes(p.created_at)} dia(s) — validade de {PROPOSTAS.validadeDias} dias</div>
+              )}
 
               <div className="mt-4 grid gap-3 sm:grid-cols-3">
                 <motion.div whileHover={{ scale: 1.02 }} className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
@@ -919,9 +1053,15 @@ export default function PropostasRecebidasPage() {
                     <ActionButton onClick={() => recusarProposta(p.id)} variant="danger">
                       ❌ Recusar
                     </ActionButton>
+                    {['dinheiro', 'comprar_percentual', 'percentual'].includes(normalizarTipo(p.tipo_proposta)) && (
+                      <ActionButton variant="ghost" onClick={() => { setContraId(contraId === p.id ? null : p.id); setContraValor(String(p.valor_oferecido ?? '')); setContraPerc(String(p.percentual_desejado || p.percentual || '')) }}>
+                        🔁 Contrapropor
+                      </ActionButton>
+                    )}
                   </>
                 )}
 
+                {!isPendente && (
                 <ActionButton
                   onClick={() => excluirProposta(p)}
                   disabled={deletingPropostaId === p.id}
@@ -935,7 +1075,25 @@ export default function PropostasRecebidasPage() {
                     <>🗑️ Excluir</>
                   )}
                 </ActionButton>
+                )}
               </div>
+              {isPendente && contraId === p.id && (
+                <div className="mt-4 rounded-2xl border border-fuchsia-400/25 bg-fuchsia-400/10 p-4">
+                  <div className="text-xs font-black uppercase tracking-[0.16em] text-fuchsia-200/80">Sua contraproposta</div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <input type="number" min={0} value={contraValor} onChange={(e) => setContraValor(e.target.value)} placeholder="Novo valor (R$)"
+                      className="min-w-[160px] flex-1 rounded-2xl border border-white/10 bg-black/40 px-4 py-2.5 text-sm font-bold text-white outline-none focus:border-fuchsia-300/60" />
+                    {normalizarTipo(p.tipo_proposta) !== 'dinheiro' && (
+                      <input type="number" min={1} max={100} value={contraPerc} onChange={(e) => setContraPerc(e.target.value)} placeholder="%"
+                        className="w-24 rounded-2xl border border-white/10 bg-black/40 px-4 py-2.5 text-sm font-bold text-white outline-none focus:border-fuchsia-300/60" />
+                    )}
+                    <ActionButton onClick={() => enviarContraproposta(p)} disabled={loadingPropostaId === p.id}>
+                      {loadingPropostaId === p.id ? 'Enviando...' : 'Enviar contraproposta'}
+                    </ActionButton>
+                  </div>
+                  <p className="mt-2 text-xs text-white/50">A proposta atual é encerrada e o outro clube recebe a sua para aceitar ou recusar.</p>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -979,6 +1137,14 @@ export default function PropostasRecebidasPage() {
         >
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
+              <div className="mb-4 flex flex-wrap items-center gap-3">
+                <img src="/escudo-proliga-fc.png" alt="ProLiga FC" className="h-14 w-14 rounded-2xl object-cover ring-1 ring-yellow-300/40 shadow-[0_0_30px_rgba(250,204,21,.25)]" />
+                <nav className="flex gap-2">
+                  <span className="rounded-2xl bg-emerald-400 px-4 py-2.5 text-sm font-black text-black">📥 Recebidas</span>
+                  <Link href="/propostas_enviadas" className="rounded-2xl border border-white/10 bg-black/30 px-4 py-2.5 text-sm font-black text-white transition hover:bg-white/10">📤 Enviadas</Link>
+                  <Link href="/negociacoes" className="rounded-2xl border border-white/10 bg-black/30 px-4 py-2.5 text-sm font-black text-white transition hover:bg-white/10">🤝 Negociar</Link>
+                </nav>
+              </div>
               <motion.div
                 animate={{ boxShadow: ['0 0 0 rgba(16,185,129,0)', '0 0 24px rgba(16,185,129,.25)', '0 0 0 rgba(16,185,129,0)'] }}
                 transition={{ duration: 2.6, repeat: Infinity }}

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { validarEnvio, ehDuplicada } from '@/utils/propostasRegras'
 import { proxyFoto } from '@/utils/fotoJogador'
 import { createClient } from '@supabase/supabase-js'
 import toast from 'react-hot-toast'
@@ -305,6 +306,17 @@ export default function NegociacoesPage() {
       return
     }
 
+    // Validações de regra: si mesmo, 3 jogos, duplicada pendente, saldo.
+    const { data: meuTime } = await supabase.from('times').select('saldo').eq('id', id_time).single()
+    const valorParaValidar = tipo === 'troca_simples' ? 0 : Math.max(0, parseNumberOrNull(valorStr) || 0)
+    const validacaoEnvio = validarEnvio({
+      idOrigem: id_time, idAlvo: jogadorAlvo.id_time,
+      jogosJogador: jogadorAlvo.jogos ?? 0, valor: valorParaValidar,
+      saldoOrigem: Number(meuTime?.saldo || 0),
+      duplicada: ehDuplicada(pendentes, jogadorAlvo.id, tipo),
+    })
+    if (!validacaoEnvio.ok) { alert(validacaoEnvio.erro); return }
+
     if (!window.confirm('Confirmar envio da proposta?')) return
 
     let oferecidosDetalhes: any[] = []
@@ -389,6 +401,11 @@ export default function NegociacoesPage() {
         return
       }
 
+      await supabase.from('notificacoes').insert({
+        id_time: jogadorAlvo.id_time,
+        titulo: '📩 Nova proposta recebida',
+        mensagem: `${nome_time} enviou uma proposta por ${jogadorAlvo.nome}. Veja em Propostas Recebidas.`,
+      })
       toast.success('✅ Proposta enviada!')
 
       setJogadorSelecionadoId('')
