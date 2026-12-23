@@ -10,6 +10,11 @@ type Jogador = {
   valor?: number | null
   salario?: number | null
   nacionalidade?: string | null
+  idade?: number | null
+  clube?: string | null
+  nome_time?: string | null
+  moral?: number | null
+  contrato_ate?: string | number | null
   imagem_url?: string | null
   foto?: string | null
 
@@ -63,6 +68,15 @@ const bandeiras: Record<string, string> = {
   paraguai: 'py',
   mexico: 'mx',
   méxico: 'mx',
+  belgica: 'be', croacia: 'hr', dinamarca: 'dk', escocia: 'gb-sct',
+  estadosunidos: 'us', eua: 'us', gales: 'gb-wls', grecia: 'gr',
+  irlanda: 'ie', japao: 'jp', marrocos: 'ma', nigeria: 'ng',
+  noruega: 'no', paisdegales: 'gb-wls', polonia: 'pl', republicatcheca: 'cz',
+  romenia: 'ro', russia: 'ru', senegal: 'sn', servia: 'rs',
+  suecia: 'se', suica: 'ch', turquia: 'tr', ucrania: 'ua',
+  venezuela: 've', peru: 'pe', equador: 'ec', bolivia: 'bo',
+  coreiadosul: 'kr', camaroes: 'cm', gana: 'gh', egito: 'eg',
+  argelia: 'dz', tunisia: 'tn', australia: 'au', canada: 'ca',
 }
 
 function normalizar(txt?: string | null) {
@@ -79,6 +93,13 @@ function formatarValor(v?: number | null) {
     currency: 'BRL',
     maximumFractionDigits: 0,
   }).format(Number(v || 0))
+}
+
+function formatarValorCurto(v?: number | null) {
+  const n = Number(v || 0)
+  if (Math.abs(n) >= 1_000_000) return `R$ ${(n / 1_000_000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi`
+  if (Math.abs(n) >= 1_000) return `R$ ${(n / 1_000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })} mil`
+  return formatarValor(n)
 }
 
 function getImagem(jogador: Jogador) {
@@ -120,9 +141,7 @@ export default function CardJogador({
     ? bandeiras[normalizar(jogador.nacionalidade)]
     : null
 
-  const salario =
-    jogador.salario ??
-    (jogador.valor != null ? Math.round(Number(jogador.valor) * 0.075) : null)
+  const salario = jogador.salario ?? null
 
   const stats = {
     pace: jogador.pace ?? jogador.pac ?? jogador.ritmo ?? 0,
@@ -133,6 +152,7 @@ export default function CardJogador({
     physical: jogador.physical ?? jogador.phy ?? jogador.fisico ?? 0,
   }
 
+  const isGoleiro = /^(gol|gk|goleiro)$/i.test(String(jogador.posicao || '').trim())
   const gradiente =
     tipo === 'bronze'
       ? 'from-[#4b2612] via-[#b9793e] to-[#f2b56b]'
@@ -145,7 +165,7 @@ export default function CardJogador({
   return (
     <div
       className={[
-        'group relative h-[410px] w-[230px] overflow-hidden rounded-[28px]',
+        'group relative aspect-[230/410] w-full max-w-[230px] overflow-hidden rounded-[28px]',
         'border border-white/20 bg-gradient-to-br',
         gradiente,
         'shadow-[0_24px_70px_rgba(0,0,0,0.55)]',
@@ -174,6 +194,9 @@ export default function CardJogador({
           {jogador.posicao}
         </div>
 
+        <div className="mt-2 inline-block rounded-full bg-black/55 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.18em] text-white">
+          {tipo}
+        </div>
         {flag && (
           <img
             src={`https://flagcdn.com/w40/${flag}.png`}
@@ -229,23 +252,39 @@ export default function CardJogador({
 
           {typeof jogador.valor === 'number' && (
             <div className="mt-1 text-sm font-black text-emerald-300">
-              {formatarValor(jogador.valor)}
+              {formatarValorCurto(jogador.valor)}
             </div>
           )}
 
-          {salario !== null && (
-            <div className="mt-1 text-[11px] font-semibold text-white/75">
-              Salário: {formatarValor(salario)}
+          {(jogador.idade || jogador.clube || jogador.nome_time || jogador.contrato_ate) && (
+            <div className="mt-1 truncate text-[11px] font-semibold text-white/70">
+              {[jogador.idade ? `${jogador.idade} anos` : null,
+                jogador.clube || jogador.nome_time || null,
+                jogador.contrato_ate ? `contrato até ${jogador.contrato_ate}` : null]
+                .filter(Boolean).join(' • ')}
+            </div>
+          )}
+          <div className="mt-1 text-[11px] font-semibold text-white/75">
+            {salario !== null ? `Salário: ${formatarValorCurto(salario)}/mês` : 'Salário a negociar'}
+          </div>
+          {typeof jogador.moral === 'number' && (
+            <div className="mt-2 text-left">
+              <div className="flex justify-between text-[9px] font-black uppercase tracking-wider text-white/70">
+                <span>Moral</span><span>{Math.round(jogador.moral)}%</span>
+              </div>
+              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/20">
+                <div className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-yellow-300" style={{ width: `${Math.min(100, Math.max(0, jogador.moral))}%` }} />
+              </div>
             </div>
           )}
 
           <div className="mt-3 grid grid-cols-3 gap-1 rounded-2xl border border-white/10 bg-black/35 px-2 py-2 text-[10px] font-black text-white">
-            <span>PAC {stats.pace}</span>
-            <span>SHO {stats.shooting}</span>
-            <span>PAS {stats.passing}</span>
-            <span>DRI {stats.dribbling}</span>
-            <span>DEF {stats.defending}</span>
-            <span>PHY {stats.physical}</span>
+            {(isGoleiro
+              ? [['REF', stats.pace], ['POS', stats.defending], ['SAI', stats.physical], ['CHU', stats.shooting], ['PAS', stats.passing], ['FIS', stats.dribbling]]
+              : [['PAC', stats.pace], ['SHO', stats.shooting], ['PAS', stats.passing], ['DRI', stats.dribbling], ['DEF', stats.defending], ['PHY', stats.physical]]
+            ).map(([label, v]) => (
+              <span key={label as string}><span className="text-yellow-300">{v ? v : '--'}</span> {label}</span>
+            ))}
           </div>
 
           {modo === 'mercado' && onComprar && (

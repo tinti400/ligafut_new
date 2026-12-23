@@ -50,7 +50,7 @@ export default function JogadorCard({
   size = 'md',
   className,
 }: JogadorCardProps) {
-  const [src, setSrc] = useState<string>(jogador.imagem_url || '/jogador.png')
+  const [src, setSrc] = useState<string>(jogador.imagem_url || '/player-placeholder.png')
 
   const overall = Number(jogador.overall || 0)
   const raridade = getRaridade(overall)
@@ -141,7 +141,7 @@ export default function JogadorCard({
             alt={jogador.nome}
             style={{ width: sizes.img, height: sizes.img }}
             className="relative rounded-2xl border border-white/25 bg-black/40 object-cover shadow-xl"
-            onError={() => setSrc('/jogador.png')}
+            onError={() => setSrc('/player-placeholder.png')}
           />
 
           <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-lg border border-white/20 bg-black/75 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-white shadow-md">
