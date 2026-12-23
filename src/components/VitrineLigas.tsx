@@ -55,6 +55,12 @@ export default function VitrineLigas({ destaque = false }: { destaque?: boolean 
   const usuarioLogado = sessao?.usuario || null
   const jaNaLiga = (ligaId: string) =>
     (sessao?.clubes || []).some((c: any) => c.liga_id === ligaId)
+  // Dono/administrador da liga não solicita acesso como jogador na própria
+  // liga: na vitrine ele só administra (aceita/recusa e linka clubes em
+  // Minhas Ligas).
+  const ehDonoDaLiga = (liga: PlataformaLiga) =>
+    !!usuarioLogado &&
+    (liga.dono_usuario || '').trim().toLowerCase() === usuarioLogado
 
   useEffect(() => {
     supabase
@@ -71,6 +77,10 @@ export default function VitrineLigas({ destaque = false }: { destaque?: boolean 
   const visiveis = filtrarLigas(ligas, { regiao, base, plataforma, busca })
 
   async function solicitar(liga: PlataformaLiga) {
+    if (ehDonoDaLiga(liga)) {
+      setMensagem('Você administra esta liga — aceite ou recuse solicitações em Minhas Ligas.')
+      return
+    }
     setMensagem('')
     const nomeFinal = (sessao?.nome || nome || usuarioLogado || '').trim()
     if (!nomeFinal) {
@@ -219,7 +229,19 @@ export default function VitrineLigas({ destaque = false }: { destaque?: boolean 
                 <p className="mt-3 line-clamp-3 text-sm text-white/60">{liga.descricao}</p>
               )}
               <div className="mt-auto pt-4">
-                {solicitando === liga.id ? (
+                {ehDonoDaLiga(liga) ? (
+                  <div className="flex flex-col gap-2">
+                    <p className="rounded-xl bg-yellow-400/10 px-3 py-2 text-center text-xs font-bold text-yellow-200 ring-1 ring-yellow-400/30">
+                      👑 Você administra esta liga
+                    </p>
+                    <a
+                      href="/minhas-ligas"
+                      className="block w-full rounded-xl bg-gradient-to-r from-yellow-300 to-emerald-400 px-3 py-2.5 text-center text-sm font-black text-black transition hover:brightness-110"
+                    >
+                      Administrar liga →
+                    </a>
+                  </div>
+                ) : solicitando === liga.id ? (
                   <div className="flex flex-col gap-2">
                     <p className="rounded-xl bg-sky-400/10 px-3 py-2 text-xs font-bold text-sky-200 ring-1 ring-sky-400/30">
                       {seloPlataforma(liga.plataforma)} — esta liga é {nomePlataforma(liga.plataforma)}. Celular não joga contra console: só solicite se você joga nessa plataforma.
