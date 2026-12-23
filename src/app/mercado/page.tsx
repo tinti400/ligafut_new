@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@supabase/supabase-js'
 import { useAdmin } from '@/hooks/useAdmin'
 import { registrarMovimentacao } from '@/utils/registrarMovimentacao'
+import { precoEfetivo, salarioCompra, podeComprar } from '@/utils/mercadoRegras'
 import * as XLSX from 'xlsx'
 import toast, { Toaster } from 'react-hot-toast'
 
@@ -15,21 +16,7 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 )
 
-const calcularValorComDesgaste = (valorInicial: number, dataListagem?: string | null) => {
-  if (!dataListagem) return valorInicial
-
-  const agora = Date.now()
-  const listagem = new Date(dataListagem).getTime()
-  if (!Number.isFinite(listagem)) return valorInicial
-
-  const dias = Math.floor((agora - listagem) / (1000 * 60 * 60 * 24))
-  const ciclos = Math.floor(Math.max(0, dias) / 3)
-  const desconto = ciclos * 0.05
-
-  const fatorMinimo = 0.6
-  const fatorFinal = Math.min(1, Math.max(1 - desconto, fatorMinimo))
-  return Math.round(valorInicial * fatorFinal)
-}
+const calcularValorComDesgaste = precoEfetivo
 
 const formatarValor = (valor: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor || 0)
@@ -444,6 +431,7 @@ export default function MercadoPage() {
               link_sofifa,
               data_listagem,
               time_origem,
+              status,
               pace,
               shooting,
               passing,
@@ -461,7 +449,7 @@ export default function MercadoPage() {
 
         const statusCalculado = calcularStatusMercado(resMarketStatus.data)
 
-        setJogadores(resMercado.data || [])
+        setJogadores((resMercado.data || []).filter((j: any) => !j.status || j.status === 'disponivel'))
         setSaldo(resTime.data?.saldo || 0)
         setMarketStatus(statusCalculado.abertoAgora ? 'aberto' : 'fechado')
         setMercadoAbertoManual(statusCalculado.abertoManual)
@@ -861,7 +849,7 @@ export default function MercadoPage() {
       )
 
       if (valorCompra > saldoAtual) {
-        toast.error('Saldo insuficiente.')
+        toast.error(podeComprar({ saldo: saldoAtual, preco: valorCompra, tamanhoElenco: 0, jaNoElenco: false }).motivo)
         return
       }
 
@@ -891,7 +879,21 @@ export default function MercadoPage() {
         return
       }
 
-      const salarioCalculado = jogadorMercado.salario || Math.round(valorCompra * 0.075)
+      // CLAIM anti-dupla-compra: remove do mercado primeiro; quem deletar leva.
+      const { data: claimed, error: erroClaim } = await supabase
+        .from('mercado_transferencias')
+        .delete()
+        .eq('id', jogadorMercado.id)
+        .select('id')
+
+      if (erroClaim) throw erroClaim
+      if (!claimed || claimed.length === 0) {
+        toast.error('Esse jogador já foi comprado por outro clube.')
+        setJogadores((prev) => prev.filter((j) => j.id !== jogadorMercado.id))
+        return
+      }
+
+      const salarioCalculado = salarioCompra(jogadorMercado.salario, valorCompra)
 
       const payloadElenco = {
         id_time: idTimeComprador,
@@ -928,22 +930,26 @@ export default function MercadoPage() {
           payloadElenco,
         })
         toast.error(`Erro ao inserir no elenco: ${errorInsert.message}`)
+        await supabase.from('mercado_transferencias').insert(jogadorMercado)
         return
       }
 
       idElencoInserido = novoElenco?.id ?? null
 
       const novoSaldo = saldoAtual - valorCompra
-      const { error: errorUpdateSaldo } = await supabase
+      const { data: saldoClaim, error: errorUpdateSaldo } = await supabase
         .from('times')
         .update({ saldo: novoSaldo })
         .eq('id', idTimeComprador)
+        .eq('saldo', saldoAtual)
+        .select('id')
 
-      if (errorUpdateSaldo) {
+      if (errorUpdateSaldo || !saldoClaim || saldoClaim.length === 0) {
         if (idElencoInserido) {
           await supabase.from('elenco').delete().eq('id', idElencoInserido)
         }
-        throw errorUpdateSaldo
+        await supabase.from('mercado_transferencias').insert(jogadorMercado)
+        throw errorUpdateSaldo || new Error('Saldo mudou durante a compra. Tente de novo.')
       }
 
       try {
@@ -967,16 +973,6 @@ export default function MercadoPage() {
         })
       } catch (e) {
         console.warn('⚠️ Erro inesperado ao registrar compra no BID, mas compra mantida:', e)
-      }
-
-      const { error: deleteError } = await supabase
-        .from('mercado_transferencias')
-        .delete()
-        .eq('id', jogadorMercado.id)
-
-      if (deleteError) {
-        console.warn('⚠️ Jogador entrou no elenco, mas não saiu do mercado:', deleteError)
-        toast.error('Jogador entrou no elenco, mas não saiu do mercado. Remova manualmente no admin.')
       }
 
       try {
@@ -1107,13 +1103,13 @@ export default function MercadoPage() {
           : true
 
         const overallMatch = Number(j.overall || 0) >= overallMin && Number(j.overall || 0) <= overallMax
-        const valorMatch = Number(j.valor || 0) <= valorMax
+        const valorMatch = precoEfetivo(Number(j.valor || 0), j.data_listagem) <= valorMax
 
         return nomeMatch && posicaoMatch && overallMatch && valorMatch && nacionalidadeMatch
       })
       .sort((a, b) => {
-        if (ordenarPor === 'valor_asc') return Number(a.valor || 0) - Number(b.valor || 0)
-        if (ordenarPor === 'valor_desc') return Number(b.valor || 0) - Number(a.valor || 0)
+        if (ordenarPor === 'valor_asc') return precoEfetivo(a.valor, a.data_listagem) - precoEfetivo(b.valor, b.data_listagem)
+        if (ordenarPor === 'valor_desc') return precoEfetivo(b.valor, b.data_listagem) - precoEfetivo(a.valor, a.data_listagem)
         if (ordenarPor === 'overall_asc') return Number(a.overall || 0) - Number(b.overall || 0)
         if (ordenarPor === 'overall_desc') return Number(b.overall || 0) - Number(a.overall || 0)
         return 0
@@ -1156,7 +1152,16 @@ export default function MercadoPage() {
   }
 
   if (!user) return <p className="mt-10 text-center text-white">🔒 Carregando sessão...</p>
-  if (loading) return <p className="mt-10 text-center text-white">⏳ Carregando dados...</p>
+  if (loading)
+    return (
+      <main className="min-h-screen bg-[#050b16] p-4">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3 2xl:grid-cols-4">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="h-72 animate-pulse rounded-3xl border border-white/10 bg-white/[0.05]" />
+          ))}
+        </div>
+      </main>
+    )
   if (erro) return <p className="mt-10 text-center text-red-500">{erro}</p>
 
   const mercadoFechado = marketStatus === 'fechado'
@@ -1177,7 +1182,7 @@ export default function MercadoPage() {
     <>
       <Toaster position="top-center" />
 
-      <main className="min-h-screen overflow-x-hidden bg-[radial-gradient(circle_at_top,#1f2937_0%,#050505_45%,#000_100%)] text-white">
+      <main className="min-h-screen overflow-x-hidden bg-[#050b16] text-white">
         <div className="border-b border-white/10 bg-black/40 backdrop-blur-xl">
           <div className="mx-auto w-full max-w-7xl px-3 py-4 sm:px-4 sm:py-5">
             <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
@@ -1193,11 +1198,14 @@ export default function MercadoPage() {
                   {mercadoFechado ? 'Mercado fechado' : 'Mercado aberto'}
                 </div>
 
-                <h1 className="mt-4 text-3xl font-black tracking-tight sm:text-5xl">
+                <div className="mt-4 flex items-center gap-4">
+                  <img src="/escudo-proliga-fc.png" alt="ProLiga FC" className="h-14 w-14 rounded-2xl object-cover shadow-[0_0_35px_rgba(234,179,8,0.35)] ring-1 ring-yellow-300/40 sm:h-20 sm:w-20" />
+                <h1 className="text-3xl font-black tracking-tight sm:text-5xl">
                   <span className="bg-gradient-to-r from-yellow-300 via-emerald-300 to-lime-300 bg-clip-text text-transparent">
                     MERCADO DE TRANSFERÊNCIAS
                   </span>
                 </h1>
+                </div>
 
                 <p className="mt-3 max-w-2xl text-sm text-white/65">
                   Negocie, filtre, compare e fortaleça seu elenco com jogadores listados no mercado.
@@ -1354,6 +1362,23 @@ export default function MercadoPage() {
               </div>
             </div>
 
+            <div className="mb-4 flex flex-wrap gap-2">
+              {['', 'GOL', 'ZAG', 'LD', 'LE', 'VOL', 'MC', 'MEI', 'MD', 'ME', 'PD', 'PE', 'ATA'].map((pos) => (
+                <button
+                  key={pos || 'todas'}
+                  onClick={() => { setFiltroPosicao(pos); resetarPagina() }}
+                  className={[
+                    'rounded-full px-3.5 py-1.5 text-xs font-black transition',
+                    filtroPosicao === pos
+                      ? 'bg-gradient-to-r from-emerald-400 to-lime-300 text-black shadow-lg shadow-emerald-500/25'
+                      : 'border border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white',
+                  ].join(' ')}
+                >
+                  {pos || 'Todas'}
+                </button>
+              ))}
+            </div>
+
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <input
                 type="text"
@@ -1375,7 +1400,7 @@ export default function MercadoPage() {
                 className="w-full rounded-2xl border border-white/10 bg-gray-800 px-4 py-3 text-sm outline-none transition focus:border-green-500"
               >
                 <option value="">Todas as posições</option>
-                <option value="GL">Goleiro</option>
+                <option value="GOL">Goleiro</option>
                 <option value="ZAG">Zagueiro</option>
                 <option value="LE">Lateral Esquerdo</option>
                 <option value="LD">Lateral Direito</option>
@@ -1386,7 +1411,8 @@ export default function MercadoPage() {
                 <option value="PD">Ponta Direita</option>
                 <option value="PE">Ponta Esquerda</option>
                 <option value="SA">Segundo Atacante</option>
-                <option value="CA">Centroavante</option>
+                <option value="ATA">Atacante</option>
+                <option value="MEI">Meia Ofensivo</option>
               </select>
 
               <input
@@ -1534,7 +1560,8 @@ export default function MercadoPage() {
               jogadoresPaginados.map((jogador) => (
                 <div
                   key={String(jogador.id)}
-                  className="relative flex w-full max-w-[360px] justify-center overflow-visible"
+                  style={{ animationDelay: `${Math.min(jogadoresPaginados.indexOf(jogador), 11) * 45}ms` }}
+                  className="pl-rise relative flex w-full max-w-[360px] flex-col items-center justify-start overflow-visible"
                 >
                   {isAdmin && (
                     <button
@@ -1569,9 +1596,10 @@ export default function MercadoPage() {
                       link_sofifa: jogador.link_sofifa ?? undefined,
                       foto: jogador.foto ?? undefined,
                       valor: calcularValorComDesgaste(jogador.valor, jogador.data_listagem ?? null),
-                      salario:
-                        jogador.salario ??
-                        Math.round(calcularValorComDesgaste(jogador.valor, jogador.data_listagem ?? null) * 0.075),
+                      salario: salarioCompra(
+                        jogador.salario,
+                        calcularValorComDesgaste(jogador.valor, jogador.data_listagem ?? null)
+                      ),
 
                       pace: jogador.pace ?? jogador.pac ?? jogador.ritmo ?? null,
                       shooting: jogador.shooting ?? jogador.sho ?? jogador.finalizacao ?? null,
@@ -1620,7 +1648,7 @@ export default function MercadoPage() {
         titulo="Confirmar Compra"
         mensagem={
           jogadorParaComprar
-            ? `Deseja comprar ${jogadorParaComprar.nome} por ${formatarValor(valorModalCompra)}?`
+            ? `Comprar ${jogadorParaComprar.nome} por ${formatarValor(valorModalCompra)}? Seu saldo vai de ${formatarValor(saldo)} para ${formatarValor(saldo - valorModalCompra)}.`
             : 'Deseja confirmar a compra?'
         }
         onConfirm={confirmarCompra}
