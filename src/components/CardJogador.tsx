@@ -112,9 +112,9 @@ function getImagem(jogador: Jogador) {
 
   const limpa = url.replace(/\s/g, '%20')
 
-  if (limpa.includes('cdn.sofifa.net')) {
-    const semProtocolo = limpa.replace('https://', '').replace('http://', '')
-    return `https://images.weserv.nl/?url=${encodeURIComponent(semProtocolo)}`
+  if (limpa.includes('cdn.sofifa.net') || limpa.includes('futbin.com')) {
+    // Sofifa/Futbin bloqueiam hotlink por referer: passa pelo proxy do próprio site.
+    return `/api/foto?url=${encodeURIComponent(limpa)}`
   }
 
   if (limpa.startsWith('http://')) {
