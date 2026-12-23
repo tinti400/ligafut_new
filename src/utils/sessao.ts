@@ -113,7 +113,18 @@ export function lerSessao(): Sessao | null {
 }
 
 export function limparSessao() {
-  ;['user', 'userData', 'id_time', 'time_id', 'nome_time', 'admin', 'isAdmin', 'saldo', 'moedas', 'liga_id'].forEach(
-    (k) => localStorage.removeItem(k)
-  )
+  ;[
+    'user', 'userData', 'usuario', 'ligafut_user', 'email', 'Email',
+    'id_time', 'time_id', 'idTime', 'timeId', 'timeLogadoId',
+    'nome_time', 'time_nome', 'nomeTime',
+    'admin', 'isAdmin', 'saldo', 'moedas', 'liga_id',
+  ].forEach((k) => localStorage.removeItem(k))
+}
+
+/** Desloga: limpa a sessão inteira (usuário, clube e liga ativa) e volta pro pré-login. */
+export function deslogar() {
+  try {
+    limparSessao()
+  } catch {}
+  window.location.href = '/inicio'
 }

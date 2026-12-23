@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
 import VitrineLigas from '@/components/VitrineLigas'
+import BotaoSair from '@/components/BotaoSair'
 import { nomeBase, type PlataformaSolicitacao } from '@/utils/plataforma'
 import { lerSessao, ativarClube, type ClubeDoUsuario } from '@/utils/sessao'
 
@@ -66,7 +67,7 @@ export default function VitrinePage() {
               pelo site, sem depender de WhatsApp.
             </p>
           </div>
-          <div className="ml-auto flex gap-2">
+          <div className="ml-auto flex flex-wrap items-center gap-2">
             <Link href="/inicio" className="rounded-full bg-white/5 px-4 py-2 text-sm font-black ring-1 ring-white/15 hover:bg-white/10">
               ← Início
             </Link>
@@ -76,6 +77,7 @@ export default function VitrinePage() {
             >
               {logado ? (meusClubes.length ? 'Meu painel' : 'Logado ✓') : 'Criar login'}
             </Link>
+            {logado && <BotaoSair />}
           </div>
         </header>
 

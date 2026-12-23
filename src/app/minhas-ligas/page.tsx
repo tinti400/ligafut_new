@@ -25,6 +25,7 @@ import {
   type PlataformaSolicitacao,
 } from '@/utils/plataforma'
 import { proxyFoto } from '@/utils/fotoJogador'
+import BotaoSair from '@/components/BotaoSair'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -286,9 +287,10 @@ export default function MinhasLigasPage() {
             <p className="text-xs font-black uppercase tracking-[0.3em] text-yellow-300">Área do administrador</p>
             <h1 className="bg-gradient-to-r from-yellow-300 to-emerald-400 bg-clip-text text-4xl font-black text-transparent sm:text-5xl">Minhas ligas</h1>
           </div>
-          <div className="ml-auto flex gap-2">
+          <div className="ml-auto flex flex-wrap items-center gap-2">
             <Link href="/inicio" className="rounded-full bg-white/5 px-4 py-2 text-sm font-black ring-1 ring-white/15 hover:bg-white/10">← Início</Link>
             <Link href="/vitrine" className="rounded-full bg-white/5 px-4 py-2 text-sm font-black ring-1 ring-white/15 hover:bg-white/10">Vitrine</Link>
+            {usuario && <BotaoSair />}
           </div>
         </header>
 
