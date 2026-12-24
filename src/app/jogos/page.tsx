@@ -9,15 +9,13 @@ import ResenhaRodada from '@/components/ResenhaRodada'
 import { oddsFicticias, type ForcaClube } from '@/utils/jornalIA'
 import toast from 'react-hot-toast'
 
-// 🔽 motor do estádio (público/renda reais do mandante)
+// 🏟️ bilheteria do mandante: preço único + fase do clube (estadioRegras)
 import {
-  simulate,
-  referencePrices,
-  type Sector,
-  type PriceMap,
-  type EstadioContext,
-  sectorProportion,
-} from '@/utils/estadioEngine'
+  PRECO_PADRAO,
+  calcularFaseClube,
+  capacidadeDoNivel,
+  simularEstadio,
+} from '@/utils/estadioRegras'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -383,62 +381,59 @@ function gerarSimulacaoPartida({
   return { golsMandante, golsVisitante, eventos }
 }
 
-/** ========= Público & Renda com base no ESTÁDIO do mandante ========= */
-function asImportance(s: any): 'normal' | 'decisao' | 'final' {
-  return s === 'final' ? 'final' : s === 'decisao' ? 'decisao' : 'normal'
-}
-function asWeather(s: any): 'bom' | 'chuva' {
-  return s === 'chuva' ? 'chuva' : 'bom'
-}
-function asDayType(s: any): 'semana' | 'fim' {
-  return s === 'fim' ? 'fim' : 'semana'
-}
-function asDayTime(s: any): 'dia' | 'noite' {
-  return s === 'dia' ? 'dia' : 'noite'
-}
-
+/** ========= Bilheteria do mandante: preço do ingresso × público pela fase ========= */
 async function calcularPublicoERendaPeloEstadio(
   mandanteId: string
-): Promise<{ publico: number; renda: number; erro?: string }> {
-  const { data: est, error } = await supabase.from('estadios').select('*').eq('id_time', mandanteId).maybeSingle()
+): Promise<{ publico: number; renda: number }> {
+  const [{ data: est }, { data: time }, { data: tabela }, { data: rodadas }] = await Promise.all([
+    supabase.from('estadios').select('nivel, capacidade, preco_ingresso').eq('id_time', mandanteId).maybeSingle(),
+    supabase.from('times').select('moral_torcida').eq('id', mandanteId).maybeSingle(),
+    supabase.from('classificacao').select('id_time, pontos, vitorias, gols_pro, gols_contra, jogos'),
+    supabase.from('rodadas').select('numero, jogos').order('numero', { ascending: false }).limit(30),
+  ])
 
-  if (error || !est) {
-    const publicoFallback = Math.floor(Math.random() * 30000) + 10000
-    return {
-      publico: publicoFallback,
-      renda: publicoFallback * 80,
-      erro: 'Estádio não encontrado (usando fallback aleatório).',
+  // Sem linha de estádio ainda: padrão nível 1, sem sorteio — a conta é a mesma.
+  const nivel = Number(est?.nivel || 1)
+  const capacidade = Number(est?.capacidade || 0) || capacidadeDoNivel(nivel)
+  const preco = Number(est?.preco_ingresso) > 0 ? Number(est?.preco_ingresso) : PRECO_PADRAO
+
+  let posicao: number | null = null
+  let totalClubes = 8
+  if (tabela?.length) {
+    const ordenada = [...tabela].sort(
+      (a: any, b: any) =>
+        (b.pontos || 0) - (a.pontos || 0) ||
+        (b.vitorias || 0) - (a.vitorias || 0) ||
+        (b.gols_pro || 0) - (b.gols_contra || 0) - ((a.gols_pro || 0) - (a.gols_contra || 0))
+    )
+    totalClubes = ordenada.length
+    const jaJogou = ordenada.some((t: any) => Number(t.jogos || 0) > 0)
+    const idx = ordenada.findIndex((t: any) => t.id_time === mandanteId)
+    if (jaJogou && idx >= 0) posicao = idx + 1
+  }
+
+  const recentes: Array<'V' | 'E' | 'D'> = []
+  for (const rodada of rodadas || []) {
+    for (const jogo of (rodada as any).jogos || []) {
+      if (recentes.length >= 5) break
+      if (jogo.gols_mandante == null || jogo.gols_visitante == null) continue
+      if (jogo.mandante === mandanteId) {
+        recentes.push(jogo.gols_mandante > jogo.gols_visitante ? 'V' : jogo.gols_mandante === jogo.gols_visitante ? 'E' : 'D')
+      } else if (jogo.visitante === mandanteId) {
+        recentes.push(jogo.gols_visitante > jogo.gols_mandante ? 'V' : jogo.gols_visitante === jogo.gols_mandante ? 'E' : 'D')
+      }
     }
+    if (recentes.length >= 5) break
   }
 
-  const nivel = Number(est.nivel || 1)
-  const capacidade = Number(est.capacidade || 18000)
-
-  const ref = referencePrices(nivel)
-  const prices: PriceMap = (Object.keys(sectorProportion) as Sector[]).reduce((acc, s) => {
-    const col = `preco_${s}`
-    const v = Number(est[col])
-    acc[s] = Number.isFinite(v) && v > 0 ? Math.round(v) : ref[s]
-    return acc
-  }, {} as PriceMap)
-
-  const ctx: EstadioContext = {
-    importance: asImportance(est.ctx_importancia),
-    derby: !!est.ctx_derby,
-    weather: asWeather(est.ctx_clima),
-    dayType: asDayType(est.ctx_dia),
-    dayTime: asDayTime(est.ctx_horario),
-    opponentStrength: Number.isFinite(Number(est.ctx_forca_adv)) ? Number(est.ctx_forca_adv) : 70,
-    moraleTec: Number.isFinite(Number(est.ctx_moral_tec)) ? Number(est.ctx_moral_tec) : 7.5,
-    moraleTor: Number.isFinite(Number(est.ctx_moral_tor)) ? Number(est.ctx_moral_tor) : 60,
-    sociosPct: Number.isFinite(Number(est.socio_percentual)) ? Number(est.socio_percentual) : 15,
-    sociosPreco: Number.isFinite(Number(est.socio_preco)) ? Number(est.socio_preco) : 25,
-    infraScore: Number.isFinite(Number(est.infra_score)) ? Number(est.infra_score) : 55,
-    level: nivel,
-  }
-
-  const sim = simulate(capacidade, prices, ctx)
-  return { publico: Math.round(sim.totalAudience), renda: Math.round(sim.totalRevenue) }
+  const fase = calcularFaseClube({
+    moralTorcida: time?.moral_torcida,
+    posicao,
+    totalClubes,
+    resultadosRecentes: recentes,
+  })
+  const sim = simularEstadio({ nivel, capacidade, preco, fase: fase.fase })
+  return { publico: sim.publico, renda: sim.renda }
 }
 
 /** ===================== Salários (com registro) ===================== */
@@ -823,7 +818,6 @@ export default function Jogos() {
       const visitanteId = jogo.visitante
 
       const pr = await calcularPublicoERendaPeloEstadio(mandanteId)
-      if (pr.erro) toast('⚠️ ' + pr.erro, { icon: 'ℹ️' })
       const publico = pr.publico
       const renda = pr.renda
 
