@@ -1,6 +1,7 @@
 'use client'
 
 import { getTipoCarta } from '@/utils/cardUtils'
+import { multaRescisoria } from '@/utils/multa'
 import { clubeRealComLiga } from '@/utils/ligaClubeReal'
 import { corMoral } from '@/utils/moral'
 
@@ -349,6 +350,11 @@ export default function CardJogador({
           <div className="mt-1 text-[11px] font-semibold text-white/75">
             {salario !== null ? `Salário: ${formatarValorCurto(salario)}/mês` : 'Salário a negociar'}
           </div>
+          {typeof jogador.valor === 'number' && jogador.valor > 0 && (
+            <div className="mt-0.5 text-[11px] font-bold text-amber-200/90">
+              📄 Multa: {formatarValorCurto(multaRescisoria(jogador.valor, overall))}
+            </div>
+          )}
           {jogador.pensamento && (
             <div className="mt-2 rounded-xl border border-amber-300/30 bg-amber-400/10 px-2 py-1.5 text-[11px] font-bold leading-snug text-amber-100">
               💭 {jogador.pensamento}

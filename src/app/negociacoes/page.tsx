@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { validarEnvio, ehDuplicada } from '@/utils/propostasRegras'
+import { multaRescisoria, multiplicadorMulta, divisaoMulta, statusJanela } from '@/utils/multa'
+import { registrarMovimentacao } from '@/utils/registrarMovimentacao'
 import { proxyFoto } from '@/utils/fotoJogador'
 import { createClient } from '@/lib/supabaseLiga'
 import toast from 'react-hot-toast'
@@ -86,6 +88,8 @@ export default function NegociacoesPage() {
   const [carregandoPendentes, setCarregandoPendentes] = useState(false)
   const [excluindo, setExcluindo] = useState<Record<string, boolean>>({})
 
+  const [janela, setJanela] = useState<{ aberta: boolean; motivo: string; fechaEm: string | null }>({ aberta: true, motivo: '', fechaEm: null })
+  const [pagandoMulta, setPagandoMulta] = useState<Record<string, boolean>>({})
   const [carregandoTimes, setCarregandoTimes] = useState(false)
   const [carregandoElencos, setCarregandoElencos] = useState(false)
 
@@ -123,6 +127,8 @@ export default function NegociacoesPage() {
       setCarregandoTimes(false)
     }
     buscarTimes()
+    supabase.from('configuracoes').select('aberto, abre_em, fecha_em').eq('id', 'estado_mercado').maybeSingle()
+      .then(({ data }) => setJanela(statusJanela(data)))
   }, [])
 
   useEffect(() => {
@@ -429,6 +435,53 @@ export default function NegociacoesPage() {
     }
   }
 
+
+  const pagarMulta = async (jogadorAlvo: Jogador) => {
+    if (!id_time || !nome_time) { alert('Usuário não identificado. Faça login novamente.'); return }
+    const { data: cfg } = await supabase.from('configuracoes').select('aberto, abre_em, fecha_em').eq('id', 'estado_mercado').maybeSingle()
+    const st = statusJanela(cfg); setJanela(st)
+    if (!st.aberta) { toast.error(`🔒 ${st.motivo}. Multa só com a janela aberta.`); return }
+    const multa = multaRescisoria(jogadorAlvo.valor, jogadorAlvo.overall)
+    const { data: meuTime } = await supabase.from('times').select('saldo, nome').eq('id', id_time).single()
+    const saldoMeu = Number(meuTime?.saldo || 0)
+    if (saldoMeu < multa) { toast.error(`Saldo insuficiente: multa de ${formatBRL(multa)}, seu saldo é ${formatBRL(saldoMeu)}.`); return }
+    if (elencoMeuTime.length >= 25) { toast.error('Elenco cheio (25). Venda alguém antes de pagar a multa.'); return }
+    if (!window.confirm(`Pagar a multa rescisória de ${formatBRL(multa)} por ${jogadorAlvo.nome}? Ele vem sem precisar de aceite do clube dono.`)) return
+    setPagandoMulta((prev) => ({ ...prev, [jogadorAlvo.id]: true }))
+    try {
+      const { data: atual } = await supabase.from('elenco').select('*').eq('id', jogadorAlvo.id).maybeSingle()
+      if (!atual || String(atual.id_time) !== String(jogadorAlvo.id_time)) { toast.error('Jogador não está mais nesse clube.'); return }
+      const pctDono = Number(atual.percentual ?? 100)
+      const divisao = divisaoMulta(multa, pctDono)
+      const { data: direitos } = await supabase.from('direitos_federativos').select('id_time, percentual').eq('elenco_id', jogadorAlvo.id)
+      const socio = (direitos || []).find((d: any) => String(d.id_time) !== String(jogadorAlvo.id_time))
+      // debita comprador
+      await supabase.from('times').update({ saldo: saldoMeu - multa }).eq('id', id_time)
+      // credita dono e sócio
+      const { data: dono } = await supabase.from('times').select('saldo, nome').eq('id', jogadorAlvo.id_time).single()
+      await supabase.from('times').update({ saldo: Number(dono?.saldo || 0) + divisao.recebidoDono }).eq('id', jogadorAlvo.id_time)
+      if (socio && divisao.recebidoSocio > 0) {
+        const { data: ts } = await supabase.from('times').select('saldo').eq('id', socio.id_time).maybeSingle()
+        if (ts) await supabase.from('times').update({ saldo: Number(ts.saldo || 0) + divisao.recebidoSocio }).eq('id', socio.id_time)
+      }
+      await supabase.from('elenco').update({ id_time, nome_time, percentual: 100 }).eq('id', jogadorAlvo.id)
+      await supabase.from('direitos_federativos').delete().eq('elenco_id', jogadorAlvo.id)
+      await registrarMovimentacao({ id_time, tipo: 'saida', descricao: `Multa rescisória de ${jogadorAlvo.nome}`, valor: multa, origem: 'multa_rescisoria', saldo_antes: saldoMeu, saldo_depois: saldoMeu - multa })
+      await registrarMovimentacao({ id_time: jogadorAlvo.id_time, tipo: 'entrada', descricao: `Multa rescisória recebida por ${jogadorAlvo.nome}`, valor: divisao.recebidoDono, origem: 'multa_rescisoria' })
+      if (socio && divisao.recebidoSocio > 0)
+        await registrarMovimentacao({ id_time: String(socio.id_time), tipo: 'entrada', descricao: `Parte da multa rescisória de ${jogadorAlvo.nome}`, valor: divisao.recebidoSocio, origem: 'multa_rescisoria' })
+      await supabase.from('bid').insert({ tipo_evento: 'multa_rescisoria', descricao: `💸 ${nome_time} pagou a multa de ${formatBRL(multa)} e levou ${jogadorAlvo.nome} do ${dono?.nome || 'clube dono'} sem negociação!`, id_time1: id_time, id_time2: jogadorAlvo.id_time, valor: multa, data_evento: new Date().toISOString() })
+      await supabase.from('notificacoes').insert({ id_time: jogadorAlvo.id_time, titulo: '💸 Multa paga!', mensagem: `${nome_time} pagou a multa de ${formatBRL(multa)} por ${jogadorAlvo.nome}. Ele saiu do seu elenco.` })
+      fetch('/api/atualizar-moral').catch(() => null)
+      toast.success(`✅ Multa paga! ${jogadorAlvo.nome} é do ${nome_time}.`)
+      setElencoAdversario((prev) => prev.filter((j) => j.id !== jogadorAlvo.id))
+    } catch (e: any) {
+      toast.error(e?.message || 'Erro ao pagar a multa.')
+    } finally {
+      setPagandoMulta((prev) => ({ ...prev, [jogadorAlvo.id]: false }))
+    }
+  }
+
   const existePendenteDoJogador = (jogadorId: string) => pendentes.some((p) => p.jogador_id === jogadorId)
   const pendentesDoJogador = (jogadorId: string) => pendentes.filter((p) => p.jogador_id === jogadorId)
 
@@ -506,6 +559,11 @@ export default function NegociacoesPage() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-7xl px-4 pt-4 sm:px-6">
+        <div className={`rounded-2xl border px-4 py-3 text-sm font-bold ${janela.aberta ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-200' : 'border-red-400/30 bg-red-500/10 text-red-200'}`}>
+          {janela.aberta ? `🟢 Janela de transferências ABERTA${janela.fechaEm ? ` — fecha em ${new Date(janela.fechaEm).toLocaleString('pt-BR')}` : ''}. Mercado, multa e renovação liberados.` : `🔒 ${janela.motivo}. Proposta entre clubes continua, mas mercado e multa ficam bloqueados.`}
+        </div>
+      </section>
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-4 py-4 sm:gap-6 sm:px-6 sm:py-6 lg:grid-cols-12">
         {/* Painéis Mobile */}
         <div className="lg:hidden space-y-3">
@@ -1008,6 +1066,19 @@ export default function NegociacoesPage() {
                                 </div>
                               </div>
                             )}
+
+                            <div className="rounded-2xl border border-amber-400/30 bg-amber-500/10 p-3 text-center">
+                              <div className="text-[11px] font-black uppercase tracking-wider text-amber-200">Multa rescisória ({multiplicadorMulta(jogador.overall)}x o valor)</div>
+                              <div className="text-lg font-black text-amber-100">{formatBRL(multaRescisoria(jogador.valor, jogador.overall))}</div>
+                              <button
+                                onClick={() => pagarMulta(jogador)}
+                                disabled={!janela.aberta || !!pagandoMulta[jogador.id]}
+                                className="mt-2 w-full rounded-xl bg-amber-500 px-3 py-2.5 text-sm font-extrabold text-black transition hover:bg-amber-400 disabled:opacity-50"
+                              >
+                                {pagandoMulta[jogador.id] ? 'Pagando…' : janela.aberta ? '💸 Pagar multa e levar' : '🔒 Janela fechada'}
+                              </button>
+                              <div className="mt-1 text-[11px] text-amber-200/70">Sem precisar de aceite do clube dono.</div>
+                            </div>
 
                             <button
                               onClick={() => enviarProposta(jogador)}

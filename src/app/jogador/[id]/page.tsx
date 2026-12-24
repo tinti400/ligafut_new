@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation'
 import { createClient } from '@/lib/supabaseLiga'
 import CardJogador from '@/components/CardJogador'
 import { ehGoleiro } from '@/utils/valorizacao'
+import { multaRescisoria, multiplicadorMulta } from '@/utils/multa'
 import { AUMENTO_FATOR, AUMENTO_MORAL_BONUS, corMoral } from '@/utils/moral'
 import { getTimeLogado } from '@/utils/getTimeLogado'
 import { precoPorOverall } from '@/utils/precoOverall'
@@ -321,6 +322,10 @@ export default function FichaJogadorPage() {
               <div className="rounded-2xl border border-white/10 bg-black/30 p-3">
                 <div className="text-[11px] uppercase text-zinc-400">Salário</div>
                 <div className="mt-1 font-black">{dinheiro(jogador.salario)}</div>
+              </div>
+              <div className="rounded-2xl border border-amber-400/25 bg-amber-500/10 p-3">
+                <div className="text-[11px] uppercase text-amber-200/80">Multa rescisória ({multiplicadorMulta(jogador.overall)}x)</div>
+                <div className="mt-1 font-black text-amber-100">{dinheiro(multaRescisoria(valorAtual, jogador.overall))}</div>
               </div>
               <div className="rounded-2xl border border-white/10 bg-black/30 p-3">
                 <div className="text-[11px] uppercase text-zinc-400">Jogos pelo clube</div>

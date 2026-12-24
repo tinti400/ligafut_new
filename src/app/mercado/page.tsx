@@ -1210,7 +1210,7 @@ export default function MercadoPage() {
                       : 'border-emerald-500/20 bg-emerald-500/10 text-emerald-300',
                   ].join(' ')}
                 >
-                  {mercadoFechado ? 'Mercado fechado' : 'Mercado aberto'}
+                  {mercadoFechado ? 'Janela fechada' : 'Janela aberta'}
                 </div>
 
                 <div className="mt-4 flex items-center gap-4">
@@ -1236,7 +1236,7 @@ export default function MercadoPage() {
                       : 'bg-green-500/10 text-green-300 ring-green-500/30',
                   ].join(' ')}
                 >
-                  {mercadoFechado ? '🔒 Mercado fechado' : '🔓 Mercado aberto'}
+                  {mercadoFechado ? '🔒 Janela de transferências fechada' : '🟢 Janela de transferências aberta'}
                 </span>
 
                 {isAdmin && (
