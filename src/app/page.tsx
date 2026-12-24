@@ -193,7 +193,7 @@ function ActionShortcut({
 }
 
 
-type Titular = { nome: string; posicao: string; overall: number; imagem_url?: string | null; link_sofifa?: string | null; slot: string; x: number; y: number }
+type Titular = { nome: string; posicao: string; overall: number; imagem_url?: string | null; link_sofifa?: string | null; time_origem?: string | null; slot: string; x: number; y: number }
 
 function montarTitulares(elenco: any[]): Titular[] {
   const slots: { slot: string; aceita: string[]; x: number; y: number }[] = [
@@ -224,6 +224,7 @@ function montarTitulares(elenco: any[]): Titular[] {
       overall: Number(escolhido.overall || 0),
       imagem_url: escolhido.imagem_url,
       link_sofifa: escolhido.link_sofifa,
+      time_origem: escolhido.time_origem ?? null,
       slot: s.slot,
       x: s.x,
       y: s.y,
@@ -283,6 +284,9 @@ function CampinhoFormacao({ titulares, logado, nomeTime }: { titulares: Titular[
                 {t.nome.split(' ').slice(-1)[0]}
               </div>
               <div className="text-[9px] font-black uppercase tracking-wider text-emerald-100/90">{t.slot}</div>
+              {t.time_origem && (
+                <div className="max-w-full truncate text-[8px] font-semibold text-white/75">🏟️ {t.time_origem}</div>
+              )}
             </div>
           ))}
         </div>
@@ -537,7 +541,7 @@ export default function HomePage() {
         setSaldoAtual(Number(meu?.saldo ?? 0))
 
         // Folha salarial vem do elenco (elenco.salario), não de coluna em `times`.
-        const elencoRes = await supabase.from('elenco').select('id_time, salario, nome, posicao, overall, imagem_url, link_sofifa')
+        const elencoRes = await supabase.from('elenco').select('id_time, salario, nome, posicao, overall, imagem_url, link_sofifa, time_origem')
         if (!elencoRes.error) {
           const folhaPorTime = new Map<string, number>()
           for (const j of (elencoRes.data || []) as any[]) {

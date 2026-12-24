@@ -215,7 +215,7 @@ export default function CardJogador({
         <div className="absolute inset-x-0 bottom-0 z-20 bg-black/72 px-1.5 pb-1.5 pt-1.5 text-center backdrop-blur-md">
           <div className="truncate text-[10px] font-black uppercase leading-tight text-white">{jogador.nome}</div>
           <div className="truncate text-[8.5px] font-semibold leading-tight text-white/70">
-            {jogador.time_origem || jogador.clube || jogador.nome_time || tipo}
+            {jogador.time_origem ? `🏟️ ${jogador.time_origem}` : jogador.clube || jogador.nome_time || tipo}
           </div>
           {typeof jogador.valor === 'number' && (
             <div className="text-[11px] font-black leading-tight text-emerald-300">{formatarValorCurto(jogador.valor)}</div>
