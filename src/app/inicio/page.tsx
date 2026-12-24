@@ -93,7 +93,7 @@ export default function InicioPage() {
 
           <div className="mt-8 grid max-w-3xl gap-3 sm:grid-cols-2">
             <Link
-              href={logado ? '/minhas-ligas' : '/login?returnTo=/minhas-ligas'}
+              href={logado ? '/minhas-ligas' : '/administrador'}
               className="group relative overflow-hidden rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-yellow-300/45 backdrop-blur-md transition hover:-translate-y-1 hover:bg-black/60 hover:ring-yellow-300/80"
             >
               <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-yellow-300 to-emerald-400" />
@@ -105,7 +105,7 @@ export default function InicioPage() {
                     Crie sua liga, abra vagas na vitrine e comande mercado, leilão e roubo.
                   </p>
                   <span className="mt-3 inline-block rounded-full bg-yellow-300 px-4 py-2 text-sm font-black text-black transition group-hover:brightness-110">
-                    Minhas ligas →
+                    {logado ? 'Minhas ligas →' : 'Ver planos →'}
                   </span>
                 </div>
               </div>
