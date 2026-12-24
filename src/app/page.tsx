@@ -7,7 +7,8 @@ import { createClient } from '@/lib/supabaseLiga'
 import { lerSessao } from '@/utils/sessao'
 import { UniformesClube, coresDoClube } from '@/components/CamisaClube'
 import { useRouter } from 'next/navigation'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
+import { oddsFicticias } from '@/utils/jornalIA'
 import {
   FaMoneyBillWave,
   FaUsers,
@@ -51,7 +52,14 @@ type TimeRow = {
 }
 
 type TemaClube = { primaria: string; secundaria: string; temTema: boolean }
-type ProximoJogo = { rodada: number; adversario: string; adversarioLogo?: string | null; mando: 'casa' | 'fora' }
+type ProximoJogo = {
+  rodada: number
+  adversario: string
+  adversarioLogo?: string | null
+  adversarioTecnico?: string | null
+  mando: 'casa' | 'fora'
+  odds?: { mandante: number; empate: number; visitante: number } | null
+}
 
 type BidEvent = {
   id: string
@@ -113,6 +121,34 @@ const formatarDataCurta = (data?: string | null) => {
   }
 }
 
+const LEMAS: Record<string, string> = {
+  palmeiras: 'Avanti, Palestra!',
+  flamengo: 'Uma vez Flamengo, sempre Flamengo!',
+  corinthians: 'Vai, Corinthians!',
+  'são paulo': 'Vamos, São Paulo!',
+  santos: 'O Peixe é o time da virada!',
+  grêmio: 'Imortal Tricolor!',
+  internacional: 'Clube do Povo!',
+  fortaleza: 'Leão do Pici!',
+  fluminense: 'Time de Guerreiros!',
+  botafogo: 'Fogão, estrela solitária!',
+  vasco: 'O sentimento não para!',
+  cruzeiro: 'La Bestia Negra!',
+  'atlético-mg': 'Galo forte e vingador!',
+  bahia: 'Esquadrão de Aço!',
+  bragantino: 'Massa Bruta!',
+  mirassol: 'Leão da Alta Araraquarense!',
+  'boca jrs': 'La Mitad Más Uno!',
+  'river plate': 'El Más Grande!',
+}
+const lemaDoClube = (nome: string) => LEMAS[(nome || '').trim().toLowerCase()] || 'Sua casa, sua torcida, sua história.'
+
+const fraseMoral = (tipo: 'torcida' | 'diretoria', v: number) => {
+  if (tipo === 'torcida')
+    return v >= 75 ? 'Empolgada, empurrando o time' : v >= 55 ? 'Confiante com o momento' : v >= 40 ? 'Aguardando resposta em campo' : 'Cobrança forte nas arquibancadas'
+  return v >= 75 ? 'Muito satisfeita com a gestão' : v >= 55 ? 'Confiante no elenco montado' : v >= 40 ? 'Observando os próximos resultados' : 'Pressão por resultados imediatos'
+}
+
 async function checarAdminPorEmail(email: string) {
   const e = (email || '').trim()
   if (!e) return false
@@ -128,18 +164,27 @@ async function checarAdminPorEmail(email: string) {
 function ShellCard({
   children,
   className = '',
+  tema,
 }: {
   children: React.ReactNode
   className?: string
+  tema?: TemaClube | null
 }) {
   return (
     <div
-      className={`rounded-[28px] border border-white/10 bg-white/[0.06] shadow-xl backdrop-blur-md ${className}`}
+      style={tema?.temTema ? { borderColor: `${tema.primaria}40`, boxShadow: `inset 0 1px 0 rgba(255,255,255,0.09), 0 18px 44px rgba(0,0,0,0.45), 0 0 34px ${tema.primaria}14` } : undefined}
+      className={`rounded-[28px] border border-white/10 bg-white/[0.055] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_18px_44px_rgba(0,0,0,0.45)] backdrop-blur-xl ${className}`}
     >
       {children}
     </div>
   )
 }
+
+const fadeUp = (delay = 0) => ({
+  initial: { opacity: 0, y: 16 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] as const },
+})
 
 function SectionTitle({
   icon,
@@ -153,11 +198,11 @@ function SectionTitle({
   return (
     <div className="flex items-start justify-between gap-3">
       <div>
-        <div className="flex items-center gap-2 text-white">
-          {icon}
-          <h2 className="text-base md:text-lg font-extrabold">{title}</h2>
+        <div className="flex items-center gap-2.5 text-white">
+          {icon && <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/[0.07] ring-1 ring-white/10">{icon}</span>}
+          <h2 className="text-base font-black tracking-tight md:text-lg">{title}</h2>
         </div>
-        {subtitle ? <p className="mt-1 text-xs text-white/60">{subtitle}</p> : null}
+        {subtitle ? <p className="mt-1.5 pl-[46px] text-xs leading-relaxed text-white/55">{subtitle}</p> : null}
       </div>
     </div>
   )
@@ -177,28 +222,36 @@ function ActionShortcut({
   tema?: TemaClube | null
 }) {
   const accentMap = {
-    green: 'from-emerald-500/20 to-green-500/5 border-emerald-400/20 hover:border-emerald-300/40',
-    yellow: 'from-yellow-500/20 to-amber-500/5 border-yellow-400/20 hover:border-yellow-300/40',
-    blue: 'from-sky-500/20 to-blue-500/5 border-sky-400/20 hover:border-sky-300/40',
-    purple: 'from-fuchsia-500/20 to-purple-500/5 border-fuchsia-400/20 hover:border-fuchsia-300/40',
+    green: 'from-emerald-500/25 to-green-500/5 border-emerald-400/25',
+    yellow: 'from-yellow-500/25 to-amber-500/5 border-yellow-400/25',
+    blue: 'from-sky-500/25 to-blue-500/5 border-sky-400/25',
+    purple: 'from-fuchsia-500/25 to-purple-500/5 border-fuchsia-400/25',
   }[accent]
+  const cor = tema?.temTema ? tema.primaria : null
 
   return (
-    <button
+    <motion.button
+      whileHover={{ y: -2 }}
+      whileTap={{ scale: 0.97 }}
       onClick={onClick}
-      style={tema?.temTema ? { borderColor: `${tema.primaria}55`, background: `linear-gradient(135deg, ${tema.primaria}33, ${tema.secundaria}14 60%, transparent)` } : undefined}
-      className={`group rounded-2xl border bg-gradient-to-br px-4 py-4 text-left transition hover:scale-[1.01] ${accentMap}`}
+      style={cor ? { borderColor: `${cor}59`, background: `linear-gradient(140deg, ${cor}38, ${tema!.secundaria}14 55%, rgba(0,0,0,0.35))`, boxShadow: `inset 0 1px 0 rgba(255,255,255,0.10), 0 10px 26px rgba(0,0,0,0.35)` } : undefined}
+      className={`group relative overflow-hidden rounded-2xl border bg-gradient-to-br px-3.5 py-3.5 text-left backdrop-blur-md transition-colors ${accentMap}`}
     >
-      <div className="flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-black/30 text-white ring-1 ring-white/10">
+      <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent" />
+      <div className="relative flex items-center gap-3">
+        <span
+          style={cor ? { background: `${cor}30`, color: '#fff', boxShadow: `inset 0 0 0 1px ${cor}66` } : undefined}
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-black/35 text-white ring-1 ring-white/10"
+        >
           {icon}
-        </div>
-        <div>
-          <div className="text-sm font-black text-white">{label}</div>
-          <div className="text-xs text-white/60">Abrir agora</div>
-        </div>
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate text-sm font-black tracking-tight text-white">{label}</span>
+          <span className="block text-[11px] font-semibold text-white/55">Abrir agora</span>
+        </span>
+        <span aria-hidden className="ml-auto text-white/35 transition-transform group-hover:translate-x-0.5 group-hover:text-white/80">›</span>
       </div>
-    </button>
+    </motion.button>
   )
 }
 
@@ -245,15 +298,15 @@ function montarTitulares(elenco: any[]): Titular[] {
 
 function CampinhoFormacao({ titulares, logado, nomeTime, tema }: { titulares: Titular[]; logado: boolean; nomeTime: string; tema?: TemaClube | null }) {
   return (
-    <ShellCard className="mt-5 p-4">
+    <motion.div {...fadeUp(0.12)}><ShellCard tema={tema} className="mt-5 p-4 sm:p-5">
       <SectionTitle
         icon={<FaFutbol style={tema?.temTema ? { color: tema.primaria } : undefined} className="text-green-300" />}
         title="Equipe titular"
         subtitle={logado ? `Formação 4-3-3 • melhores do elenco${nomeTime ? ` do ${nomeTime}` : ''}` : 'Formação 4-3-3'}
       />
       {!logado || titulares.length === 0 ? (
-        <div className="mt-4 rounded-3xl border border-dashed border-white/15 bg-black/30 px-4 py-10 text-center">
-          <div className="text-4xl">⚽</div>
+        <div className="mt-4 rounded-3xl border border-dashed border-white/15 bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.14),rgba(0,0,0,0.35)_70%)] px-4 py-12 text-center">
+          <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-white/[0.06] text-3xl ring-1 ring-white/10">⚽</div>
           <div className="mt-2 text-sm font-black text-white">
             {logado ? 'Elenco ainda vazio' : 'Faça login para ver seu time em campo'}
           </div>
@@ -262,9 +315,10 @@ function CampinhoFormacao({ titulares, logado, nomeTime, tema }: { titulares: Ti
           </div>
         </div>
       ) : (
-        <div className="relative mx-auto mt-4 aspect-[3/4] w-full max-w-[560px] overflow-hidden rounded-3xl border border-emerald-300/25 bg-gradient-to-b from-emerald-800 via-emerald-700 to-emerald-900 shadow-2xl sm:aspect-[4/3.4]">
+        <div className="relative mx-auto mt-4 aspect-[3/4] w-full max-w-[560px] overflow-hidden rounded-[26px] border border-emerald-200/30 bg-gradient-to-b from-emerald-800 via-emerald-700 to-emerald-950 shadow-[inset_0_0_60px_rgba(0,0,0,0.45),0_20px_44px_rgba(0,0,0,0.5)] sm:aspect-[4/3.4]">
           {/* listras do gramado */}
           <div className="absolute inset-0 opacity-25 [background:repeating-linear-gradient(to_bottom,rgba(255,255,255,0.14)_0_44px,transparent_44px_88px)]" />
+          <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_52%,rgba(0,0,0,0.42)_100%)]" />
           {/* linhas do campo */}
           <div className="absolute inset-3 rounded-2xl border-2 border-white/45" />
           <div className="absolute left-3 right-3 top-1/2 h-0.5 -translate-y-1/2 bg-white/45" />
@@ -284,13 +338,13 @@ function CampinhoFormacao({ titulares, logado, nomeTime, tema }: { titulares: Ti
                   referrerPolicy="no-referrer"
                   loading="lazy"
                   onError={(e) => { (e.currentTarget as HTMLImageElement).src = '/player-placeholder.png' }}
-                  className="h-11 w-11 rounded-full border-2 border-white/80 bg-black/40 object-cover shadow-lg sm:h-14 sm:w-14"
+                  className="h-11 w-11 rounded-full border-2 border-white/85 bg-black/40 object-cover shadow-[0_8px_18px_rgba(0,0,0,0.55)] sm:h-14 sm:w-14"
                 />
-                <span className="absolute -right-2 -top-1 rounded-full bg-yellow-400 px-1.5 py-0.5 text-[10px] font-black text-black shadow">
+                <span className="absolute -right-2 -top-1 rounded-full px-1.5 py-0.5 text-[10px] font-black tabular-nums text-black shadow ring-1 ring-black/25" style={{ background: tema?.temTema ? tema.secundaria : '#facc15' }}>
                   {t.overall || '--'}
                 </span>
               </div>
-              <div className="mt-1 max-w-full truncate rounded-full bg-black/65 px-2 py-0.5 text-center text-[10px] font-black text-white sm:text-[11px]">
+              <div className="mt-1 max-w-full truncate rounded-full border border-white/15 bg-black/60 px-2 py-0.5 text-center text-[10px] font-black text-white shadow backdrop-blur-sm sm:text-[11px]">
                 {t.nome.split(' ').slice(-1)[0]}
               </div>
               <div className="text-[9px] font-black uppercase tracking-wider text-emerald-100/90">{t.slot}</div>
@@ -301,21 +355,29 @@ function CampinhoFormacao({ titulares, logado, nomeTime, tema }: { titulares: Ti
           ))}
         </div>
       )}
-    </ShellCard>
+    </ShellCard></motion.div>
   )
 }
 
-function BarraMoral({ rotulo, valor, cor }: { rotulo: string; valor: number; cor: string }) {
+function BarraMoral({ rotulo, valor, cor, frase }: { rotulo: string; valor: number; cor: string; frase?: string }) {
   const v = Math.max(0, Math.min(100, Math.round(valor)))
+  const reduzir = useReducedMotion()
   return (
-    <div>
-      <div className="flex items-center justify-between text-[11px] font-black text-white/70">
-        <span>{rotulo}</span>
-        <span className="text-white">{v}</span>
+    <div className="rounded-2xl border border-white/10 bg-black/35 px-3.5 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.07)] backdrop-blur-md">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-[11px] font-black uppercase tracking-[0.14em] text-white/65">{rotulo}</span>
+        <span className="text-lg font-black tabular-nums leading-none" style={{ color: cor }}>{v}</span>
       </div>
-      <div className="mt-1 h-2 overflow-hidden rounded-full bg-white/10">
-        <div className="h-full rounded-full transition-all" style={{ width: `${v}%`, background: cor }} />
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10 shadow-[inset_0_1px_3px_rgba(0,0,0,0.55)]">
+        <motion.div
+          initial={{ width: reduzir ? `${v}%` : '0%' }}
+          animate={{ width: `${v}%` }}
+          transition={{ duration: 0.9, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          className="h-full rounded-full"
+          style={{ background: `linear-gradient(90deg, ${cor}99, ${cor})`, boxShadow: `0 0 14px ${cor}80` }}
+        />
       </div>
+      {frase && <p className="mt-1.5 text-[11px] font-semibold text-white/50">{frase}</p>}
     </div>
   )
 }
@@ -332,6 +394,9 @@ function HeroManager({
   moralTorcida,
   moralDiretoria,
   proximoJogo,
+  jogadoresCount = 0,
+  mediaElenco,
+  logoUrlAdv,
   onGoJogos,
   onGoClassificacao,
   onGoMercado,
@@ -360,6 +425,9 @@ function HeroManager({
   moralTorcida?: number | null
   moralDiretoria?: number | null
   proximoJogo?: ProximoJogo | null
+  jogadoresCount?: number
+  mediaElenco?: number | null
+  logoUrlAdv?: string | null
 }) {
   const clube = logado && !modoAdmin && !!nomeTime
   const corP = tema?.primaria || '#10b981'
@@ -369,19 +437,20 @@ function HeroManager({
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45 }}
-      style={clube ? { borderColor: `${corP}66` } : undefined}
-      className="relative overflow-hidden rounded-[34px] border border-white/10 bg-black/40 shadow-2xl backdrop-blur-md"
+      style={clube ? { borderColor: `${corP}73`, boxShadow: `inset 0 1px 0 rgba(255,255,255,0.10), 0 24px 60px rgba(0,0,0,0.55), 0 0 48px ${corP}26` } : undefined}
+      className="relative overflow-hidden rounded-[34px] border border-white/10 bg-black/40 shadow-2xl backdrop-blur-xl"
     >
       {clube ? (
         <>
           {/* Bandeira do clube: faixas nas cores oficiais, bem leves */}
-          <div className="absolute inset-0 opacity-[0.16]" style={{ background: `linear-gradient(115deg, ${corP} 0%, ${corP} 38%, ${corS} 38%, ${corS} 62%, ${corP} 62%, ${corP} 100%)` }} />
-          <div className="absolute inset-0" style={{ background: `radial-gradient(circle_at_top_right, ${corP}40, transparent_55%), linear-gradient(to_bottom, rgba(0,0,0,0.25), rgba(0,0,0,0.72))` }} />
+          <div className="absolute inset-0 opacity-[0.13]" style={{ background: `linear-gradient(115deg, ${corP} 0%, ${corP} 38%, ${corS} 38%, ${corS} 62%, ${corP} 62%, ${corP} 100%)` }} />
+          <div className="absolute inset-0" style={{ background: `radial-gradient(circle_at_top_right, ${corP}47, transparent_55%), linear-gradient(to_bottom, rgba(0,0,0,0.18), rgba(0,0,0,0.78))` }} />
+          <div aria-hidden className="absolute inset-x-0 top-0 flex h-1.5"><span className="flex-1" style={{ background: corP }} /><span className="w-1/4 bg-white/85" /><span className="w-1/5" style={{ background: corS }} /></div>
           {/* Emblema gigante em marca d'água */}
           {logoUrl && (
             <img src={logoUrl} alt="" aria-hidden referrerPolicy="no-referrer"
               onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none' }}
-              className="pointer-events-none absolute -right-10 top-1/2 h-[340px] w-[340px] -translate-y-1/2 rotate-6 object-contain opacity-[0.14] sm:-right-4 sm:h-[420px] sm:w-[420px]" />
+              className="pointer-events-none absolute -right-14 top-1/2 h-[360px] w-[360px] -translate-y-1/2 rotate-6 object-contain opacity-[0.13] [mask-image:radial-gradient(circle,black_55%,transparent_78%)] sm:-right-6 sm:h-[460px] sm:w-[460px]" />
           )}
         </>
       ) : (
@@ -404,29 +473,72 @@ function HeroManager({
 
             {clube ? (
               <>
-                <div className="mt-4 flex items-center gap-4">
+                <div className="mt-5 flex items-center gap-4 sm:gap-5">
                   {logoUrl && (
-                    <img src={logoUrl} alt={nomeTime} referrerPolicy="no-referrer"
-                      onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none' }}
-                      className="h-20 w-20 shrink-0 object-contain drop-shadow-[0_10px_24px_rgba(0,0,0,0.65)] sm:h-24 sm:w-24" />
+                    <div className="relative shrink-0">
+                      <span aria-hidden className="absolute inset-0 rounded-full blur-2xl" style={{ background: `${corP}59` }} />
+                      <img src={logoUrl} alt={nomeTime} referrerPolicy="no-referrer"
+                        onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none' }}
+                        className="relative h-20 w-20 object-contain drop-shadow-[0_14px_28px_rgba(0,0,0,0.7)] sm:h-28 sm:w-28" />
+                    </div>
                   )}
                   <div className="min-w-0">
-                    <h1 className="text-[34px] font-black leading-none tracking-tight text-white drop-shadow sm:text-[44px]">{nomeTime}</h1>
-                    <p className="mt-2 text-sm font-bold text-white/75">
-                      {tecnico ? `👤 Técnico ${tecnico}` : 'Seu clube, sua gestão.'}
+                    <p className="text-[11px] font-black uppercase tracking-[0.28em]" style={{ color: corS }}>Seu clube</p>
+                    <h1 className="mt-1 text-[32px] font-black uppercase leading-[0.95] tracking-tight text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.65)] sm:text-[52px]">{nomeTime}</h1>
+                    <p className="mt-1.5 text-sm font-bold italic text-white/80 sm:text-base">{lemaDoClube(nomeTime)}</p>
+                    <p className="mt-1 text-[13px] font-semibold text-white/65">
+                      {tecnico ? <>Técnico <span className="font-black" style={{ color: corS }}>{tecnico}</span></> : 'Seu clube, sua gestão.'}
                       {posicao && posicao !== '—' ? ` • ${posicao}º na tabela` : ''}
                     </p>
                   </div>
-                  <div className="ml-auto hidden shrink-0 sm:block"><UniformesClube clube={nomeTime} className="h-14 w-14" /></div>
+                  <div className="ml-auto hidden shrink-0 lg:block"><UniformesClube clube={nomeTime} className="h-16 w-16" /></div>
                 </div>
-                <div className="mt-5 grid max-w-xl grid-cols-1 gap-3 sm:grid-cols-2">
-                  <BarraMoral rotulo="📣 Moral da torcida" valor={Number(moralTorcida ?? 50)} cor={corP} />
-                  <BarraMoral rotulo="🏢 Moral da diretoria" valor={Number(moralDiretoria ?? 50)} cor={corS} />
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {proximoJogo && <span className="rounded-full border bg-black/40 px-3 py-1 text-[11px] font-black text-white backdrop-blur" style={{ borderColor: `${corP}66` }}>Rodada {proximoJogo.rodada}</span>}
+                  {jogadoresCount > 0 && <span className="rounded-full border bg-black/40 px-3 py-1 text-[11px] font-black text-white backdrop-blur" style={{ borderColor: `${corP}66` }}>Elenco {jogadoresCount}</span>}
+                  {mediaElenco ? <span className="rounded-full border bg-black/40 px-3 py-1 text-[11px] font-black text-white backdrop-blur" style={{ borderColor: `${corP}66` }}>Média {mediaElenco.toFixed(1).replace('.', ',')}</span> : null}
+                </div>
+                <div className="mt-4 grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
+                  <BarraMoral rotulo="📣 Moral da torcida" valor={Number(moralTorcida ?? 50)} cor={corP} frase={fraseMoral('torcida', Number(moralTorcida ?? 50))} />
+                  <BarraMoral rotulo="🏢 Moral da diretoria" valor={Number(moralDiretoria ?? 50)} cor={corS} frase={fraseMoral('diretoria', Number(moralDiretoria ?? 50))} />
                 </div>
                 {proximoJogo && (
-                  <div className="mt-4 inline-flex max-w-full items-center gap-2 rounded-full border bg-black/45 px-3 py-1.5 text-xs font-black text-white" style={{ borderColor: `${corP}66` }}>
-                    ⚽ Próximo jogo • Rodada {proximoJogo.rodada}: {proximoJogo.mando === 'casa' ? `${nomeTime} × ${proximoJogo.adversario}` : `${proximoJogo.adversario} × ${nomeTime}`}
-                    {proximoJogo.adversarioLogo && <img src={proximoJogo.adversarioLogo} alt="" className="h-5 w-5 object-contain" />}
+                  <div className="mt-4 max-w-2xl overflow-hidden rounded-3xl border bg-black/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl" style={{ borderColor: `${corP}59` }}>
+                    <div className="flex items-center justify-between px-4 pt-3">
+                      <span className="text-[11px] font-black uppercase tracking-[0.22em]" style={{ color: corS }}>Próximo jogo • Rodada {proximoJogo.rodada}</span>
+                      <span className="rounded-full bg-white/[0.07] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white/60 ring-1 ring-white/10">{proximoJogo.mando === 'casa' ? 'Em casa' : 'Fora'}</span>
+                    </div>
+                    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-3">
+                      {(() => {
+                        const mandante = proximoJogo.mando === 'casa' ? { nome: nomeTime, logo: logoUrl, tec: tecnico } : { nome: proximoJogo.adversario, logo: proximoJogo.adversarioLogo, tec: proximoJogo.adversarioTecnico }
+                        const visitante = proximoJogo.mando === 'casa' ? { nome: proximoJogo.adversario, logo: proximoJogo.adversarioLogo, tec: proximoJogo.adversarioTecnico } : { nome: nomeTime, logo: logoUrl, tec: tecnico }
+                        const Lado = ({ t }: { t: typeof mandante }) => (
+                          <div className="flex min-w-0 flex-col items-center text-center">
+                            {t.logo ? <img src={t.logo} alt={t.nome} referrerPolicy="no-referrer" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none' }} className="h-14 w-14 object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.6)] sm:h-16 sm:w-16" /> : <span className="grid h-14 w-14 place-items-center rounded-full bg-white/10 text-sm font-black ring-1 ring-white/15">{t.nome.slice(0, 2).toUpperCase()}</span>}
+                            <span className="mt-1.5 max-w-full truncate text-sm font-black text-white sm:text-base">{t.nome}</span>
+                            {t.tec && <span className="max-w-full truncate text-[11px] font-semibold text-white/55">Técnico {t.tec}</span>}
+                          </div>
+                        )
+                        return (<><Lado t={mandante} /><span className="px-1 text-xl font-black" style={{ color: corS }}>×</span><Lado t={visitante} /></>)
+                      })()}
+                    </div>
+                    {proximoJogo.odds && (
+                      <div className="px-4 pb-3.5">
+                        <div className="grid grid-cols-3 gap-2">
+                          {[
+                            { r: `1 • ${proximoJogo.mando === 'casa' ? nomeTime : proximoJogo.adversario}`, v: proximoJogo.odds.mandante },
+                            { r: 'X • Empate', v: proximoJogo.odds.empate },
+                            { r: `2 • ${proximoJogo.mando === 'casa' ? proximoJogo.adversario : nomeTime}`, v: proximoJogo.odds.visitante },
+                          ].map((o) => (
+                            <div key={o.r} className="rounded-2xl border bg-white/[0.04] px-2 py-2 text-center" style={{ borderColor: `${corS}4d` }}>
+                              <div className="truncate text-[10px] font-black uppercase tracking-wide text-white/55">{o.r}</div>
+                              <div className="text-lg font-black tabular-nums leading-tight" style={{ color: corS }}>{o.v.toFixed(2).replace('.', ',')}</div>
+                            </div>
+                          ))}
+                        </div>
+                        <p className="mt-2 text-center text-[10px] font-semibold text-white/40">🎲 Odd fictícia, só pela zueira — sem aposta real</p>
+                      </div>
+                    )}
                   </div>
                 )}
               </>
@@ -454,7 +566,7 @@ function HeroManager({
           </div>
 
           <div className="w-full lg:w-[360px] shrink-0">
-            <div className="rounded-3xl border border-white/10 bg-black/35 p-4 shadow-xl">
+            <div className="rounded-3xl border border-white/10 bg-black/40 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_18px_40px_rgba(0,0,0,0.45)] backdrop-blur-xl">
               <div className="flex items-center justify-between">
                 <div className="text-xs font-black text-white/65">{modoAdmin ? 'STATUS DA LIGA' : 'STATUS DO CLUBE'}</div>
                 <div
@@ -554,6 +666,7 @@ export default function HomePage() {
   const [moralTorcida, setMoralTorcida] = useState<number | null>(null)
   const [moralDiretoria, setMoralDiretoria] = useState<number | null>(null)
   const [proximoJogo, setProximoJogo] = useState<ProximoJogo | null>(null)
+  const [mediaElenco, setMediaElenco] = useState<number | null>(null)
   const tema = useMemo(() => (logado && !modoAdmin && nomeTime ? coresDoClube(nomeTime) : null), [logado, modoAdmin, nomeTime])
 
   const [eventosBID, setEventosBID] = useState<BidEvent[]>([])
@@ -650,6 +763,7 @@ export default function HomePage() {
                   rodada: Number(r.numero || 0),
                   adversario: adv?.nome || 'Adversário',
                   adversarioLogo: adv?.escudo_url ?? null,
+                  adversarioTecnico: adv?.tecnico ?? null,
                   mando: String(j.mandante) === String(meu.id) ? 'casa' : 'fora',
                 }
                 break
@@ -661,7 +775,7 @@ export default function HomePage() {
         }
 
         // Folha salarial vem do elenco (elenco.salario), não de coluna em `times`.
-        const elencoRes = await supabase.from('elenco').select('id_time, salario, nome, posicao, overall, imagem_url, link_sofifa, time_origem')
+        const elencoRes = await supabase.from('elenco').select('id_time, salario, nome, posicao, overall, imagem_url, link_sofifa, time_origem, moral')
         if (!elencoRes.error) {
           const folhaPorTime = new Map<string, number>()
           for (const j of (elencoRes.data || []) as any[]) {
@@ -680,6 +794,27 @@ export default function HomePage() {
           setTitulares(
             meu ? montarTitulares(((elencoRes.data || []) as any[]).filter((j) => j.id_time === meu.id)) : []
           )
+          if (meu) {
+            const meuElenco = ((elencoRes.data || []) as any[]).filter((j) => j.id_time === meu.id)
+            if (meuElenco.length) setMediaElenco(meuElenco.reduce((a, j) => a + Number(j.overall || 0), 0) / meuElenco.length)
+            // Odd fictícia do próximo jogo: overall + moral médios dos elencos
+            const forca = (timeId: string) => {
+              const js = ((elencoRes.data || []) as any[]).filter((j) => String(j.id_time) === String(timeId))
+              if (!js.length) return { overallMedio: 70, moralMedia: 50, formaPontos: 0 }
+              return {
+                overallMedio: js.reduce((a, j) => a + Number(j.overall || 70), 0) / js.length,
+                moralMedia: js.reduce((a, j) => a + Number(j.moral ?? 50), 0) / js.length,
+                formaPontos: 0,
+              }
+            }
+            setProximoJogo((pj) => {
+              if (!pj) return pj
+              const adv = timesData.find((t) => t.nome === pj.adversario)
+              if (!adv) return pj
+              const odds = pj.mando === 'casa' ? oddsFicticias(forca(meu.id), forca(adv.id)) : oddsFicticias(forca(adv.id), forca(meu.id))
+              return { ...pj, odds }
+            })
+          }
         }
 
         const bidRes = await supabase
@@ -839,20 +974,19 @@ export default function HomePage() {
 
     return (
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35 }}
-        style={tema?.temTema ? { borderColor: `${tema.primaria}55` } : undefined}
-        className={`relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-r ${toneMap} p-4 shadow-xl`}
+        {...fadeUp(0.06)}
+        style={tema?.temTema ? { borderColor: `${tema.primaria}4d`, boxShadow: `inset 0 1px 0 rgba(255,255,255,0.09), 0 14px 34px rgba(0,0,0,0.42), 0 0 26px ${tema.primaria}12` } : undefined}
+        className={`relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-r ${toneMap} p-4 shadow-xl backdrop-blur-xl`}
       >
         <div className="absolute inset-0 opacity-25 [background:radial-gradient(circle_at_top,rgba(255,255,255,0.15),transparent_60%)]" />
+        {tema?.temTema && <span aria-hidden className="absolute inset-x-0 top-0 h-[3px]" style={{ background: `linear-gradient(90deg, ${tema.primaria}, ${tema.secundaria})` }} />}
         <div className="relative flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-xs text-white/70 font-semibold">{title}</div>
-            <div className="mt-1 text-lg md:text-xl font-extrabold text-white truncate">{value}</div>
+            <div className="text-[11px] font-black uppercase tracking-[0.16em] text-white/60">{title}</div>
+            <div className="mt-1 truncate text-xl font-black tabular-nums tracking-tight text-white md:text-2xl">{value}</div>
             {helper ? <div className="mt-1 text-[11px] text-white/60">{helper}</div> : null}
           </div>
-          <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-black/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.10)]">
             <Icon className="text-white/85" />
           </div>
         </div>
@@ -1028,6 +1162,8 @@ export default function HomePage() {
           moralTorcida={moralTorcida}
           moralDiretoria={moralDiretoria}
           proximoJogo={proximoJogo}
+          jogadoresCount={jogadoresCount}
+          mediaElenco={mediaElenco}
           nomeTime={nomeTime}
           modoAdmin={modoAdmin}
           logoUrl={logoTime}
@@ -1078,9 +1214,7 @@ export default function HomePage() {
         <CampinhoFormacao titulares={titulares} logado={logado} nomeTime={nomeTime} tema={tema} />
 
         <div className="mt-5 grid grid-cols-1 xl:grid-cols-[1.25fr_0.95fr] gap-4">
-          <ShellCard
-            className="p-4"
-          >
+          <ShellCard tema={tema} className="p-4 sm:p-5">
             <div
               onMouseEnter={() => setPaused(true)}
               onMouseLeave={() => setPaused(false)}
@@ -1133,13 +1267,13 @@ export default function HomePage() {
                     </div>
                   </>
                 ) : (
-                  <div className="text-sm text-white/60 mt-2">Nenhum evento encontrado.</div>
+                  <div className="rounded-3xl border border-dashed border-white/15 bg-black/25 px-4 py-10 text-center"><div className="text-3xl">📰</div><div className="mt-2 text-sm font-black text-white">BID quieto por enquanto</div><div className="mt-1 text-xs text-white/55">Negociações e movimentações aparecem aqui em tempo real.</div></div>
                 )}
               </div>
             </div>
           </ShellCard>
 
-          <ShellCard className="p-4">
+          <ShellCard tema={tema} className="p-4 sm:p-5">
             <SectionTitle
               icon={<FaFutbol className="text-sky-300" />}
               title="Último jogo em destaque"
@@ -1180,7 +1314,7 @@ export default function HomePage() {
                   </div>
                 </>
               ) : (
-                <div className="text-sm text-white/60">Sem jogos suficientes.</div>
+                <div className="py-6 text-center"><div className="text-3xl">🏟️</div><div className="mt-2 text-sm font-black text-white">Nenhum jogo disputado ainda</div><div className="mt-1 text-xs text-white/55">Quando a rodada rolar, o destaque aparece aqui.</div></div>
               )}
             </div>
           </ShellCard>
