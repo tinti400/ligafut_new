@@ -1,6 +1,6 @@
 'use client'
 
-import { bonusPatrocinioJogo } from '@/utils/patrocinioRegras'
+import { bonusPatrocinioJogo, beneficiosPatrocinio } from '@/utils/patrocinioRegras'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
 import { useAdmin } from '@/hooks/useAdmin'
@@ -433,14 +433,21 @@ async function calcularPublicoERendaPeloEstadio(
     resultadosRecentes: recentes,
   })
   const sim = simularEstadio({ nivel, capacidade, preco, fase: fase.fase })
-  return { publico: sim.publico, renda: sim.renda }
+  // Patrocínio secundário pode turbinar a bilheteria (ex.: FastDelivery +15%)
+  const pats = await obterPatrociniosDoTime(mandanteId)
+  const { bilheteriaPct } = beneficiosPatrocinio(pats.map((x: any) => x.regra))
+  return { publico: sim.publico, renda: Math.round(sim.renda * (1 + bilheteriaPct)) }
 }
 
 /** ===================== Salários (com registro) ===================== */
 async function descontarSalariosComRegistro(timeId: string): Promise<number> {
   const { data: elenco, error } = await supabase.from('elenco').select('salario').eq('id_time', timeId)
   if (error || !elenco) return 0
-  const totalSalarios = elenco.reduce((acc, j) => acc + (j.salario || 0), 0)
+  const folhaBruta = elenco.reduce((acc, j) => acc + (j.salario || 0), 0)
+  // Patrocínio secundário pode dar desconto na folha (ex.: EcoFoods −10%)
+  const patsSal = await obterPatrociniosDoTime(timeId)
+  const { descontoSalarioPct } = beneficiosPatrocinio(patsSal.map((x: any) => x.regra))
+  const totalSalarios = Math.round(folhaBruta * (1 - descontoSalarioPct))
 
   const { error: erpc } = await supabase.rpc('atualizar_saldo', { id_time: timeId, valor: -totalSalarios })
   if (erpc) throw new Error('RPC atualizar_saldo (salários) falhou: ' + erpc.message)

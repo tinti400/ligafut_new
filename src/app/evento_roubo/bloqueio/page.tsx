@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
+import { beneficiosPatrocinio } from '@/utils/patrocinioRegras'
 
 /** ================== Supabase ================== */
 const supabase = createClient(
@@ -41,7 +42,7 @@ export default function BloqueioPage() {
 
   // Limite base (config) e bônus por patrocinador
   const [limiteBase, setLimiteBase] = useState<number>(3)
-  const [bonusExtra, setBonusExtra] = useState<number>(0) // +1 se Ambev master
+  const [bonusExtra, setBonusExtra] = useState<number>(0) // +1 se material protege extra (SportMax)
 
   const [loading, setLoading] = useState(true)
   const [salvando, setSalvando] = useState(false)
@@ -103,40 +104,16 @@ export default function BloqueioPage() {
    * Busca pelo **id_time** (e faz fallback para id_time_uuid se necessário).
    */
   async function checarPatrocinioBonus() {
-    // Prioriza buscar por id_time (conforme pedido)
-    let { data, error } = await supabase
+    // Material esportivo pode proteger +1 no roubo (SportMax: 4 protegidos)
+    const { data: esc } = await supabase
       .from('patrocinios_escolhidos')
-      .select('id_patrocinio_master')
+      .select('id_patrocinio_master, id_patrocinio_fornecedor, id_patrocinio_secundario')
       .eq('id_time', idTime)
-      .order('criado_em', { ascending: false })
-      .limit(1)
-
-    // Fallback: alguns esquemas usam id_time_uuid
-    if ((!data || data.length === 0) && !error) {
-      const fb = await supabase
-        .from('patrocinios_escolhidos')
-        .select('id_patrocinio_master')
-        .eq('id_time_uuid', idTime)
-        .order('criado_em', { ascending: false })
-        .limit(1)
-      data = fb.data
-      error = fb.error
-    }
-
-    if (error) {
-      console.error('Erro ao checar patrocinio:', error)
-      setBonusExtra(0)
-      return
-    }
-
-    const registro = data?.[0]
-    const master = (registro?.id_patrocinio_master || '').toString().toLowerCase()
-
-    // Regra: Ambev (ex.: "ambev_master_1/2/3") => +1 bloqueio
-    const extra =
-      master.includes('ambev') ? 1 : 0
-
-    setBonusExtra(extra)
+      .maybeSingle()
+    const ids = [esc?.id_patrocinio_master, esc?.id_patrocinio_fornecedor, esc?.id_patrocinio_secundario].filter(Boolean) as string[]
+    if (!ids.length) { setBonusExtra(0); return }
+    const { data: pats } = await supabase.from('patrocinios').select('regra').in('id', ids)
+    setBonusExtra(beneficiosPatrocinio((pats || []).map((x: any) => x.regra)).protecaoRouboExtra)
   }
 
   /** ================== Derivados ================== */

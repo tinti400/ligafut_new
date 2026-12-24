@@ -468,11 +468,11 @@ export default function PatrociniosPage() {
                             </div>
                             <div className="rounded-xl border border-zinc-800 bg-zinc-950/40 p-3">
                               <div className="text-xs text-zinc-400">Tipo</div>
-                              <div className="text-sm font-semibold text-amber-300">Opção {r.perfil || '—'} {r.perfil==='A'?'· Fixo':r.perfil==='B'?'· Desempenho':r.perfil==='C'?'· Posição/Moral':''}</div>
+                              <div className="text-sm font-semibold text-amber-300">Opção {r.perfil || '—'} {r.perfil==='A'?'':r.perfil==='B'?'':r.perfil==='C'?'':''}</div>
                             </div>
                           </div>
 
-                          {(r.por_vitoria || r.por_gol || r.por_clean_sheet || r.por_posicao_top4 || r.por_moral_torcida) && (
+                          {(r.por_vitoria || r.por_gol || r.por_clean_sheet || r.por_posicao_top4 || r.por_moral_torcida || r.por_lider || r.protecao_roubo_extra || r.moral_elenco_bonus || r.moral_torcida_bonus || r.bilheteria_pct || r.desconto_salario_pct || r.desconto_upgrade_estadio_pct || r.bonus_titulo) && (
                             <div className="mt-4 rounded-xl border border-zinc-800 bg-zinc-950/40 p-3">
                               <div className="text-xs text-zinc-400 mb-1">Bônus por desempenho</div>
                               <ul className="text-sm text-sky-300 space-y-1">
@@ -481,7 +481,14 @@ export default function PatrociniosPage() {
                                 {r.por_clean_sheet ? <li>• {formatarBRL(r.por_clean_sheet)} por clean sheet</li> : null}
                                 {r.por_posicao_top4 ? <li>• {formatarBRL(r.por_posicao_top4)} por jogo no top 4</li> : null}
                                 {r.por_moral_torcida ? <li>• {formatarBRL(r.por_moral_torcida.valor)} por jogo com moral da torcida ≥ {r.por_moral_torcida.min}</li> : null}
-                                {r.bonus_titulo ? <li>• {formatarBRL(r.bonus_titulo)} de bônus por título</li> : null}
+                                {r.por_lider ? <li>• {formatarBRL(r.por_lider)} por jogo como líder</li> : null}
+                                {r.protecao_roubo_extra ? <li>• 🛡️ Protege +{r.protecao_roubo_extra} jogador no Evento Roubo</li> : null}
+                                {r.moral_elenco_bonus ? <li>• 💪 Moral do elenco +{r.moral_elenco_bonus}</li> : null}
+                                {r.moral_torcida_bonus ? <li>• 📣 Moral da torcida +{r.moral_torcida_bonus}</li> : null}
+                                {r.bilheteria_pct ? <li>• 🎟️ Bilheteria +{Math.round(r.bilheteria_pct*100)}% em casa</li> : null}
+                                {r.desconto_salario_pct ? <li>• 💸 Folha salarial −{Math.round(r.desconto_salario_pct*100)}% por jogo</li> : null}
+                                {r.desconto_upgrade_estadio_pct ? <li>• 🏟️ Upgrade do estádio −{Math.round(r.desconto_upgrade_estadio_pct*100)}%</li> : null}
+                                {r.bonus_titulo ? <li>• 🏆 {formatarBRL(r.bonus_titulo)} de bônus por título</li> : null}
                               </ul>
                             </div>
                           )}

@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabaseLiga'
 import { useAdmin } from '@/hooks/useAdmin'
 import { lerSessao } from '@/utils/sessao'
 import { corMoral } from '@/utils/moral'
+import { beneficiosPatrocinio } from '@/utils/patrocinioRegras'
 
 /** === Supabase (client) === */
 const supabase = createClient(
@@ -374,6 +375,17 @@ export default function ClassificacaoPage() {
     if (err3) throw err3
   }
 
+  /** Bônus de título do patrocínio master C (PrimeTel: R$ 40 mi ao campeão) */
+  async function bonusTituloDoCampeao(id_time: string): Promise<number> {
+    const { data: esc } = await supabase.from('patrocinios_escolhidos')
+      .select('id_patrocinio_master, id_patrocinio_fornecedor, id_patrocinio_secundario')
+      .eq('id_time', id_time).maybeSingle()
+    const ids = [esc?.id_patrocinio_master, esc?.id_patrocinio_fornecedor, esc?.id_patrocinio_secundario].filter(Boolean) as string[]
+    if (!ids.length) return 0
+    const { data: pats } = await supabase.from('patrocinios').select('regra').in('id', ids)
+    return beneficiosPatrocinio((pats || []).map((x: any) => x.regra)).bonusTitulo
+  }
+
   async function pagarPremiacaoDivisao() {
     if (!podeVerPremiacao) return alert('Ação restrita ao administrador da liga.')
     if (!divisaoSelecionada) return
@@ -396,6 +408,10 @@ export default function ClassificacaoPage() {
 
         const descricao = `Premiação Divisão ${divisaoSelecionada} • Temporada ${temporadaSelecionada} • ${pos}º lugar`
         await creditarPremio(item.id_time, premio, descricao)
+        if (pos === 1) {
+          const bonusTitulo = await bonusTituloDoCampeao(item.id_time)
+          if (bonusTitulo > 0) await creditarPremio(item.id_time, bonusTitulo, `🏆 Bônus de título do patrocinador master • Temporada ${temporadaSelecionada}`)
+        }
       }
 
       alert('✅ Premiação paga com sucesso!')
@@ -440,6 +456,10 @@ export default function ClassificacaoPage() {
           await creditarPremio(item.id_time, premio, descricao)
           pagamentos++
           totalPago += premio
+          if (pos === 1) {
+            const bonusTitulo = await bonusTituloDoCampeao(item.id_time)
+            if (bonusTitulo > 0) { await creditarPremio(item.id_time, bonusTitulo, `🏆 Bônus de título do patrocinador master • Temporada ${temporadaSelecionada}`); totalPago += bonusTitulo }
+          }
         }
         divsPagas++
       }
