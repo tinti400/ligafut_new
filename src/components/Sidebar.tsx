@@ -298,7 +298,7 @@ export default function Sidebar() {
                 </NavLink>
 
                 <NavLink href="/copa">
-                  <Item emoji="🏆" label="Copa Champions" curto="Copa" />
+                  <Item emoji="🏆" label="Copa" curto="Copa" />
                 </NavLink>
 
                 <NavLink href="/copa/artilharia">
