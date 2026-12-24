@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
 import toast from 'react-hot-toast'
 import { deltaAssinatura } from '@/utils/patrocinioRegras'
+import { statusJanela } from '@/utils/multa'
 import CabecalhoClube from '@/components/CabecalhoClube'
 
 /* ================= SUPABASE ================= */
@@ -87,6 +88,7 @@ export default function PatrociniosPage() {
 
   // Mantemos em memória o que está no times para calcular delta
   const [timesRow, setTimesRow] = useState<TimesRow | null>(null)
+  const [janela, setJanela] = useState<{aberta:boolean;motivo:string}>({aberta:true,motivo:''})
 
   const user = typeof window !== 'undefined'
     ? JSON.parse(localStorage.getItem('user') || '{}')
@@ -112,6 +114,8 @@ export default function PatrociniosPage() {
           return
         }
         setTimesRow(trow as TimesRow)
+        const { data: cfgJ } = await supabase.from('configuracoes').select('aberto, abre_em, fecha_em').eq('id','estado_mercado').maybeSingle()
+        setJanela(statusJanela(cfgJ))
         setDivisao(trow.divisao)
 
         // 2) Patrocínios ativos da divisão
@@ -213,6 +217,7 @@ export default function PatrociniosPage() {
       }
     }
 
+    if (jaEscolheu && !janela.aberta) { toast.error('Troca de patrocínio só com a janela de transferências aberta.'); return }
     setIsSaving(true)
     try {
       // Total novo
@@ -268,6 +273,13 @@ export default function PatrociniosPage() {
         .eq('id', user.id_time)
 
       if (updErr) { toast.error(`Erro atualizando times: ${updErr.message}`); return }
+
+      await supabase.from('patrocinios_escolhidos').upsert({
+        id_time: user.id_time,
+        id_patrocinio_master: escolhas.master,
+        id_patrocinio_fornecedor: escolhas.fornecedor,
+        id_patrocinio_secundario: escolhas.secundario,
+      } as any, { onConflict: 'id_time' })
 
       // Logs
       const now = new Date().toISOString()
@@ -383,6 +395,12 @@ export default function PatrociniosPage() {
 
       <main className="relative z-10 px-4 pb-16">
         <div className="mx-auto max-w-6xl space-y-10">
+          {jaEscolheu && !janela.aberta && (
+            <div className="rounded-2xl border border-amber-800/40 bg-amber-900/10 p-5">
+              <p className="text-amber-300 font-medium">🔒 Janela fechada: troca de patrocínio só com a janela de transferências aberta.</p>
+              <p className="text-zinc-400 text-sm">Assinatura inicial pode a qualquer momento; o fixo cai uma única vez, trocar não credita de novo.</p>
+            </div>
+          )}
           {jaEscolheu && !modoTroca && (
             <div className="rounded-2xl border border-emerald-800/40 bg-emerald-900/10 p-5">
               <p className="text-emerald-300 font-medium">✅ Seu time já possui patrocinadores.</p>
@@ -450,17 +468,20 @@ export default function PatrociniosPage() {
                             </div>
                             <div className="rounded-xl border border-zinc-800 bg-zinc-950/40 p-3">
                               <div className="text-xs text-zinc-400">Tipo</div>
-                              <div className="text-sm font-semibold text-amber-300">MISTO</div>
+                              <div className="text-sm font-semibold text-amber-300">Opção {r.perfil || '—'} {r.perfil==='A'?'· Fixo':r.perfil==='B'?'· Desempenho':r.perfil==='C'?'· Posição/Moral':''}</div>
                             </div>
                           </div>
 
-                          {(r.por_vitoria || r.por_gol || r.por_clean_sheet) && (
+                          {(r.por_vitoria || r.por_gol || r.por_clean_sheet || r.por_posicao_top4 || r.por_moral_torcida) && (
                             <div className="mt-4 rounded-xl border border-zinc-800 bg-zinc-950/40 p-3">
                               <div className="text-xs text-zinc-400 mb-1">Bônus por desempenho</div>
                               <ul className="text-sm text-sky-300 space-y-1">
                                 {r.por_vitoria ? <li>• {formatarBRL(r.por_vitoria)} por vitória</li> : null}
                                 {r.por_gol ? <li>• {formatarBRL(r.por_gol)} por gol</li> : null}
                                 {r.por_clean_sheet ? <li>• {formatarBRL(r.por_clean_sheet)} por clean sheet</li> : null}
+                                {r.por_posicao_top4 ? <li>• {formatarBRL(r.por_posicao_top4)} por jogo no top 4</li> : null}
+                                {r.por_moral_torcida ? <li>• {formatarBRL(r.por_moral_torcida.valor)} por jogo com moral da torcida ≥ {r.por_moral_torcida.min}</li> : null}
+                                {r.bonus_titulo ? <li>• {formatarBRL(r.bonus_titulo)} de bônus por título</li> : null}
                               </ul>
                             </div>
                           )}
