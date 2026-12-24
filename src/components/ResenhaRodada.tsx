@@ -3,8 +3,8 @@
 // Jornal da rodada + seleção da rodada (Bruno, 2026-12-24).
 // Aparece quando todos os jogos da rodada têm placar. Textos gerados por
 // templates com os dados reais (placar, súmula, moral da torcida) — sem
-// custo de API externa. A manchete também é publicada no BID, uma vez.
-import { useEffect, useMemo, useRef, useState } from 'react'
+// custo de API externa. O jornal NÃO é publicado no BID (Bruno, 2026-12-24).
+import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
 import { gerarJornalRodada, selecaoDaRodada, type CandidatoSelecao, type JogoJornal } from '@/utils/jornalIA'
 import { proxyFoto } from '@/utils/fotoJogador'
@@ -37,7 +37,6 @@ export default function ResenhaRodada({
   mostrarSelecao?: boolean
 }) {
   const [elenco, setElenco] = useState<any[]>([])
-  const bidTentado = useRef(false)
 
   const idsClubes = useMemo(
     () => [...new Set(jogos.flatMap((j) => [j.mandanteId, j.visitanteId]))],
@@ -135,31 +134,6 @@ export default function ResenhaRodada({
       })
     return selecaoDaRodada(candidatos)
   }, [elenco, jogos, timesMap])
-
-  // Publica a manchete no BID uma única vez por rodada/liga
-  useEffect(() => {
-    if (!mostrarJornal || bidTentado.current || !jogos.length) return
-    bidTentado.current = true
-    ;(async () => {
-      try {
-        const marcador = `Jornal da rodada ${numeroRodada}:`
-        const { data: existente } = await supabase
-          .from('bid')
-          .select('id')
-          .eq('tipo_evento', 'jornal_rodada')
-          .ilike('descricao', `%${marcador}%`)
-          .limit(1)
-        if (existente && existente.length) return
-        await supabase.from('bid').insert({
-          tipo_evento: 'jornal_rodada',
-          descricao: `🗞️ ${marcador} ${jornal.manchete.replace(/^🗞️\s*/, '')}`,
-          valor: 0,
-          data_evento: new Date().toISOString(),
-        })
-      } catch {}
-    })()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [numeroRodada])
 
   const linhas: { titulo: string; slots: number[] }[] = [
     { titulo: 'Ataque', slots: [8, 9, 10] },
