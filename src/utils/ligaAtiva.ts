@@ -44,7 +44,7 @@ export const TABELAS_ISOLADAS = new Set([
   'mercado_transferencias', 'movimentacoes', 'movimentacoes_financeiras',
   'naming_rights', 'negociacoes', 'notificacoes', 'pagamentos_realizados',
   'patrocinios', 'patrocinios_escolhidos', 'pix_pedidos', 'profiles',
-  'propostas', 'propostas_app', 'punicoes', 'resultados_copa', 'rodadas',
+  'propostas', 'propostas_app', 'punicoes', 'renovacoes_contrato', 'resultados_copa', 'rodadas',
   'taticos', 'times',
 ])
 

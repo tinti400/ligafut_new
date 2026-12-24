@@ -7,6 +7,7 @@ import { proxyFoto } from '@/utils/fotoJogador'
 import { calcularSalario } from '@/utils/salario'
 import { divisaoVendaMercado } from '@/utils/mercadoRegras'
 import { clubeRealComLiga } from '@/utils/ligaClubeReal'
+import { MULTA, multaRescisoria, multiplicadorMulta, statusJanela, calcularRenovacao, validarRenovacao, bloqueadoVendaMercado } from '@/utils/multa'
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
 import toast from 'react-hot-toast'
@@ -37,6 +38,8 @@ interface Jogador {
   protegido?: boolean | null
   lesionado?: boolean | null
   percentual?: number | null
+  renovado_temporada?: number | null
+  bloqueado_mercado_ate_temporada?: number | null
   pace?: number | null
   shooting?: number | null
   passing?: number | null
@@ -293,6 +296,10 @@ export default function ElencoPage() {
   const [ordenacao, setOrdenacao] = useState<Ordenacao>('valor')
   const [viewMode, setViewMode] = useState<ViewMode>('grid')
   const [abaElenco, setAbaElenco] = useState<'elenco' | 'olheiro'>('elenco')
+  const [janela, setJanela] = useState<{ aberta: boolean; motivo: string; fechaEm: string | null }>({ aberta: true, motivo: '', fechaEm: null })
+  const [temporadaAtual, setTemporadaAtual] = useState(1)
+  const [renovacoesUsadas, setRenovacoesUsadas] = useState(0)
+  const [renovandoId, setRenovandoId] = useState<string | null>(null)
 
   const [selecionados, setSelecionados] = useState<string[]>([]) // Ações em massa (venda)
 
@@ -432,6 +439,17 @@ export default function ElencoPage() {
         .slice(0, 11)
 
       setElenco(elencoComRegra)
+      try {
+        const [{ data: cfg }, { data: rod }, { data: ren }] = await Promise.all([
+          supabase.from('configuracoes').select('aberto, abre_em, fecha_em').eq('id', 'estado_mercado').maybeSingle(),
+          supabase.from('rodadas').select('temporada').order('temporada', { ascending: false }).limit(1),
+          supabase.from('renovacoes_contrato').select('id, temporada').eq('id_time', id_time),
+        ])
+        setJanela(statusJanela(cfg))
+        const temp = Number(rod?.[0]?.temporada || 1)
+        setTemporadaAtual(temp)
+        setRenovacoesUsadas((ren || []).filter((r: any) => Number(r.temporada) === temp).length)
+      } catch {}
 
       // Direitos federativos fracionados (se a tabela já existir).
       try {
@@ -557,7 +575,48 @@ export default function ElencoPage() {
     )
   }
 
+
+  const renovarJogador = async (jogador: Jogador, pct: number) => {
+    const { id_time } = getTimeLogadoLocal()
+    if (!id_time) { toast.error('Time não identificado.'); return }
+    const { data: cfg } = await supabase.from('configuracoes').select('aberto, abre_em, fecha_em').eq('id', 'estado_mercado').maybeSingle()
+    const st = statusJanela(cfg); setJanela(st)
+    const validacao = validarRenovacao({
+      janelaAberta: st.aberta, pct,
+      renovacoesNaTemporada: renovacoesUsadas,
+      jaRenovouNaTemporada: Number(jogador.renovado_temporada || 0) === temporadaAtual,
+    })
+    if (!validacao.ok) { toast.error(validacao.erro || 'Renovação bloqueada.'); return }
+    const calc = calcularRenovacao(Number(jogador.valor || 0), jogador.overall, pct)
+    if (!window.confirm(`Renovar ${jogador.nome} com +${pct}% no valor?\nValor: ${formatBRL(jogador.valor)} → ${formatBRL(calc.novoValor)}\nSalário: ${formatBRL(calc.novoSalario)}/mês\nMulta nova: ${formatBRL(calc.novaMulta)}\nEle só poderá ser vendido ao mercado na próxima temporada.`)) return
+    setRenovandoId(jogador.id)
+    try {
+      const { error: errRen } = await supabase.from('renovacoes_contrato').insert({
+        id_time, elenco_id: jogador.id, nome_jogador: jogador.nome,
+        temporada: temporadaAtual, percentual: pct,
+        valor_antes: Number(jogador.valor || 0), valor_depois: calc.novoValor,
+      })
+      if (errRen) throw errRen
+      const { error } = await supabase.from('elenco').update({
+        valor: calc.novoValor, salario: calc.novoSalario,
+        renovado_temporada: temporadaAtual,
+        bloqueado_mercado_ate_temporada: temporadaAtual,
+      }).eq('id', jogador.id)
+      if (error) throw error
+      await registrarNoBID({ tipo_evento: 'renovacao_contrato', descricao: `📄 ${nomeTime || 'Clube'} renovou com ${jogador.nome}: valor +${pct}% (${formatBRL(calc.novoValor)}), multa agora é ${formatBRL(calc.novaMulta)}.`, id_time1: id_time, valor: calc.novoValor })
+      toast.success(`✅ ${jogador.nome} renovado! Valor ${formatBRL(calc.novoValor)}, multa ${formatBRL(calc.novaMulta)}.`)
+      fetchElenco()
+    } catch (e: any) {
+      toast.error(e?.message || 'Erro ao renovar.')
+    } finally { setRenovandoId(null) }
+  }
+
   const tentarVenderJogador = async (jogador: Jogador) => {
+    if (!janela.aberta) { toast.error(`🔒 ${janela.motivo}. Venda ao mercado só com a janela aberta.`); return }
+    if (bloqueadoVendaMercado(jogador.bloqueado_mercado_ate_temporada, temporadaAtual)) {
+      toast.error(`🔒 ${jogador.nome} renovou nesta temporada e só pode ser vendido ao mercado na próxima.`)
+      return
+    }
     const jogos = Number(jogador.jogos || 0)
 
     if (jogos < 3) {
@@ -1443,6 +1502,27 @@ Regra: o jogador vai ao mercado pelo valor cheio e o clube recebe apenas 30%.`
                 >
                   📋 Ficha técnica
                 </Link>
+
+                <div className="mt-2 rounded-xl border border-amber-400/25 bg-amber-500/10 px-3 py-2 text-center">
+                  <p className="text-[11px] font-extrabold text-amber-200">📄 Multa rescisória ({multiplicadorMulta(jogador.overall)}x): {formatBRL(multaRescisoria(jogador.valor, jogador.overall))}</p>
+                  {Number(jogador.renovado_temporada || 0) === temporadaAtual ? (
+                    <p className="mt-1 text-[11px] text-amber-200/80">Renovado nesta temporada · venda ao mercado só na próxima</p>
+                  ) : (
+                    <>
+                      <p className="mt-1 text-[11px] text-amber-200/80">Renovar sobe o valor (multa e salário acompanham) · {renovacoesUsadas}/{MULTA.maxRenovacoesTemporada} usadas</p>
+                      <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+                        {MULTA.opcoesRenovacao.map((pct) => (
+                          <button key={pct} type="button" disabled={!janela.aberta || renovandoId === jogador.id || renovacoesUsadas >= MULTA.maxRenovacoesTemporada}
+                            onClick={() => renovarJogador(jogador, pct)}
+                            className="rounded-lg bg-amber-500 px-2.5 py-1.5 text-[11px] font-extrabold text-black transition hover:bg-amber-400 disabled:opacity-40">
+                            +{pct}%
+                          </button>
+                        ))}
+                      </div>
+                      {!janela.aberta && <p className="mt-1 text-[11px] text-red-300">🔒 {janela.motivo}</p>}
+                    </>
+                  )}
+                </div>
 
                 {(direitosPorJogador[jogador.id] ||
                   (Number(jogador.percentual ?? 100) < 100
