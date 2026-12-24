@@ -1,6 +1,6 @@
 // Testes de moedas/Pix sem pagamento real: pacotes, decisão do webhook,
 // assinatura HMAC e gasto. Rodar: node scripts/teste-moedas-pix.mjs
-import { PACOTES_MOEDAS, pacotePorValor, decidirWebhookPix, podeGastarMoedas, COINS_PER_BRL } from '../src/utils/moeda.ts'
+import { PACOTES_MOEDAS, pacotePorValor, decidirWebhookPix, podeGastarMoedas, COINS_PER_BRL, normalizarWhatsApp, whatsappValido, formatarTelefone, mensagemCompraMoedas, linkWhatsAppMoedas, decidirValidacaoPedido } from '../src/utils/moeda.ts'
 import { assinarWebhookMP, verificarAssinaturaWebhookMP } from '../src/utils/pixAssinatura.ts'
 
 let falhas = 0
@@ -37,6 +37,22 @@ confere('assinatura curta não quebra', verificarAssinaturaWebhookMP({ signature
 confere('gasto com saldo', podeGastarMoedas(100, 100), true)
 confere('gasto sem saldo bloqueia', podeGastarMoedas(50, 100), false)
 confere('gasto zero/negativo bloqueia', podeGastarMoedas(100, 0), false)
+
+// Pagamento manual via WhatsApp do ADM
+confere('número BR ganha DDI 55', normalizarWhatsApp('11951178128'), '5511951178128')
+confere('número formatado normaliza', normalizarWhatsApp('(11) 95117-8128'), '5511951178128')
+confere('número com DDI mantém', normalizarWhatsApp('5511951178128'), '5511951178128')
+confere('número válido', whatsappValido('11951178128'), true)
+confere('número curto inválido', whatsappValido('1234'), false)
+confere('exibição amigável', formatarTelefone('11951178128'), '(11) 95117-8128')
+const msg = mensagemCompraMoedas({ liga: 'Liga eFootball Teste', clube: 'Fortaleza', usuario: 'jorge', valorBRL: 20, moedas: 110000000, codigo: 'ABC12345' })
+confere('mensagem tem código do pedido', msg.includes('ABC12345'), true)
+confere('mensagem tem clube e valor', msg.includes('Fortaleza') && msg.includes('R$ 20,00'), true)
+confere('link wa.me com DDI', linkWhatsAppMoedas('11951178128', msg).startsWith('https://wa.me/5511951178128?text='), true)
+confere('dono valida pendente', decidirValidacaoPedido({ statusAtual: 'pendente', validador: 'adm', donoLiga: 'adm' }), 'validar')
+confere('master valida liga alheia', decidirValidacaoPedido({ statusAtual: 'pendente', validador: 'adm', donoLiga: 'outro' }), 'validar')
+confere('intruso não valida', decidirValidacaoPedido({ statusAtual: 'pendente', validador: 'intruso', donoLiga: 'adm' }), 'sem-permissao')
+confere('já pago não credita de novo', decidirValidacaoPedido({ statusAtual: 'pago', validador: 'adm', donoLiga: 'adm' }), 'idempotente')
 
 console.log(falhas ? `\n${falhas} falha(s)` : '\nTodos os testes passaram')
 process.exit(falhas ? 1 : 0)

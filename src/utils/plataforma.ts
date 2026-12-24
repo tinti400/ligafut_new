@@ -33,6 +33,7 @@ export type PlataformaLiga = {
   preco: number
   descricao?: string | null
   whatsapp_opcional?: string | null
+  whatsapp_pagamento?: string | null
   ativa: boolean
   base_id?: string | null
   caixa_inicial?: number | null
