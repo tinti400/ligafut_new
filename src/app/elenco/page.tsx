@@ -2,6 +2,7 @@
 import Link from 'next/link'
 
 import CardJogador from '@/components/CardJogador'
+import OlheiroElenco from '@/components/OlheiroElenco'
 import { proxyFoto } from '@/utils/fotoJogador'
 import { calcularSalario } from '@/utils/salario'
 import { divisaoVendaMercado } from '@/utils/mercadoRegras'
@@ -291,6 +292,7 @@ export default function ElencoPage() {
   const [soVendiveis, setSoVendiveis] = useState<boolean>(false) // jogos >= 3
   const [ordenacao, setOrdenacao] = useState<Ordenacao>('valor')
   const [viewMode, setViewMode] = useState<ViewMode>('grid')
+  const [abaElenco, setAbaElenco] = useState<'elenco' | 'olheiro'>('elenco')
 
   const [selecionados, setSelecionados] = useState<string[]>([]) // Ações em massa (venda)
 
@@ -1090,6 +1092,22 @@ Regra: o jogador vai ao mercado pelo valor cheio e o clube recebe apenas 30%.`
           </div>
         </header>
 
+        {/* Abas: elenco x olheiro */}
+        <div className="mt-4 inline-flex rounded-2xl border border-white/10 bg-white/[0.04] p-1">
+          <button type="button" onClick={() => setAbaElenco('elenco')} aria-pressed={abaElenco === 'elenco'}
+            className={`rounded-xl px-4 py-2 text-sm font-black transition ${abaElenco === 'elenco' ? 'bg-emerald-500 text-black' : 'text-white/75 hover:bg-white/10'}`}>
+            👥 Elenco
+          </button>
+          <button type="button" onClick={() => setAbaElenco('olheiro')} aria-pressed={abaElenco === 'olheiro'}
+            className={`rounded-xl px-4 py-2 text-sm font-black transition ${abaElenco === 'olheiro' ? 'bg-sky-400 text-black' : 'text-white/75 hover:bg-white/10'}`}>
+            🔍 Olheiro
+          </button>
+        </div>
+
+        {abaElenco === 'olheiro' ? (
+          <OlheiroElenco meuTimeId={elenco[0]?.id_time || ''} />
+        ) : (
+        <>
         {/* Sheet de filtros (MOBILE) */}
         {showFiltersMobile && (
           <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm">
@@ -1731,6 +1749,8 @@ Regra: o jogador vai ao mercado pelo valor cheio e o clube recebe apenas 30%.`
           </div>
         )}
 
+        </>
+        )}
         <div className="h-10" />
       </div>
     </div>

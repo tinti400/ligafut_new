@@ -69,6 +69,7 @@ const TIPOS_CHIP = [
   { key: 'emprestimo', label: 'Empréstimo' },
   { key: 'patrocinio', label: 'Patrocínio' },
   { key: 'bonus', label: 'Bônus' },
+  { key: 'jornal', label: '📰 Jornal' },
   { key: 'despesas', label: 'Despesas' },
 ] as const
 
@@ -233,6 +234,7 @@ function getTipoKey(tipo: string, descricao?: string | null): TipoChipKey {
   if (t.includes('venda')) return 'venda'
   if (t.includes('compra')) return 'compra'
   if (t.includes('bonus') || t.includes('bônus')) return 'bonus'
+  if (t.includes('jornal')) return 'jornal'
   return 'todos'
 }
 
@@ -657,6 +659,7 @@ export default function BIDPage() {
           emprestimo: 'tipo_evento.ilike.*emprest*',
           patrocinio: 'tipo_evento.ilike.*patrocin*',
           bonus: 'tipo_evento.ilike.*bonus*,tipo_evento.ilike.*bônus*',
+          jornal: 'tipo_evento.ilike.*jornal*',
         }
 
         q = q.or(mapOr[tipoFiltro])

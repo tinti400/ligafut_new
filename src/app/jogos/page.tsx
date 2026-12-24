@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
 import { useAdmin } from '@/hooks/useAdmin'
 import IncluirClubesCampeonato from '@/components/IncluirClubesCampeonato'
+import ResenhaRodada from '@/components/ResenhaRodada'
+import { oddsFicticias, type ForcaClube } from '@/utils/jornalIA'
 import toast from 'react-hot-toast'
 
 // 🔽 motor do estádio (público/renda reais do mandante)
@@ -74,6 +76,7 @@ type Time = {
   nome: string
   logo_url: string
   tecnico?: string | null
+  moral_torcida?: number | null
 }
 
 type HistoricoJogo = {
@@ -650,6 +653,7 @@ export default function Jogos() {
   const [timeSelecionado, setTimeSelecionado] = useState<string>('')
   const [rodadaSelecionada, setRodadaSelecionada] = useState<number | null>(null)
   const [meuTimeId, setMeuTimeId] = useState<string>('')
+  const [forcaMap, setForcaMap] = useState<Record<string, ForcaClube>>({})
   useEffect(() => { try { setMeuTimeId(localStorage.getItem('id_time') || '') } catch {} }, [])
 
   // edição
@@ -667,7 +671,7 @@ export default function Jogos() {
   const [eventosAoVivo, setEventosAoVivo] = useState<Record<string, EventoSimulacao[]>>({})
 
   const carregarDados = async () => {
-    const { data: times, error: et } = await supabase.from('times').select('id, nome, logo_url, tecnico')
+    const { data: times, error: et } = await supabase.from('times').select('id, nome, logo_url, tecnico, moral_torcida')
     if (et) { console.error('Erro ao carregar times:', et); toast.error('Não foi possível carregar os times agora.') }
 
     const map: Record<string, Time> = {}
@@ -675,6 +679,22 @@ export default function Jogos() {
       map[t.id] = { ...t, logo_url: t.logo_url || '' }
     })
     setTimesMap(map)
+
+    // Força pra odd fictícia: overall médio + moral média do elenco
+    try {
+      const { data: elencos } = await supabase.from('elenco').select('id_time, overall, moral')
+      const acum: Record<string, { ovr: number; moral: number; n: number }> = {}
+      for (const j of elencos || []) {
+        const a = acum[j.id_time] || { ovr: 0, moral: 0, n: 0 }
+        a.ovr += Number(j.overall || 70); a.moral += Number(j.moral ?? 50); a.n++
+        acum[j.id_time] = a
+      }
+      const forcas: Record<string, ForcaClube> = {}
+      for (const [id, a] of Object.entries(acum)) {
+        forcas[id] = { overallMedio: a.ovr / a.n, moralMedia: a.moral / a.n }
+      }
+      setForcaMap(forcas)
+    } catch {}
 
     const { data: rodadasData, error: er } = await supabase
       .from('rodadas')
@@ -725,6 +745,7 @@ export default function Jogos() {
             simulado: j.simulado ?? null,
             data: j.data ?? j.data_jogo ?? j.horario ?? null,
             status: j.status ?? null,
+            eventos_simulacao: j.eventos_simulacao ?? null,
           })
         }
 
@@ -1202,6 +1223,22 @@ export default function Jogos() {
         }))
         .filter((rodada) => rodada.jogos.length > 0)
 
+  // Forma recente (pontos nos últimos 5 jogos com placar) pra odd fictícia
+  const formaPontos = (timeId: string) => {
+    const resultados: number[] = []
+    for (const r of rodadas) for (const j of r.jogos) {
+      if (!isPlacarPreenchido(j)) continue
+      if (j.mandante === timeId) resultados.push(j.gols_mandante! > j.gols_visitante! ? 3 : j.gols_mandante === j.gols_visitante ? 1 : 0)
+      else if (j.visitante === timeId) resultados.push(j.gols_visitante! > j.gols_mandante! ? 3 : j.gols_mandante === j.gols_visitante ? 1 : 0)
+    }
+    return resultados.slice(-5).reduce((a, b) => a + b, 0)
+  }
+  const forcaDe = (timeId: string): ForcaClube => ({
+    overallMedio: forcaMap[timeId]?.overallMedio ?? 70,
+    moralMedia: forcaMap[timeId]?.moralMedia ?? 50,
+    formaPontos: formaPontos(timeId),
+  })
+
   if (loading) return <p className="text-center text-white">🔄 Verificando permissões...</p>
 
   const { feitos: feitosGlobais, total: totalGlobais } = contagemGlobal(rodadasFiltradas, timeSelecionado)
@@ -1578,10 +1615,46 @@ export default function Jogos() {
                         )}
                         </span>
                       </div>
+
+                      {/* Odd fictícia (só pela zueira) em jogo não disputado */}
+                      {!temPlacar && (() => {
+                        const odds = oddsFicticias(forcaDe(jogo.mandante), forcaDe(jogo.visitante))
+                        const fmt = (v: number) => v.toFixed(2).replace('.', ',')
+                        return (
+                          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-fuchsia-400/20 bg-fuchsia-500/[0.06] px-3 py-2">
+                            <span className="text-[11px] font-black uppercase tracking-wide text-fuchsia-300">🎲 Odd fictícia</span>
+                            <span className="rounded-lg bg-black/40 px-2.5 py-1 text-xs font-black">1 · {fmt(odds.mandante)}</span>
+                            <span className="rounded-lg bg-black/40 px-2.5 py-1 text-xs font-black">X · {fmt(odds.empate)}</span>
+                            <span className="rounded-lg bg-black/40 px-2.5 py-1 text-xs font-black">2 · {fmt(odds.visitante)}</span>
+                            <span className="text-[11px] text-white/50">só pela zueira, sem aposta real — pelo overall, moral e forma dos times</span>
+                          </div>
+                        )
+                      })()}
                     </article>
                   )
                 })}
               </div>
+
+              {(() => {
+                const rodadaCompleta = rodadas.find((r) => r.numero === rodada.numero)
+                if (!rodadaCompleta || !rodadaCompleta.jogos.length) return null
+                if (!rodadaCompleta.jogos.every(isPlacarPreenchido)) return null
+                return (
+                  <div className="mt-5">
+                    <ResenhaRodada
+                      numeroRodada={rodada.numero}
+                      jogos={rodadaCompleta.jogos.map((j) => ({
+                        mandanteId: j.mandante,
+                        visitanteId: j.visitante,
+                        golsMandante: j.gols_mandante ?? 0,
+                        golsVisitante: j.gols_visitante ?? 0,
+                        eventos: j.eventos_simulacao,
+                      }))}
+                      timesMap={timesMap}
+                    />
+                  </div>
+                )
+              })()}
             </section>
           )
         })}
