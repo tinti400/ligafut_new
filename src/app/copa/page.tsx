@@ -34,6 +34,9 @@ const COPA_PARTICIPACAO_POR_JOGO = COPA_PREMIOS.participacaoPorJogo;
 
 const GRUPOS = ["A", "B", "C", "D"] as const;
 const FASES_MATA_MATA = ["quartas", "semi", "final"] as const;
+// Formato curto (liga com 8 clubes): 2 grupos de 4, ida e volta,
+// top 2 de cada grupo pra semifinal em jogo único; final jogo único.
+export const FORMATO_COPA_8 = "2grupos_semi_unica";
 
 type Time = {
   id: string;
@@ -216,23 +219,30 @@ function clampGol(v: unknown) {
 }
 
 function gerarJogosIdaVolta(ids: string[]) {
+  // Round-robin clássico: grupo de 4 = 3 rodadas de ida (2 jogos por
+  // rodada, ninguém folga) + 3 de volta com mando invertido = 6 rodadas.
   const jogos: { rodada: number; time1: string; time2: string }[] = [];
-  const pares: [string, string][] = [];
-
-  for (let i = 0; i < ids.length; i++) {
-    for (let j = i + 1; j < ids.length; j++) {
-      pares.push([ids[i], ids[j]]);
+  const n = ids.length;
+  if (n < 2 || n % 2 !== 0) return jogos;
+  const rot = [...ids];
+  const ida: { rodada: number; time1: string; time2: string }[] = [];
+  for (let r = 0; r < n - 1; r++) {
+    for (let i = 0; i < n / 2; i++) {
+      const a = rot[i];
+      const b = rot[n - 1 - i];
+      // Alterna o mando pra equilibrar casa/fora entre rodadas.
+      ida.push(
+        (r + i) % 2 === 0
+          ? { rodada: r + 1, time1: a, time2: b }
+          : { rodada: r + 1, time1: b, time2: a },
+      );
     }
+    rot.splice(1, 0, rot.pop() as string);
   }
-
-  pares.forEach((p, idx) => {
-    jogos.push({ rodada: idx + 1, time1: p[0], time2: p[1] });
-  });
-
-  pares.forEach((p, idx) => {
-    jogos.push({ rodada: pares.length + idx + 1, time1: p[1], time2: p[0] });
-  });
-
+  jogos.push(...ida);
+  ida.forEach((j) =>
+    jogos.push({ rodada: j.rodada + (n - 1), time1: j.time2, time2: j.time1 }),
+  );
   return jogos;
 }
 
@@ -307,6 +317,12 @@ export default function CopaPage() {
 
   const [times, setTimes] = useState<Time[]>([]);
   const [copa, setCopa] = useState<Copa | null>(null);
+  const formato8 = copa?.formato === FORMATO_COPA_8;
+  const gruposAtivos: readonly string[] = formato8 ? ["A", "B"] : GRUPOS;
+  const fasesMata: readonly string[] = formato8
+    ? ["semi", "final"]
+    : FASES_MATA_MATA;
+  const totalTimesCopa = gruposAtivos.length * 4;
   const [participantes, setParticipantes] = useState<Participante[]>([]);
   const [jogos, setJogos] = useState<Jogo[]>([]);
   const [selecionados, setSelecionados] = useState<string[]>([]);
@@ -1186,8 +1202,8 @@ export default function CopaPage() {
     const copaBase = await garantirCopaAtual();
     if (!copaBase) return;
 
-    if (selecionados.length !== 16) {
-      toast.error("Selecione exatamente 16 times.");
+    if (selecionados.length !== totalTimesCopa) {
+      toast.error(`Selecione exatamente ${totalTimesCopa} times.`);
       return;
     }
 
@@ -1259,11 +1275,11 @@ export default function CopaPage() {
     // Grupo A recebe 1, depois B, C, D, repetindo até completar 4 por grupo.
     const idsSalvos = listaParticipantes.map((p) => p.id_time).filter(Boolean);
     const idsSelecionados = selecionados.filter(Boolean);
-    const baseIds = idsSalvos.length === 16 ? idsSalvos : idsSelecionados;
+    const baseIds = idsSalvos.length === totalTimesCopa ? idsSalvos : idsSelecionados;
     const unicos = Array.from(new Set(baseIds));
 
-    if (unicos.length !== 16) {
-      toast.error("Selecione exatamente 16 times antes de sortear.");
+    if (unicos.length !== totalTimesCopa) {
+      toast.error(`Selecione exatamente ${totalTimesCopa} times antes de sortear.`);
       return null;
     }
 
@@ -1307,7 +1323,7 @@ export default function CopaPage() {
     const grupoTimes: Record<string, string[]> = vazioGrupos();
 
     for (let idx = 0; idx < listaSorteio.length; idx++) {
-      const grupo = GRUPOS[idx % GRUPOS.length];
+      const grupo = gruposAtivos[idx % gruposAtivos.length];
       const idTime = listaSorteio[idx];
 
       setPoteAtual(null);
@@ -1350,17 +1366,17 @@ export default function CopaPage() {
     const copaBase = await garantirCopaAtual();
     if (!copaBase) return;
 
-    const totalPreview = GRUPOS.reduce(
+    const totalPreview = gruposAtivos.reduce(
       (acc, g) => acc + (previewGrupos[g]?.length || 0),
       0,
     );
 
-    if (!sorteioConfirmavel || totalPreview !== 16) {
+    if (!sorteioConfirmavel || totalPreview !== totalTimesCopa) {
       toast.error("Faça o sorteio ao vivo completo antes de confirmar.");
       return;
     }
 
-    const gruposCom4 = GRUPOS.every(
+    const gruposCom4 = gruposAtivos.every(
       (g) => (previewGrupos[g] || []).length === 4,
     );
     if (!gruposCom4) {
@@ -1391,7 +1407,7 @@ export default function CopaPage() {
       .eq("copa_id", copaBase.id);
 
     const participantesInsert: any[] = [];
-    GRUPOS.forEach((g) => {
+    gruposAtivos.forEach((g) => {
       previewGrupos[g].forEach((idTime, idx) => {
         participantesInsert.push({
           copa_id: copaBase.id,
@@ -1416,7 +1432,7 @@ export default function CopaPage() {
 
     const jogosInsert: any[] = [];
 
-    GRUPOS.forEach((g) => {
+    gruposAtivos.forEach((g) => {
       const jogosGrupo = gerarJogosIdaVolta(previewGrupos[g]);
       jogosGrupo.forEach((j, idx) => {
         jogosInsert.push({
@@ -1430,8 +1446,8 @@ export default function CopaPage() {
           gols_time1: null,
           gols_time2: null,
           bonus_pago: false,
-          jogo_tipo: idx < 6 ? "ida" : "volta",
-          confronto_id: `grupo_${g}_${Math.floor(idx % 6) + 1}`,
+          jogo_tipo: j.rodada <= 3 ? "ida" : "volta",
+          confronto_id: `grupo_${g}_${[j.time1, j.time2].sort().join("_")}`,
           vencedor_id: null,
           status: "pendente",
           ficha_tecnica: null,
@@ -1455,7 +1471,9 @@ export default function CopaPage() {
     await supabase.from("bid").insert({
       tipo_evento: "Sistema",
       descricao:
-        "Copa Champions confirmada: sorteio ao vivo, 4 grupos de 4 times, ida e volta.",
+        formato8
+          ? "Copa confirmada: 2 grupos de 4 times, ida e volta; top 2 pra semifinal em jogo único."
+          : "Copa Champions confirmada: sorteio ao vivo, 4 grupos de 4 times, ida e volta.",
       valor: null,
       data_evento: new Date().toISOString(),
     });
@@ -2224,8 +2242,9 @@ export default function CopaPage() {
 
     const jogosGrupos = jogos.filter((j) => j.fase === "grupos");
 
-    if (jogosGrupos.length !== 48) {
-      toast.error("A fase de grupos precisa ter 48 jogos.");
+    const totalEsperado = gruposAtivos.length * 12;
+    if (jogosGrupos.length !== totalEsperado) {
+      toast.error(`A fase de grupos precisa ter ${totalEsperado} jogos.`);
       return;
     }
 
@@ -2237,7 +2256,7 @@ export default function CopaPage() {
       return;
     }
 
-    for (const g of GRUPOS) {
+    for (const g of gruposAtivos) {
       if ((classificacao[g] || []).length < 4) {
         toast.error(`Grupo ${g} ainda não está completo.`);
         return;
@@ -2246,12 +2265,12 @@ export default function CopaPage() {
 
     const mataJaJogado = jogos.some(
       (j) =>
-        (FASES_MATA_MATA as readonly string[]).includes(j.fase) &&
+        fasesMata.includes(j.fase) &&
         (j.gols_time1 !== null || j.bonus_pago),
     );
     if (mataJaJogado) {
       toast.error(
-        "O mata-mata já tem jogo com placar/premiação. Apague os placares antes de regerar as quartas.",
+        "O mata-mata já tem jogo com placar/premiação. Apague os placares antes de regerar o mata-mata.",
       );
       return;
     }
@@ -2276,54 +2295,63 @@ export default function CopaPage() {
     const A2 = classificacao.A[1].id;
     const B1 = classificacao.B[0].id;
     const B2 = classificacao.B[1].id;
-    const C1 = classificacao.C[0].id;
-    const C2 = classificacao.C[1].id;
-    const D1 = classificacao.D[0].id;
-    const D2 = classificacao.D[1].id;
 
-    const chaves = [
-      [A1, B2],
-      [B1, A2],
-      [C1, D2],
-      [D1, C2],
-    ];
+    // Formato 8: semifinal direta em jogo único (A1×B2, B1×A2).
+    // Formato 16: quartas ida e volta (A1×B2, B1×A2, C1×D2, D1×C2).
+    const faseGerada = formato8 ? "semi" : "quartas";
+    const chaves = formato8
+      ? [
+          [A1, B2],
+          [B1, A2],
+        ]
+      : [
+          [A1, B2],
+          [B1, A2],
+          [classificacao.C[0].id, classificacao.D[1].id],
+          [classificacao.D[0].id, classificacao.C[1].id],
+        ];
 
     const rows: any[] = [];
 
     chaves.forEach(([t1, t2], idx) => {
-      const confronto = `quartas_${idx + 1}`;
+      const confronto = `${faseGerada}_${idx + 1}`;
       rows.push({
         copa_id: copa.id,
-        fase: "quartas",
+        fase: faseGerada,
         ordem: idx + 1,
         id_time1: t1,
         id_time2: t2,
-        jogo_tipo: "ida",
+        jogo_tipo: formato8 ? "unico" : "ida",
         confronto_id: confronto,
         status: "pendente",
         bonus_pago: false,
       });
-      rows.push({
-        copa_id: copa.id,
-        fase: "quartas",
-        ordem: idx + 1,
-        id_time1: t2,
-        id_time2: t1,
-        jogo_tipo: "volta",
-        confronto_id: confronto,
-        status: "pendente",
-        bonus_pago: false,
-      });
+      if (!formato8) {
+        rows.push({
+          copa_id: copa.id,
+          fase: faseGerada,
+          ordem: idx + 1,
+          id_time1: t2,
+          id_time2: t1,
+          jogo_tipo: "volta",
+          confronto_id: confronto,
+          status: "pendente",
+          bonus_pago: false,
+        });
+      }
     });
 
     const { error } = await supabase.from("copa_jogos").insert(rows);
     if (error) {
-      toast.error("Erro ao gerar quartas.");
+      toast.error(`Erro ao gerar ${faseGerada}.`);
       return;
     }
 
-    await supabase.from("copa").update({ status: "quartas" }).eq("id", copa.id);
-    toast.success("Quartas geradas!");
+    await supabase
+      .from("copa")
+      .update({ status: faseGerada })
+      .eq("id", copa.id);
+    toast.success(formato8 ? "Semifinais geradas!" : "Quartas geradas!");
     setAba("mata");
     await carregarTudo();
   }
@@ -3117,8 +3145,9 @@ export default function CopaPage() {
                 </span>
               </h1>
               <p className="mt-2 text-sm text-white/65">
-                4 grupos de 4 · ida e volta · top 2 passam · mata-mata no
-                agregado, empate decide nos pênaltis.
+                {formato8
+                  ? "2 grupos de 4 · ida e volta · top 2 de cada grupo pra semifinal em jogo único · final em jogo único, empate decide nos pênaltis."
+                  : "4 grupos de 4 · ida e volta · top 2 passam · mata-mata no agregado, empate decide nos pênaltis."}
               </p>
             </div>
           </div>
@@ -3134,8 +3163,8 @@ export default function CopaPage() {
         <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
           {[
             ["Status", copa?.status || "sem copa"],
-            ["Participantes", `${participantes.length}/16`],
-            ["Jogos de grupos", `${jogosGruposFinalizados}/${totalJogosGrupos || 48}`],
+            ["Participantes", `${participantes.length}/${totalTimesCopa}`],
+            ["Jogos de grupos", `${jogosGruposFinalizados}/${totalJogosGrupos || gruposAtivos.length * 12}`],
             ["Campeão", copa?.campeao_id ? nomeTime(copa.campeao_id) : "—"],
           ].map(([label, valor]) => (
             <div
@@ -3205,7 +3234,7 @@ export default function CopaPage() {
         <>
           {isAdmin && (
             <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 space-y-4">
-              <h2 className="text-xl font-black">1. Selecionar 16 times</h2>
+              <h2 className="text-xl font-black">1. Selecionar {totalTimesCopa} times</h2>
               <p className="text-sm text-zinc-400">
                 Aparecem aqui somente os times que possuem o campo{" "}
                 <strong>divisao</strong> preenchido.
@@ -3223,8 +3252,8 @@ export default function CopaPage() {
                             prev.filter((x) => x !== t.id),
                           );
                         else {
-                          if (selecionados.length >= 16) {
-                            toast.error("Limite de 16 times.");
+                          if (selecionados.length >= totalTimesCopa) {
+                            toast.error(`Limite de ${totalTimesCopa} times.`);
                             return;
                           }
                           setSelecionados((prev) => [...prev, t.id]);
@@ -3381,7 +3410,7 @@ export default function CopaPage() {
                 )}
 
                 <div className="mt-4 grid gap-3 md:grid-cols-4">
-                  {GRUPOS.map((g) => (
+                  {gruposAtivos.map((g) => (
                     <div
                       key={g}
                       className="rounded-2xl border border-white/10 bg-black/25 p-3"
@@ -3472,7 +3501,7 @@ export default function CopaPage() {
 
       {aba === "grupos" && (
         <div className="grid xl:grid-cols-2 gap-4">
-          {GRUPOS.map((g) => (
+          {gruposAtivos.map((g) => (
             <BlocoClassificacao key={g} grupo={g} />
           ))}
         </div>
@@ -3480,7 +3509,7 @@ export default function CopaPage() {
 
       {aba === "jogos" && (
         <div className="grid xl:grid-cols-2 gap-4">
-          {GRUPOS.map((g) => (
+          {gruposAtivos.map((g) => (
             <div
               key={g}
               className="rounded-2xl border border-white/10 bg-white/[0.03] p-4"
@@ -3512,14 +3541,16 @@ export default function CopaPage() {
                 onClick={gerarQuartas}
                 className="rounded-xl bg-violet-500/20 px-4 py-2 text-violet-300 font-black hover:bg-violet-500/30"
               >
-                Gerar Quartas
+                {formato8 ? "Gerar Semifinais" : "Gerar Quartas"}
               </button>
-              <button
-                onClick={() => gerarProximaFase("quartas", "semi")}
-                className="rounded-xl bg-violet-500/20 px-4 py-2 text-violet-300 font-black hover:bg-violet-500/30"
-              >
-                Gerar Semifinal
-              </button>
+              {!formato8 && (
+                <button
+                  onClick={() => gerarProximaFase("quartas", "semi")}
+                  className="rounded-xl bg-violet-500/20 px-4 py-2 text-violet-300 font-black hover:bg-violet-500/30"
+                >
+                  Gerar Semifinal
+                </button>
+              )}
               <button
                 onClick={() => gerarProximaFase("semi", "final")}
                 className="rounded-xl bg-violet-500/20 px-4 py-2 text-violet-300 font-black hover:bg-violet-500/30"
@@ -3536,7 +3567,7 @@ export default function CopaPage() {
           )}
 
           <div className="grid gap-4 lg:grid-cols-3 lg:items-start">
-            {FASES_MATA_MATA.map((fase, faseIdx) => {
+            {fasesMata.map((fase, faseIdx) => {
               const lista = [...jogos.filter((j) => j.fase === fase)].sort(
                 (a, b) =>
                   (a.ordem ?? 99) - (b.ordem ?? 99) ||
@@ -3564,7 +3595,7 @@ export default function CopaPage() {
                     </span>
                   </h2>
                   <p className="mb-4 text-xs font-bold text-zinc-400">
-                    {fase === "final"
+                    {fase === "final" || formato8
                       ? "Jogo único · empate decide nos pênaltis"
                       : "Ida e volta · agregado · empate nos pênaltis"}
                   </p>
@@ -3580,7 +3611,7 @@ export default function CopaPage() {
                     ))}
                     {!lista.length && (
                       <div className="rounded-3xl border border-dashed border-white/15 bg-black/25 p-6 text-center text-sm text-zinc-400">
-                        {fase === "quartas"
+                        {fase === "quartas" || (formato8 && fase === "semi")
                           ? "Aguardando o fim da fase de grupos."
                           : fase === "semi"
                             ? "Aguardando os classificados das quartas."
@@ -3593,15 +3624,16 @@ export default function CopaPage() {
             })}
           </div>
 
-          {!jogos.some((j) => FASES_MATA_MATA.includes(j.fase as any)) && (
+          {!jogos.some((j) => fasesMata.includes(j.fase)) && (
             <div className="pl-rise rounded-[1.75rem] border border-dashed border-white/15 bg-white/[0.03] p-8 text-center text-zinc-400">
               <div className="text-4xl">🏆</div>
               <div className="mt-2 font-black text-zinc-200">
                 Mata-mata ainda não gerado
               </div>
               <p className="mt-1 text-sm">
-                Finalize a fase de grupos e o admin gera as quartas:
-                A1×B2, B1×A2, C1×D2 e D1×C2.
+                {formato8
+                  ? "Finalize a fase de grupos e o admin gera as semifinais em jogo único: A1×B2 e B1×A2."
+                  : "Finalize a fase de grupos e o admin gera as quartas: A1×B2, B1×A2, C1×D2 e D1×C2."}
               </p>
             </div>
           )}
