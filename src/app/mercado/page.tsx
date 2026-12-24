@@ -19,6 +19,55 @@ const supabase = createClient(
 
 const calcularValorComDesgaste = precoEfetivo
 
+// Busca sem acento/caixa: "sao paulo" encontra "São Paulo F.C." e "calleri"
+// encontra "Jonathan Calleri".
+const normalizarTexto = (valor?: string | null) =>
+  (valor || '')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .trim()
+
+// O PostgREST devolve no máximo 1.000 linhas por requisição. Sem paginar,
+// o mercado (13 mil+ jogadores) carregava só os primeiros 1.000 e clubes
+// inteiros — ex.: São Paulo — sumiam do filtro e da busca.
+async function buscarMercadoCompleto() {
+  const tamanhoPagina = 1000
+  const todos: any[] = []
+  for (let inicio = 0; ; inicio += tamanhoPagina) {
+    const { data, error } = await supabase
+      .from('mercado_transferencias')
+      .select(`
+        id,
+        nome,
+        posicao,
+        overall,
+        valor,
+        salario,
+        nacionalidade,
+        imagem_url,
+        foto,
+        link_sofifa,
+        data_listagem,
+        time_origem,
+        status,
+        pace,
+        shooting,
+        passing,
+        dribbling,
+        defending,
+        physical
+      `)
+      .order('id', { ascending: true })
+      .range(inicio, inicio + tamanhoPagina - 1)
+    if (error) return { data: null, error }
+    const lote = data || []
+    todos.push(...lote)
+    if (lote.length < tamanhoPagina) break
+  }
+  return { data: todos, error: null }
+}
+
 const formatarValor = (valor: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor || 0)
 
@@ -418,29 +467,7 @@ export default function MercadoPage() {
     const carregarDados = async () => {
       try {
         const [resMercado, resTime, resMarketStatus] = await Promise.all([
-          supabase
-            .from('mercado_transferencias')
-            .select(`
-              id,
-              nome,
-              posicao,
-              overall,
-              valor,
-              salario,
-              nacionalidade,
-              imagem_url,
-              foto,
-              link_sofifa,
-              data_listagem,
-              time_origem,
-              status,
-              pace,
-              shooting,
-              passing,
-              dribbling,
-              defending,
-              physical
-            `),
+          buscarMercadoCompleto(),
           supabase.from('times').select('saldo').eq('id', identidade.id_time).single(),
           supabase.from('configuracoes').select('aberto, abre_em, fecha_em').eq('id', 'estado_mercado').maybeSingle(),
         ])
@@ -1092,7 +1119,11 @@ export default function MercadoPage() {
   const jogadoresFiltrados = useMemo(() => {
     const lista = jogadores
       .filter((j) => {
-        const nomeMatch = (j.nome ?? '').toLowerCase().includes(filtroNome.toLowerCase())
+        const termoBusca = normalizarTexto(filtroNome)
+        const nomeMatch =
+          !termoBusca ||
+          normalizarTexto(j.nome).includes(termoBusca) ||
+          normalizarTexto(j.time_origem).includes(termoBusca)
         const posicaoMatch = filtroPosicao ? j.posicao === filtroPosicao : true
         const overallMin = filtroOverallMin === '' ? 0 : filtroOverallMin
         const overallMax = filtroOverallMax === '' ? 99 : filtroOverallMax
@@ -1102,7 +1133,7 @@ export default function MercadoPage() {
           j.nacionalidade && j.nacionalidade.trim() !== '' ? j.nacionalidade : 'Resto do Mundo'
 
         const nacionalidadeMatch = filtroNacionalidade
-          ? nacionalidadeJogador.toLowerCase().includes(filtroNacionalidade.toLowerCase())
+          ? normalizarTexto(nacionalidadeJogador).includes(normalizarTexto(filtroNacionalidade))
           : true
 
         const clubeMatch = filtroClube ? (j.time_origem || '') === filtroClube : true
