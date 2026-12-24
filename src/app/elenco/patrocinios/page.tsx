@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
 import toast from 'react-hot-toast'
 import { deltaAssinatura } from '@/utils/patrocinioRegras'
+import CabecalhoClube from '@/components/CabecalhoClube'
 
 /* ================= SUPABASE ================= */
 const supabase = createClient(
@@ -327,20 +328,15 @@ export default function PatrociniosPage() {
         <div className="absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-gradient-to-br from-amber-500/20 to-amber-300/10 blur-3xl"/>
       </div>
 
-      <header className="relative z-10 px-4 pt-10 pb-6">
+      <div className="relative z-10 px-4 pt-6 pb-6">
         <div className="mx-auto max-w-6xl">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-300/80">ProLiga FC • contratos do clube</p>
-              <h1 className="bg-gradient-to-r from-yellow-200 via-amber-400 to-emerald-300 bg-clip-text text-3xl sm:text-5xl font-black tracking-tight text-transparent">
-                💼 Patrocínios
-              </h1>
-              <p className="mt-1 text-zinc-300">
-                Selecione <b className="text-white">1 Master</b>, <b className="text-white">1 Material</b> e <b className="text-white">1 Secundário</b>.
-              </p>
-            </div>
+          <CabecalhoClube
+            pagina="Patrocínios"
+            subtitulo="Selecione 1 Master, 1 Material e 1 Secundário para o seu clube."
+            mostrarUniformes={false}
+          >
             <div className="flex items-end gap-2">
-              <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 px-4 py-2 text-zinc-200">
+              <div className="rounded-2xl border border-white/10 bg-black/40 px-4 py-2 text-zinc-200 backdrop-blur">
                 <span className="text-zinc-400">Divisão</span>
                 <div className="text-xl font-semibold text-white">{divisao ?? '—'}</div>
               </div>
@@ -353,9 +349,9 @@ export default function PatrociniosPage() {
                 </button>
               )}
             </div>
-          </div>
+          </CabecalhoClube>
         </div>
-      </header>
+      </div>
 
       {/* Resumo fixo */}
       <div className="sticky top-0 z-20 backdrop-blur supports-[backdrop-filter]:bg-zinc-950/60 bg-zinc-950/80 border-b border-zinc-800">

@@ -5,6 +5,7 @@ import { proxyFoto } from '@/utils/fotoJogador'
 import { createClient } from '@/lib/supabaseLiga'
 import { BANCO, limiteEfetivo, simularEmprestimo, valorProximaParcela, podeContratar } from '@/utils/bancoRegras'
 import { registrarMovimentacao } from '@/utils/registrarMovimentacao'
+import CabecalhoClube from '@/components/CabecalhoClube'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || '',
@@ -362,39 +363,19 @@ export default function BancoPage() {
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_top_left,rgba(34,197,94,0.22),transparent_35%),radial-gradient(circle_at_top_right,rgba(59,130,246,0.18),transparent_30%),linear-gradient(180deg,#05070b,#090d14)]" />
 
       <section className="relative mx-auto max-w-7xl px-4 py-6 md:px-8 md:py-10">
-        <header className="mb-6 overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.04] shadow-2xl backdrop-blur-xl">
-          <div className="relative p-6 md:p-8">
-            <div className="absolute right-0 top-0 h-40 w-40 rounded-full bg-emerald-500/20 blur-3xl" />
-            <div className="absolute bottom-0 left-20 h-32 w-32 rounded-full bg-blue-500/20 blur-3xl" />
-
-            <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-              <div>
-                <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-4 py-1.5 text-xs font-black uppercase tracking-[0.2em] text-emerald-300">
-                  Banco Oficial ProLiga FC
-                </div>
-
-                <div className="flex items-center gap-4">
-                  <img src="/escudo-proliga-fc.png" alt="ProLiga FC" className="h-14 w-14 rounded-2xl object-cover shadow-[0_0_35px_rgba(52,255,170,0.35)] ring-1 ring-emerald-300/40 md:h-20 md:w-20" />
-                  <h1 className="bg-gradient-to-r from-yellow-300 via-emerald-300 to-lime-300 bg-clip-text text-3xl font-black tracking-tight text-transparent md:text-5xl">
-                    Crédito para o seu clube
-                  </h1>
-                </div>
-
-                <p className="mt-3 max-w-2xl text-sm text-slate-300 md:text-base">
-                  Simule empréstimos, escolha parcelas por turno e use um jogador do elenco como
-                  garantia para reforçar o caixa do clube.
-                </p>
-              </div>
-
-              <div className="grid min-w-full grid-cols-2 gap-3 md:min-w-[360px]">
-                <MiniCard label="Clube" value={nomeTime || '—'} />
-                <MiniCard label="Divisão" value={`Divisão ${divisao}`} />
-                <MiniCard label="Saldo atual" value={formatBRL(saldoAtual)} green />
-                <MiniCard label="Limite" value={formatBRL(limiteMaximo)} blue />
-              </div>
-            </div>
+        <CabecalhoClube
+          pagina="Banco"
+          subtitulo="Crédito para o seu clube: simule empréstimos, escolha parcelas por turno e use um jogador do elenco como garantia para reforçar o caixa."
+          clubeNome={nomeTime || null}
+          mostrarUniformes={false}
+          className="mb-6"
+        >
+          <div className="grid min-w-full grid-cols-2 gap-3 md:min-w-[360px]">
+            <MiniCard label="Divisão" value={`Divisão ${divisao}`} />
+            <MiniCard label="Saldo atual" value={formatBRL(saldoAtual)} green />
+            <MiniCard label="Limite" value={formatBRL(limiteMaximo)} blue />
           </div>
-        </header>
+        </CabecalhoClube>
 
         {mensagem && (
           <div

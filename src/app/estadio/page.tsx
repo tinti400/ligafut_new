@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import CabecalhoClube from '@/components/CabecalhoClube'
+import { coresDoClube } from '@/components/CamisaClube'
 import dynamic from 'next/dynamic'
 import { createClient } from '@/lib/supabaseLiga'
 import {
@@ -504,32 +506,23 @@ export default function EstadioPage() {
       <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_top_left,rgba(34,197,94,0.22),transparent_32%),radial-gradient(circle_at_top_right,rgba(59,130,246,0.20),transparent_30%),linear-gradient(180deg,#05070b,#090d14)]" />
 
       <div className="relative mx-auto max-w-7xl px-4 py-6 md:px-8">
-        <header className="mb-6 rounded-[30px] border border-white/10 bg-white/[0.04] p-6 shadow-2xl backdrop-blur-xl md:p-8">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <div className="mb-3 inline-flex rounded-full border border-emerald-400/30 bg-emerald-400/10 px-4 py-1.5 text-xs font-black uppercase tracking-[0.2em] text-emerald-300">
-                Central do Estádio
-              </div>
-
-              <h1 className="text-3xl font-black tracking-tight md:text-5xl">
-                {estadio.nome}
-              </h1>
-
-              <p className="mt-3 text-sm text-slate-300 md:text-base">
-                Nível <b>{level}</b> de {NIVEL_MAXIMO} • Capacidade{' '}
-                <b>{capacity.toLocaleString('pt-BR')}</b> • Saldo <b>{brl(saldo)}</b>
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:min-w-[620px]">
-              <KPI label="Público" value={`${result.totalAudience.toLocaleString('pt-BR')}`} />
-              <KPI label="Ocupação" value={`${Math.round(result.occupancy * 100)}%`} />
-              <KPI label="Renda bruta" value={brl(result.totalRevenue)} />
-              <KPI label="Lucro líquido" value={brl(result.profit)} green={result.profit >= 0} />
-            </div>
+        <CabecalhoClube
+          pagina="Estádio"
+          subtitulo={`${estadio.nome} • Nível ${level} de ${NIVEL_MAXIMO} • Capacidade ${capacity.toLocaleString('pt-BR')} • Saldo ${brl(saldo)}`}
+          clubeNome={nomeTime || null}
+          mostrarUniformes={false}
+          className="mb-6"
+        >
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:min-w-[560px]">
+            <KPI label="Público" value={`${result.totalAudience.toLocaleString('pt-BR')}`} />
+            <KPI label="Ocupação" value={`${Math.round(result.occupancy * 100)}%`} />
+            <KPI label="Renda bruta" value={brl(result.totalRevenue)} />
+            <KPI label="Lucro líquido" value={brl(result.profit)} green={result.profit >= 0} />
           </div>
+        </CabecalhoClube>
 
-          <div className="mt-5 flex flex-wrap gap-3">
+        <div className="mb-6 rounded-[24px] border border-white/10 bg-white/[0.04] p-4 shadow-2xl backdrop-blur-xl">
+          <div className="flex flex-wrap gap-3">
             <button onClick={saveEverything} disabled={saving} className="btn-primary">
               {saving ? 'Salvando...' : 'Salvar parâmetros + preços'}
             </button>
@@ -538,7 +531,7 @@ export default function EstadioPage() {
               Salvar snapshot do próximo jogo
             </button>
           </div>
-        </header>
+        </div>
 
         {msg && (
           <div className="mb-5 rounded-2xl border border-white/10 bg-black/40 px-5 py-4 text-sm font-bold text-slate-100">
@@ -554,8 +547,8 @@ export default function EstadioPage() {
                 publico={result.totalAudience}
                 nivel={level}
                 nomeEstadio={estadio.nome}
-                corPrimaria="#22c55e"
-                corSecundaria="#facc15"
+                corPrimaria={coresDoClube(nomeTime).primaria}
+                corSecundaria={coresDoClube(nomeTime).secundaria}
               />
             </Card>
 
