@@ -47,7 +47,11 @@ export default function VitrinePage() {
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#07111f] text-white">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(16,185,129,0.2),transparent_45%),radial-gradient(circle_at_bottom_right,rgba(234,179,8,0.12),transparent_40%)]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px]">
+        <img src="/hero-proliga.webp" alt="" className="h-full w-full object-cover object-[68%_center] opacity-50 sm:object-center" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#07111f] via-[#07111f]/80 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#07111f] via-transparent to-[#07111f]/40" />
+      </div>
       <div className="relative mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
         <header className="flex flex-wrap items-center gap-4">
           <img
@@ -59,7 +63,7 @@ export default function VitrinePage() {
             <p className="text-xs font-black uppercase tracking-[0.3em] text-emerald-300">
               Vitrine de ligas
             </p>
-            <h1 className="bg-gradient-to-r from-yellow-300 to-emerald-400 bg-clip-text text-4xl font-black text-transparent sm:text-5xl">
+            <h1 className="bg-gradient-to-r from-yellow-300 to-emerald-400 bg-clip-text text-4xl font-black italic tracking-tight text-transparent drop-shadow sm:text-6xl">
               Escolha sua liga
             </h1>
             <p className="mt-1 max-w-xl text-sm font-bold text-white/65">
@@ -68,8 +72,11 @@ export default function VitrinePage() {
             </p>
           </div>
           <div className="ml-auto flex flex-wrap items-center gap-2">
-            <Link href="/inicio" className="rounded-full bg-white/5 px-4 py-2 text-sm font-black ring-1 ring-white/15 hover:bg-white/10">
+            <Link href="/inicio" className="rounded-full bg-black/35 px-4 py-2 text-sm font-black ring-1 ring-white/20 backdrop-blur hover:bg-black/55">
               ← Início
+            </Link>
+            <Link href="/inicio#como-funciona" className="rounded-full bg-black/35 px-4 py-2 text-sm font-black ring-1 ring-white/20 backdrop-blur hover:bg-black/55">
+              Como funciona
             </Link>
             <Link
               href={logado ? (meusClubes.length ? '/' : '/vitrine') : '/login?modo=cadastro&returnTo=/vitrine'}

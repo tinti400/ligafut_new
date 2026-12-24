@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import VitrineLigas from '@/components/VitrineLigas'
 import BotaoSair from '@/components/BotaoSair'
+import ComoFunciona from '@/components/ComoFunciona'
 
 export default function InicioPage() {
   const [logado, setLogado] = useState(false)
@@ -18,92 +19,157 @@ export default function InicioPage() {
   }, [])
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#07111f] text-white">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(16,185,129,0.22),transparent_45%),radial-gradient(circle_at_bottom_right,rgba(234,179,8,0.14),transparent_40%)]" />
-      <div className="relative mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-        <header className="flex flex-col items-center text-center">
+    <main className="relative min-h-screen overflow-hidden bg-[#050d18] text-white">
+      {/* Fundo de estádio */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[820px]">
+        <img
+          src="/hero-proliga.webp"
+          alt=""
+          className="h-full w-full object-cover object-[68%_center] opacity-90 sm:object-center"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#050d18] via-[#050d18]/72 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#050d18] via-transparent to-[#050d18]/35" />
+      </div>
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_bottom_right,rgba(234,179,8,0.10),transparent_42%)]" />
+
+      <div className="relative mx-auto w-full max-w-6xl px-4 pb-12 pt-5 sm:px-6">
+        {/* Topo */}
+        <header className="flex items-center gap-3">
           <img
             src="/escudo-proliga-fc.png"
             alt="ProLiga FC"
-            className="h-28 w-28 rounded-[2rem] object-cover shadow-[0_0_70px_rgba(234,179,8,0.35)] ring-2 ring-yellow-300/50 sm:h-36 sm:w-36"
+            className="h-14 w-14 rounded-2xl object-cover shadow-[0_0_45px_rgba(234,179,8,0.45)] ring-2 ring-yellow-300/60"
           />
-          <p className="mt-5 text-xs font-black uppercase tracking-[0.35em] text-emerald-300">
-            Plataforma de Master Ligas
-          </p>
-          <h1 className="mt-2 bg-gradient-to-r from-yellow-300 via-emerald-300 to-emerald-500 bg-clip-text text-5xl font-black leading-none text-transparent sm:text-7xl">
-            ProLiga FC
-          </h1>
-          <p className="mt-4 max-w-2xl text-base font-bold text-white/75 sm:text-lg">
-            Sua Master Liga online, sem WhatsApp no meio. Com resenha de verdade.
-          </p>
-          {logado && (
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href={temClube ? '/' : '/vitrine'}
-              className="rounded-full bg-white/10 px-5 py-2.5 text-sm font-black text-white ring-1 ring-white/20 transition hover:bg-white/20"
-            >
-              {temClube
-                ? 'Você já está logado — ir pro painel do clube →'
-                : 'Você já está logado — escolha uma liga na vitrine →'}
+          <div className="leading-none">
+            <p className="text-xl font-black italic tracking-tight">
+              ProLiga <span className="text-emerald-300">FC</span>
+            </p>
+            <p className="mt-1 text-[11px] font-black uppercase tracking-[0.28em] text-white/60">
+              Master Liga Online
+            </p>
+          </div>
+          <nav className="ml-auto flex items-center gap-2">
+            <a href="#como-funciona" className="hidden rounded-full bg-black/35 px-4 py-2 text-sm font-black ring-1 ring-white/20 backdrop-blur transition hover:bg-black/55 sm:block">
+              Como funciona
+            </a>
+            <Link href="/vitrine" className="hidden rounded-full bg-black/35 px-4 py-2 text-sm font-black ring-1 ring-white/20 backdrop-blur transition hover:bg-black/55 sm:block">
+              Vitrine
             </Link>
-            <BotaoSair />
-            </div>
-          )}
+            {logado ? (
+              <BotaoSair />
+            ) : (
+              <Link href="/login" className="rounded-full bg-white px-4 py-2 text-sm font-black text-black transition hover:bg-yellow-200">
+                Entrar
+              </Link>
+            )}
+          </nav>
         </header>
 
-        <section className="mt-10 grid gap-4 sm:grid-cols-2">
-          <Link
-            href={logado ? "/minhas-ligas" : "/login?returnTo=/minhas-ligas"}
-            className="group rounded-[2rem] bg-gradient-to-b from-yellow-400/15 to-white/[0.03] p-6 ring-1 ring-yellow-300/30 shadow-[0_24px_60px_rgba(0,0,0,0.5)] transition hover:-translate-y-1 hover:ring-yellow-300/60 sm:p-8"
-          >
-            <div className="text-5xl">👑</div>
-            <h2 className="mt-3 text-2xl font-black sm:text-3xl">Sou Administrador</h2>
-            <p className="mt-2 text-sm font-bold leading-relaxed text-white/65">
-              Crie e comande suas ligas na base <strong className="text-emerald-300">EA FC</strong> ou{' '}
-              <strong className="text-yellow-300">eFootball</strong>, defina a região, abra vagas na vitrine e
-              aprove quem entra — tudo pelo site.
-            </p>
-            <span className="mt-5 inline-block rounded-full bg-gradient-to-r from-yellow-300 to-emerald-400 px-5 py-2.5 text-sm font-black text-black transition group-hover:brightness-110">
-              Minhas ligas →
-            </span>
-          </Link>
+        {/* Hero */}
+        <section className="flex min-h-[560px] flex-col justify-center py-14 sm:min-h-[620px]">
+          <p className="inline-flex w-fit items-center gap-2 rounded-full bg-emerald-400/15 px-3.5 py-1.5 text-[11px] font-black uppercase tracking-[0.25em] text-emerald-200 ring-1 ring-emerald-300/40 backdrop-blur">
+            ⚽ EA FC · eFootball · Master Liga
+          </p>
+          <h1 className="mt-5 max-w-3xl text-[3.4rem] font-black italic leading-[0.92] tracking-tight drop-shadow-[0_6px_30px_rgba(0,0,0,0.75)] sm:text-8xl">
+            Sua Master
+            <br />
+            Liga <span className="bg-gradient-to-r from-yellow-300 via-emerald-300 to-emerald-500 bg-clip-text text-transparent">online.</span>
+          </h1>
+          <p className="mt-5 max-w-xl text-base font-bold leading-relaxed text-white/85 drop-shadow sm:text-xl">
+            Monte o elenco, negocie, roube o craque do rival e levante a taça.
+            Gestão no site, <strong className="text-yellow-300">resenha no grupo de WhatsApp</strong>.
+          </p>
 
-          <Link
-            href={logado ? '/vitrine' : '/login?modo=cadastro&returnTo=/vitrine'}
-            className="group rounded-[2rem] bg-gradient-to-b from-emerald-400/15 to-white/[0.03] p-6 ring-1 ring-emerald-400/30 shadow-[0_24px_60px_rgba(0,0,0,0.5)] transition hover:-translate-y-1 hover:ring-emerald-400/60 sm:p-8"
-          >
-            <div className="text-5xl">🎮</div>
-            <h2 className="mt-3 text-2xl font-black sm:text-3xl">Sou Jogador</h2>
-            <p className="mt-2 text-sm font-bold leading-relaxed text-white/65">
-              Crie seu login, encontre uma liga da <strong className="text-emerald-300">sua região</strong> pra
-              jogar sem lag e solicite acesso direto pelo site. O administrador linka seu login a um clube —
-              depois é só entrar e cair no painel: mercado, leilão, copa e resenha.
-            </p>
-            <span className="mt-5 inline-block rounded-full bg-gradient-to-r from-emerald-400 to-yellow-300 px-5 py-2.5 text-sm font-black text-black transition group-hover:brightness-110">
-              {logado ? 'Ver ligas →' : 'Criar meu login →'}
-            </span>
-          </Link>
+          {logado && (
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Link
+                href={temClube ? '/' : '/vitrine'}
+                className="rounded-full bg-white px-5 py-3 text-sm font-black text-black shadow-xl transition hover:bg-yellow-200"
+              >
+                {temClube ? 'Ir pro painel do meu clube →' : 'Escolher uma liga na vitrine →'}
+              </Link>
+            </div>
+          )}
+
+          <div className="mt-8 grid max-w-3xl gap-3 sm:grid-cols-2">
+            <Link
+              href={logado ? '/minhas-ligas' : '/login?returnTo=/minhas-ligas'}
+              className="group relative overflow-hidden rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-yellow-300/45 backdrop-blur-md transition hover:-translate-y-1 hover:bg-black/60 hover:ring-yellow-300/80"
+            >
+              <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-yellow-300 to-emerald-400" />
+              <div className="flex items-start gap-4">
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-yellow-300 text-3xl shadow-[0_10px_30px_rgba(234,179,8,0.45)]">👑</span>
+                <div>
+                  <h2 className="text-2xl font-black italic leading-none">Sou Administrador</h2>
+                  <p className="mt-2 text-sm font-bold leading-relaxed text-white/70">
+                    Crie sua liga, abra vagas na vitrine e comande mercado, leilão e roubo.
+                  </p>
+                  <span className="mt-3 inline-block rounded-full bg-yellow-300 px-4 py-2 text-sm font-black text-black transition group-hover:brightness-110">
+                    Minhas ligas →
+                  </span>
+                </div>
+              </div>
+            </Link>
+
+            <Link
+              href={logado ? '/vitrine' : '/login?modo=cadastro&returnTo=/vitrine'}
+              className="group relative overflow-hidden rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-emerald-300/45 backdrop-blur-md transition hover:-translate-y-1 hover:bg-black/60 hover:ring-emerald-300/80"
+            >
+              <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 to-yellow-300" />
+              <div className="flex items-start gap-4">
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-emerald-400 text-3xl shadow-[0_10px_30px_rgba(16,185,129,0.45)]">🎮</span>
+                <div>
+                  <h2 className="text-2xl font-black italic leading-none">Sou Jogador</h2>
+                  <p className="mt-2 text-sm font-bold leading-relaxed text-white/70">
+                    Encontre uma liga da sua região, pegue um clube e monte seu time dos sonhos.
+                  </p>
+                  <span className="mt-3 inline-block rounded-full bg-emerald-400 px-4 py-2 text-sm font-black text-black transition group-hover:brightness-110">
+                    {logado ? 'Ver ligas →' : 'Criar meu login →'}
+                  </span>
+                </div>
+              </div>
+            </Link>
+          </div>
+
+          <div className="mt-6 flex flex-wrap gap-2 text-xs font-black text-white/85">
+            {['🏆 Liga + Copa', '💸 Multa rescisória', '🥷 Evento roubo', '🔨 Leilão 90s', '📰 Jornal da rodada', '📣 Moral da torcida'].map((chip) => (
+              <span key={chip} className="rounded-full bg-black/40 px-3 py-1.5 ring-1 ring-white/20 backdrop-blur">
+                {chip}
+              </span>
+            ))}
+          </div>
         </section>
 
-        <section className="mt-12">
+        {/* Como funciona */}
+        <ComoFunciona />
+
+        {/* Vitrine */}
+        <section className="mt-14">
           <div className="mb-4 flex items-end justify-between gap-3">
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.3em] text-white/45">Vitrine</p>
-              <h2 className="text-2xl font-black sm:text-3xl">Ligas em destaque</h2>
+              <p className="text-xs font-black uppercase tracking-[0.35em] text-yellow-300">Vitrine</p>
+              <h2 className="mt-1 text-3xl font-black italic tracking-tight sm:text-4xl">Ligas em destaque</h2>
+              <p className="mt-1 text-sm font-bold text-white/60">Vaga aberta, região certa e plataforma definida. É só solicitar.</p>
             </div>
-            <Link href="/vitrine" className="shrink-0 text-sm font-black text-emerald-300 hover:text-emerald-200">
+            <Link href="/vitrine" className="shrink-0 rounded-full bg-emerald-400 px-4 py-2 text-sm font-black text-black transition hover:brightness-110">
               Ver todas →
             </Link>
           </div>
           <VitrineLigas destaque />
         </section>
 
-        <footer className="mt-12 flex flex-wrap items-center justify-center gap-3 text-sm font-bold text-white/55">
-          <Link href="/login" className="hover:text-white">Entrar</Link>
-          <span>·</span>
-          <Link href="/regras" className="hover:text-white">Como funciona</Link>
-          <span>·</span>
-          <Link href="/" className="hover:text-white">Painel do clube</Link>
+        <footer className="mt-14 flex flex-col items-center gap-3 border-t border-white/10 pt-8 text-center">
+          <img src="/escudo-proliga-fc.png" alt="ProLiga FC" className="h-12 w-12 rounded-xl object-cover ring-1 ring-yellow-300/40" />
+          <p className="text-sm font-black italic">ProLiga FC — gestão no site, resenha no grupo de WhatsApp.</p>
+          <div className="flex flex-wrap justify-center gap-3 text-sm font-bold text-white/55">
+            <Link href="/login" className="hover:text-white">Entrar</Link>
+            <span>·</span>
+            <a href="#como-funciona" className="hover:text-white">Como funciona</a>
+            <span>·</span>
+            <Link href="/regras" className="hover:text-white">Regras</Link>
+            <span>·</span>
+            <Link href="/vitrine" className="hover:text-white">Vitrine</Link>
+          </div>
         </footer>
       </div>
     </main>

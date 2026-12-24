@@ -330,13 +330,18 @@ export default function MinhasLigasPage() {
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#07111f] text-white">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(234,179,8,0.18),transparent_45%),radial-gradient(circle_at_bottom_right,rgba(16,185,129,0.14),transparent_40%)]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px]">
+        <img src="/hero-proliga.webp" alt="" className="h-full w-full object-cover object-[68%_center] opacity-55 sm:object-center" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#07111f] via-[#07111f]/78 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#07111f] via-transparent to-[#07111f]/40" />
+      </div>
       <div className="relative mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
         <header className="flex flex-wrap items-center gap-4">
-          <img src="/escudo-proliga-fc.png" alt="ProLiga FC" className="h-16 w-16 rounded-3xl object-cover shadow-[0_0_45px_rgba(234,179,8,0.35)] ring-2 ring-yellow-300/40" />
+          <img src="/escudo-proliga-fc.png" alt="ProLiga FC" className="h-16 w-16 rounded-3xl object-cover shadow-[0_0_45px_rgba(234,179,8,0.45)] ring-2 ring-yellow-300/50" />
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.3em] text-yellow-300">Área do administrador</p>
-            <h1 className="bg-gradient-to-r from-yellow-300 to-emerald-400 bg-clip-text text-4xl font-black text-transparent sm:text-5xl">Minhas ligas</h1>
+            <p className="text-xs font-black uppercase tracking-[0.3em] text-yellow-300">👑 Área do administrador</p>
+            <h1 className="bg-gradient-to-r from-yellow-300 to-emerald-400 bg-clip-text text-4xl font-black italic tracking-tight text-transparent drop-shadow sm:text-6xl">Minhas ligas</h1>
+            <p className="mt-1 text-sm font-bold text-white/70">Crie, publique na vitrine e comande suas Master Ligas.</p>
           </div>
           <div className="ml-auto flex flex-wrap items-center gap-2">
             <Link href="/inicio" className="rounded-full bg-white/5 px-4 py-2 text-sm font-black ring-1 ring-white/15 hover:bg-white/10">← Início</Link>
@@ -648,16 +653,20 @@ export default function MinhasLigasPage() {
 
             {/* Ligas existentes */}
             <section className="mt-10">
-              <h2 className="text-xl font-black">Suas ligas</h2>
+              <p className="text-xs font-black uppercase tracking-[0.3em] text-yellow-300">Painel de ligas</p><h2 className="mt-1 text-3xl font-black italic tracking-tight">Suas ligas</h2>
               <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {ligas.map((liga) => {
                   const baseLiga = bases.find((b) => b.id === (liga as any).base_id) || bases.find((b) => b.base === liga.base)
                   return (
-                    <article key={liga.id} className="rounded-3xl bg-white/5 p-5 ring-1 ring-white/10">
-                      <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-lg font-black leading-tight">{liga.nome}</h3>
-                        <span className="shrink-0 rounded-full bg-emerald-400/15 px-2.5 py-1 text-[11px] font-black text-emerald-300 ring-1 ring-emerald-400/40">{nomeBase(liga.base)}</span>
+                    <article key={liga.id} className="group overflow-hidden rounded-[1.75rem] bg-white/5 ring-1 ring-white/12 shadow-[0_22px_55px_rgba(0,0,0,0.5)] transition hover:-translate-y-1 hover:ring-yellow-300/50">
+                      <div className="relative h-28 overflow-hidden">
+                        <img src={liga.base === 'ea_fc' ? '/capa-ea-fc.webp' : '/capa-efootball.webp'} alt={nomeBase(liga.base)} className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#07111f] via-black/35 to-transparent" />
+                        <span className={`absolute left-4 top-4 rounded-full px-2.5 py-1 text-[11px] font-black ${liga.base === 'ea_fc' ? 'bg-emerald-400/85 text-black' : 'bg-yellow-300/90 text-black'}`}>{nomeBase(liga.base)}</span>
+                        <span className={`absolute right-4 top-4 rounded-full px-2.5 py-1 text-[11px] font-black ${liga.vagas > 0 ? 'bg-emerald-400 text-black' : 'bg-black/60 text-white/80 ring-1 ring-white/25'}`}>{liga.vagas > 0 ? `${liga.vagas} vaga(s)` : 'Lotada'}</span>
+                        <h3 className="absolute inset-x-0 bottom-0 p-4 pb-2 text-2xl font-black italic leading-none tracking-tight drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)]">{liga.nome}</h3>
                       </div>
+                      <div className="p-5 pt-3">
                       <p className="mt-2 text-xs font-bold text-white/60">
                         {seloPlataforma(liga.plataforma)} · 📍 {liga.regiao} · {liga.total_clubes || liga.vagas} clube(s) · {liga.vagas} vaga(s) · caixa {Number(liga.caixa_inicial || 1600000000).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0})} ·{' '}
                         {Number(liga.preco) > 0
@@ -721,6 +730,7 @@ export default function MinhasLigasPage() {
                           Entrar nesta liga →
                         </button>
                       )}
+                      </div>
                     </article>
                   )
                 })}
