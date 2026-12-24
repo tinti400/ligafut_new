@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { proxyFoto } from '@/utils/fotoJogador'
 import { createClient } from '@/lib/supabaseLiga'
 import Image from 'next/image'
+import CabecalhoClube from '@/components/CabecalhoClube'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -167,11 +168,13 @@ export default function PainelTaticoPage() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-950 to-slate-900 text-white">
       <div className="mx-auto max-w-7xl p-4 sm:p-6">
-        {/* Header */}
-        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-emerald-300 to-sky-400 bg-clip-text text-transparent">
-            🎯 Painel Tático
-          </h1>
+        <CabecalhoClube
+          pagina="Painel Tático"
+          subtitulo="Monte a escalação do seu clube e salve os 11 titulares."
+          className="mb-4"
+        />
+        {/* Ações do painel tático */}
+        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
 
           {/* ações topo */}
           <div className="flex flex-wrap gap-2">

@@ -3,6 +3,7 @@ import Link from 'next/link'
 
 import CardJogador from '@/components/CardJogador'
 import OlheiroElenco from '@/components/OlheiroElenco'
+import CabecalhoClube from '@/components/CabecalhoClube'
 import { proxyFoto } from '@/utils/fotoJogador'
 import { calcularSalario } from '@/utils/salario'
 import { divisaoVendaMercado } from '@/utils/mercadoRegras'
@@ -925,41 +926,28 @@ Regra: o jogador vai ao mercado pelo valor cheio e o clube recebe apenas 30%.`
   return (
     <div className="min-h-screen text-white bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-900/10 via-gray-950 to-gray-950">
       <div className="p-4 sm:p-6 max-w-7xl mx-auto">
-        {/* ===== Header (MELHORADO + LOGO) ===== */}
+        <CabecalhoClube
+          pagina="Elenco"
+          subtitulo="Gerencie elenco, selecione titulares e anuncie no mercado."
+          clubeNome={nomeTime || null}
+          logoUrl={logoTime || null}
+          className="mb-4"
+        >
+          <div className="rounded-2xl border border-white/10 bg-black/40 px-5 py-3 text-right backdrop-blur">
+            <div className="text-[11px] uppercase tracking-[0.18em] text-white/50">💳 Saldo do clube</div>
+            <div className="mt-0.5 text-2xl font-black text-emerald-300">{formatBRL(saldo)}</div>
+            <div className="text-[11px] font-semibold text-white/50">{elenco.length} atletas no elenco</div>
+          </div>
+        </CabecalhoClube>
+        {/* ===== Barra funcional (busca/filtros) ===== */}
         <header className="sticky top-0 z-40 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 bg-gray-950/85 backdrop-blur supports-[backdrop-filter]:bg-gray-950/65 border-b border-white/10">
           {/* Linha principal */}
           <div className="flex items-center justify-between gap-3">
-            {/* Esquerda: logo + nome */}
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="relative h-11 w-11 sm:h-12 sm:w-12 rounded-2xl overflow-hidden border border-white/10 bg-white/[0.04] shrink-0">
-                {logoTime ? (
-                  <img
-                    src={logoTime}
-                    alt={`Logo ${nomeTime || 'Time'}`}
-                    className="h-full w-full object-cover"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                ) : (
-                  <div className="h-full w-full grid place-items-center text-white/60 text-xs font-extrabold">
-                    {nomeTime ? nomeTime.slice(0, 2).toUpperCase() : 'LF'}
-                  </div>
-                )}
-              </div>
-
-              <div className="min-w-0">
-                <div className="flex items-baseline gap-2 min-w-0">
-                  <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight truncate">
-                    Elenco do <span className="text-emerald-400">{nomeTime || '—'}</span>
-                  </h1>
-                  <span className="hidden sm:inline text-xs sm:text-sm text-gray-400 shrink-0">
-                    ({elenco.length})
-                  </span>
-                </div>
-                <p className="text-xs sm:text-sm text-gray-400 mt-0.5 truncate">
-                  Gerencie elenco, selecione titulares e anuncie no mercado.
-                </p>
-              </div>
+            {/* Esquerda: título da barra */}
+            <div className="flex items-center gap-2 min-w-0">
+              <h2 className="text-base sm:text-lg font-extrabold tracking-tight truncate">
+                👥 Elenco <span className="text-gray-400 font-semibold">({elenco.length})</span>
+              </h2>
             </div>
 
             {/* Direita: saldo + botões */}

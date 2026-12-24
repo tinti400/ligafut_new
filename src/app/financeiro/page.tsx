@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
 import toast, { Toaster } from 'react-hot-toast'
+import CabecalhoClube from '@/components/CabecalhoClube'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -64,26 +65,18 @@ export default function Page() {
       </div>
 
       <main className="relative mx-auto max-w-7xl px-4 py-6 md:px-8">
-        <header className="mb-6 rounded-[28px] border border-white/10 bg-zinc-950/80 p-5 shadow-2xl backdrop-blur md:p-8">
-          <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-            <div>
-              <div className="mb-3 inline-flex rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-black uppercase tracking-[0.25em] text-emerald-300">
-                PROLIGA FC • FINANCEIRO
-              </div>
-
-              <h1 className="bg-gradient-to-r from-yellow-300 via-emerald-300 to-lime-300 bg-clip-text text-3xl font-black tracking-tight text-transparent md:text-5xl">Painel Financeiro</h1>
-
-              <p className="mt-2 max-w-2xl text-sm text-zinc-400 md:text-base">
-                Controle de caixa, créditos, débitos, folha salarial e extrato dos últimos 30 dias.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-zinc-300">
-              <span className="text-zinc-500">Período:</span>{' '}
-              <strong className="text-white">Últimos 30 dias</strong>
-            </div>
+        <CabecalhoClube
+          pagina="Finanças"
+          subtitulo="Controle de caixa, créditos, débitos, folha salarial e extrato dos últimos 30 dias."
+          timeId={timeSelecionado || null}
+          clubeNome={times.find((t) => t.id === timeSelecionado)?.nome || null}
+          className="mb-6"
+        >
+          <div className="rounded-2xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-zinc-300 backdrop-blur">
+            <span className="text-zinc-500">Período:</span>{' '}
+            <strong className="text-white">Últimos 30 dias</strong>
           </div>
-        </header>
+        </CabecalhoClube>
 
         <section className="mb-6 rounded-[24px] border border-white/10 bg-white/[0.04] p-4 shadow-2xl backdrop-blur">
           <div className="flex flex-col gap-3 md:flex-row md:items-center">
@@ -369,30 +362,13 @@ function PainelFinanceiro({ id_time }: { id_time: string }) {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-[30px] border border-white/10 bg-gradient-to-br from-zinc-950 via-zinc-950 to-emerald-950/30 p-5 shadow-2xl md:p-7">
-        <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-          <div>
-            <div className="text-xs font-black uppercase tracking-[0.25em] text-emerald-300">
-              Clube selecionado
-            </div>
-
-            <h2 className="mt-2 text-3xl font-black md:text-4xl">
-              {nomeTime}
-            </h2>
-
-            <p className="mt-2 text-sm text-zinc-400">
-              Período analisado: {startLabel} até {endLabel}
-            </p>
-          </div>
-
-          <div className="rounded-3xl border border-white/10 bg-black/30 p-5 text-right">
-            <div className="text-xs uppercase tracking-[0.18em] text-zinc-500">
-              Caixa atual
-            </div>
-            <div className="mt-1 text-2xl font-black text-emerald-300">
-              {fmtBRL(saldoAtual)}
-            </div>
-          </div>
+      <section className="flex flex-col gap-3 rounded-[24px] border border-white/10 bg-white/[0.04] p-4 shadow-2xl backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-zinc-400">
+          Período analisado: <strong className="text-white">{startLabel} até {endLabel}</strong>
+        </p>
+        <div className="rounded-2xl border border-white/10 bg-black/30 px-5 py-3 text-right">
+          <div className="text-[11px] uppercase tracking-[0.18em] text-zinc-500">Caixa atual</div>
+          <div className="mt-0.5 text-2xl font-black text-emerald-300">{fmtBRL(saldoAtual)}</div>
         </div>
       </section>
 
