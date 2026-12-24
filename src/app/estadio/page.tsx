@@ -1,83 +1,55 @@
 'use client'
 
+// Página do estádio enxuta: capacidade, nível, preço do ingresso, público
+// esperado, renda estimada e upgrade. O público é atrelado à fase do clube
+// (moral da torcida + posição + forma) e o preço tem elasticidade forte —
+// ingresso caro esvazia e rende menos no total. Métrica em estadioRegras.ts.
+
 import { useEffect, useMemo, useState } from 'react'
 import CabecalhoClube from '@/components/CabecalhoClube'
 import { coresDoClube } from '@/components/CamisaClube'
 import dynamic from 'next/dynamic'
 import { createClient } from '@/lib/supabaseLiga'
 import {
-  Sector,
-  NIVEL_MAXIMO,
-  sectorProportion,
-  referencePrices,
-  priceLimits,
-  brl,
-  simulate,
-  optimizePrices,
-  type EstadioContext,
-  type PriceMap,
-} from '@/utils/estadioEngine'
+  NIVEL_MAXIMO_ESTADIO,
+  PRECO_MAXIMO,
+  PRECO_MINIMO,
+  PRECO_PADRAO,
+  calcularFaseClube,
+  capacidadeDoNivel,
+  custoUpgradeEstadio,
+  rotuloFase,
+  simularEstadio,
+  type FaseClube,
+} from '@/utils/estadioRegras'
 
 const Estadio3D = dynamic(() => import('@/components/Estadio3D'), { ssr: false })
-const StadiumMini3D = dynamic(() => import('@/components/StadiumMini3D'), { ssr: false })
-
-const BASE_UPGRADE_COST = 150_000_000
-const GROWTH_PER_LEVEL = 1.12
-const UPGRADE_MULTIPLIER = 1.45
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 )
 
+const brl = (v: number) =>
+  v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
+
 type EstadioRow = {
   id_time: string
   nome: string
   nivel: number
   capacidade: number
-  [k: `preco_${string}`]: number | any
-  socio_percentual?: number | null
-  socio_preco?: number | null
-  infra_score?: number | null
-  ctx_importancia?: 'normal' | 'decisao' | 'final' | null
-  ctx_derby?: boolean | null
-  ctx_clima?: 'bom' | 'chuva' | null
-  ctx_dia?: 'semana' | 'fim' | null
-  ctx_horario?: 'dia' | 'noite' | null
-  ctx_forca_adv?: number | null
-  ctx_moral_tecnico?: number | null
-  ctx_moral_torcida?: number | null
-  snapshot_proximo_jogo?: any
-  naming_rights_nome?: string | null
-  naming_rights_valor?: number | null
-  naming_rights_ativo?: boolean | null
+  preco_ingresso?: number | null
 }
 
 export default function EstadioPage() {
   const [estadio, setEstadio] = useState<EstadioRow | null>(null)
-  const [prices, setPrices] = useState<PriceMap>(() => ({ ...referencePrices(1) }))
+  const [preco, setPreco] = useState(PRECO_PADRAO)
+  const [precoSalvo, setPrecoSalvo] = useState(PRECO_PADRAO)
   const [saldo, setSaldo] = useState(0)
   const [emprestimoAtivo, setEmprestimoAtivo] = useState(false)
-
-  const [importance, setImportance] = useState<'normal' | 'decisao' | 'final'>('normal')
-  const [derby, setDerby] = useState(false)
-  const [weather, setWeather] = useState<'bom' | 'chuva'>('bom')
-  const [dayType, setDayType] = useState<'semana' | 'fim'>('semana')
-  const [dayTime, setDayTime] = useState<'dia' | 'noite'>('noite')
-  const [opponentStrength, setOpponentStrength] = useState(70)
-  const [moraleTec, setMoraleTec] = useState(7.5)
-  const [moraleTor, setMoraleTor] = useState(60)
-
-  const [sociosPct, setSociosPct] = useState(15)
-  const [sociosPreco, setSociosPreco] = useState(25)
-  const [infraScore, setInfraScore] = useState(55)
-
-  const [previewLevel, setPreviewLevel] = useState(1)
-  const [previewNight, setPreviewNight] = useState(false)
-  const [balanceWeight, setBalanceWeight] = useState(0.35)
-
-  const [saving, setSaving] = useState(false)
-  const [upgrading, setUpgrading] = useState(false)
+  const [fase, setFase] = useState<FaseClube>(() => calcularFaseClube({}))
+  const [salvando, setSalvando] = useState(false)
+  const [evoluindo, setEvoluindo] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
 
   const idTime = typeof window !== 'undefined' ? localStorage.getItem('id_time') || '' : ''
@@ -85,353 +57,156 @@ export default function EstadioPage() {
 
   useEffect(() => {
     if (!idTime) return
-    loadAll()
+    void Promise.all([carregarEstadio(), carregarSaldo(), carregarFase(), verificarEmprestimo()])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idTime])
 
-  async function loadAll() {
-    await Promise.all([loadEstadio(), loadSaldo(), loadMorais(), verificarEmprestimoAtivo()])
+  async function carregarEstadio() {
+    const { data } = await supabase.from('estadios').select('*').eq('id_time', idTime).maybeSingle()
+    if (!data) {
+      const novo: EstadioRow = {
+        id_time: idTime,
+        nome: nomeTime ? `Estádio ${nomeTime}` : 'Estádio ProLiga FC',
+        nivel: 1,
+        capacidade: capacidadeDoNivel(1),
+        preco_ingresso: PRECO_PADRAO,
+      }
+      await supabase.from('estadios').insert(novo)
+      setEstadio(novo)
+      setPreco(PRECO_PADRAO)
+      setPrecoSalvo(PRECO_PADRAO)
+      return
+    }
+    const p = Number((data as EstadioRow).preco_ingresso)
+    const precoAtual = Number.isFinite(p) && p > 0 ? Math.round(p) : PRECO_PADRAO
+    setEstadio(data as EstadioRow)
+    setPreco(precoAtual)
+    setPrecoSalvo(precoAtual)
   }
 
-  useEffect(() => {
-    if (estadio?.nivel) setPreviewLevel(estadio.nivel)
-  }, [estadio?.nivel])
+  async function carregarSaldo() {
+    const { data } = await supabase.from('times').select('saldo').eq('id', idTime).maybeSingle()
+    if (data?.saldo != null) setSaldo(Number(data.saldo))
+  }
 
-  async function verificarEmprestimoAtivo() {
+  async function verificarEmprestimo() {
     const { data } = await supabase
       .from('emprestimos')
       .select('id')
       .eq('id_time', idTime)
       .eq('status', 'ativo')
       .limit(1)
-
     setEmprestimoAtivo(!!data?.length)
   }
 
-  async function loadEstadio() {
-    const { data } = await supabase
-      .from('estadios')
-      .select('*')
-      .eq('id_time', idTime)
-      .maybeSingle()
+  /** Fase real do clube: moral da torcida + posição na tabela + últimos 5 jogos. */
+  async function carregarFase() {
+    const [{ data: time }, { data: tabela }, { data: rodadas }] = await Promise.all([
+      supabase.from('times').select('moral_torcida').eq('id', idTime).maybeSingle(),
+      supabase
+        .from('classificacao')
+        .select('id_time, pontos, vitorias, gols_pro, gols_contra, jogos'),
+      supabase.from('rodadas').select('numero, jogos').order('numero', { ascending: false }).limit(30),
+    ])
 
-    if (!data) {
-      const refLvl1 = referencePrices(1)
+    let posicao: number | null = null
+    let totalClubes = 8
+    if (tabela?.length) {
+      const ordenada = [...tabela].sort(
+        (a: any, b: any) =>
+          (b.pontos || 0) - (a.pontos || 0) ||
+          (b.vitorias || 0) - (a.vitorias || 0) ||
+          (b.gols_pro || 0) - (b.gols_contra || 0) - ((a.gols_pro || 0) - (a.gols_contra || 0))
+      )
+      totalClubes = ordenada.length
+      const jaJogou = ordenada.some((t: any) => Number(t.jogos || 0) > 0)
+      const idx = ordenada.findIndex((t: any) => t.id_time === idTime)
+      if (jaJogou && idx >= 0) posicao = idx + 1
+    }
 
-      const novo: EstadioRow = {
-        id_time: idTime,
-        nome: nomeTime ? `Estádio ${nomeTime}` : 'Estádio ProLiga FC',
-        nivel: 1,
-        capacidade: 18000,
-        ...Object.fromEntries(
-          (Object.keys(sectorProportion) as Sector[]).map((s) => [`preco_${s}`, refLvl1[s]])
-        ),
-        socio_percentual: 15,
-        socio_preco: 25,
-        infra_score: 55,
+    const recentes: Array<'V' | 'E' | 'D'> = []
+    for (const rodada of rodadas || []) {
+      for (const jogo of (rodada as any).jogos || []) {
+        if (recentes.length >= 5) break
+        if (jogo.gols_mandante == null || jogo.gols_visitante == null) continue
+        if (jogo.mandante === idTime) {
+          recentes.push(
+            jogo.gols_mandante > jogo.gols_visitante ? 'V' : jogo.gols_mandante === jogo.gols_visitante ? 'E' : 'D'
+          )
+        } else if (jogo.visitante === idTime) {
+          recentes.push(
+            jogo.gols_visitante > jogo.gols_mandante ? 'V' : jogo.gols_visitante === jogo.gols_mandante ? 'E' : 'D'
+          )
+        }
       }
-
-      await supabase.from('estadios').insert(novo)
-      setEstadio(novo)
-      setPrices({ ...refLvl1 })
-      return
+      if (recentes.length >= 5) break
     }
 
-    const lvl = clamp(Number(data.nivel || 1), 1, NIVEL_MAXIMO)
-    const refLvl = referencePrices(lvl)
-    const loaded: PriceMap = { ...refLvl }
-    const patch: any = {}
-
-    ;(Object.keys(sectorProportion) as Sector[]).forEach((s) => {
-      const col = `preco_${s}` as const
-      const v = Number((data as any)[col])
-
-      if (!Number.isFinite(v) || v <= 0) {
-        patch[col] = refLvl[s]
-        loaded[s] = refLvl[s]
-      } else {
-        loaded[s] = v
-      }
-    })
-
-    if (Object.keys(patch).length) {
-      await supabase.from('estadios').update(patch).eq('id_time', idTime)
-    }
-
-    const d = data as EstadioRow
-
-    setEstadio(d)
-    setPrices(loaded)
-
-    if (d.ctx_importancia) setImportance(d.ctx_importancia)
-    if (typeof d.ctx_derby === 'boolean') setDerby(d.ctx_derby)
-    if (d.ctx_clima) setWeather(d.ctx_clima)
-    if (d.ctx_dia) setDayType(d.ctx_dia)
-    if (d.ctx_horario) setDayTime(d.ctx_horario)
-    if (typeof d.ctx_forca_adv === 'number') setOpponentStrength(d.ctx_forca_adv)
-    if (typeof d.ctx_moral_tecnico === 'number') setMoraleTec(d.ctx_moral_tecnico)
-    if (typeof d.ctx_moral_torcida === 'number') setMoraleTor(d.ctx_moral_torcida)
-    if (typeof d.socio_percentual === 'number') setSociosPct(d.socio_percentual)
-    if (typeof d.socio_preco === 'number') setSociosPreco(d.socio_preco)
-    if (typeof d.infra_score === 'number') setInfraScore(d.infra_score)
+    setFase(
+      calcularFaseClube({
+        moralTorcida: time?.moral_torcida,
+        posicao,
+        totalClubes,
+        resultadosRecentes: recentes,
+      })
+    )
   }
 
-  async function loadSaldo() {
-    const { data } = await supabase
-      .from('times')
-      .select('saldo')
-      .eq('id', idTime)
-      .maybeSingle()
+  const nivel = estadio?.nivel ?? 1
+  const capacidade = estadio?.capacidade ?? capacidadeDoNivel(1)
+  const custoUpgrade = custoUpgradeEstadio(nivel)
 
-    if (data?.saldo != null) setSaldo(Number(data.saldo))
-  }
-
-  async function loadMorais() {
-    const { data: c } = await supabase
-      .from('classificacao')
-      .select('pontos')
-      .eq('id_time', idTime)
-      .maybeSingle()
-
-    if (c?.pontos != null) {
-      const pts = Number(c.pontos) || 0
-      const mt = clamp(4 + Math.min(6, pts / 10), 0, 10)
-      setMoraleTec(mt)
-      await supabase.from('times').update({ moral_tecnico: mt }).eq('id', idTime)
-    }
-
-    const { data: t } = await supabase
-      .from('times')
-      .select('moral_torcida')
-      .eq('id', idTime)
-      .maybeSingle()
-
-    if (t?.moral_torcida != null) setMoraleTor(Number(t.moral_torcida) || 50)
-  }
-
-  const level = estadio?.nivel ?? 1
-  const capacity = estadio?.capacidade ?? 10000
-  const limits = priceLimits(level)
-  const custoUpgrade = Math.round(BASE_UPGRADE_COST * Math.pow(UPGRADE_MULTIPLIER, level - 1))
-
-  const ctx: EstadioContext = useMemo(
-    () => ({
-      importance,
-      derby,
-      weather,
-      dayType,
-      dayTime,
-      opponentStrength,
-      moraleTec,
-      moraleTor,
-      sociosPct,
-      sociosPreco,
-      infraScore,
-      level,
-    }),
-    [
-      importance,
-      derby,
-      weather,
-      dayType,
-      dayTime,
-      opponentStrength,
-      moraleTec,
-      moraleTor,
-      sociosPct,
-      sociosPreco,
-      infraScore,
-      level,
-    ]
+  const sim = useMemo(
+    () => simularEstadio({ nivel, capacidade, preco, fase: fase.fase }),
+    [nivel, capacidade, preco, fase.fase]
   )
 
-  const result = useMemo(() => simulate(capacity, prices, ctx), [capacity, prices, ctx])
+  const precoMudou = preco !== precoSalvo
+  const dentroDaFaixa = preco >= sim.faixaIdeal.min && preco <= sim.faixaIdeal.max
 
-  const alertas = useMemo(() => {
-    const arr: { tipo: 'ok' | 'warn' | 'danger'; texto: string }[] = []
-
-    if (result.occupancy < 0.5) {
-      arr.push({ tipo: 'danger', texto: 'Ocupação muito baixa. Reduza preços ou melhore moral/infra.' })
-    }
-
-    if (result.occupancy > 0.95) {
-      arr.push({ tipo: 'ok', texto: 'Estádio quase lotado. Dá para testar aumento de preço.' })
-    }
-
-    if (result.profit < 0) {
-      arr.push({ tipo: 'danger', texto: 'Renda líquida negativa. O estádio está dando prejuízo.' })
-    }
-
-    if (infraScore < 40) {
-      arr.push({ tipo: 'warn', texto: 'Infraestrutura baixa. Pode reduzir público e aumentar custos.' })
-    }
-
-    if (weather === 'chuva') {
-      arr.push({ tipo: 'warn', texto: 'Chuva reduz demanda e aumenta custo operacional.' })
-    }
-
-    if (derby || importance !== 'normal') {
-      arr.push({ tipo: 'ok', texto: 'Jogo grande: potencial alto de renda.' })
-    }
-
-    return arr
-  }, [result.occupancy, result.profit, infraScore, weather, derby, importance])
-
-  const baseCapL1 = useMemo(() => {
-    const est = Math.round(capacity / Math.pow(GROWTH_PER_LEVEL, level - 1))
-    return Math.max(1000, est)
-  }, [capacity, level])
-
-  const projections = useMemo(() => {
-    const arr: { lvl: number; cap: number; sim: ReturnType<typeof simulate> }[] = []
-
-    for (let lvl = 1; lvl <= NIVEL_MAXIMO; lvl++) {
-      const cap = Math.round(baseCapL1 * Math.pow(GROWTH_PER_LEVEL, lvl - 1))
-      const sim = simulate(cap, referencePrices(lvl), { ...ctx, level: lvl })
-      arr.push({ lvl, cap, sim })
-    }
-
-    return arr
-  }, [baseCapL1, ctx])
-
-  function setPrice(s: Sector, v: number) {
-    setPrices((p) => ({ ...p, [s]: clamp(Math.round(v || 0), 1, limits[s]) }))
-  }
-
-  async function saveEverything() {
-    if (!estadio) return
-
-    setSaving(true)
+  async function salvarPreco() {
+    setSalvando(true)
     setMsg(null)
-
-    const payload: any = {
-      ctx_importancia: importance,
-      ctx_derby: derby,
-      ctx_clima: weather,
-      ctx_dia: dayType,
-      ctx_horario: dayTime,
-      ctx_forca_adv: opponentStrength,
-      ctx_moral_tecnico: moraleTec,
-      ctx_moral_torcida: moraleTor,
-      socio_percentual: sociosPct,
-      socio_preco: sociosPreco,
-      infra_score: infraScore,
-    }
-
-    ;(Object.keys(prices) as Sector[]).forEach((s) => {
-      payload[`preco_${s}`] = prices[s]
-    })
-
-    const { error } = await supabase.from('estadios').update(payload).eq('id_time', idTime)
-
-    setSaving(false)
-
-    if (error) {
-      setMsg(`Erro ao salvar: ${error.message}`)
-      return
-    }
-
-    setEstadio((e) => (e ? ({ ...e, ...payload } as any) : e))
-    setMsg('Parâmetros, preços e contexto salvos com sucesso.')
-  }
-
-  async function salvarSnapshotProximoJogo() {
-    if (!estadio) return
-
-    const snapshot = {
-      criado_em: new Date().toISOString(),
-      capacidade: capacity,
-      nivel: level,
-      prices,
-      contexto: ctx,
-      simulacao: {
-        publico: result.totalAudience,
-        renda_bruta: result.totalRevenue,
-        renda_liquida: result.profit,
-        custo_fixo: result.fixedCost,
-        custo_variavel: result.variableCost,
-        custo_total: result.totalCost,
-        ocupacao: result.occupancy,
-        renda_ingressos: result.revenueTickets,
-        renda_socios: result.revenueSocios,
-      },
-    }
-
     const { error } = await supabase
       .from('estadios')
-      .update({ snapshot_proximo_jogo: snapshot })
+      .update({ preco_ingresso: preco })
       .eq('id_time', idTime)
-
+    setSalvando(false)
     if (error) {
-      setMsg(`Erro ao salvar snapshot: ${error.message}`)
+      setMsg(`Erro ao salvar o preço: ${error.message}`)
       return
     }
-
-    await supabase.from('estadio_snapshots').insert({
-      id_time: idTime,
-      nome_time: nomeTime,
-      nivel: level,
-      capacidade: capacity,
-      publico_estimado: result.totalAudience,
-      renda_bruta: result.totalRevenue,
-      renda_liquida: result.profit,
-      ocupacao: result.occupancy,
-      dados: snapshot,
-      criado_em: new Date().toISOString(),
-    })
-
-    setMsg('Snapshot salvo para o próximo jogo.')
+    setPrecoSalvo(preco)
+    setMsg(`Ingresso salvo em ${brl(preco)}. Vale já no próximo jogo em casa.`)
   }
 
-  function autoPriceRevenue() {
-    setPrices(optimizePrices(capacity, prices, ctx, 'maxProfit'))
-  }
-
-  function autoPriceOccupancy(target = 0.92) {
-    setPrices(optimizePrices(capacity, prices, ctx, 'targetOccupancy', target))
-  }
-
-  function autoPriceBalanced() {
-    setPrices(optimizePrices(capacity, prices, ctx, 'balanced', balanceWeight))
-  }
-
-  async function upgradeLevel() {
-    if (!estadio) return
-
-    if (level >= NIVEL_MAXIMO) {
-      setMsg('Nível máximo atingido.')
-      return
-    }
-
+  async function evoluirEstadio() {
+    if (!estadio || nivel >= NIVEL_MAXIMO_ESTADIO) return
     if (emprestimoAtivo) {
-      setMsg('Você possui empréstimo ativo. Quite antes de evoluir o estádio.')
+      setMsg('Upgrade bloqueado: existe empréstimo ativo. Quite antes de evoluir o estádio.')
       return
     }
-
     if (saldo < custoUpgrade) {
       setMsg('Saldo insuficiente para evoluir o estádio.')
       return
     }
-
-    setUpgrading(true)
+    setEvoluindo(true)
     setMsg(null)
-
-    const novoNivel = level + 1
-    const novaCapacidade = Math.round(capacity * GROWTH_PER_LEVEL)
+    const novoNivel = nivel + 1
+    const novaCapacidade = capacidadeDoNivel(novoNivel)
     const novoSaldo = saldo - custoUpgrade
 
-    // Débito condicional primeiro: só debita se o saldo ainda for o lido
-    // (dois cliques/abas não evoluem duas vezes pelo mesmo dinheiro).
+    // Débito condicional primeiro: dois cliques/abas não evoluem duas vezes.
     const { data: debitado, error: e2 } = await supabase
       .from('times')
       .update({ saldo: novoSaldo })
       .eq('id', idTime)
       .eq('saldo', saldo)
       .select('id')
-
     if (e2 || !debitado?.length) {
-      setUpgrading(false)
+      setEvoluindo(false)
       setMsg(e2?.message || 'Saldo mudou durante a operação. Atualize e tente de novo.')
-      await loadSaldo()
+      await carregarSaldo()
       return
     }
 
@@ -439,12 +214,10 @@ export default function EstadioPage() {
       .from('estadios')
       .update({ nivel: novoNivel, capacidade: novaCapacidade })
       .eq('id_time', idTime)
-      .eq('nivel', level)
-
+      .eq('nivel', nivel)
     if (e1) {
-      // rollback do débito
-      await supabase.from('times').update({ saldo }).eq('id', idTime)
-      setUpgrading(false)
+      await supabase.from('times').update({ saldo }).eq('id', idTime) // rollback
+      setEvoluindo(false)
       setMsg(e1.message || 'Erro ao evoluir estádio.')
       return
     }
@@ -452,38 +225,34 @@ export default function EstadioPage() {
     await supabase.from('estadios_historico').insert({
       id_time: idTime,
       nome_time: nomeTime,
-      nivel_antigo: level,
+      nivel_antigo: nivel,
       nivel_novo: novoNivel,
-      capacidade_antiga: capacity,
+      capacidade_antiga: capacidade,
       capacidade_nova: novaCapacidade,
       custo: custoUpgrade,
       saldo_apos: novoSaldo,
       criado_em: new Date().toISOString(),
     })
-
     await supabase.from('movimentacoes').insert({
       id_time: idTime,
       tipo: 'saida',
       valor: custoUpgrade,
-      descricao: `Evolução do estádio: nível ${level} para ${novoNivel}`,
+      descricao: `Evolução do estádio: nível ${nivel} para ${novoNivel}`,
       data: new Date().toISOString(),
     })
 
-    setEstadio((e) => (e ? ({ ...e, nivel: novoNivel, capacidade: novaCapacidade } as any) : e))
+    setEstadio((e) => (e ? { ...e, nivel: novoNivel, capacidade: novaCapacidade } : e))
     setSaldo(novoSaldo)
-    setUpgrading(false)
-    setMsg('Estádio evoluído com sucesso. Histórico registrado.')
+    setEvoluindo(false)
+    setMsg(`Estádio evoluído pro nível ${novoNivel}: ${novaCapacidade.toLocaleString('pt-BR')} lugares.`)
   }
 
   if (!idTime) {
     return (
-      <div className="min-h-screen bg-[#05070b] text-white flex items-center justify-center px-4">
+      <div className="flex min-h-screen items-center justify-center bg-[#05070b] px-4 text-white">
         <div className="rounded-3xl border border-white/10 bg-white/[0.04] px-8 py-6 text-center">
           <p className="font-black">Você precisa estar logado para ver o estádio do seu clube.</p>
-          <a
-            href="/login"
-            className="mt-4 inline-block rounded-2xl bg-emerald-500 px-5 py-3 text-sm font-black text-black hover:bg-emerald-400"
-          >
+          <a href="/login" className="mt-4 inline-block rounded-2xl bg-emerald-500 px-5 py-3 text-sm font-black text-black hover:bg-emerald-400">
             🔑 Entrar
           </a>
         </div>
@@ -493,9 +262,9 @@ export default function EstadioPage() {
 
   if (!estadio) {
     return (
-      <div className="min-h-screen bg-[#05070b] text-white flex items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center bg-[#05070b] text-white">
         <div className="rounded-3xl border border-white/10 bg-white/[0.04] px-8 py-6 font-black">
-          Carregando Estádio ProLiga FC...
+          Carregando estádio...
         </div>
       </div>
     )
@@ -503,35 +272,21 @@ export default function EstadioPage() {
 
   return (
     <main className="min-h-screen bg-[#05070b] text-white">
-      <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_top_left,rgba(34,197,94,0.22),transparent_32%),radial-gradient(circle_at_top_right,rgba(59,130,246,0.20),transparent_30%),linear-gradient(180deg,#05070b,#090d14)]" />
-
-      <div className="relative mx-auto max-w-7xl px-4 py-6 md:px-8">
+      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_top_left,rgba(34,197,94,0.22),transparent_32%),radial-gradient(circle_at_top_right,rgba(59,130,246,0.20),transparent_30%),linear-gradient(180deg,#05070b,#090d14)]" />
+      <div className="relative mx-auto max-w-5xl px-4 py-6 md:px-8">
         <CabecalhoClube
           pagina="Estádio"
-          subtitulo={`${estadio.nome} • Nível ${level} de ${NIVEL_MAXIMO} • Capacidade ${capacity.toLocaleString('pt-BR')} • Saldo ${brl(saldo)}`}
+          subtitulo={`${estadio.nome} • Nível ${nivel} de ${NIVEL_MAXIMO_ESTADIO} • ${capacidade.toLocaleString('pt-BR')} lugares`}
           clubeNome={nomeTime || null}
           mostrarUniformes={false}
           className="mb-6"
         >
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:min-w-[560px]">
-            <KPI label="Público" value={`${result.totalAudience.toLocaleString('pt-BR')}`} />
-            <KPI label="Ocupação" value={`${Math.round(result.occupancy * 100)}%`} />
-            <KPI label="Renda bruta" value={brl(result.totalRevenue)} />
-            <KPI label="Lucro líquido" value={brl(result.profit)} green={result.profit >= 0} />
+          <div className="grid grid-cols-3 gap-3 lg:min-w-[480px]">
+            <KPI label="Capacidade" value={capacidade.toLocaleString('pt-BR')} />
+            <KPI label="Público esperado" value={sim.publico.toLocaleString('pt-BR')} />
+            <KPI label="Renda estimada" value={brl(sim.renda)} green />
           </div>
         </CabecalhoClube>
-
-        <div className="mb-6 rounded-[24px] border border-white/10 bg-white/[0.04] p-4 shadow-2xl backdrop-blur-xl">
-          <div className="flex flex-wrap gap-3">
-            <button onClick={saveEverything} disabled={saving} className="btn-primary">
-              {saving ? 'Salvando...' : 'Salvar parâmetros + preços'}
-            </button>
-
-            <button onClick={salvarSnapshotProximoJogo} className="btn-secondary">
-              Salvar snapshot do próximo jogo
-            </button>
-          </div>
-        </div>
 
         {msg && (
           <div className="mb-5 rounded-2xl border border-white/10 bg-black/40 px-5 py-4 text-sm font-bold text-slate-100">
@@ -539,289 +294,138 @@ export default function EstadioPage() {
           </div>
         )}
 
-        <section className="grid gap-6 lg:grid-cols-[1fr_360px]">
+        <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
           <div className="space-y-6">
-            <Card title="Estádio 3D ProLiga FC" tag="Visual nível FIFA">
+            <section className="overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.04] shadow-2xl backdrop-blur-xl">
               <Estadio3D
-                capacidade={capacity}
-                publico={result.totalAudience}
-                nivel={level}
+                capacidade={capacidade}
+                publico={sim.publico}
+                nivel={nivel}
                 nomeEstadio={estadio.nome}
                 corPrimaria={coresDoClube(nomeTime).primaria}
                 corSecundaria={coresDoClube(nomeTime).secundaria}
               />
-            </Card>
-
-            <Card title="Contexto da Partida" tag="Sistema de demanda">
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                <Select label="Importância" value={importance} onChange={setImportance} options={[
-                  { value: 'normal', label: 'Normal' },
-                  { value: 'decisao', label: 'Decisão' },
-                  { value: 'final', label: 'Final' },
-                ]} />
-
-                <Toggle label="Clássico" on={derby} setOn={setDerby} />
-
-                <Select label="Clima" value={weather} onChange={setWeather} options={[
-                  { value: 'bom', label: 'Tempo bom' },
-                  { value: 'chuva', label: 'Chuva' },
-                ]} />
-
-                <Select label="Dia" value={dayType} onChange={setDayType} options={[
-                  { value: 'semana', label: 'Semana' },
-                  { value: 'fim', label: 'Fim de semana' },
-                ]} />
-
-                <Select label="Horário" value={dayTime} onChange={setDayTime} options={[
-                  { value: 'dia', label: 'Dia' },
-                  { value: 'noite', label: 'Noite' },
-                ]} />
-
-                <Slider label={`Força adversário: ${opponentStrength}`} min={0} max={100} step={1} value={opponentStrength} onChange={setOpponentStrength} />
-                <Slider label={`Moral técnico: ${moraleTec.toFixed(1)}/10`} min={0} max={10} step={0.1} value={moraleTec} onChange={setMoraleTec} />
-                <Slider label={`Moral torcida: ${moraleTor}%`} min={0} max={100} step={1} value={moraleTor} onChange={setMoraleTor} />
-                <Slider label={`Infraestrutura: ${infraScore}`} min={0} max={100} step={1} value={infraScore} onChange={setInfraScore} />
+              <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 text-sm font-bold">
+                <span>{rotuloFase(fase.fase)}</span>
+                <span className="text-slate-400">
+                  Ocupação esperada: {Math.round(sim.ocupacao * 100)}% da casa
+                </span>
               </div>
-            </Card>
+            </section>
 
-            <Card title="Autopreço Inteligente" tag="Preço x público x lucro">
-              <div className="grid gap-4 md:grid-cols-3">
-                <Slider
-                  label={`Equilíbrio: ${Math.round(balanceWeight * 100)}% público`}
-                  min={0}
-                  max={1}
-                  step={0.01}
-                  value={balanceWeight}
-                  onChange={setBalanceWeight}
+            <section className="rounded-[28px] border border-white/10 bg-white/[0.04] p-5 shadow-2xl backdrop-blur-xl">
+              <p className="text-xs font-black uppercase tracking-[0.2em] text-emerald-300">Ingresso</p>
+              <h2 className="mb-1 mt-1 text-xl font-black">Preço do ingresso</h2>
+              <p className="mb-5 text-sm text-slate-400">
+                Faixa ideal pra fase atual do clube:{' '}
+                <b className="text-emerald-300">
+                  {brl(sim.faixaIdeal.min)} – {brl(sim.faixaIdeal.max)}
+                </b>{' '}
+                (ideal {brl(sim.precoIdeal)}). Acima disso a arquibancada esvazia e a renda cai.
+              </p>
+
+              <div className="flex items-center gap-4">
+                <input
+                  type="range"
+                  min={PRECO_MINIMO}
+                  max={PRECO_MAXIMO}
+                  step={5}
+                  value={preco}
+                  onChange={(e) => setPreco(Number(e.target.value))}
+                  className="w-full accent-emerald-400"
                 />
-
-                <Slider
-                  label={`Assentos sócios: ${sociosPct}%`}
-                  min={0}
-                  max={50}
-                  step={1}
-                  value={sociosPct}
-                  onChange={setSociosPct}
-                />
-
-                <NumberInput label="Preço sócio" value={sociosPreco} setValue={setSociosPreco} />
+                <div className="flex items-center gap-1 rounded-2xl border border-white/10 bg-black/40 px-3 py-2">
+                  <span className="text-sm font-bold text-slate-400">R$</span>
+                  <input
+                    type="number"
+                    min={PRECO_MINIMO}
+                    max={PRECO_MAXIMO}
+                    step={5}
+                    value={preco}
+                    onChange={(e) =>
+                      setPreco(Math.max(PRECO_MINIMO, Math.min(PRECO_MAXIMO, Number(e.target.value) || PRECO_MINIMO)))
+                    }
+                    className="w-16 bg-transparent text-right text-lg font-black outline-none"
+                  />
+                </div>
               </div>
 
-              <div className="mt-5 flex flex-wrap gap-3">
-                <button onClick={() => autoPriceOccupancy(0.92)} className="btn-secondary">Bater 92%</button>
-                <button onClick={autoPriceRevenue} className="btn-secondary">Max lucro</button>
-                <button onClick={autoPriceBalanced} className="btn-primary">Equilibrado</button>
-                <button onClick={() => setPrices(referencePrices(level))} className="btn-muted">Preço referência</button>
-              </div>
-            </Card>
-
-            <Card title="Preços por Setor" tag="Controle fino da renda">
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {(Object.keys(sectorProportion) as Sector[]).map((s) => {
-                  const row = result.perSector.find((r) => r.sector === s)!
-                  const seats = Math.floor(capacity * sectorProportion[s])
-
-                  return (
-                    <div key={s} className="rounded-3xl border border-white/10 bg-black/30 p-4">
-                      <div className="flex items-center justify-between gap-3">
-                        <div>
-                          <h3 className="font-black">{labelSector(s)}</h3>
-                          <p className="text-xs text-slate-400">
-                            Lugares: {seats.toLocaleString('pt-BR')} • Limite: {brl(limits[s])}
-                          </p>
-                        </div>
-
-                        <input
-                          type="number"
-                          min={1}
-                          max={limits[s]}
-                          value={prices[s]}
-                          onChange={(e) => setPrice(s, Number(e.target.value))}
-                          className="w-24 rounded-2xl border border-white/10 bg-black/40 px-3 py-2 text-sm font-bold outline-none focus:border-emerald-400"
-                        />
-                      </div>
-
-                      <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
-                        <Info label="Pagantes" value={row.paidSeats.toLocaleString('pt-BR')} />
-                        <Info label="Sócios" value={row.sociosSeats.toLocaleString('pt-BR')} />
-                        <Info label="Ocupação" value={`${Math.round(row.occupancy * 100)}%`} />
-                        <Info label="Renda" value={brl(row.revenuePaid + row.revenueSocios)} />
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            </Card>
-
-            <Card title="Finanças da Partida" tag="Receita detalhada">
-              <div className="grid gap-4 md:grid-cols-3">
-                <MoneyCard title="Ingressos" value={brl(result.revenueTickets)} />
-                <MoneyCard title="Sócios" value={brl(result.revenueSocios)} />
-                <MoneyCard title="Renda bruta" value={brl(result.totalRevenue)} />
-                <MoneyCard title="Custo fixo" value={brl(result.fixedCost)} />
-                <MoneyCard title="Custo variável" value={brl(result.variableCost)} />
-                <MoneyCard title="Lucro líquido" value={brl(result.profit)} good={result.profit >= 0} />
-              </div>
-            </Card>
-
-            <Card title="Mini Estádio" tag="Preview de evolução">
-              <div className="mb-4 flex flex-wrap gap-2">
-                <button onClick={() => setPreviewNight((v) => !v)} className="btn-secondary">
-                  {previewNight ? 'Modo noite' : 'Modo dia'}
-                </button>
+              <div className="mt-5 rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-center text-sm font-bold">
+                {brl(preco)} × {sim.publico.toLocaleString('pt-BR')} torcedores ={' '}
+                <span className="text-lg font-black text-emerald-300">{brl(sim.renda)}</span>
+                {!dentroDaFaixa && sim.renda < sim.rendaNoIdeal && (
+                  <span className="mt-1 block text-xs text-amber-300">
+                    No preço ideal ({brl(sim.precoIdeal)}) seriam {sim.publicoNoIdeal.toLocaleString('pt-BR')}{' '}
+                    torcedores e {brl(sim.rendaNoIdeal)}.
+                  </span>
+                )}
               </div>
 
-              <StadiumMini3D
-                variant="mini"
-                level={previewLevel}
-                night={previewNight}
-                roofProgress={roofProgressForLevel(previewLevel)}
-                tierCount={tiersForLevel(previewLevel)}
-                lightsCount={lightsForLevel(previewLevel)}
-                screens={screensForLevel(previewLevel)}
-              />
-
-              <div className="mt-4 flex flex-wrap gap-2">
-                {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
-                  <button
-                    key={n}
-                    onClick={() => setPreviewLevel(n)}
-                    className={`rounded-xl border px-3 py-2 text-xs font-black ${
-                      previewLevel === n
-                        ? 'border-emerald-400 bg-emerald-400/15 text-emerald-300'
-                        : 'border-white/10 bg-black/30 text-slate-300'
-                    }`}
-                  >
-                    Nível {n}
-                  </button>
-                ))}
-              </div>
-
-              <div className="mt-4 grid gap-3 md:grid-cols-4">
-                {(() => {
-                  const item = projections.find((p) => p.lvl === previewLevel)
-                  if (!item) return null
-                  return (
-                    <>
-                      <Info label="Capacidade" value={item.cap.toLocaleString('pt-BR')} />
-                      <Info label="Público proj." value={item.sim.totalAudience.toLocaleString('pt-BR')} />
-                      <Info label="Renda" value={brl(item.sim.totalRevenue)} />
-                      <Info label="Lucro" value={brl(item.sim.profit)} />
-                    </>
-                  )
-                })()}
-              </div>
-            </Card>
+              <button
+                onClick={salvarPreco}
+                disabled={salvando || !precoMudou}
+                className="mt-4 w-full rounded-2xl bg-gradient-to-r from-emerald-500 to-blue-600 px-5 py-4 text-sm font-black uppercase text-white shadow-xl shadow-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {salvando ? 'Salvando...' : precoMudou ? `Salvar ingresso em ${brl(preco)}` : 'Ingresso salvo'}
+              </button>
+            </section>
           </div>
 
           <aside className="space-y-6">
-            <Card title="Resumo Executivo" tag="Decisão rápida">
-              <div className="space-y-3">
-                <KV k="Público" v={`${result.totalAudience.toLocaleString('pt-BR')} / ${result.totalCapacity.toLocaleString('pt-BR')}`} />
-                <KV k="Ocupação" v={`${Math.round(result.occupancy * 100)}%`} />
-                <KV k="Renda bruta" v={brl(result.totalRevenue)} />
-                <KV k="Custos" v={brl(result.totalCost)} />
-                <KV k="Lucro líquido" v={brl(result.profit)} />
+            <section className="rounded-[28px] border border-white/10 bg-white/[0.04] p-5 shadow-2xl backdrop-blur-xl">
+              <p className="text-xs font-black uppercase tracking-[0.2em] text-emerald-300">Fase do clube</p>
+              <h2 className="mb-4 mt-1 text-xl font-black">Quem manda no público</h2>
+              <div className="space-y-3 text-sm">
+                <Linha k="❤️ Moral da torcida" v={`${Math.round(fase.moralTorcida)}/100`} />
+                <Linha
+                  k="🏆 Posição na tabela"
+                  v={fase.posicao ? `${fase.posicao}º de ${fase.totalClubes}` : 'Temporada não começou'}
+                />
+                <Linha k="📈 Forma recente" v={`${Math.round(fase.forma * 100)}% dos pontos`} />
               </div>
-            </Card>
+              <p className="mt-4 text-xs leading-relaxed text-slate-400">
+                Torcida empolgada e time no topo enchem a casa. Em crise, nem ingresso barato lota —
+                e preço alto espanta de vez.
+              </p>
+            </section>
 
-            <Card title="Alertas Inteligentes" tag="Recomendação">
-              <div className="space-y-3">
-                {alertas.length ? (
-                  alertas.map((a, i) => (
-                    <div
-                      key={i}
-                      className={`rounded-2xl border px-4 py-3 text-sm font-bold ${
-                        a.tipo === 'danger'
-                          ? 'border-red-400/30 bg-red-400/10 text-red-200'
-                          : a.tipo === 'warn'
-                          ? 'border-amber-400/30 bg-amber-400/10 text-amber-200'
-                          : 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200'
-                      }`}
-                    >
-                      {a.texto}
-                    </div>
-                  ))
-                ) : (
-                  <p className="text-sm text-slate-400">Tudo equilibrado no momento.</p>
-                )}
-              </div>
-            </Card>
-
-            <Card title="Evoluir Estádio" tag="Upgrade progressivo">
-              {level < NIVEL_MAXIMO ? (
+            <section className="rounded-[28px] border border-white/10 bg-white/[0.04] p-5 shadow-2xl backdrop-blur-xl">
+              <p className="text-xs font-black uppercase tracking-[0.2em] text-emerald-300">Upgrade</p>
+              <h2 className="mb-4 mt-1 text-xl font-black">Evoluir estádio</h2>
+              {nivel < NIVEL_MAXIMO_ESTADIO ? (
                 <>
                   <div className="space-y-3 text-sm">
-                    <KV k="Nível atual" v={`${level}`} />
-                    <KV k="Próximo nível" v={`${level + 1}`} />
-                    <KV k="Capacidade nova" v={Math.round(capacity * GROWTH_PER_LEVEL).toLocaleString('pt-BR')} />
-                    <KV k="Custo" v={brl(custoUpgrade)} />
-                    <KV k="Saldo" v={brl(saldo)} />
+                    <Linha k="Nível" v={`${nivel} → ${nivel + 1}`} />
+                    <Linha
+                      k="Capacidade"
+                      v={`${capacidade.toLocaleString('pt-BR')} → ${capacidadeDoNivel(nivel + 1).toLocaleString('pt-BR')}`}
+                    />
+                    <Linha k="Custo" v={brl(custoUpgrade)} />
+                    <Linha k="Seu saldo" v={brl(saldo)} />
                   </div>
-
                   {emprestimoAtivo && (
                     <div className="mt-4 rounded-2xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm font-bold text-red-200">
-                      Upgrade bloqueado: existe empréstimo ativo.
+                      Bloqueado: existe empréstimo ativo.
                     </div>
                   )}
-
                   <button
-                    onClick={upgradeLevel}
-                    disabled={upgrading || emprestimoAtivo || saldo < custoUpgrade}
+                    onClick={evoluirEstadio}
+                    disabled={evoluindo || emprestimoAtivo || saldo < custoUpgrade}
                     className="mt-5 w-full rounded-2xl bg-gradient-to-r from-emerald-500 to-blue-600 px-5 py-4 text-sm font-black uppercase text-white shadow-xl shadow-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {upgrading ? 'Evoluindo...' : 'Melhorar estádio'}
+                    {evoluindo ? 'Evoluindo...' : `Melhorar por ${brl(custoUpgrade)}`}
                   </button>
                 </>
               ) : (
                 <div className="rounded-2xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 font-black text-emerald-300">
-                  Nível máximo alcançado.
+                  Nível máximo alcançado. 🏟️
                 </div>
               )}
-            </Card>
+            </section>
           </aside>
-        </section>
+        </div>
       </div>
-
-      <style jsx global>{`
-        .btn-primary {
-          border-radius: 16px;
-          padding: 12px 18px;
-          font-weight: 900;
-          background: linear-gradient(90deg, #10b981, #2563eb);
-          color: white;
-          box-shadow: 0 16px 35px rgba(16, 185, 129, 0.18);
-        }
-
-        .btn-secondary {
-          border-radius: 16px;
-          padding: 12px 18px;
-          font-weight: 900;
-          background: rgba(255, 255, 255, 0.08);
-          border: 1px solid rgba(255, 255, 255, 0.12);
-          color: white;
-        }
-
-        .btn-muted {
-          border-radius: 16px;
-          padding: 12px 18px;
-          font-weight: 900;
-          background: rgba(0, 0, 0, 0.35);
-          border: 1px solid rgba(255, 255, 255, 0.1);
-          color: rgb(203, 213, 225);
-        }
-      `}</style>
     </main>
-  )
-}
-
-function Card({ title, tag, children }: { title: string; tag?: string; children: React.ReactNode }) {
-  return (
-    <section className="rounded-[28px] border border-white/10 bg-white/[0.04] p-5 shadow-2xl backdrop-blur-xl">
-      {tag && <p className="text-xs font-black uppercase tracking-[0.2em] text-emerald-300">{tag}</p>}
-      <h2 className="mb-5 mt-1 text-xl font-black md:text-2xl">{title}</h2>
-      {children}
-    </section>
   )
 }
 
@@ -834,168 +438,11 @@ function KPI({ label, value, green }: { label: string; value: string; green?: bo
   )
 }
 
-function MoneyCard({ title, value, good }: { title: string; value: string; good?: boolean }) {
-  return (
-    <div className="rounded-2xl border border-white/10 bg-black/30 p-4">
-      <p className="text-xs font-bold uppercase text-slate-400">{title}</p>
-      <p className={`mt-2 text-lg font-black ${good ? 'text-emerald-300' : 'text-white'}`}>{value}</p>
-    </div>
-  )
-}
-
-function Info({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-2xl border border-white/10 bg-black/30 px-3 py-2">
-      <p className="text-[11px] font-bold uppercase text-slate-500">{label}</p>
-      <p className="text-sm font-black">{value}</p>
-    </div>
-  )
-}
-
-function KV({ k, v }: { k: string; v: string }) {
+function Linha({ k, v }: { k: string; v: string }) {
   return (
     <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/30 px-4 py-3">
-      <span className="text-sm text-slate-400">{k}</span>
-      <span className="text-sm font-black">{v}</span>
+      <span className="text-slate-400">{k}</span>
+      <span className="font-black">{v}</span>
     </div>
   )
-}
-
-function Toggle({ label, on, setOn }: { label: string; on: boolean; setOn: (v: boolean) => void }) {
-  return (
-    <button
-      onClick={() => setOn(!on)}
-      className={`rounded-2xl border px-4 py-3 text-left text-sm font-black ${
-        on ? 'border-emerald-400 bg-emerald-400/15 text-emerald-300' : 'border-white/10 bg-black/30 text-slate-300'
-      }`}
-    >
-      {label}: {on ? 'Sim' : 'Não'}
-    </button>
-  )
-}
-
-function Select<T extends string>({
-  label,
-  value,
-  onChange,
-  options,
-}: {
-  label: string
-  value: T
-  onChange: (v: T) => void
-  options: { value: T; label: string }[]
-}) {
-  return (
-    <label className="text-sm font-bold text-slate-300">
-      <span className="mb-2 block">{label}</span>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value as T)}
-        className="w-full rounded-2xl border border-white/10 bg-black/40 px-4 py-3 text-white outline-none focus:border-emerald-400"
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>{o.label}</option>
-        ))}
-      </select>
-    </label>
-  )
-}
-
-function Slider({
-  label,
-  min,
-  max,
-  step,
-  value,
-  onChange,
-}: {
-  label: string
-  min: number
-  max: number
-  step: number
-  value: number
-  onChange: (v: number) => void
-}) {
-  return (
-    <label className="text-sm font-bold text-slate-300">
-      <span className="mb-2 block">{label}</span>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full accent-emerald-400"
-      />
-    </label>
-  )
-}
-
-function NumberInput({
-  label,
-  value,
-  setValue,
-  min = 0,
-}: {
-  label: string
-  value: number
-  setValue: (n: number) => void
-  min?: number
-}) {
-  return (
-    <label className="text-sm font-bold text-slate-300">
-      <span className="mb-2 block">{label}</span>
-      <input
-        type="number"
-        min={min}
-        value={value}
-        onChange={(e) => setValue(Math.max(min, Math.round(Number(e.target.value) || 0)))}
-        className="w-full rounded-2xl border border-white/10 bg-black/40 px-4 py-3 text-white outline-none focus:border-emerald-400"
-      />
-    </label>
-  )
-}
-
-function labelSector(s: Sector) {
-  const map: Record<Sector, string> = {
-    popular: 'Popular',
-    norte: 'Arquibancada Norte',
-    sul: 'Arquibancada Sul',
-    leste: 'Leste',
-    oeste: 'Oeste',
-    camarote: 'Camarotes / VIP',
-  }
-  return map[s]
-}
-
-function clamp(n: number, min: number, max: number) {
-  return Math.max(min, Math.min(max, n))
-}
-
-function tiersForLevel(lvl: number) {
-  if (lvl >= 9) return 3
-  if (lvl >= 5) return 2
-  return 1
-}
-
-function roofProgressForLevel(lvl: number) {
-  if (lvl >= 9) return 1
-  if (lvl >= 7) return 0.75
-  if (lvl >= 5) return 0.5
-  if (lvl >= 3) return 0.25
-  return 0.05
-}
-
-function lightsForLevel(lvl: number) {
-  if (lvl >= 9) return 6
-  if (lvl >= 6) return 4
-  if (lvl >= 3) return 2
-  return 0
-}
-
-function screensForLevel(lvl: number) {
-  if (lvl >= 8) return 2
-  if (lvl >= 5) return 1
-  return 0
 }

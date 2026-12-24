@@ -65,7 +65,7 @@ const SECOES = [
   {
     titulo: '🏟️ Estádio',
     texto:
-      'O estádio tem níveis: evoluir aumenta a capacidade em 12% por nível e custa a partir de R$ 150 milhões, subindo a cada nível. O upgrade debita do caixa uma única vez, com trava contra clique duplo, e fica bloqueado enquanto houver empréstimo ativo. A renda de bilheteria vem do público simulado por setor, preço, importância do jogo, clássico, clima e moral da torcida — capacidade maior só rende se o preço encher o estádio.',
+      'Cada clube tem um estádio com nível e capacidade (18 mil lugares no nível 1, +12% por nível, até ~50 mil no nível 10) e define UM preço de ingresso. O público de cada jogo em casa é atrelado à fase do clube: moral da torcida, posição na tabela e forma recente. Torcida empolgada e time no topo enchem a casa; em crise a arquibancada fica vazia — e ingresso caro esvazia ainda mais, rendendo menos no total. A página do estádio mostra a faixa de preço ideal pra fase atual e a conta: preço × público esperado = renda estimada. A bilheteria é creditada a cada jogo em casa (95% pro mandante, 5% pro visitante), com teto de R$ 8 milhões por jogo, e reverte se o resultado for apagado. Evoluir o estádio custa a partir de R$ 45 milhões, subindo 32% por nível, debita do caixa uma única vez com trava contra clique duplo e fica bloqueado enquanto houver empréstimo ativo.',
   },
   {
     titulo: '🏦 Banco e empréstimos',
