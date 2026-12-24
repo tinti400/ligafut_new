@@ -45,6 +45,10 @@ const CAMISAS: Record<string, [Padrao, Padrao]> = {
     { tipo: 'listras-h', cores: ['#e30613', '#000000'] },
     { tipo: 'solida', cor: '#ffffff', detalhe: '#e30613' },
   ],
+  fortaleza: [
+    { tipo: 'listras-v', cores: ['#035aa4', '#ffffff', '#ee2e24'] },
+    { tipo: 'solida', cor: '#ffffff', detalhe: '#035aa4' },
+  ],
   fluminense: [
     { tipo: 'tricolor-v', cores: ['#7a1226', '#ffffff', '#006437'] },
     { tipo: 'solida', cor: '#ffffff', detalhe: '#7a1226' },

@@ -96,6 +96,26 @@ export default function ClassificacaoPage() {
   const [mostrarTodasDivisoes, setMostrarTodasDivisoes] = useState<boolean>(false)
 
   const { isAdmin, loading } = useAdmin()
+  const [ehDonoDaLiga, setEhDonoDaLiga] = useState(false)
+  // Premiação só pro administrador: master (isAdmin) ou dono da liga ativa.
+  const podeVerPremiacao = isAdmin || ehDonoDaLiga
+  useEffect(() => {
+    ;(async () => {
+      try {
+        const sessao = lerSessao()
+        const ligaId = localStorage.getItem('liga_id') || sessao?.liga_id || ''
+        if (!sessao?.usuario || !ligaId) return
+        const { data } = await supabase
+          .from('plataforma_ligas')
+          .select('dono_usuario')
+          .eq('id', ligaId)
+          .maybeSingle()
+        setEhDonoDaLiga(
+          !!data && String((data as any).dono_usuario || '').toLowerCase() === sessao.usuario.toLowerCase()
+        )
+      } catch { setEhDonoDaLiga(false) }
+    })()
+  }, [])
   const [meuTimeId, setMeuTimeId] = useState<string>('')
   const [formaRecente, setFormaRecente] = useState<Record<string, ('V'|'E'|'D')[]>>({})
   useEffect(() => { try { setMeuTimeId(lerSessao()?.time_id || '') } catch {} }, [])
@@ -343,7 +363,7 @@ export default function ClassificacaoPage() {
   }
 
   async function pagarPremiacaoDivisao() {
-    if (!isAdmin) return alert('Ação restrita ao admin.')
+    if (!podeVerPremiacao) return alert('Ação restrita ao administrador da liga.')
     if (!divisaoSelecionada) return
     const arr = timesDaDivisao
     if (!arr.length) return alert('Sem dados para pagar.')
@@ -377,7 +397,7 @@ export default function ClassificacaoPage() {
   }
 
   async function encerrarTemporadaEPagarTudo() {
-    if (!isAdmin) return alert('Ação restrita ao admin.')
+    if (!podeVerPremiacao) return alert('Ação restrita ao administrador da liga.')
     if (!divisoesDisponiveis.length) return alert('Sem divisões para pagar.')
 
     const confirmar = confirm(
@@ -531,10 +551,12 @@ export default function ClassificacaoPage() {
           )}
         </div>
 
-        <div className="mb-1 text-center text-xs text-emerald-300">
-          Estimativa total de prêmios (top {MAX_POSICOES}):{' '}
-          <b>{fmtBRL(estimativaTotalPremiosTemporada)}</b>
-        </div>
+        {podeVerPremiacao && (
+          <div className="mb-1 text-center text-xs text-emerald-300">
+            Estimativa total de prêmios (top {MAX_POSICOES}):{' '}
+            <b>{fmtBRL(estimativaTotalPremiosTemporada)}</b>
+          </div>
+        )}
 
         {/* Tabs de divisão — só quando a liga tem mais de uma */}
         {divisoesDisponiveis.length > 1 && (
@@ -557,7 +579,7 @@ export default function ClassificacaoPage() {
       </div>
 
       {/* Painel de premiação por posição — só admin vê */}
-      {isAdmin && divisaoSelecionada && (
+      {podeVerPremiacao && divisaoSelecionada && (
         <div className="max-w-6xl mx-auto px-4">
           <div className="rounded-xl border border-emerald-700/40 bg-emerald-900/20 p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -771,7 +793,7 @@ export default function ClassificacaoPage() {
                     <th className="hidden sm:table-cell py-3 px-2 text-center">GC</th>
                     <th className="py-3 px-2 text-center">SG</th>
                     <th className="hidden lg:table-cell py-3 px-2 text-center">Últimos 5</th>
-                    <th className="hidden md:table-cell py-3 px-2 text-center">Prêmio</th>
+                    {podeVerPremiacao && <th className="hidden md:table-cell py-3 px-2 text-center">Prêmio</th>}
                     {isAdmin && <th className="py-3 px-2 text-center">✏️</th>}
                   </tr>
                 </thead>
@@ -852,26 +874,30 @@ export default function ClassificacaoPage() {
                                 ))}
                           </div>
                         </td>
-                        <td className="hidden md:table-cell py-2.5 px-2 text-center font-semibold text-emerald-300">
-                          {pos <= MAX_POSICOES ? fmtBRL(premio) : '—'}
-                        </td>
+                        {podeVerPremiacao && (
+                          <td className="hidden md:table-cell py-2.5 px-2 text-center font-semibold text-emerald-300">
+                            {pos <= MAX_POSICOES ? fmtBRL(premio) : '—'}
+                          </td>
+                        )}
 
                       </tr>
                     )
                   })}
                 </tbody>
 
-                <tfoot>
-                  <tr className="bg-black/40">
-                    <td className="py-2 px-4 text-right text-gray-300" colSpan={11}>
-                      Total a pagar (Top {MAX_POSICOES})
-                    </td>
-                    <td className="py-2 px-2 text-center font-bold text-emerald-300">
-                      {fmtBRL(totalPremiosTop10Divisao)}
-                    </td>
-                    {isAdmin && <td />}
-                  </tr>
-                </tfoot>
+                {podeVerPremiacao && (
+                  <tfoot>
+                    <tr className="bg-black/40">
+                      <td className="py-2 px-4 text-right text-gray-300" colSpan={11}>
+                        Total a pagar (Top {MAX_POSICOES})
+                      </td>
+                      <td className="py-2 px-2 text-center font-bold text-emerald-300">
+                        {fmtBRL(totalPremiosTop10Divisao)}
+                      </td>
+                      {isAdmin && <td />}
+                    </tr>
+                  </tfoot>
+                )}
               </table>
             </div>
           )}
