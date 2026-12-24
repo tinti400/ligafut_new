@@ -1625,6 +1625,7 @@ export default function LigaPage() {
 
       if (jogo.bonus_pago) {
         toast.success("Placar atualizado. Premiação não foi paga novamente.");
+        fetch('/api/atualizar-moral').catch(() => null); // moral jogador/torcida/diretoria
 
         if (metodoResultado === "manual_com_historia") {
           void exibirNarracaoAoVivo(
@@ -1782,6 +1783,7 @@ export default function LigaPage() {
 
       if (metodoResultado === "manual_com_historia") {
         toast.success("Placar salvo! Narração ao vivo iniciada.");
+        fetch('/api/atualizar-moral').catch(() => null); // moral jogador/torcida/diretoria
 
         void exibirNarracaoAoVivo(
           { ...jogo, gols_time1: g1, gols_time2: g2 },
@@ -1793,6 +1795,7 @@ export default function LigaPage() {
         );
       } else {
         toast.success("Placar simulado salvo e premiação paga!");
+        fetch('/api/atualizar-moral').catch(() => null); // moral jogador/torcida/diretoria
       }
 
       await carregarTudo();
@@ -1944,6 +1947,7 @@ export default function LigaPage() {
       );
 
       toast.success("Placar apagado: dinheiro revertido e lançamentos removidos do BID.");
+      fetch('/api/atualizar-moral').catch(() => null); // moral jogador/torcida/diretoria
       await carregarTudo();
     } catch (err) {
       console.error("Erro ao apagar placar:", err);

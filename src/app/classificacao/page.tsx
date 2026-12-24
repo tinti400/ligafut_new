@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
 import { useAdmin } from '@/hooks/useAdmin'
 import { lerSessao } from '@/utils/sessao'
+import { corMoral } from '@/utils/moral'
 
 /** === Supabase (client) === */
 const supabase = createClient(
@@ -118,6 +119,17 @@ export default function ClassificacaoPage() {
   }, [])
   const [meuTimeId, setMeuTimeId] = useState<string>('')
   const [formaRecente, setFormaRecente] = useState<Record<string, ('V'|'E'|'D')[]>>({})
+  const [moralClubes, setMoralClubes] = useState<Record<string, { torcida: number; diretoria: number }>>({})
+  useEffect(() => {
+    ;(async () => {
+      try {
+        const { data } = await supabase.from('times').select('id,moral_torcida,moral_diretoria')
+        const mapa: Record<string, { torcida: number; diretoria: number }> = {}
+        for (const t of data || []) mapa[String((t as any).id)] = { torcida: Number((t as any).moral_torcida ?? 50), diretoria: Number((t as any).moral_diretoria ?? 50) }
+        setMoralClubes(mapa)
+      } catch {}
+    })()
+  }, [])
   useEffect(() => { try { setMeuTimeId(lerSessao()?.time_id || '') } catch {} }, [])
   useEffect(() => {
     ;(async () => {
@@ -793,6 +805,7 @@ export default function ClassificacaoPage() {
                     <th className="hidden sm:table-cell py-3 px-2 text-center">GC</th>
                     <th className="py-3 px-2 text-center">SG</th>
                     <th className="hidden lg:table-cell py-3 px-2 text-center">Últimos 5</th>
+                    <th className="hidden md:table-cell py-3 px-2 text-center" title="Moral da torcida / da diretoria">📣/🏢 Moral</th>
                     {podeVerPremiacao && <th className="hidden md:table-cell py-3 px-2 text-center">Prêmio</th>}
                     {isAdmin && <th className="py-3 px-2 text-center">✏️</th>}
                   </tr>
@@ -873,6 +886,22 @@ export default function ClassificacaoPage() {
                                     className={`grid h-6 w-6 place-items-center rounded-full text-[10px] font-black ring-2 ring-black/30 shadow-md ${r==='V'?'bg-gradient-to-br from-emerald-300 to-green-600 text-black shadow-emerald-500/40':r==='E'?'bg-gradient-to-br from-slate-400 to-slate-600 text-white':'bg-gradient-to-br from-red-400 to-red-700 text-white shadow-red-500/40'}`}>{r}</span>
                                 ))}
                           </div>
+                        </td>
+                        <td className="hidden md:table-cell py-2.5 px-2">
+                          {(() => {
+                            const m = moralClubes[item.id_time]
+                            if (!m) return <span className="block text-center text-xs text-white/40">—</span>
+                            const mini = (rotulo: string, v: number) => (
+                              <div key={rotulo} className="flex items-center gap-1" title={`${rotulo}: ${Math.round(v)}%`}>
+                                <span className="text-[10px]">{rotulo}</span>
+                                <div className="h-1.5 w-12 overflow-hidden rounded-full bg-white/10">
+                                  <div className={`h-full rounded-full bg-gradient-to-r ${corMoral(v)}`} style={{ width: `${Math.max(0, Math.min(100, v))}%` }} />
+                                </div>
+                                <span className="text-[10px] font-bold text-white/70">{Math.round(v)}</span>
+                              </div>
+                            )
+                            return <div className="flex flex-col items-center gap-1">{mini('📣', m.torcida)}{mini('🏢', m.diretoria)}</div>
+                          })()}
                         </td>
                         {podeVerPremiacao && (
                           <td className="hidden md:table-cell py-2.5 px-2 text-center font-semibold text-emerald-300">

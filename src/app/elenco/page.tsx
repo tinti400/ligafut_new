@@ -1400,6 +1400,8 @@ Regra: o jogador vai ao mercado pelo valor cheio e o clube recebe apenas 30%.`
                     link_sofifa: jogador.link_sofifa ?? undefined,
                     valor: jogador.valor ?? undefined,
                     salario: calcularSalario(jogador.valor),
+                    moral: (jogador as any).moral ?? null,
+                    pensamento: (jogador as any).pensamento ?? null,
 
                     pace: jogador.pace ?? jogador.pac ?? jogador.ritmo ?? null,
                     shooting: jogador.shooting ?? jogador.sho ?? jogador.finalizacao ?? null,

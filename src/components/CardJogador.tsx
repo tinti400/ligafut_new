@@ -2,6 +2,7 @@
 
 import { getTipoCarta } from '@/utils/cardUtils'
 import { clubeRealComLiga } from '@/utils/ligaClubeReal'
+import { corMoral } from '@/utils/moral'
 
 type Jogador = {
   id?: string | number
@@ -16,6 +17,7 @@ type Jogador = {
   time_origem?: string | null
   nome_time?: string | null
   moral?: number | null
+  pensamento?: string | null
   contrato_ate?: string | number | null
   imagem_url?: string | null
   foto?: string | null
@@ -221,6 +223,11 @@ export default function CardJogador({
           {typeof jogador.valor === 'number' && (
             <div className="text-[11px] font-black leading-tight text-emerald-300">{formatarValorCurto(jogador.valor)}</div>
           )}
+          {jogador.pensamento && (
+            <div className="mt-0.5 truncate rounded-md bg-white/10 px-1 py-0.5 text-[8.5px] font-bold leading-tight text-amber-200" title={jogador.pensamento}>
+              💭 {jogador.pensamento}
+            </div>
+          )}
           {modo === 'mercado' && onComprar && (
             <button type="button" onClick={onComprar} disabled={loadingComprar || mercadoFechado}
               className={[
@@ -342,13 +349,18 @@ export default function CardJogador({
           <div className="mt-1 text-[11px] font-semibold text-white/75">
             {salario !== null ? `Salário: ${formatarValorCurto(salario)}/mês` : 'Salário a negociar'}
           </div>
+          {jogador.pensamento && (
+            <div className="mt-2 rounded-xl border border-amber-300/30 bg-amber-400/10 px-2 py-1.5 text-[11px] font-bold leading-snug text-amber-100">
+              💭 {jogador.pensamento}
+            </div>
+          )}
           {typeof jogador.moral === 'number' && (
             <div className="mt-2 text-left">
               <div className="flex justify-between text-[9px] font-black uppercase tracking-wider text-white/70">
                 <span>Moral</span><span>{Math.round(jogador.moral)}%</span>
               </div>
               <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/20">
-                <div className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-yellow-300" style={{ width: `${Math.min(100, Math.max(0, jogador.moral))}%` }} />
+                <div className={`h-full rounded-full bg-gradient-to-r ${corMoral(jogador.moral)}`} style={{ width: `${Math.min(100, Math.max(0, jogador.moral))}%` }} />
               </div>
             </div>
           )}
