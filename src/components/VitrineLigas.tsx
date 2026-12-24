@@ -219,26 +219,38 @@ export default function VitrineLigas({ destaque = false }: { destaque?: boolean 
           {visiveis.map((liga) => (
             <article
               key={liga.id}
-              className="flex flex-col rounded-3xl bg-gradient-to-b from-white/10 to-white/[0.03] p-5 ring-1 ring-white/10 shadow-[0_18px_50px_rgba(0,0,0,0.45)] transition hover:-translate-y-0.5 hover:ring-emerald-400/40"
+              className="group flex flex-col overflow-hidden rounded-[1.75rem] bg-gradient-to-b from-white/10 to-white/[0.03] ring-1 ring-white/12 shadow-[0_22px_55px_rgba(0,0,0,0.55)] transition hover:-translate-y-1 hover:ring-emerald-400/50"
             >
-              <div className="flex items-start justify-between gap-2">
-                <h3 className="text-lg font-black leading-tight text-white">{liga.nome}</h3>
+              <div className="relative h-32 overflow-hidden">
+                <img
+                  src={liga.base === 'ea_fc' ? '/capa-ea-fc.webp' : '/capa-efootball.webp'}
+                  alt={nomeBase(liga.base)}
+                  className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#07111f] via-black/35 to-transparent" />
                 <span
-                  className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-black ${
+                  className={`absolute left-4 top-4 rounded-full px-2.5 py-1 text-[11px] font-black backdrop-blur ${
                     liga.base === 'ea_fc'
-                      ? 'bg-emerald-400/15 text-emerald-300 ring-1 ring-emerald-400/40'
-                      : 'bg-yellow-400/15 text-yellow-300 ring-1 ring-yellow-400/40'
+                      ? 'bg-emerald-400/85 text-black'
+                      : 'bg-yellow-300/90 text-black'
                   }`}
                 >
                   {nomeBase(liga.base)}
                 </span>
+                <span className={`absolute right-4 top-4 rounded-full px-2.5 py-1 text-[11px] font-black backdrop-blur ${liga.vagas > 0 ? 'bg-emerald-400 text-black' : 'bg-black/60 text-white/80 ring-1 ring-white/25'}`}>
+                  {liga.vagas > 0 ? `${liga.vagas} vaga(s) aberta(s)` : 'Lotada'}
+                </span>
+                <div className="absolute inset-x-0 bottom-0 p-4 pb-2">
+                  <h3 className="text-2xl font-black italic leading-none tracking-tight text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)]">{liga.nome}</h3>
+                  {liga.dono_usuario && (
+                    <p className="mt-1 text-xs font-black text-yellow-200/90">👑 ADM @{liga.dono_usuario}</p>
+                  )}
+                </div>
               </div>
+              <div className="flex flex-1 flex-col p-5 pt-3">
               <div className="mt-2 flex flex-wrap gap-2 text-xs font-bold text-white/70">
                 <span className="rounded-full bg-sky-400/15 px-2.5 py-1 font-black text-sky-300 ring-1 ring-sky-400/40">{seloPlataforma(liga.plataforma)}</span>
                 <span className="rounded-full bg-white/5 px-2.5 py-1 ring-1 ring-white/10">📍 {liga.regiao}</span>
-                <span className="rounded-full bg-white/5 px-2.5 py-1 ring-1 ring-white/10">
-                  {liga.vagas > 0 ? `${liga.vagas} vaga(s)` : 'Sem vagas abertas'}
-                </span>
                 <span className="rounded-full bg-white/5 px-2.5 py-1 ring-1 ring-white/10">{brl(Number(liga.preco || 0))}</span>
                 <span className="rounded-full bg-white/5 px-2.5 py-1 ring-1 ring-white/10">
                   {liga.total_clubes || liga.vagas} clube(s) · caixa {Number(liga.caixa_inicial || 1600000000).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })}
@@ -318,6 +330,7 @@ export default function VitrineLigas({ destaque = false }: { destaque?: boolean 
                     Solicitar acesso como @{usuarioLogado}
                   </button>
                 )}
+              </div>
               </div>
             </article>
           ))}
