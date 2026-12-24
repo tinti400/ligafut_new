@@ -26,11 +26,24 @@ const brl = (v: number) =>
     ? v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
     : 'Grátis'
 
-export default function VitrineLigas({ destaque = false }: { destaque?: boolean }) {
+export default function VitrineLigas({
+  destaque = false,
+  baseFixa,
+  ocultarLigaIds = [],
+  returnTo = '/vitrine',
+}: {
+  destaque?: boolean
+  /** Trava a vitrine num jogo só (EA FC ou eFootball), sem misturar. */
+  baseFixa?: string
+  /** Ligas que não aparecem aqui (ex.: as que o jogador já está inscrito). */
+  ocultarLigaIds?: string[]
+  /** Pra onde voltar depois de criar login ao solicitar acesso. */
+  returnTo?: string
+}) {
   const [ligas, setLigas] = useState<PlataformaLiga[]>([])
   const [carregando, setCarregando] = useState(true)
   const [regiao, setRegiao] = useState('Todas')
-  const [base, setBase] = useState('Todas')
+  const [base, setBase] = useState(baseFixa || 'Todas')
   const [plataforma, setPlataforma] = useState('Todas')
   const [busca, setBusca] = useState('')
   const [solicitando, setSolicitando] = useState<string | null>(null)
@@ -74,7 +87,9 @@ export default function VitrineLigas({ destaque = false }: { destaque?: boolean 
       })
   }, [])
 
-  const visiveis = filtrarLigas(ligas, { regiao, base, plataforma, busca })
+  const visiveis = filtrarLigas(ligas, { regiao, base: baseFixa || base, plataforma, busca }).filter(
+    (l) => !ocultarLigaIds.includes(l.id)
+  )
 
   async function solicitar(liga: PlataformaLiga) {
     if (ehDonoDaLiga(liga)) {
@@ -168,14 +183,16 @@ export default function VitrineLigas({ destaque = false }: { destaque?: boolean 
               </button>
             ))}
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-black uppercase tracking-widest text-white/50">Base</span>
-            {['Todas', ...BASES.map((b) => b.id)].map((b) => (
-              <button key={b} type="button" onClick={() => setBase(b)} className={chip(base === b)}>
-                {b === 'Todas' ? 'Todas' : nomeBase(b)}
-              </button>
-            ))}
-          </div>
+          {!baseFixa && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-black uppercase tracking-widest text-white/50">Base</span>
+              {['Todas', ...BASES.map((b) => b.id)].map((b) => (
+                <button key={b} type="button" onClick={() => setBase(b)} className={chip(base === b)}>
+                  {b === 'Todas' ? 'Todas' : nomeBase(b)}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-black uppercase tracking-widest text-white/50">Plataforma</span>
             <button type="button" onClick={() => setPlataforma('Todas')} className={chip(plataforma === 'Todas')}>Todas</button>
@@ -209,9 +226,13 @@ export default function VitrineLigas({ destaque = false }: { destaque?: boolean 
       ) : visiveis.length === 0 ? (
         <div className="rounded-3xl bg-white/5 px-6 py-10 text-center ring-1 ring-white/10">
           <div className="text-4xl">🏟️</div>
-          <p className="mt-2 font-black text-white">Nenhuma liga com esse filtro ainda.</p>
+          <p className="mt-2 font-black text-white">
+            {baseFixa ? `Nenhuma liga de ${nomeBase(baseFixa)} com esse filtro ainda.` : 'Nenhuma liga com esse filtro ainda.'}
+          </p>
           <p className="text-sm text-white/60">
-            Troque a região ou a base — ou crie a primeira liga da sua região como administrador.
+            {baseFixa
+              ? 'Troque a região ou a plataforma — ou crie a primeira liga do seu jogo como administrador.'
+              : 'Troque a região ou a base — ou crie a primeira liga da sua região como administrador.'}
           </p>
         </div>
       ) : (
@@ -316,7 +337,7 @@ export default function VitrineLigas({ destaque = false }: { destaque?: boolean 
                   </div>
                 ) : !usuarioLogado ? (
                   <a
-                    href="/login?modo=cadastro&returnTo=/vitrine"
+                    href={`/login?modo=cadastro&returnTo=${returnTo}`}
                     className="block w-full rounded-xl bg-gradient-to-r from-emerald-400 to-yellow-300 px-3 py-2.5 text-center text-sm font-black text-black transition hover:brightness-110"
                   >
                     Criar login pra solicitar acesso
