@@ -189,3 +189,20 @@ export function UniformesClube({ clube, className = 'h-14 w-14' }: { clube?: str
     </div>
   )
 }
+
+// Cores oficiais do clube (primária/secundária) derivadas do uniforme 1,
+// pra tematizar o painel do clube. Sem mapa -> tema padrão da liga.
+export function coresDoClube(clube?: string | null): { primaria: string; secundaria: string; temTema: boolean } {
+  const par = CAMISAS[(clube || '').trim().toLowerCase()]
+  if (!par) return { primaria: '#10b981', secundaria: '#facc15', temTema: false }
+  const p = par[0]
+  const cores =
+    p.tipo === 'solida' ? [p.cor, p.detalhe]
+    : p.tipo === 'faixa-h' || p.tipo === 'faixa-diag' ? [p.cor, p.faixa]
+    : [...p.cores]
+  // Primária = primeira cor não-branca (branco some no fundo escuro);
+  // secundária = próxima cor diferente da primária.
+  const primaria = cores.find((c) => c.toLowerCase() !== '#ffffff') || cores[0]
+  const secundaria = cores.find((c) => c !== primaria) || '#facc15'
+  return { primaria, secundaria, temTema: true }
+}
