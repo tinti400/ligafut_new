@@ -73,6 +73,7 @@ type Time = {
   id: string
   nome: string
   logo_url: string
+  tecnico?: string | null
 }
 
 type HistoricoJogo = {
@@ -614,6 +615,31 @@ async function pagarBonusPatrociniosPorJogo(timeId: string, gols_pro: number, go
   return { total, detalheTexto: detalhes.join(' | ') }
 }
 
+
+/** Apaga o lançamento ORIGINAL (BID/movimentações) do jogo, em vez de
+ *  deixar um estorno visível. Casa por time+tipo+valor, o mais recente. */
+async function apagarLancamentoOriginal(
+  tabela: 'bid' | 'movimentacoes',
+  timeId: string,
+  tipo: string,
+  valor: number
+) {
+  if (!valor) return
+  const colTime = tabela === 'bid' ? 'id_time1' : 'id_time'
+  const colTipo = tabela === 'bid' ? 'tipo_evento' : 'tipo'
+  const colData = tabela === 'bid' ? 'data_evento' : 'data'
+  const { data } = await supabase
+    .from(tabela)
+    .select('id')
+    .eq(colTime, timeId)
+    .eq(colTipo, tipo)
+    .eq('valor', valor)
+    .order(colData, { ascending: false })
+    .limit(1)
+  const id = data?.[0]?.id
+  if (id) await supabase.from(tabela).delete().eq('id', id)
+}
+
 /** ===================== Página ===================== */
 export default function Jogos() {
   const { isAdmin, loading } = useAdmin()
@@ -641,7 +667,7 @@ export default function Jogos() {
   const [eventosAoVivo, setEventosAoVivo] = useState<Record<string, EventoSimulacao[]>>({})
 
   const carregarDados = async () => {
-    const { data: times, error: et } = await supabase.from('times').select('id, nome, logo_url')
+    const { data: times, error: et } = await supabase.from('times').select('id, nome, logo_url, tecnico')
     if (et) { console.error('Erro ao carregar times:', et); toast.error('Não foi possível carregar os times agora.') }
 
     const map: Record<string, Time> = {}
@@ -1038,7 +1064,7 @@ export default function Jogos() {
   /** =============== Excluir placar (com REEMBOLSO TOTAL) =============== */
   const excluirResultado = async (rodadaId: string, index: number) => {
     if (isSalvando) return
-    if (!confirm('Deseja excluir o resultado deste jogo? Isso fará estorno automático de TODAS as finanças.')) return
+    if (!confirm('Apagar o resultado deste jogo? O dinheiro da premiação/renda volta, os salários são devolvidos e os lançamentos somem do BID e do extrato.')) return
 
     setIsSalvando(true)
 
@@ -1096,148 +1122,24 @@ export default function Jogos() {
           salariosVisitante ? supabase.rpc('atualizar_saldo', { id_time: visitanteId, valor: +salariosVisitante }) : Promise.resolve(),
         ])
 
-        // movimentações (estorno)
-        const movs: any[] = []
-        if (receitaMandante)
-          movs.push({
-            id_time: mandanteId,
-            tipo: 'estorno_receita',
-            valor: receitaMandante,
-            descricao: 'Estorno receita (renda do estádio) da partida',
-            data: now,
-          })
-        if (receitaVisitante)
-          movs.push({
-            id_time: visitanteId,
-            tipo: 'estorno_receita',
-            valor: receitaVisitante,
-            descricao: 'Estorno receita (renda do estádio) da partida',
-            data: now,
-          })
-        if (premiacaoMandante)
-          movs.push({
-            id_time: mandanteId,
-            tipo: 'estorno_premiacao',
-            valor: premiacaoMandante,
-            descricao: 'Estorno de premiação (partida + gols) da liga',
-            data: now,
-          })
-        if (premiacaoVisitante)
-          movs.push({
-            id_time: visitanteId,
-            tipo: 'estorno_premiacao',
-            valor: premiacaoVisitante,
-            descricao: 'Estorno de premiação (partida + gols) da liga',
-            data: now,
-          })
-        if (bonusPatroMandante)
-          movs.push({
-            id_time: mandanteId,
-            tipo: 'estorno_bonus_patrocinio',
-            valor: bonusPatroMandante,
-            descricao: 'Estorno de bônus de patrocinadores da partida',
-            data: now,
-          })
-        if (bonusPatroVisitante)
-          movs.push({
-            id_time: visitanteId,
-            tipo: 'estorno_bonus_patrocinio',
-            valor: bonusPatroVisitante,
-            descricao: 'Estorno de bônus de patrocinadores da partida',
-            data: now,
-          })
-        if (salariosMandante)
-          movs.push({
-            id_time: mandanteId,
-            tipo: 'estorno_salario',
-            valor: salariosMandante,
-            descricao: 'Estorno de salários (devolução) da partida',
-            data: now,
-          })
-        if (salariosVisitante)
-          movs.push({
-            id_time: visitanteId,
-            tipo: 'estorno_salario',
-            valor: salariosVisitante,
-            descricao: 'Estorno de salários (devolução) da partida',
-            data: now,
-          })
-        if (movs.length) {
-          const { error: emov } = await supabase.from('movimentacoes').insert(movs)
-          if (emov) throw new Error('Insert movimentacoes (estorno) falhou: ' + emov.message)
-        }
-
-        // BID (estorno)
-        const bids: any[] = []
-        if (receitaMandante)
-          bids.push({
-            tipo_evento: 'estorno_receita_partida',
-            descricao: 'Estorno da receita (renda do estádio) da partida',
-            id_time1: mandanteId,
-            valor: -receitaMandante,
-            data_evento: now,
-          })
-        if (receitaVisitante)
-          bids.push({
-            tipo_evento: 'estorno_receita_partida',
-            descricao: 'Estorno da receita (renda do estádio) da partida',
-            id_time1: visitanteId,
-            valor: -receitaVisitante,
-            data_evento: now,
-          })
-        if (premiacaoMandante)
-          bids.push({
-            tipo_evento: 'estorno_bonus',
-            descricao: 'Estorno de premiação (partida + gols) da liga',
-            id_time1: mandanteId,
-            valor: -premiacaoMandante,
-            data_evento: now,
-          })
-        if (premiacaoVisitante)
-          bids.push({
-            tipo_evento: 'estorno_bonus',
-            descricao: 'Estorno de premiação (partida + gols) da liga',
-            id_time1: visitanteId,
-            valor: -premiacaoVisitante,
-            data_evento: now,
-          })
-        if (bonusPatroMandante)
-          bids.push({
-            tipo_evento: 'estorno_bonus_patrocinio',
-            descricao: 'Estorno de bônus de patrocinadores da partida',
-            id_time1: mandanteId,
-            valor: -bonusPatroMandante,
-            data_evento: now,
-          })
-        if (bonusPatroVisitante)
-          bids.push({
-            tipo_evento: 'estorno_bonus_patrocinio',
-            descricao: 'Estorno de bônus de patrocinadores da partida',
-            id_time1: visitanteId,
-            valor: -bonusPatroVisitante,
-            data_evento: now,
-          })
-        if (salariosMandante)
-          bids.push({
-            tipo_evento: 'estorno_despesas',
-            descricao: 'Estorno de despesas (salários) da partida',
-            id_time1: mandanteId,
-            valor: +salariosMandante,
-            data_evento: now,
-          })
-        if (salariosVisitante)
-          bids.push({
-            tipo_evento: 'estorno_despesas',
-            descricao: 'Estorno de despesas (salários) da partida',
-            id_time1: visitanteId,
-            valor: +salariosVisitante,
-            data_evento: now,
-          })
-
-        if (bids.length) {
-          const { error: ebid } = await supabase.from('bid').insert(bids)
-          if (ebid) throw new Error('Insert BID (estorno) falhou: ' + ebid.message)
-        }
+        // Apaga os lançamentos ORIGINAIS do jogo no BID e no extrato
+        // (sem deixar estorno visível), como se o resultado nunca existiu.
+        await Promise.all([
+          apagarLancamentoOriginal('movimentacoes', mandanteId, 'salario', salariosMandante),
+          apagarLancamentoOriginal('movimentacoes', visitanteId, 'salario', salariosVisitante),
+          apagarLancamentoOriginal('movimentacoes', mandanteId, 'premiacao', premiacaoMandante),
+          apagarLancamentoOriginal('movimentacoes', visitanteId, 'premiacao', premiacaoVisitante),
+          apagarLancamentoOriginal('movimentacoes', mandanteId, 'bonus_patrocinio', bonusPatroMandante),
+          apagarLancamentoOriginal('movimentacoes', visitanteId, 'bonus_patrocinio', bonusPatroVisitante),
+          apagarLancamentoOriginal('bid', mandanteId, 'despesas', -salariosMandante),
+          apagarLancamentoOriginal('bid', visitanteId, 'despesas', -salariosVisitante),
+          apagarLancamentoOriginal('bid', mandanteId, 'bonus', premiacaoMandante),
+          apagarLancamentoOriginal('bid', visitanteId, 'bonus', premiacaoVisitante),
+          apagarLancamentoOriginal('bid', mandanteId, 'bonus_patrocinio', bonusPatroMandante),
+          apagarLancamentoOriginal('bid', visitanteId, 'bonus_patrocinio', bonusPatroVisitante),
+          apagarLancamentoOriginal('bid', mandanteId, 'receita_partida', totalCreditosMandante),
+          apagarLancamentoOriginal('bid', visitanteId, 'receita_partida', totalCreditosVisitante),
+        ])
 
         await ajustarJogosElenco(mandanteId, -1)
         await ajustarJogosElenco(visitanteId, -1)
@@ -1273,7 +1175,7 @@ export default function Jogos() {
 
       setRodadas((prev) => prev.map((r) => (r.id === rodadaId ? { ...r, jogos: novaLista } : r)))
 
-      toast.success('🗑️ Resultado removido e reembolso TOTAL concluído (renda + salários + premiação + patrocínios).')
+      toast.success('🗑️ Resultado apagado: dinheiro revertido e lançamentos removidos do BID e do extrato.')
 
       await carregarDados()
     } catch (e: any) {
@@ -1507,7 +1409,10 @@ export default function Jogos() {
                       <div className="grid grid-cols-12 items-center gap-2">
                         {/* Mandante */}
                         <div className="col-span-5 md:col-span-4 flex items-center justify-end gap-2">
-                          <span className={`min-w-0 text-right truncate text-sm sm:text-lg ${temPlacar && gM>gV ? 'font-black text-white drop-shadow-[0_0_12px_rgba(52,255,170,0.45)]' : 'font-bold text-white/85'}`}>{mandante?.nome || 'A definir'}</span>
+                          <span className="min-w-0 text-right">
+                            <span className={`block truncate text-sm sm:text-lg ${temPlacar && gM>gV ? 'font-black text-white drop-shadow-[0_0_12px_rgba(52,255,170,0.45)]' : 'font-bold text-white/85'}`}>{mandante?.nome || 'A definir'}</span>
+                            {mandante?.tecnico && <span className="block truncate text-[11px] sm:text-xs font-semibold text-white/50">👤 {mandante.tecnico}</span>}
+                          </span>
                           {mandante?.logo_url ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={mandante.logo_url} alt={mandante.nome} onError={(e)=>{(e.target as HTMLImageElement).src='/escudo-proliga-fc.png'}} className="h-12 w-12 sm:h-16 sm:w-16 shrink-0 rounded-full object-cover ring-2 ring-white/25 shadow-[0_10px_24px_rgba(0,0,0,0.55)] transition duration-300 group-hover:scale-105" />
@@ -1547,7 +1452,10 @@ export default function Jogos() {
                           ) : (
                             <span className="grid h-12 w-12 sm:h-16 sm:w-16 shrink-0 place-items-center rounded-full bg-sky-500/15 text-sm sm:text-base font-black text-sky-300 ring-2 ring-sky-400/40 shadow-lg">{(visitante?.nome||'?').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase()}</span>
                           )}
-                          <span className={`min-w-0 text-left truncate text-sm sm:text-lg ${temPlacar && gV>gM ? 'font-black text-white drop-shadow-[0_0_12px_rgba(52,255,170,0.45)]' : 'font-bold text-white/85'}`}>{visitante?.nome || 'A definir'}</span>
+                          <span className="min-w-0 text-left">
+                            <span className={`block truncate text-sm sm:text-lg ${temPlacar && gV>gM ? 'font-black text-white drop-shadow-[0_0_12px_rgba(52,255,170,0.45)]' : 'font-bold text-white/85'}`}>{visitante?.nome || 'A definir'}</span>
+                            {visitante?.tecnico && <span className="block truncate text-[11px] sm:text-xs font-semibold text-white/50">👤 {visitante.tecnico}</span>}
+                          </span>
 
                           {/* Ações (apenas admin) */}
                           {isAdmin && !estaEditando && !String(rodada.id).startsWith('liga-') && (
@@ -1556,7 +1464,7 @@ export default function Jogos() {
                                 <button
                                   onClick={() => simularPartida(rodada.id, index)}
                                   disabled={!!simulandoKey || isSalvando}
-                                  className="text-sm text-purple-400 hover:text-purple-300 disabled:opacity-40"
+                                  className="grid h-11 w-11 place-items-center rounded-xl bg-purple-400/15 text-xl hover:bg-purple-400/25 disabled:opacity-40"
                                   title="Simular partida"
                                 >
                                   🎮
@@ -1571,7 +1479,7 @@ export default function Jogos() {
                                   setGolsVisitante(jogo.gols_visitante ?? 0)
                                   if (jogo.bonus_pago) toast('Modo ajuste: edite e salve sem repetir bônus.', { icon: '✏️' })
                                 }}
-                                className="text-sm text-yellow-300 hover:text-yellow-200"
+                                className="grid h-11 w-11 place-items-center rounded-xl bg-yellow-300/15 text-xl hover:bg-yellow-300/25"
                                 title={jogo.bonus_pago ? 'Editar (ajuste sem repetir bônus)' : 'Editar (lançamento com finanças)'}
                               >
                                 📝
@@ -1580,7 +1488,7 @@ export default function Jogos() {
                               {temPlacar && (
                                 <button
                                   onClick={() => excluirResultado(rodada.id, index)}
-                                  className="text-sm text-red-400 hover:text-red-300"
+                                  className="grid h-11 w-11 place-items-center rounded-xl bg-red-400/15 text-xl hover:bg-red-400/25"
                                   title="Remover resultado (com reembolso total)"
                                 >
                                   🗑️
@@ -1595,7 +1503,7 @@ export default function Jogos() {
                                 <button
                                   onClick={() => salvarPrimeiroLancamento(rodada.id, index, Number(golsMandante), Number(golsVisitante))}
                                   disabled={isSalvando}
-                                  className="text-sm text-green-400 font-semibold hover:text-green-300"
+                                  className="grid h-11 w-11 place-items-center rounded-xl bg-emerald-400/15 text-xl hover:bg-emerald-400/25"
                                   title="Salvar e processar finanças + patrocínios"
                                 >
                                   💾
@@ -1604,7 +1512,7 @@ export default function Jogos() {
                                 <button
                                   onClick={() => salvarAjusteResultado(rodada.id, index, Number(golsMandante), Number(golsVisitante))}
                                   disabled={isSalvando}
-                                  className="text-sm text-green-400 font-semibold hover:text-green-300"
+                                  className="grid h-11 w-11 place-items-center rounded-xl bg-emerald-400/15 text-xl hover:bg-emerald-400/25"
                                   title="Salvar ajuste (sem repetir bônus)"
                                 >
                                   ✅
@@ -1616,7 +1524,7 @@ export default function Jogos() {
                                   setEditandoRodada(null)
                                   setEditandoIndex(null)
                                 }}
-                                className="text-sm text-red-400 font-semibold hover:text-red-300"
+                                className="grid h-11 w-11 place-items-center rounded-xl bg-red-400/15 text-xl hover:bg-red-400/25"
                                 title="Cancelar edição"
                               >
                                 ❌

@@ -574,6 +574,7 @@ export default function LigaPage() {
         valor: Number(t.valor || t.value || t.saldo || 0),
         saldo: Number(t.saldo || 0),
         divisao: t.divisao,
+        tecnico: t.tecnico || null,
       }))
       .sort(
         (a, b) =>
@@ -652,6 +653,11 @@ export default function LigaPage() {
   function nomeTime(id?: string | null) {
     if (!id) return "A definir";
     return timesMap[id]?.nome || "Time não encontrado";
+  }
+
+  function tecnicoTime(id?: string | null) {
+    if (!id) return null;
+    return (timesMap[id] as any)?.tecnico || null;
   }
 
   function logoTime(id?: string | null) {
@@ -1810,7 +1816,7 @@ export default function LigaPage() {
 
     if (
       !confirm(
-        "Deseja apagar o placar e estornar premiação, participação, salários e valorização?",
+        "Apagar o placar? Premiação e participação voltam, salários são devolvidos, a valorização é revertida e os lançamentos somem do BID e do extrato.",
       )
     ) {
       return;
@@ -1862,40 +1868,37 @@ export default function LigaPage() {
           "estornar",
         );
 
-        const agora = new Date().toISOString();
+        // Apaga os lançamentos ORIGINAIS do jogo no BID e no extrato,
+        // sem deixar estorno visível.
+        const apagarOriginal = async (
+          tabela: "bid" | "movimentacoes",
+          timeId: string,
+          tipo: string,
+          valor: number,
+        ) => {
+          if (!valor) return;
+          const colTime = tabela === "bid" ? "id_time1" : "id_time";
+          const colTipo = tabela === "bid" ? "tipo_evento" : "tipo";
+          const colData = tabela === "bid" ? "data_evento" : "data";
+          const { data } = await supabase
+            .from(tabela)
+            .select("id")
+            .eq(colTime, timeId)
+            .eq(colTipo, tipo)
+            .eq("valor", valor)
+            .order(colData, { ascending: false })
+            .limit(1);
+          const id = data?.[0]?.id;
+          if (id) await supabase.from(tabela).delete().eq("id", id);
+        };
 
-        await supabase.from("movimentacoes").insert([
-          {
-            id_time: jogo.id_time1,
-            tipo: "estorno_liga",
-            valor: estornoTime1,
-            descricao: "Estorno de premiação, participação e salários da Liga",
-            data: agora,
-          },
-          {
-            id_time: jogo.id_time2,
-            tipo: "estorno_liga",
-            valor: estornoTime2,
-            descricao: "Estorno de premiação, participação e salários da Liga",
-            data: agora,
-          },
-        ]);
-
-        await supabase.from("bid").insert([
-          {
-            tipo_evento: "estorno_liga",
-            descricao: `Estorno do jogo ${nomeTime(jogo.id_time1)} x ${nomeTime(jogo.id_time2)}`,
-            id_time1: jogo.id_time1,
-            valor: estornoTime1,
-            data_evento: agora,
-          },
-          {
-            tipo_evento: "estorno_liga",
-            descricao: `Estorno do jogo ${nomeTime(jogo.id_time2)} x ${nomeTime(jogo.id_time1)}`,
-            id_time1: jogo.id_time2,
-            valor: estornoTime2,
-            data_evento: agora,
-          },
+        await Promise.all([
+          apagarOriginal("movimentacoes", jogo.id_time1, "participacao_liga", participacaoTime1),
+          apagarOriginal("movimentacoes", jogo.id_time2, "participacao_liga", participacaoTime2),
+          apagarOriginal("movimentacoes", jogo.id_time1, "salario_liga", salariosTime1),
+          apagarOriginal("movimentacoes", jogo.id_time2, "salario_liga", salariosTime2),
+          apagarOriginal("bid", jogo.id_time1, "bonus", participacaoTime1 + premiacaoTime1 - salariosTime1),
+          apagarOriginal("bid", jogo.id_time2, "bonus", participacaoTime2 + premiacaoTime2 - salariosTime2),
         ]);
       }
 
@@ -1940,7 +1943,7 @@ export default function LigaPage() {
         prev.map((j) => (j.id === jogo.id ? (jogoLimpo as JogoLiga) : j)),
       );
 
-      toast.success("Placar apagado e valores estornados!");
+      toast.success("Placar apagado: dinheiro revertido e lançamentos removidos do BID.");
       await carregarTudo();
     } catch (err) {
       console.error("Erro ao apagar placar:", err);
@@ -2049,7 +2052,12 @@ export default function LigaPage() {
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
             <div className="flex items-center gap-2 min-w-0">
               {renderLogo(jogo.id_time1, 34)}
-              <span className="truncate font-black">{nomeTime(jogo.id_time1)}</span>
+              <span className="min-w-0">
+                <span className="block truncate font-black">{nomeTime(jogo.id_time1)}</span>
+                {tecnicoTime(jogo.id_time1) && (
+                  <span className="block truncate text-[11px] font-semibold text-white/50">👤 {tecnicoTime(jogo.id_time1)}</span>
+                )}
+              </span>
             </div>
 
             <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/30 px-3 py-2">
@@ -2085,8 +2093,11 @@ export default function LigaPage() {
             </div>
 
             <div className="flex items-center justify-end gap-2 min-w-0">
-              <span className="truncate text-right font-black">
-                {nomeTime(jogo.id_time2)}
+              <span className="min-w-0 text-right">
+                <span className="block truncate font-black">{nomeTime(jogo.id_time2)}</span>
+                {tecnicoTime(jogo.id_time2) && (
+                  <span className="block truncate text-[11px] font-semibold text-white/50">👤 {tecnicoTime(jogo.id_time2)}</span>
+                )}
               </span>
               {renderLogo(jogo.id_time2, 34)}
             </div>
@@ -2100,16 +2111,16 @@ export default function LigaPage() {
                     salvarPlacar(jogo, clampGol(g1Local), clampGol(g2Local))
                   }
                   disabled={salvando === jogo.id}
-                  className="rounded-xl bg-emerald-500/20 px-3 py-2 font-bold text-emerald-300 hover:bg-emerald-500/30 disabled:opacity-50"
+                  className="grid h-11 w-11 place-items-center rounded-xl bg-emerald-500/20 text-xl font-bold text-emerald-300 hover:bg-emerald-500/30 disabled:opacity-50"
                   title="Salvar placar"
                 >
-                  <FiSave />
+                  <FiSave size={22} />
                 </button>
 
                 <button
                   onClick={() => simularPartida(jogo)}
                   disabled={salvando === jogo.id || temPlacar}
-                  className="rounded-xl bg-violet-500/20 px-3 py-2 font-bold text-violet-300 hover:bg-violet-500/30 disabled:opacity-50"
+                  className="grid h-11 w-11 place-items-center rounded-xl bg-violet-500/20 text-xl font-bold text-violet-300 hover:bg-violet-500/30 disabled:opacity-50"
                   title="Simular partida"
                 >
                   🎮
@@ -2128,7 +2139,7 @@ export default function LigaPage() {
                       )
                     }
                     disabled={salvando === jogo.id || jogoAoVivo === jogo.id}
-                    className="rounded-xl bg-sky-500/20 px-3 py-2 font-bold text-sky-300 hover:bg-sky-500/30 disabled:opacity-50"
+                    className="grid h-11 w-11 place-items-center rounded-xl bg-sky-500/20 text-xl font-bold text-sky-300 hover:bg-sky-500/30 disabled:opacity-50"
                     title="Rever narração"
                   >
                     🎙️
@@ -2138,10 +2149,10 @@ export default function LigaPage() {
                 <button
                   onClick={() => excluirPlacar(jogo)}
                   disabled={salvando === jogo.id || !temPlacar}
-                  className="rounded-xl bg-rose-500/20 px-3 py-2 font-bold text-rose-300 hover:bg-rose-500/30 disabled:opacity-50"
+                  className="grid h-11 w-11 place-items-center rounded-xl bg-rose-500/20 text-xl font-bold text-rose-300 hover:bg-rose-500/30 disabled:opacity-50"
                   title="Excluir placar e estornar"
                 >
-                  <FiTrash2 />
+                  <FiTrash2 size={22} />
                 </button>
               </>
             )}
@@ -2362,7 +2373,7 @@ export default function LigaPage() {
                   onClick={salvarParticipantes}
                   className="flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 font-black text-black hover:bg-emerald-400"
                 >
-                  <FiSave /> Salvar participantes
+                  <FiSave size={22} /> Salvar participantes
                 </button>
 
                 <button
