@@ -57,6 +57,10 @@ const CAMISAS: Record<string, [Padrao, Padrao]> = {
     { tipo: 'listras-v', cores: ['#0093dd', '#000000', '#ffffff'] },
     { tipo: 'solida', cor: '#ffffff', detalhe: '#0093dd' },
   ],
+  internacional: [
+    { tipo: 'solida', cor: '#e30613', detalhe: '#ffffff' },
+    { tipo: 'solida', cor: '#ffffff', detalhe: '#e30613' },
+  ],
   mirassol: [
     { tipo: 'solida', cor: '#ffcc00', detalhe: '#009444' },
     { tipo: 'solida', cor: '#009444', detalhe: '#ffcc00' },
