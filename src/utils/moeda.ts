@@ -58,3 +58,62 @@ export function decidirWebhookPix(args: {
 export function podeGastarMoedas(saldo: number, custo: number): boolean {
   return Number.isFinite(saldo) && Number.isFinite(custo) && custo > 0 && saldo >= custo;
 }
+
+/** WhatsApp do ADM: só dígitos, com DDI 55 quando vier número brasileiro sem DDI. */
+export function normalizarWhatsApp(numero: string | null | undefined): string {
+  const digitos = String(numero || '').replace(/\D/g, '')
+  if (digitos.length === 10 || digitos.length === 11) return `55${digitos}`
+  return digitos
+}
+
+export function whatsappValido(numero: string | null | undefined): boolean {
+  const n = normalizarWhatsApp(numero)
+  return n.length >= 12 && n.length <= 13
+}
+
+/** Exibição amigável: (11) 95117-8128 */
+export function formatarTelefone(numero: string | null | undefined): string {
+  let d = String(numero || '').replace(/\D/g, '')
+  if (d.length === 13 && d.startsWith('55')) d = d.slice(2)
+  if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`
+  if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`
+  return String(numero || '')
+}
+
+/** Mensagem pronta que o cliente manda pro WhatsApp do ADM da liga. */
+export function mensagemCompraMoedas(args: {
+  liga?: string | null
+  clube?: string | null
+  usuario?: string | null
+  valorBRL: number
+  moedas: number
+  codigo: string
+}): string {
+  return [
+    '🪙 *Quero comprar moedas — ProLiga FC*',
+    args.liga ? `🏆 Liga: ${args.liga}` : '',
+    args.clube ? `⚽ Clube: ${args.clube}` : '',
+    args.usuario ? `👤 Usuário: @${args.usuario}` : '',
+    `📦 Pacote: R$ ${Number(args.valorBRL).toFixed(2).replace('.', ',')} = ${args.moedas.toLocaleString('pt-BR')} moedas`,
+    `🧾 Código do pedido: ${args.codigo}`,
+    '',
+    'Vou fazer a transferência e te mando o comprovante aqui. Valida pra mim, por favor! 🙏',
+  ].filter(Boolean).join('\n')
+}
+
+export function linkWhatsAppMoedas(numeroAdm: string, mensagem: string): string {
+  return `https://wa.me/${normalizarWhatsApp(numeroAdm)}?text=${encodeURIComponent(mensagem)}`
+}
+
+/** Só dono da liga (ou master 'adm') valida; pedido já resolvido não credita de novo. */
+export function decidirValidacaoPedido(args: {
+  statusAtual: string | null | undefined
+  validador: string | null | undefined
+  donoLiga: string | null | undefined
+}): 'validar' | 'idempotente' | 'sem-permissao' {
+  const v = String(args.validador || '').trim().toLowerCase()
+  const dono = String(args.donoLiga || '').trim().toLowerCase()
+  if (!v || (v !== dono && v !== 'adm')) return 'sem-permissao'
+  if (args.statusAtual !== 'pendente') return 'idempotente'
+  return 'validar'
+}

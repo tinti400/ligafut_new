@@ -145,7 +145,7 @@ const SECOES = [
   {
     titulo: '🪙 Moedas',
     texto:
-      'Moedas são compradas via Pix na página Moedas, em pacotes de R$ 5 a R$ 100 (R$ 1 = 5 milhões de moedas, com bônus nos pacotes maiores). O crédito é automático após a confirmação do pagamento, uma única vez por compra, e o saldo fica na sua carteira sem prazo de validade. Compras e movimentações aparecem no histórico da página Moedas.',
+      'Moedas são compradas na página Moedas, em pacotes de R$ 5 a R$ 100 (R$ 1 = 5 milhões de moedas, com bônus nos pacotes maiores). O pagamento é manual, direto com o administrador da sua liga: você escolhe o pacote, o site gera um pedido com código e mostra o número de pagamento do ADM; aí é só chamar ele no WhatsApp pela mensagem pronta, fazer a transferência e mandar o comprovante. O ADM confere e valida o pedido — as moedas caem na sua carteira, uma única vez por compra, sem prazo de validade, e a compra aparece no BID e no histórico da página Moedas.',
   },
 ]
 

@@ -29,6 +29,7 @@ import {
 } from '@/utils/plataforma'
 import { proxyFoto } from '@/utils/fotoJogador'
 import BotaoSair from '@/components/BotaoSair'
+import { formatarTelefone, whatsappValido } from '@/utils/moeda'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -81,6 +82,8 @@ export default function MinhasLigasPage() {
   const [clubesLivres, setClubesLivres] = useState<Record<string, { id: string; nome: string }[]>>({})
   const [clubeEscolhido, setClubeEscolhido] = useState<Record<string, string>>({})
   const [alvoPlano, setAlvoPlano] = useState('')
+  const [pedidosMoedas, setPedidosMoedas] = useState<any[]>([])
+  const [numeroPagamento, setNumeroPagamento] = useState<Record<string, string>>({})
   const [novoPlano, setNovoPlano] = useState('medio')
 
   const info = planoInfo(plano)
@@ -120,6 +123,14 @@ export default function MinhasLigasPage() {
         })
       )
       setClubesLivres(livres)
+      const { data: pedidos } = await supabase
+        .from('moedas_pedidos')
+        .select('*, plataforma_ligas(nome)')
+        .in('liga_id', lista.map((l) => l.id))
+        .eq('status', 'pendente')
+        .order('created_at', { ascending: false })
+      setPedidosMoedas(((pedidos as any[]) || []).map((pd) => ({ ...pd, liga_nome: pd.plataforma_ligas?.nome })))
+      setNumeroPagamento(Object.fromEntries(lista.map((l) => [l.id, l.whatsapp_pagamento || ''])))
     }
   }, [])
 
@@ -270,6 +281,37 @@ export default function MinhasLigasPage() {
       setSolicitacoes((prev) => prev.filter((s) => s.id !== sol.id))
       setMensagem(`Solicitação de ${sol.nome} recusada.`)
     }
+  }
+
+  async function salvarNumeroPagamento(liga: PlataformaLiga) {
+    const numero = (numeroPagamento[liga.id] || '').replace(/\D/g, '')
+    if (numero && !whatsappValido(numero)) {
+      return setMensagem('Número inválido: informe DDD + número, ex.: 11951178128.')
+    }
+    const { error } = await supabase
+      .from('plataforma_ligas')
+      .update({ whatsapp_pagamento: numero || null })
+      .eq('id', liga.id)
+    if (error) return setMensagem('Não foi possível salvar o número de pagamento.')
+    setMensagem(numero
+      ? `Número de pagamento da liga "${liga.nome}" salvo: ${formatarTelefone(numero)}. É esse número que o jogador vê ao comprar moedas.`
+      : `Número de pagamento da liga "${liga.nome}" removido — compra de moedas fica bloqueada até cadastrar outro.`)
+    if (usuario) carregar(usuario)
+  }
+
+  async function decidirPedidoMoedas(pedido: any, acao: 'pagar' | 'recusar') {
+    if (!usuario) return
+    const { data, error } = await supabase.rpc('validar_pedido_moedas', {
+      p_pedido: pedido.id,
+      p_validador: usuario,
+      p_acao: acao,
+    })
+    if (error) return setMensagem(`Não foi possível ${acao === 'pagar' ? 'validar' : 'recusar'} o pedido ${pedido.codigo}.`)
+    setPedidosMoedas((prev) => prev.filter((pd) => pd.id !== pedido.id))
+    setMensagem(acao === 'pagar'
+      ? `Pedido ${pedido.codigo} validado: ${Number(pedido.moedas_credito).toLocaleString('pt-BR')} moedas creditadas pra @${pedido.usuario}${pedido.clube ? ` (${pedido.clube})` : ''}.`
+      : `Pedido ${pedido.codigo} recusado.`)
+    void data
   }
 
   async function alterarPlano() {
@@ -646,6 +688,20 @@ export default function MinhasLigasPage() {
                           Gerar mundo da liga
                         </button>
                       )}
+                      <div className="mt-3 rounded-2xl bg-black/30 p-3 ring-1 ring-yellow-300/25">
+                        <label className={label}>🪙 Número de pagamento (WhatsApp do ADM)</label>
+                        <div className="mt-1 flex gap-2">
+                          <input
+                            value={numeroPagamento[liga.id] ?? liga.whatsapp_pagamento ?? ''}
+                            onChange={(e) => setNumeroPagamento((prev) => ({ ...prev, [liga.id]: e.target.value }))}
+                            placeholder="Ex.: 11951178128"
+                            inputMode="tel"
+                            className={input}
+                          />
+                          <button type="button" onClick={() => salvarNumeroPagamento(liga)} className="shrink-0 rounded-xl bg-yellow-300 px-3 py-2 text-sm font-black text-black hover:bg-yellow-200">Salvar</button>
+                        </div>
+                        <p className="mt-1 text-xs font-bold text-white/45">É pra esse número que o jogador transfere ao comprar moedas e manda o comprovante no WhatsApp.</p>
+                      </div>
                       {(liga as any).mundo_gerado && (
                         <button
                           type="button"
@@ -674,6 +730,36 @@ export default function MinhasLigasPage() {
                     <p className="text-sm text-white/60">Escolha o jogo acima e crie a primeira.</p>
                   </div>
                 )}
+              </div>
+            </section>
+
+            {/* Pedidos de moedas */}
+            <section className="mt-10 rounded-[2rem] bg-white/5 p-6 ring-1 ring-yellow-300/25">
+              <h2 className="text-xl font-black">🪙 Pedidos de moedas pendentes</h2>
+              <p className="mt-1 text-sm font-bold text-white/55">Confira o comprovante que o jogador mandou no seu WhatsApp e valide — as moedas caem na carteira dele e a compra aparece no BID.</p>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {pedidosMoedas.length === 0 && (
+                  <p className="text-sm font-bold text-white/55">Nenhum pedido pendente. Quando um jogador gerar um pedido na página Moedas, ele aparece aqui.</p>
+                )}
+                {pedidosMoedas.map((pedido) => (
+                  <div key={pedido.id} className="rounded-2xl bg-black/30 p-4 ring-1 ring-white/10">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <strong>🧾 {pedido.codigo}</strong>
+                      <span className="rounded-full bg-amber-400/15 px-2.5 py-1 text-[11px] font-black text-amber-300 ring-1 ring-amber-400/40">aguardando comprovante</span>
+                    </div>
+                    <p className="mt-1 text-sm font-bold text-white/70">
+                      🪙 {Number(pedido.moedas_credito).toLocaleString('pt-BR')} moedas · R$ {Number(pedido.valor_brl).toFixed(2).replace('.', ',')}
+                    </p>
+                    <p className="mt-1 text-xs font-bold text-white/55">
+                      {pedido.liga_nome || 'Liga'}{pedido.clube ? ` · ⚽ ${pedido.clube}` : ''} · login @{pedido.usuario}
+                      {pedido.created_at ? ` · ${new Date(pedido.created_at).toLocaleString('pt-BR')}` : ''}
+                    </p>
+                    <div className="mt-3 flex gap-2">
+                      <button type="button" onClick={() => decidirPedidoMoedas(pedido, 'pagar')} className="flex-1 rounded-xl bg-emerald-400 px-3 py-2 text-sm font-black text-black hover:bg-emerald-300">✅ Validar e creditar</button>
+                      <button type="button" onClick={() => decidirPedidoMoedas(pedido, 'recusar')} className="flex-1 rounded-xl bg-white/5 px-3 py-2 text-sm font-black text-white/80 ring-1 ring-white/15 hover:bg-white/10">Recusar</button>
+                    </div>
+                  </div>
+                ))}
               </div>
             </section>
 
