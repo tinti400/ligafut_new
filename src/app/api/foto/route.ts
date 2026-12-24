@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-const HOSTS = new Set(['cdn.sofifa.net', 'cdn3.futbin.com', 'cdn.futbin.com', 'www.pesmaster.com'])
+const HOSTS = new Set(['cdn.sofifa.net', 'cdn3.futbin.com', 'cdn.futbin.com', 'www.pesmaster.com', 'r2.thesportsdb.com', 'upload.wikimedia.org'])
 
 export async function GET(req: NextRequest) {
   const url = req.nextUrl.searchParams.get('url') || ''
