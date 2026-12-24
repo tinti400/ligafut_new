@@ -8,6 +8,7 @@ import CardJogador from '@/components/CardJogador'
 import { ehGoleiro } from '@/utils/valorizacao'
 import { AUMENTO_FATOR, AUMENTO_MORAL_BONUS, corMoral } from '@/utils/moral'
 import { getTimeLogado } from '@/utils/getTimeLogado'
+import { precoPorOverall } from '@/utils/precoOverall'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -180,7 +181,7 @@ export default function FichaJogadorPage() {
   }
 
   const valorAtual = Number(jogador.valor || 0)
-  const valorBase = Number(jogador.overall || 0) * 1_000_000
+  const valorBase = precoPorOverall(jogador.overall)
   const variacao = valorBase > 0 ? ((valorAtual - valorBase) / valorBase) * 100 : 0
   const total = {
     gols: liga.gols + copa.gols,
