@@ -120,7 +120,7 @@ const SECOES = [
       pct(VALORIZACAO.poucosGolsSofridos) +
       ' sofrendo 1 ou 2 gols, e perdem ' +
       pct(Math.abs(VALORIZACAO.goleadaSofrida)) +
-      ' sofrendo 6 ou mais. Apagar um placar estorna a valorização daquele jogo. Na ficha técnica de cada jogador você vê o valor atual comparado ao valor base (overall × R$ 1 milhão).',
+      ' sofrendo 6 ou mais. Apagar um placar estorna a valorização daquele jogo. Na ficha técnica de cada jogador você vê o valor atual comparado ao valor base da tabela por overall (até 70: R$ 10 mi; 71: R$ 71 mi; 72: R$ 80 mi; 75: R$ 120 mi; 80: R$ 242 mi; 85: R$ 515 mi; 89+: R$ 960 mi).',
   },
   {
     titulo: '💭 Moral: jogador, torcida e diretoria',
