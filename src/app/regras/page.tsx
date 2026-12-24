@@ -85,12 +85,12 @@ const SECOES = [
   {
     titulo: '🥅 Copa — formato',
     texto:
-      'A copa tem 16 clubes em 4 grupos de 4, ida e volta (6 jogos por clube). Os 2 primeiros de cada grupo avançam às quartas de final nos cruzamentos A1×B2, B1×A2, C1×D2 e D1×C2. Quartas e semifinal são em ida e volta, decididas no placar agregado. A final é em jogo único. A classificação do grupo ordena por pontos, vitórias, saldo de gols e gols marcados.',
+      'Na liga com 8 clubes, a copa tem 2 grupos de 4, ida e volta (6 rodadas por grupo, 6 jogos por clube). Os 2 primeiros de cada grupo avançam à semifinal em jogo único, nos cruzamentos A1×B2 e B1×A2, e a final também é em jogo único. Na liga com 16 clubes são 4 grupos de 4, quartas e semifinal em ida e volta no agregado e final em jogo único. A classificação do grupo ordena por pontos, vitórias, saldo de gols e gols marcados.',
   },
   {
     titulo: '🎯 Copa — empate no mata-mata',
     texto:
-      'Empate no agregado das quartas ou da semifinal, ou empate na final, decide nos pênaltis simulados pelo sistema (5 cobranças e, se precisar, alternadas). O vencedor dos pênaltis avança — a copa nunca fica travada esperando ajuste de placar. O resultado da disputa aparece no card do jogo.',
+      'Empate no agregado do mata-mata em ida e volta, ou empate em jogo único (semifinal e final da copa de 8 clubes, final da de 16), decide nos pênaltis simulados pelo sistema (5 cobranças e, se precisar, alternadas). O vencedor dos pênaltis avança — a copa nunca fica travada esperando ajuste de placar. O resultado da disputa aparece no card do jogo.',
   },
   {
     titulo: '💰 Copa — premiação por jogo e prêmios finais',

@@ -1,8 +1,10 @@
 // Regras puras da Copa ProLiga FC (grupos + mata-mata).
-// Formato: 4 grupos de 4, ida e volta; top 2 de cada grupo vão às quartas
-// (A1×B2, B1×A2, C1×D2, D1×C2). Quartas e semi em ida e volta (agregado);
-// final em jogo único. Empate no agregado (ou na final) decide nos pênaltis
-// simulados — nunca trava a copa nem exige ajustar placar.
+// Formatos: (16 clubes) 4 grupos de 4, ida e volta; top 2 vão às quartas
+// (A1×B2, B1×A2, C1×D2, D1×C2), quartas e semi ida e volta, final única.
+// (8 clubes, formato "2grupos_semi_unica") 2 grupos de 4, ida e volta;
+// top 2 de cada grupo vão à semifinal em jogo único (A1×B2, B1×A2) e a
+// final também é jogo único. Empate no agregado ou em jogo único decide
+// nos pênaltis simulados — nunca trava a copa nem exige ajustar placar.
 
 export const COPA_PREMIOS = {
   participacaoPorJogo: 3_000_000,
