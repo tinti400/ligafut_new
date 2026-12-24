@@ -114,7 +114,7 @@ const SECOES = [
       pct(VALORIZACAO.golGoleiro) +
       ' e goleiro que dá assistência +' +
       pct(VALORIZACAO.assistenciaGoleiro) +
-      ' — gol e assistência de goleiro entram normalmente na artilharia e no ranking de assistências. Goleiro e defensores ainda ganham +' +
+      ' — mas gol de goleiro só pode acontecer nos acréscimos do 2º tempo, em jogo de empate ou vitória apertada (diferença de 1 gol); fora disso é impossível registrar. Assistência de goleiro entra normalmente no ranking de assistências. Goleiro e defensores ainda ganham +' +
       pct(VALORIZACAO.cleanSheet) +
       ' quando o time não sofre gol, +' +
       pct(VALORIZACAO.poucosGolsSofridos) +

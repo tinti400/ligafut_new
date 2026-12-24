@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabaseLiga";
 import toast from "react-hot-toast";
-import { aplicarFator, ehDefensorOuGoleiro, fatorDefensivo, fatorGolsAssistencias } from "@/utils/valorizacao";
+import { aplicarFator, ehDefensorOuGoleiro, ehGoleiro, fatorDefensivo, fatorGolsAssistencias } from "@/utils/valorizacao";
+import { formatarMinuto, placarPermiteGolGoleiro, validarGolGoleiro } from "@/utils/golGoleiro";
 import { useAdmin } from "@/hooks/useAdmin";
 import IncluirClubesCampeonato from "@/components/IncluirClubesCampeonato";
 import {
@@ -1099,17 +1100,53 @@ export default function LigaPage() {
       });
     }
 
-    shuffle(filaGols).forEach((gol, idx) => {
-      const jogador = escolherJogadorPonderado(gol.jogadores);
+    // Gol de goleiro: raríssimo e só nos acréscimos, em empate ou vitória
+    // apertada do time dele (regra em utils/golGoleiro). Fora disso o
+    // goleiro nem entra no sorteio de artilheiro.
+    const filaOrdenada = shuffle(filaGols);
+    const ultimoGolElegivel = (() => {
+      for (let i = filaOrdenada.length - 1; i >= 0; i--) {
+        const ehTime1 = filaOrdenada[i].timeId === jogo.id_time1;
+        const golsPro = ehTime1 ? g1 : g2;
+        const golsContra = ehTime1 ? g2 : g1;
+        if (placarPermiteGolGoleiro(golsPro, golsContra)) return i;
+      }
+      return -1;
+    })();
+    const goleiroMarca =
+      ultimoGolElegivel >= 0 && Math.random() < 0.03;
+
+    filaOrdenada.forEach((gol, idx) => {
+      const semGoleiro = gol.jogadores.filter((j) => !ehGoleiro(j.posicao));
+      const goleiros = gol.jogadores.filter((j) => ehGoleiro(j.posicao));
+      const ehGolDoGoleiro = goleiroMarca && idx === ultimoGolElegivel && goleiros.length > 0;
+      const jogador = ehGolDoGoleiro
+        ? goleiros[Math.floor(Math.random() * goleiros.length)]
+        : escolherJogadorPonderado(semGoleiro.length ? semGoleiro : gol.jogadores);
       const assistente = escolherAssistenteDoGol(gol.jogadores, jogador);
-      const minuto = minutos[idx] || Math.floor(Math.random() * 88) + 2;
+      const minuto = ehGolDoGoleiro
+        ? 91 + Math.floor(Math.random() * 5)
+        : minutos[idx] || Math.floor(Math.random() * 88) + 2;
+      if (ehGolDoGoleiro) {
+        const ehTime1 = gol.timeId === jogo.id_time1;
+        const validacao = validarGolGoleiro({
+          minuto,
+          golsTime: ehTime1 ? g1 : g2,
+          golsAdversario: ehTime1 ? g2 : g1,
+        });
+        if (!validacao.ok) return;
+      }
       const nomeJogador = jogador?.nome || "Jogador";
       const nomeAssistente = assistente?.nome || null;
       const textoAssistencia = nomeAssistente
         ? ` Assistência de ${nomeAssistente}.`
         : "";
 
-      const frases = [
+      const frases = ehGolDoGoleiro
+        ? [
+            `🧤⚽ ${formatarMinuto(minuto)}' GOL DO GOLEIRO! ${nomeJogador} sobe pra área nos acréscimos e marca para ${gol.timeNome}! Inacreditável!`,
+          ]
+        : [
         `${minuto}' GOL! ${nomeJogador} aparece na área e marca para ${gol.timeNome}.${textoAssistencia}`,
         `${minuto}' GOL DO ${gol.timeNome.toUpperCase()}! ${nomeJogador} finaliza com categoria.${textoAssistencia}`,
         `${minuto}' Rede balançando! ${nomeJogador} deixa o dele para ${gol.timeNome}.${textoAssistencia}`,
