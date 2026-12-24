@@ -10,6 +10,7 @@ import CabecalhoClube from '@/components/CabecalhoClube'
 import { coresDoClube } from '@/components/CamisaClube'
 import dynamic from 'next/dynamic'
 import { createClient } from '@/lib/supabaseLiga'
+import { beneficiosPatrocinio } from '@/utils/patrocinioRegras'
 import {
   NIVEL_MAXIMO_ESTADIO,
   PRECO_MAXIMO,
@@ -51,13 +52,14 @@ export default function EstadioPage() {
   const [salvando, setSalvando] = useState(false)
   const [evoluindo, setEvoluindo] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
+  const [descontoUpgradePct, setDescontoUpgradePct] = useState(0)
 
   const idTime = typeof window !== 'undefined' ? localStorage.getItem('id_time') || '' : ''
   const nomeTime = typeof window !== 'undefined' ? localStorage.getItem('nome_time') || '' : ''
 
   useEffect(() => {
     if (!idTime) return
-    void Promise.all([carregarEstadio(), carregarSaldo(), carregarFase(), verificarEmprestimo()])
+    void Promise.all([carregarEstadio(), carregarSaldo(), carregarFase(), verificarEmprestimo(), carregarDescontoPatrocinio()])
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idTime])
 
@@ -152,9 +154,20 @@ export default function EstadioPage() {
     )
   }
 
+  async function carregarDescontoPatrocinio() {
+    const { data: esc } = await supabase.from('patrocinios_escolhidos')
+      .select('id_patrocinio_master, id_patrocinio_fornecedor, id_patrocinio_secundario')
+      .eq('id_time', idTime).maybeSingle()
+    const ids = [esc?.id_patrocinio_master, esc?.id_patrocinio_fornecedor, esc?.id_patrocinio_secundario].filter(Boolean) as string[]
+    if (!ids.length) return
+    const { data: pats } = await supabase.from('patrocinios').select('regra').in('id', ids)
+    setDescontoUpgradePct(beneficiosPatrocinio((pats || []).map((x: any) => x.regra)).descontoUpgradeEstadioPct)
+  }
+
   const nivel = estadio?.nivel ?? 1
   const capacidade = estadio?.capacidade ?? capacidadeDoNivel(1)
-  const custoUpgrade = custoUpgradeEstadio(nivel)
+  const custoUpgradeCheio = custoUpgradeEstadio(nivel)
+  const custoUpgrade = Math.round(custoUpgradeCheio * (1 - descontoUpgradePct)) // material ProGear: −25%
 
   const sim = useMemo(
     () => simularEstadio({ nivel, capacidade, preco, fase: fase.fase }),
@@ -400,7 +413,7 @@ export default function EstadioPage() {
                       k="Capacidade"
                       v={`${capacidade.toLocaleString('pt-BR')} → ${capacidadeDoNivel(nivel + 1).toLocaleString('pt-BR')}`}
                     />
-                    <Linha k="Custo" v={brl(custoUpgrade)} />
+                    <Linha k="Custo" v={descontoUpgradePct ? `${brl(custoUpgrade)} (material −${Math.round(descontoUpgradePct*100)}%, era ${brl(custoUpgradeCheio)})` : brl(custoUpgrade)} />
                     <Linha k="Seu saldo" v={brl(saldo)} />
                   </div>
                   {emprestimoAtivo && (

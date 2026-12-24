@@ -9,6 +9,7 @@ import {
   PEDIDO_IGNORADO_VALOR_FATOR,
   type ResultadoTime,
 } from '@/utils/moral'
+import { beneficiosPatrocinio } from '@/utils/patrocinioRegras'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -44,7 +45,7 @@ type JogoBruto = {
  */
 export async function GET() {
   try {
-    const [times, elenco, ligaJogos, copaJogos, rodadas, historico] = await Promise.all([
+    const [times, elenco, ligaJogos, copaJogos, rodadas, historico, patsEscolhidos, patsCatalogo] = await Promise.all([
       buscarTudo('times', 'id,nome,liga_id,moral_torcida,moral_diretoria'),
       buscarTudo(
         'elenco',
@@ -54,9 +55,19 @@ export async function GET() {
       buscarTudo('copa_jogos', 'id,liga_id,rodada,ordem,id_time1,id_time2,gols_time1,gols_time2,eventos_simulacao,criado_em'),
       buscarTudo('rodadas', 'id,liga_id,numero,jogos,created_at'),
       buscarTudo('historico_copa', 'time_id,liga_id').catch(() => []),
+      buscarTudo('patrocinios_escolhidos', 'id_time,id_patrocinio_master,id_patrocinio_fornecedor,id_patrocinio_secundario').catch(() => []),
+      buscarTudo('patrocinios', 'id,regra').catch(() => []),
     ])
 
     const nomeTime = new Map(times.map((t) => [t.id, t.nome]))
+    // Benefícios de patrocínio: moral da torcida + (secundário) e moral do elenco + (material)
+    const regraPorPat = new Map((patsCatalogo || []).map((x: any) => [x.id, x.regra]))
+    const beneficiosPorTime = new Map<string, ReturnType<typeof beneficiosPatrocinio>>()
+    for (const esc of patsEscolhidos || []) {
+      const regras = [esc.id_patrocinio_master, esc.id_patrocinio_fornecedor, esc.id_patrocinio_secundario]
+        .filter(Boolean).map((id: string) => regraPorPat.get(id))
+      if (esc.id_time) beneficiosPorTime.set(esc.id_time, beneficiosPatrocinio(regras))
+    }
     const titulosPorTime = new Map<string, number>()
     for (const h of historico) {
       if (h.time_id) titulosPorTime.set(h.time_id, (titulosPorTime.get(h.time_id) || 0) + 1)
@@ -178,7 +189,7 @@ export async function GET() {
         resultados,
         salario: Number(jogador.salario || 0),
         valor: Number(jogador.valor || 0),
-        moralBonus: Number(jogador.moral_bonus || 0),
+        moralBonus: Number(jogador.moral_bonus || 0) + (beneficiosPorTime.get(jogador.id_time)?.moralElencoBonus || 0),
       }
       // Primeira passada pra saber se há pedido; ignorado há 7+ dias derruba mais
       let pensamento = pensamentoJogador(entrada, moralJogador(entrada))
@@ -239,7 +250,7 @@ export async function GET() {
           const s = statsPorJogador.get(String(j.id)) || { gols: 0, assistencias: 0 }
           return { posicao: j.posicao, gols: s.gols, assistencias: s.assistencias }
         })
-      const torcida = moralTorcida(resultados, titulosPorTime.get(time.id) || 0)
+      const torcida = Math.min(100, moralTorcida(resultados, titulosPorTime.get(time.id) || 0) + (beneficiosPorTime.get(time.id)?.moralTorcidaBonus || 0))
       const diretoria = moralDiretoria({
         posicao: pos?.posicao ?? null,
         totalClubes: pos?.total ?? 0,
