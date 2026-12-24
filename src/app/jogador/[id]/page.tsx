@@ -6,6 +6,8 @@ import { useParams } from 'next/navigation'
 import { createClient } from '@/lib/supabaseLiga'
 import CardJogador from '@/components/CardJogador'
 import { ehGoleiro } from '@/utils/valorizacao'
+import { AUMENTO_FATOR, AUMENTO_MORAL_BONUS, corMoral } from '@/utils/moral'
+import { getTimeLogado } from '@/utils/getTimeLogado'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -49,6 +51,8 @@ export default function FichaJogadorPage() {
   const [direitos, setDireitos] = useState<{ nome_time: string; percentual: number }[]>([])
   const [liga, setLiga] = useState<Stats>({ gols: 0, assistencias: 0, jogos: new Set() })
   const [copa, setCopa] = useState<Stats>({ gols: 0, assistencias: 0, jogos: new Set() })
+  const [dandoAumento, setDandoAumento] = useState(false)
+  const [podeAumentar, setPodeAumentar] = useState(false)
 
   useEffect(() => {
     if (!id) return
@@ -62,6 +66,12 @@ export default function FichaJogadorPage() {
         jog = merc ? { ...merc, percentual: 100, jogos: 0 } : null
       }
       setJogador(jog || null)
+      try {
+        const sessao = getTimeLogado()
+        const admin = localStorage.getItem('isAdmin') === 'true' || (sessao.user as any)?.administrador === true
+        const clubesSessao: string[] = ((sessao.user as any)?.clubes || []).map((c: any) => String(c.time_id))
+        setPodeAumentar(!!jog?.id_time && (admin || String(sessao.id_time) === String(jog.id_time) || clubesSessao.includes(String(jog.id_time))))
+      } catch {}
       if (jog?.id_time) {
         const { data: t } = await supabase
           .from('times').select('id,nome,logo,logo_url').eq('id', jog.id_time).maybeSingle()
@@ -87,6 +97,41 @@ export default function FichaJogadorPage() {
       setLoading(false)
     })()
   }, [id])
+
+
+  async function darAumento() {
+    if (!jogador?.id_time || dandoAumento) return
+    const salarioAtual = Number(jogador.salario || 0)
+    const novoSalario = Math.round(salarioAtual * AUMENTO_FATOR)
+    if (!confirm(`Dar aumento pra ${jogador.nome}? Salário ${dinheiro(salarioAtual)} → ${dinheiro(novoSalario)} (+25%). A moral dele dispara.`)) return
+    setDandoAumento(true)
+    try {
+      const patch = {
+        salario: novoSalario,
+        moral_bonus: Math.min(30, Number(jogador.moral_bonus || 0) + AUMENTO_MORAL_BONUS),
+        pensamento: '😍 Tô feliz aqui',
+        pensamento_tipo: 'feliz',
+        pedido_desde: null,
+        pedido_penalizado: false,
+      }
+      const { error } = await supabase.from('elenco').update(patch).eq('id', jogador.id)
+      if (error) throw error
+      await supabase.from('bid').insert({
+        tipo_evento: 'moral_jogador',
+        descricao: `💰 ${time?.nome || 'Clube'} deu aumento pra ${jogador.nome}: salário agora ${dinheiro(novoSalario)}`,
+        id_time1: jogador.id_time,
+        valor: novoSalario,
+        data_evento: new Date().toISOString(),
+        liga_id: jogador.liga_id,
+      })
+      setJogador({ ...jogador, ...patch, moral: Math.min(100, Number(jogador.moral || 50) + AUMENTO_MORAL_BONUS) })
+      fetch('/api/atualizar-moral').catch(() => null)
+    } catch (e: any) {
+      alert('Não deu pra dar o aumento: ' + (e?.message || e))
+    } finally {
+      setDandoAumento(false)
+    }
+  }
 
   const atributos = useMemo(() => {
     if (!jogador) return []
@@ -238,6 +283,8 @@ export default function FichaJogadorPage() {
               link_sofifa: jogador.link_sofifa ?? undefined,
               valor: jogador.valor ?? undefined,
               salario: jogador.salario ?? undefined,
+              moral: jogador.moral ?? null,
+              pensamento: jogador.pensamento ?? null,
               clube: time?.nome,
               time_origem: jogador.time_origem ?? undefined,
               pace: jogador.pace ?? jogador.pac ?? null,
@@ -283,6 +330,29 @@ export default function FichaJogadorPage() {
                 <div className="mt-1 font-black">{total.gols + total.assistencias}</div>
               </div>
             </div>
+            {jogador.id_time && typeof jogador.moral === 'number' && (
+              <div className="mt-4 rounded-2xl border border-white/10 bg-black/30 p-3">
+                <div className="flex items-center justify-between text-sm font-bold">
+                  <span>💭 Moral do jogador</span>
+                  <span>{Math.round(jogador.moral)}%</span>
+                </div>
+                <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/10">
+                  <div className={`h-full rounded-full bg-gradient-to-r ${corMoral(jogador.moral)}`} style={{ width: `${Math.min(100, Math.max(0, jogador.moral))}%` }} />
+                </div>
+                {jogador.pensamento && <p className="mt-2 text-sm font-bold text-amber-200">“{jogador.pensamento}”</p>}
+                {podeAumentar && (
+                  <button
+                    type="button"
+                    onClick={darAumento}
+                    disabled={dandoAumento}
+                    className="mt-3 w-full rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-black text-black transition hover:bg-emerald-400 disabled:opacity-50"
+                  >
+                    {dandoAumento ? 'Dando aumento...' : `💰 Dar aumento (+25% → ${dinheiro(Math.round(Number(jogador.salario || 0) * AUMENTO_FATOR))})`}
+                  </button>
+                )}
+              </div>
+            )}
+
           </div>
 
           {/* Direitos federativos */}

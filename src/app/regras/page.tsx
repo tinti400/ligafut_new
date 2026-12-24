@@ -123,6 +123,11 @@ const SECOES = [
       ' sofrendo 6 ou mais. Apagar um placar estorna a valorização daquele jogo. Na ficha técnica de cada jogador você vê o valor atual comparado ao valor base (overall × R$ 1 milhão).',
   },
   {
+    titulo: '💭 Moral: jogador, torcida e diretoria',
+    texto:
+      'Cada jogador tem moral de 0 a 100 e um pensamento na carta do elenco. Gol e assistência na súmula sobem a moral; derrota seguida, salário baixo pro valor dele e rodadas sem aparecer em gol/assistência derrubam. Quem faz muito gol pede aumento ("Fiz 5 gols, quero aumento") — o pedido aparece no BID, e na ficha do jogador o dono do clube pode dar aumento de 25% no salário pra moral disparar. Ignorar o pedido por mais de 7 dias derruba a moral e o valor dele cai 3%. Moral muito baixa vira "Quero ser negociado". A barrinha da torcida sobe com vitórias e títulos e cai com derrotas; a da diretoria sobe com o time na metade de cima da tabela e com contratação recente rendendo na súmula (goleiro tomando muito gol derruba), e desce com o time na metade de baixo. Tudo recalcula a cada resultado lançado — apagar um placar reverte a moral junto.',
+  },
+  {
     titulo: '🏦 Banco e financeiro',
     texto:
       'No banco você pode simular e contratar empréstimo usando o limite de crédito do clube. No financeiro você acompanha créditos, débitos, folha salarial e o extrato dos últimos 30 dias.',

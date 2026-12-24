@@ -1940,6 +1940,7 @@ export default function CopaPage() {
 
       if (metodoResultado === "manual_com_historia") {
         toast.success("Placar salvo! Narração ao vivo iniciada.");
+        fetch('/api/atualizar-moral').catch(() => null); // moral jogador/torcida/diretoria
         void exibirNarracaoAoVivo(
           { ...jogo, gols_time1: g1, gols_time2: g2 },
           eventosHistoria,
@@ -1953,6 +1954,7 @@ export default function CopaPage() {
         );
       } else {
         toast.success("Placar simulado salvo e premiação paga!");
+        fetch('/api/atualizar-moral').catch(() => null); // moral jogador/torcida/diretoria
       }
 
       await carregarTudo();
@@ -2104,6 +2106,7 @@ export default function CopaPage() {
       );
 
       toast.success("Placar apagado e valores estornados!");
+      fetch('/api/atualizar-moral').catch(() => null); // moral jogador/torcida/diretoria
       await carregarTudo();
     } catch (err) {
       console.error("Erro inesperado ao apagar placar:", err);

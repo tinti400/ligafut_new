@@ -17,6 +17,7 @@ import {
   FaUser,
 } from 'react-icons/fa'
 import { motion } from 'framer-motion'
+import { corMoral } from '@/utils/moral'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -42,6 +43,8 @@ type TimeRow = {
   saldo?: number | null
   total_salarios?: number | null
   escudo_url?: string | null
+  moral_torcida?: number | null
+  moral_diretoria?: number | null
 }
 
 type RankedTime = {
@@ -93,7 +96,7 @@ export default function HomePage() {
             )
             .order('data_evento', { ascending: false })
             .limit(10),
-          supabase.from('times').select('id, nome, saldo, logo_url'),
+          supabase.from('times').select('id, nome, saldo, logo_url, moral_torcida, moral_diretoria'),
         ])
 
         if (!bidRes.error) setEventosBID(bidRes.data || [])
@@ -469,6 +472,29 @@ export default function HomePage() {
                           <div className="text-sm font-extrabold text-white">Online</div>
                         </div>
                       </div>
+                      {logado && (() => {
+                        const meu = (times || []).find((t: any) => t.nome === nomeTime) as any
+                        if (!meu) return null
+                        const barra = (rotulo: string, valor: any) => {
+                          const v = Math.max(0, Math.min(100, Number(valor ?? 50)))
+                          return (
+                            <div key={rotulo}>
+                              <div className="flex items-center justify-between text-[11px] font-bold text-white/70">
+                                <span>{rotulo}</span><span>{Math.round(v)}%</span>
+                              </div>
+                              <div className="mt-1 h-2 overflow-hidden rounded-full bg-white/10">
+                                <div className={`h-full rounded-full bg-gradient-to-r ${corMoral(v)}`} style={{ width: `${v}%` }} />
+                              </div>
+                            </div>
+                          )
+                        }
+                        return (
+                          <div className="mt-3 space-y-2.5">
+                            {barra('📣 Moral da torcida', meu.moral_torcida)}
+                            {barra('🏢 Moral da diretoria', meu.moral_diretoria)}
+                          </div>
+                        )
+                      })()}
                     </div>
 
                     <button
