@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabaseLiga";
 import toast from "react-hot-toast";
 import { aplicarFator, ehDefensorOuGoleiro, ehGoleiro, fatorDefensivo, fatorGolsAssistencias } from "@/utils/valorizacao";
 import { formatarMinuto, placarPermiteGolGoleiro, validarGolGoleiro } from "@/utils/golGoleiro";
+import { oddsFicticias, type ForcaClube } from "@/utils/jornalIA";
 import { useAdmin } from "@/hooks/useAdmin";
 import {
   COPA_PREMIOS,
@@ -47,6 +48,7 @@ type Time = {
   valor?: number | null;
   saldo?: number | null;
   divisao?: string | number | null;
+  tecnico?: string | null;
 };
 
 type Copa = {
@@ -350,6 +352,7 @@ export default function CopaPage() {
   >({});
   const [minutoAoVivo, setMinutoAoVivo] = useState<Record<string, number>>({});
   const [idTimeLogado, setIdTimeLogado] = useState<string | null>(null);
+  const [forcaMap, setForcaMap] = useState<Record<string, ForcaClube>>({});
 
   const timesMap = useMemo(() => {
     const map: Record<string, Time> = {};
@@ -441,6 +444,7 @@ export default function CopaPage() {
         valor: Number(t.valor || t.value || t.saldo || 0),
         saldo: Number(t.saldo || 0),
         divisao: t.divisao,
+        tecnico: t.tecnico || null,
       }))
       .sort(
         (a, b) =>
@@ -450,6 +454,26 @@ export default function CopaPage() {
       );
 
     setTimes(timesNormalizados as Time[]);
+
+    // Força pra odd fictícia: overall médio + moral média do elenco
+    try {
+      const { data: elencos } = await supabase
+        .from("elenco")
+        .select("id_time, overall, moral");
+      const acum: Record<string, { ovr: number; moral: number; n: number }> = {};
+      for (const j of elencos || []) {
+        const a = acum[j.id_time] || { ovr: 0, moral: 0, n: 0 };
+        a.ovr += Number(j.overall || 70);
+        a.moral += Number((j as any).moral ?? 50);
+        a.n++;
+        acum[j.id_time] = a;
+      }
+      const forcas: Record<string, ForcaClube> = {};
+      for (const [id, a] of Object.entries(acum)) {
+        forcas[id] = { overallMedio: a.ovr / a.n, moralMedia: a.moral / a.n };
+      }
+      setForcaMap(forcas);
+    } catch {}
 
     let copaAtual: Copa | null = null;
     const { data: copaData, error: copaErr } = await supabase
@@ -2598,6 +2622,11 @@ export default function CopaPage() {
               }`}
             >
               {nomeTime(jogo.id_time1)}
+              {timesMap[String(jogo.id_time1)]?.tecnico && (
+                <span className="block truncate text-[11px] font-semibold text-white/50 sm:text-xs">
+                  👤 {timesMap[String(jogo.id_time1)].tecnico}
+                </span>
+              )}
             </span>
           </div>
 
@@ -2636,6 +2665,11 @@ export default function CopaPage() {
               }`}
             >
               {nomeTime(jogo.id_time2)}
+              {timesMap[String(jogo.id_time2)]?.tecnico && (
+                <span className="block truncate text-[11px] font-semibold text-white/50 sm:text-xs">
+                  👤 {timesMap[String(jogo.id_time2)].tecnico}
+                </span>
+              )}
             </span>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -2651,7 +2685,7 @@ export default function CopaPage() {
               <button
                 onClick={() => salvarPlacar(jogo, clampGol(g1), clampGol(g2))}
                 disabled={salvando === jogo.id}
-                className="rounded-lg bg-emerald-500/20 px-3 py-2 text-emerald-300 font-bold hover:bg-emerald-500/30 disabled:opacity-50"
+                className="grid h-11 min-w-11 place-items-center rounded-xl bg-emerald-500/20 px-3 text-lg text-emerald-300 font-bold hover:bg-emerald-500/30 disabled:opacity-50"
                 title="Salvar placar"
               >
                 <FiSave />
@@ -2660,7 +2694,7 @@ export default function CopaPage() {
               <button
                 onClick={() => simularPartida(jogo)}
                 disabled={salvando === jogo.id || temPlacar}
-                className="rounded-lg bg-violet-500/20 px-3 py-2 text-violet-300 font-bold hover:bg-violet-500/30 disabled:opacity-50"
+                className="grid h-11 min-w-11 place-items-center rounded-xl bg-violet-500/20 px-3 text-lg text-violet-300 font-bold hover:bg-violet-500/30 disabled:opacity-50"
                 title="Simular partida automaticamente"
               >
                 🎮
@@ -2682,7 +2716,7 @@ export default function CopaPage() {
                     )
                   }
                   disabled={salvando === jogo.id || jogoAoVivo === jogo.id}
-                  className="rounded-lg bg-sky-500/20 px-3 py-2 text-sky-300 font-bold hover:bg-sky-500/30 disabled:opacity-50"
+                  className="grid h-11 min-w-11 place-items-center rounded-xl bg-sky-500/20 px-3 text-lg text-sky-300 font-bold hover:bg-sky-500/30 disabled:opacity-50"
                   title="Rever história em tempo real"
                 >
                   🎙️
@@ -2695,7 +2729,7 @@ export default function CopaPage() {
                   salvando === jogo.id ||
                   (jogo.gols_time1 === null && jogo.gols_time2 === null)
                 }
-                className="rounded-lg bg-rose-500/20 px-3 py-2 text-rose-300 font-bold hover:bg-rose-500/30 disabled:opacity-50"
+                className="grid h-11 min-w-11 place-items-center rounded-xl bg-rose-500/20 px-3 text-lg text-rose-300 font-bold hover:bg-rose-500/30 disabled:opacity-50"
                 title="Excluir placar e estornar"
               >
                 <FiTrash2 />
@@ -2724,6 +2758,23 @@ export default function CopaPage() {
             </div>
           )}
         </div>
+
+        {!temPlacar && (() => {
+          const odds = oddsFicticias(
+            forcaMap[String(jogo.id_time1)] || { overallMedio: 70, moralMedia: 50 },
+            forcaMap[String(jogo.id_time2)] || { overallMedio: 70, moralMedia: 50 },
+          );
+          const fmt = (n: number) => n.toFixed(2).replace(".", ",");
+          return (
+            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-black uppercase tracking-wide text-fuchsia-300">🎲 Odd fictícia</span>
+              <span className="rounded-lg bg-black/40 px-2.5 py-1 text-xs font-black">1 · {fmt(odds.mandante)}</span>
+              <span className="rounded-lg bg-black/40 px-2.5 py-1 text-xs font-black">X · {fmt(odds.empate)}</span>
+              <span className="rounded-lg bg-black/40 px-2.5 py-1 text-xs font-black">2 · {fmt(odds.visitante)}</span>
+              <span className="text-[10px] font-semibold text-white/40">só pela zueira, sem aposta real</span>
+            </div>
+          );
+        })()}
 
         <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-zinc-300">
           <span className="rounded-full border border-white/10 bg-black/40 px-2 py-0.5 uppercase tracking-wider">
@@ -3523,11 +3574,31 @@ export default function CopaPage() {
               className="rounded-2xl border border-white/10 bg-white/[0.03] p-4"
             >
               <h2 className="text-xl font-black mb-4">Jogos — Grupo {g}</h2>
-              <div className="space-y-3">
-                {jogos
-                  .filter((j) => j.fase === "grupos" && j.grupo === g)
-                  .map((j) => (
-                    <CardJogo key={j.id} jogo={j} />
+              <div className="space-y-4">
+                {Array.from(
+                  new Set(
+                    jogos
+                      .filter((j) => j.fase === "grupos" && j.grupo === g)
+                      .map((j) => j.rodada || 1),
+                  ),
+                )
+                  .sort((a, b) => a - b)
+                  .map((rodada) => (
+                    <div key={rodada} className="space-y-3">
+                      <h3 className="text-xs font-black uppercase tracking-[0.25em] text-emerald-300">
+                        Rodada {rodada}
+                      </h3>
+                      {jogos
+                        .filter(
+                          (j) =>
+                            j.fase === "grupos" &&
+                            j.grupo === g &&
+                            (j.rodada || 1) === rodada,
+                        )
+                        .map((j) => (
+                          <CardJogo key={j.id} jogo={j} />
+                        ))}
+                    </div>
                   ))}
                 {!jogos.filter((j) => j.fase === "grupos" && j.grupo === g)
                   .length && (
@@ -3574,7 +3645,7 @@ export default function CopaPage() {
             </div>
           )}
 
-          <div className="grid gap-4 lg:grid-cols-3 lg:items-start">
+          <div className={`grid gap-4 lg:items-start ${formato8 ? "lg:grid-cols-2" : "lg:grid-cols-3"}`}>
             {fasesMata.map((fase, faseIdx) => {
               const lista = [...jogos.filter((j) => j.fase === fase)].sort(
                 (a, b) =>
