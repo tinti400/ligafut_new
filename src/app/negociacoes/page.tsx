@@ -14,7 +14,7 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 )
 
-type Time = { id: string; nome: string }
+type Time = { id: string; nome: string; logo_url?: string | null; tecnico?: string | null }
 
 type Jogador = {
   id: string
@@ -90,25 +90,29 @@ export default function NegociacoesPage() {
   const [carregandoElencos, setCarregandoElencos] = useState(false)
 
   useEffect(() => {
-    const userStorage = localStorage.getItem('user')
+    const userStorage = localStorage.getItem('userData') || localStorage.getItem('user')
+    let idSessao: string | null = null
+    let nomeSessao: string | null = null
     if (userStorage) {
       try {
         const parsed = JSON.parse(userStorage)
-        setIdTime(parsed.id_time ?? null)
-        setNomeTime(parsed.nome_time ?? null)
+        const clubes = Array.isArray(parsed.clubes) ? parsed.clubes : []
+        const ativo = clubes.find((c: any) => String(c.time_id) === String(parsed.time_id || parsed.id_time || '')) || clubes[0]
+        idSessao = ativo?.time_id || parsed.id_time || parsed.time_id || null
+        nomeSessao = ativo?.clube || parsed.nome_time || null
       } catch {}
     }
+    setIdTime(idSessao || localStorage.getItem('id_time') || null)
+    setNomeTime(nomeSessao || localStorage.getItem('nome_time') || null)
   }, [])
 
   useEffect(() => {
     async function buscarTimes() {
-      if (!id_time) return
       setCarregandoTimes(true)
 
       const { data, error } = await supabase
         .from('times')
-        .select('id, nome')
-        .neq('id', id_time)
+        .select('id, nome, logo_url, tecnico')
         .order('nome', { ascending: true })
 
       if (error) {
@@ -119,7 +123,7 @@ export default function NegociacoesPage() {
       setCarregandoTimes(false)
     }
     buscarTimes()
-  }, [id_time])
+  }, [])
 
   useEffect(() => {
     async function buscarElencoAdversario() {
@@ -200,9 +204,15 @@ export default function NegociacoesPage() {
   }
 
   const timesFiltrados = useMemo(
-    () => times.filter((t) => t.nome.toLowerCase().includes(filtro.toLowerCase())),
-    [times, filtro]
+    () => times.filter((t) => t.id !== id_time && t.nome.toLowerCase().includes(filtro.toLowerCase())),
+    [times, filtro, id_time]
   )
+  const escolherOrigem = (id: string) => {
+    const clube = times.find((t) => t.id === id)
+    setIdTime(id || null)
+    setNomeTime(clube?.nome || null)
+    if (timeSelecionado === id) setTimeSelecionado('')
+  }
 
   // ===== Utils =====
   const parseNumberOrNull = (v: string): number | null => {
@@ -506,6 +516,12 @@ export default function NegociacoesPage() {
             </summary>
 
             <div className="mt-3 space-y-3">
+              <label className="block text-xs font-black uppercase tracking-wider text-white/45">Seu clube (quem propõe)</label>
+              <select value={id_time || ''} onChange={(e) => escolherOrigem(e.target.value)} className={InputBase}>
+                <option value="">-- Selecione seu clube --</option>
+                {times.map((time) => <option key={time.id} value={time.id}>{time.nome}</option>)}
+              </select>
+              <label className="block text-xs font-black uppercase tracking-wider text-white/45">Clube alvo</label>
               <input
                 type="text"
                 placeholder="🔎 Buscar time por nome"
@@ -522,6 +538,18 @@ export default function NegociacoesPage() {
                   </option>
                 ))}
               </select>
+              <div className="grid max-h-72 gap-2 overflow-y-auto pr-1">
+                {timesFiltrados.map((time) => (
+                  <button key={time.id} onClick={() => setTimeSelecionado(time.id)}
+                    className={`flex items-center gap-3 rounded-2xl border px-3 py-2.5 text-left transition ${timeSelecionado === time.id ? 'border-emerald-300/60 bg-emerald-400/15' : 'border-white/10 bg-black/30 hover:bg-white/10'}`}>
+                    {time.logo_url ? <img src={time.logo_url} alt="" className="h-9 w-9 rounded-xl object-cover ring-1 ring-yellow-300/30" /> : <span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-500/15 text-xs font-black text-emerald-300">{time.nome.slice(0,2).toUpperCase()}</span>}
+                    <span className="min-w-0"><span className="block truncate text-sm font-black text-white">{time.nome}</span>
+                    {time.tecnico ? <span className="block truncate text-[11px] text-white/45">👤 {time.tecnico}</span> : null}</span>
+                  </button>
+                ))}
+                {!carregandoTimes && timesFiltrados.length === 0 && <p className="text-sm text-white/50">Nenhum clube encontrado nesta liga.</p>}
+              </div>
+
 
               <div className="flex items-center gap-2">
                 <button
@@ -605,6 +633,13 @@ export default function NegociacoesPage() {
             <h2 className="text-lg font-semibold mb-1">🎯 Selecionar Time Alvo</h2>
             <p className="text-xs text-white/40 mb-3">Escolha um clube para listar o elenco e enviar proposta.</p>
 
+            <label className="mb-1 block text-xs font-black uppercase tracking-wider text-white/45">Seu clube (quem propõe)</label>
+            <select value={id_time || ''} onChange={(e) => escolherOrigem(e.target.value)} className={`mb-3 ${InputBase}`}>
+              <option value="">-- Selecione seu clube --</option>
+              {times.map((time) => <option key={time.id} value={time.id}>{time.nome}</option>)}
+            </select>
+            <label className="mb-1 block text-xs font-black uppercase tracking-wider text-white/45">Clube alvo</label>
+
             <input
               type="text"
               placeholder="🔎 Buscar time por nome"
@@ -625,6 +660,18 @@ export default function NegociacoesPage() {
                 </option>
               ))}
             </select>
+            <div className="grid max-h-72 gap-2 overflow-y-auto pr-1">
+                {timesFiltrados.map((time) => (
+                  <button key={time.id} onClick={() => setTimeSelecionado(time.id)}
+                    className={`flex items-center gap-3 rounded-2xl border px-3 py-2.5 text-left transition ${timeSelecionado === time.id ? 'border-emerald-300/60 bg-emerald-400/15' : 'border-white/10 bg-black/30 hover:bg-white/10'}`}>
+                    {time.logo_url ? <img src={time.logo_url} alt="" className="h-9 w-9 rounded-xl object-cover ring-1 ring-yellow-300/30" /> : <span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-500/15 text-xs font-black text-emerald-300">{time.nome.slice(0,2).toUpperCase()}</span>}
+                    <span className="min-w-0"><span className="block truncate text-sm font-black text-white">{time.nome}</span>
+                    {time.tecnico ? <span className="block truncate text-[11px] text-white/45">👤 {time.tecnico}</span> : null}</span>
+                  </button>
+                ))}
+                {!carregandoTimes && timesFiltrados.length === 0 && <p className="text-sm text-white/50">Nenhum clube encontrado nesta liga.</p>}
+              </div>
+
 
             <div className="mt-3 flex items-center gap-2">
               <button
