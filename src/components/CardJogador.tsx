@@ -1,6 +1,7 @@
 'use client'
 
 import { getTipoCarta } from '@/utils/cardUtils'
+import { clubeRealComLiga } from '@/utils/ligaClubeReal'
 
 type Jogador = {
   id?: string | number
@@ -215,7 +216,7 @@ export default function CardJogador({
         <div className="absolute inset-x-0 bottom-0 z-20 bg-black/72 px-1.5 pb-1.5 pt-1.5 text-center backdrop-blur-md">
           <div className="truncate text-[10px] font-black uppercase leading-tight text-white">{jogador.nome}</div>
           <div className="truncate text-[8.5px] font-semibold leading-tight text-white/70">
-            {jogador.time_origem ? `🏟️ ${jogador.time_origem}` : jogador.clube || jogador.nome_time || tipo}
+            {jogador.time_origem ? `🏟️ ${clubeRealComLiga(jogador.time_origem)}` : jogador.clube || jogador.nome_time || tipo}
           </div>
           {typeof jogador.valor === 'number' && (
             <div className="text-[11px] font-black leading-tight text-emerald-300">{formatarValorCurto(jogador.valor)}</div>
@@ -333,7 +334,7 @@ export default function CardJogador({
           {(jogador.idade || jogador.time_origem || jogador.clube || jogador.nome_time || jogador.contrato_ate) && (
             <div className="mt-1 truncate text-[11px] font-semibold text-white/70">
               {[jogador.idade ? `${jogador.idade} anos` : null,
-                jogador.time_origem || jogador.clube || jogador.nome_time || null,
+                clubeRealComLiga(jogador.time_origem) || jogador.clube || jogador.nome_time || null,
                 jogador.contrato_ate ? `contrato até ${jogador.contrato_ate}` : null]
                 .filter(Boolean).join(' • ')}
             </div>

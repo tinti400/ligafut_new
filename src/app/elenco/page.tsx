@@ -5,6 +5,7 @@ import CardJogador from '@/components/CardJogador'
 import { proxyFoto } from '@/utils/fotoJogador'
 import { calcularSalario } from '@/utils/salario'
 import { divisaoVendaMercado } from '@/utils/mercadoRegras'
+import { clubeRealComLiga } from '@/utils/ligaClubeReal'
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
 import toast from 'react-hot-toast'
@@ -1529,7 +1530,7 @@ Regra: o jogador vai ao mercado pelo valor cheio e o clube recebe apenas 30%.`
                         </div>
                       </td>
                       <td className="px-3 py-3">{j.posicao}</td>
-                      <td className="px-3 py-3 text-gray-300">{j.time_origem || '—'}</td>
+                      <td className="px-3 py-3 text-gray-300">{clubeRealComLiga(j.time_origem) || '—'}</td>
                       <td className="px-3 py-3 font-bold">{j.overall ?? 0}</td>
                       <td className="px-3 py-3">{j.jogos ?? 0}</td>
                       <td className="px-3 py-3">

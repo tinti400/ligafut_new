@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { proxyFoto } from '@/utils/fotoJogador'
+import { clubeRealComLiga } from '@/utils/ligaClubeReal'
 import { createClient } from '@/lib/supabaseLiga'
 import { lerSessao } from '@/utils/sessao'
 import { UniformesClube } from '@/components/CamisaClube'
@@ -285,7 +286,7 @@ function CampinhoFormacao({ titulares, logado, nomeTime }: { titulares: Titular[
               </div>
               <div className="text-[9px] font-black uppercase tracking-wider text-emerald-100/90">{t.slot}</div>
               {t.time_origem && (
-                <div className="max-w-full truncate text-[8px] font-semibold text-white/75">🏟️ {t.time_origem}</div>
+                <div className="max-w-full truncate text-[8px] font-semibold text-white/75">🏟️ {clubeRealComLiga(t.time_origem)}</div>
               )}
             </div>
           ))}
