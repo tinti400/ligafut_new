@@ -281,6 +281,10 @@ export default function Sidebar() {
                   <Item emoji="📅" label="Jogos" />
                 </NavLink>
 
+                <NavLink href="/jornal">
+                  <Item emoji="📰" label="Jornal da rodada" curto="Jornal" />
+                </NavLink>
+
                 <NavLink href="/classificacao">
                   <Item emoji="📊" label="Classificação" curto="Tabela" />
                 </NavLink>
