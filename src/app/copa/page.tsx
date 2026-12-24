@@ -469,7 +469,7 @@ export default function CopaPage() {
         .from("copa")
         .insert({
           temporada: TEMPORADA,
-          nome: "Copa ProLiga FC",
+          nome: "Copa",
           formato: "champions",
           status: "selecao",
         })
@@ -1163,7 +1163,7 @@ export default function CopaPage() {
       .from("copa")
       .insert({
         temporada: TEMPORADA,
-        nome: "Copa ProLiga FC",
+        nome: "Copa",
         formato: "champions",
         status: "selecao",
       })
@@ -1473,7 +1473,7 @@ export default function CopaPage() {
       descricao:
         formato8
           ? "Copa confirmada: 2 grupos de 4 times, ida e volta; top 2 pra semifinal em jogo único."
-          : "Copa Champions confirmada: sorteio ao vivo, 4 grupos de 4 times, ida e volta.",
+          : "Copa confirmada: sorteio ao vivo, 4 grupos de 4 times, ida e volta.",
       valor: null,
       data_evento: new Date().toISOString(),
     });
@@ -2490,7 +2490,7 @@ export default function CopaPage() {
 
     await supabase.from("bid").insert({
       tipo_evento: "campeao_copa",
-      descricao: `🏆 ${nomeTime(campeaoId)} é campeão da Copa ProLiga FC ${TEMPORADA}`,
+      descricao: `🏆 ${nomeTime(campeaoId)} é campeão da Copa ${TEMPORADA}`,
       id_time1: campeaoId,
       valor: null,
       data_evento: new Date().toISOString(),
@@ -3107,6 +3107,14 @@ export default function CopaPage() {
     );
   }
 
+  // Grupo vazio não aparece: só grupos com participante ou jogo gerado.
+  const gruposVisiveis = gruposAtivos.filter(
+    (g) =>
+      participantes.some((pt) => pt.grupo === g) ||
+      jogos.some((j) => j.fase === "grupos" && j.grupo === g),
+  );
+  const gruposExibidos = gruposVisiveis.length ? gruposVisiveis : gruposAtivos;
+
   const totalJogosGrupos = jogos.filter((j) => j.fase === "grupos").length;
   const jogosGruposFinalizados = jogos.filter(
     (j) =>
@@ -3141,7 +3149,7 @@ export default function CopaPage() {
               </p>
               <h1 className="mt-1 text-3xl sm:text-5xl font-black tracking-tight leading-none">
                 <span className="bg-gradient-to-r from-yellow-300 via-amber-400 to-emerald-400 bg-clip-text text-transparent drop-shadow">
-                  Copa Champions
+                  Copa
                 </span>
               </h1>
               <p className="mt-2 text-sm text-white/65">
@@ -3501,7 +3509,7 @@ export default function CopaPage() {
 
       {aba === "grupos" && (
         <div className="grid xl:grid-cols-2 gap-4">
-          {gruposAtivos.map((g) => (
+          {gruposExibidos.map((g) => (
             <BlocoClassificacao key={g} grupo={g} />
           ))}
         </div>
@@ -3509,7 +3517,7 @@ export default function CopaPage() {
 
       {aba === "jogos" && (
         <div className="grid xl:grid-cols-2 gap-4">
-          {gruposAtivos.map((g) => (
+          {gruposExibidos.map((g) => (
             <div
               key={g}
               className="rounded-2xl border border-white/10 bg-white/[0.03] p-4"
