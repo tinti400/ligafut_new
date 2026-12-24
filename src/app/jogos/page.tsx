@@ -1,5 +1,6 @@
 'use client'
 
+import { bonusPatrocinioJogo } from '@/utils/patrocinioRegras'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
 import { useAdmin } from '@/hooks/useAdmin'
@@ -556,40 +557,23 @@ async function obterPatrociniosDoTime(timeId: string) {
   return pats || []
 }
 
-function calcularBonusPatrocinios(pats: any[], gols_pro: number, gols_contra: number) {
+function calcularBonusPatrocinios(pats: any[], gols_pro: number, gols_contra: number, posicao?: number | null, moralTorcida?: number | null) {
   let total = 0
   const detalhes: string[] = []
-
-  const vitoria = gols_pro > gols_contra
-  const cleanSheet = gols_contra === 0
-  const gols = gols_pro || 0
-
   for (const p of pats) {
-    const r = (p.regra || {}) as any
-    let credito = 0
-
-    if (vitoria && r.por_vitoria) credito += Number(r.por_vitoria) || 0
-    if (gols && r.por_gol) credito += (Number(r.por_gol) || 0) * gols
-    if (cleanSheet && r.por_clean_sheet) credito += Number(r.por_clean_sheet) || 0
-
-    if (credito > 0) {
-      total += credito
-      const partes: string[] = []
-      if (vitoria && r.por_vitoria) partes.push(`Vitória ${formatarBRL(r.por_vitoria)}`)
-      if (gols && r.por_gol) partes.push(`Gols ${gols}×${formatarBRL(r.por_gol)}`)
-      if (cleanSheet && r.por_clean_sheet) partes.push(`CS ${formatarBRL(r.por_clean_sheet)}`)
-      detalhes.push(`${p.nome}: ${partes.join(' + ')} = ${formatarBRL(credito)}`)
-    }
+    const { total: credito, partes } = bonusPatrocinioJogo(p.regra, { golsPro: gols_pro, golsContra: gols_contra, posicao, moralTorcida })
+    if (credito > 0) { total += credito; detalhes.push(`${p.nome}: ${partes.join(' + ')} = ${formatarBRL(credito)}`) }
   }
-
   return { total, detalhes }
 }
 
 async function pagarBonusPatrociniosPorJogo(timeId: string, gols_pro: number, gols_contra: number) {
   const pats = await obterPatrociniosDoTime(timeId)
   if (!pats.length) return { total: 0, detalheTexto: '' }
-
-  const { total, detalhes } = calcularBonusPatrocinios(pats, gols_pro, gols_contra)
+  const { data: timeRow } = await supabase.from('times').select('moral_torcida').eq('id', timeId).maybeSingle()
+  const { data: parts } = await supabase.from('liga_participantes').select('time_id, pontos').order('pontos', { ascending: false })
+  const idx = (parts || []).findIndex((x: any) => x.time_id === timeId)
+  const { total, detalhes } = calcularBonusPatrocinios(pats, gols_pro, gols_contra, idx >= 0 ? idx + 1 : null, timeRow?.moral_torcida ?? null)
   if (total <= 0) return { total: 0, detalheTexto: '' }
 
   const now = new Date().toISOString()

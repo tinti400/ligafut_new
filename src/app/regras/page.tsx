@@ -60,7 +60,7 @@ const SECOES = [
   {
     titulo: '💼 Patrocínios',
     texto:
-      'Cada clube assina 1 patrocínio master, 1 de material desportivo e 1 secundário, com ofertas conforme a divisão do clube. Na assinatura inicial, o valor fixo total dos três contratos cai no caixa uma única vez. Trocar de patrocinador depois não credita o fixo de novo — a troca só muda os bônus futuros, para ninguém farmar caixa trocando de contrato. Os bônus por desempenho pagam por jogo conforme o contrato: resultado (vitória/empate/derrota) e posição na tabela (líder, G4 ou Z4), registrados no BID.',
+      'Cada clube assina 1 patrocínio master, 1 de material desportivo e 1 secundário — e em cada categoria são 3 opções com benefício diferente. Opção A: fixo alto na assinatura, sem bônus (master R$ 60 milhões, material R$ 30 milhões, secundário R$ 20 milhões). Opção B: fixo menor + bônus por desempenho a cada jogo — vitória, gol e clean sheet (master R$ 35 milhões + R$ 2 milhões por vitória e R$ 300 mil por gol). Opção C: fixo menor + bônus por posição e moral da torcida — paga por jogo no top 4 e com moral da torcida 70 ou mais, mais bônus por título (master R$ 30 milhões + R$ 1,5 milhão por jogo no top 4 + R$ 1 milhão com a torcida empolgada + R$ 20 milhões pelo título). Na assinatura inicial, o fixo total dos três contratos cai no caixa uma única vez. Trocar de patrocinador só com a janela de transferências aberta, e a troca não credita o fixo de novo — só muda os bônus futuros, para ninguém farmar caixa trocando de contrato. Bônus caem a cada jogo lançado e ficam no BID e no extrato.',
   },
   {
     titulo: '🏟️ Estádio',
