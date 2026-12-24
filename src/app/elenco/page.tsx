@@ -29,6 +29,7 @@ interface Jogador {
   salario: number | null
   jogos: number | null
   nacionalidade?: string | null
+  time_origem?: string | null
   imagem_url?: string | null
   link_sofifa?: string | null
   protegido?: boolean | null
@@ -1501,6 +1502,7 @@ Regra: o jogador vai ao mercado pelo valor cheio e o clube recebe apenas 30%.`
                 <tr className="text-left text-xs sm:text-sm text-gray-300">
                   <th className="px-3 py-3">Jogador</th>
                   <th className="px-3 py-3">Posição</th>
+                  <th className="px-3 py-3">🏟️ Clube real</th>
                   <th className="px-3 py-3">OVR</th>
                   <th className="px-3 py-3">Jogos</th>
                   <th className="px-3 py-3">Salário</th>
@@ -1527,6 +1529,7 @@ Regra: o jogador vai ao mercado pelo valor cheio e o clube recebe apenas 30%.`
                         </div>
                       </td>
                       <td className="px-3 py-3">{j.posicao}</td>
+                      <td className="px-3 py-3 text-gray-300">{j.time_origem || '—'}</td>
                       <td className="px-3 py-3 font-bold">{j.overall ?? 0}</td>
                       <td className="px-3 py-3">{j.jogos ?? 0}</td>
                       <td className="px-3 py-3">
