@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import Link from 'next/link'
+import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, Coins, Download, LayoutDashboard, RefreshCw, Search, Users } from 'lucide-react'
 import { createClient } from '@/lib/supabaseLiga'
 
 /** ================== Supabase ================== */
@@ -17,6 +19,9 @@ interface TimeRowDB {
   nome: string
   logo_url: string | null
   saldo: number
+  tecnico?: string | null
+  moral_torcida?: number | null
+  moral_diretoria?: number | null
 }
 
 interface ElencoRowDB {
@@ -62,6 +67,11 @@ interface TimeInfo {
   saldo_anterior: number
   nacionalidades: Record<string, number>
   weekly: WeeklyFlows
+  tecnico: string
+  moral_torcida: number
+  moral_diretoria: number
+  propostas_recebidas: number
+  propostas_enviadas: number
 }
 
 /** ================== Flags ================== */
@@ -146,38 +156,6 @@ function classifyIncome(tipoLower: string): IncomeCategory {
   return null
 }
 
-/** ================== Skeleton e UI ================== */
-function RowSkeleton() {
-  return (
-    <tr className="animate-pulse">
-      {Array.from({ length: 11 }).map((_, i) => (
-        <td key={i} className="border border-slate-700 p-2">
-          <div className="h-4 bg-slate-700 rounded" />
-        </td>
-      ))}
-    </tr>
-  )
-}
-
-function Pill({
-  children,
-  tone = 'slate',
-}: {
-  children: React.ReactNode
-  tone?: 'green' | 'red' | 'slate'
-}) {
-  const tones = {
-    green: 'bg-green-900/30 text-green-300 ring-1 ring-green-700',
-    red: 'bg-red-900/30 text-red-300 ring-1 ring-red-700',
-    slate: 'bg-slate-900/30 text-slate-300 ring-1 ring-slate-700',
-  } as const
-  return (
-    <span className={`px-2 py-1 rounded-full text-xs font-medium ${tones[tone]}`}>
-      {children}
-    </span>
-  )
-}
-
 /** ================== Componente Principal ================== */
 export default function PainelTimesAdmin() {
   const [times, setTimes] = useState<TimeInfo[]>([])
@@ -187,6 +165,7 @@ export default function PainelTimesAdmin() {
   const [filtroNome, setFiltroNome] = useState('')
   const [ordenacao, setOrdenacao] = useState<Ordenacao>('nome')
   const [autoRefresh, setAutoRefresh] = useState(false)
+  const [expandido, setExpandido] = useState<string | null>(null)
 
   // paginação
   const [page, setPage] = useState(1)
@@ -216,7 +195,7 @@ export default function PainelTimesAdmin() {
       // 1) Times
       const { data: timesData, error: eTimes } = await supabase
         .from('times')
-        .select('id, nome, saldo, logo_url')
+        .select('id, nome, saldo, logo_url, tecnico, moral_torcida, moral_diretoria')
         .order('nome', { ascending: true }) as unknown as { data: TimeRowDB[] | null, error: any }
 
       if (eTimes) throw eTimes
@@ -248,6 +227,17 @@ export default function PainelTimesAdmin() {
         .gte('data_evento', startISO)
         .lt('data_evento', endISO) as unknown as { data: BidRowDB[] | null, error: any }
       if (eBid) throw eBid
+
+      // 5) Propostas pendentes (recebidas/enviadas por clube)
+      const { data: propostasData } = await supabase
+        .from('propostas_app')
+        .select('id_time_origem, id_time_alvo')
+        .eq('status', 'pendente') as unknown as { data: { id_time_origem: string; id_time_alvo: string }[] | null }
+      const propostasByTime: Record<string, { recebidas: number; enviadas: number }> = {}
+      for (const pr of (propostasData ?? [])) {
+        if (pr.id_time_alvo) (propostasByTime[pr.id_time_alvo] ||= { recebidas: 0, enviadas: 0 }).recebidas++
+        if (pr.id_time_origem) (propostasByTime[pr.id_time_origem] ||= { recebidas: 0, enviadas: 0 }).enviadas++
+      }
 
       // === agregações ===
 
@@ -347,6 +337,11 @@ export default function PainelTimesAdmin() {
           saldo_anterior: saldoAnterior,
           nacionalidades,
           weekly,
+          tecnico: t.tecnico || 'Sem técnico',
+          moral_torcida: Number(t.moral_torcida ?? 50),
+          moral_diretoria: Number(t.moral_diretoria ?? 50),
+          propostas_recebidas: propostasByTime[t.id]?.recebidas ?? 0,
+          propostas_enviadas: propostasByTime[t.id]?.enviadas ?? 0,
         }
       })
 
@@ -456,283 +451,304 @@ export default function PainelTimesAdmin() {
 
   const periodoTexto = useMemo(() => fmtPeriodo(start, end), [start, end])
 
+  const inputCls =
+    'w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-emerald-400/60'
+  const botaoNeutro =
+    'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-2.5 text-sm font-bold text-white transition active:scale-[0.98] hover:bg-white/[0.1] disabled:cursor-not-allowed disabled:opacity-50'
+
+  function BarraMoral({ rotulo, valor }: { rotulo: string; valor: number }) {
+    const v = Math.max(0, Math.min(100, Math.round(valor)))
+    return (
+      <div>
+        <div className="flex items-center justify-between text-[12px]">
+          <span className="font-bold text-white/55">{rotulo}</span>
+          <span className="font-black tabular-nums text-white">{v}</span>
+        </div>
+        <div className="mt-1 h-2 overflow-hidden rounded-full bg-white/10">
+          <div
+            className={`h-full rounded-full ${v >= 60 ? 'bg-emerald-400' : v >= 40 ? 'bg-amber-300' : 'bg-red-400'}`}
+            style={{ width: `${v}%` }}
+          />
+        </div>
+      </div>
+    )
+  }
+
+  function LinhaDetalhe({ rotulo, valor, tom }: { rotulo: string; valor: string; tom?: string }) {
+    return (
+      <div className="flex items-center justify-between gap-3 py-1.5 text-[13px]">
+        <span className="text-white/50">{rotulo}</span>
+        <b className={`tabular-nums ${tom || 'text-white'}`}>{valor}</b>
+      </div>
+    )
+  }
+
+  const paginacao = (
+    <div className="flex items-center justify-center gap-3">
+      <button
+        onClick={() => setPage((p) => Math.max(1, p - 1))}
+        disabled={page <= 1}
+        className={botaoNeutro}
+        aria-label="Página anterior"
+      >
+        <ChevronLeft size={18} /> Anterior
+      </button>
+      <span className="text-sm text-white/60">
+        Página <b className="text-white">{page}</b> de <b className="text-white">{totalPages}</b>
+      </span>
+      <button
+        onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+        disabled={page >= totalPages}
+        className={botaoNeutro}
+        aria-label="Próxima página"
+      >
+        Próxima <ChevronRight size={18} />
+      </button>
+    </div>
+  )
+
   return (
-    <div className="p-4 md:p-6 bg-slate-900 min-h-screen text-slate-100">
-      {/* Toolbar */}
-      <div className="sticky top-0 z-10 mb-4 rounded-2xl bg-slate-800/80 backdrop-blur border border-slate-700 shadow">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between p-3">
-          <div className="flex items-center gap-3">
-            <div className="size-10 rounded-xl bg-blue-600 text-white grid place-items-center font-bold shadow-inner">LF</div>
-            <div>
-              <h1 className="text-xl md:text-2xl font-semibold text-white">Painel de Times — Admin</h1>
-              <p className="text-xs text-slate-300 -mt-0.5">
-                Janela <b>quinta → quinta</b> • <span className="opacity-90">{periodoTexto}</span>
-              </p>
-            </div>
+    <main className="min-h-screen bg-[#060d1a] text-white">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(60%_100%_at_50%_0%,rgba(16,185,129,0.18),transparent_70%)]" />
+      <div className="relative mx-auto w-full max-w-7xl px-3 pb-14 pt-6 sm:px-5 sm:pt-8">
+        <Link
+          href="/admin"
+          className="mb-4 inline-flex items-center gap-1.5 text-sm font-bold text-white/55 transition hover:text-white"
+        >
+          <ArrowLeft size={16} /> Administração Geral
+        </Link>
+
+        <header className="relative overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-br from-emerald-500/[0.14] via-white/[0.05] to-amber-400/[0.08] p-5 shadow-2xl backdrop-blur-md sm:p-7">
+          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 via-lime-300 to-amber-300" />
+          <p className="text-[11px] font-black uppercase tracking-[0.28em] text-emerald-300">
+            ProLiga FC · Administração
+          </p>
+          <h1 className="mt-2 flex items-center gap-3 text-3xl font-black uppercase italic leading-none tracking-tight sm:text-4xl">
+            <LayoutDashboard className="shrink-0 text-emerald-300" size={34} />
+            Painel <span className="text-emerald-300">de Times</span>
+          </h1>
+          <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-white/60">
+            Tudo que cada clube vem movimentando — saldo, elenco, transferências, propostas e
+            moral. Resumo limpo, detalhe ao tocar no clube. Janela quinta → quinta ·{' '}
+            {periodoTexto}.
+          </p>
+          <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {[
+              { rotulo: 'Clubes', valor: String(timesFiltradosOrdenados.length), tom: 'text-white' },
+              { rotulo: 'Caixa total', valor: brl(totais.saldo), tom: 'text-emerald-300' },
+              { rotulo: 'Entradas da semana', valor: brl(totais.entradas_total), tom: 'text-emerald-300' },
+              { rotulo: 'Folha salarial', valor: brl(totais.salario_total), tom: 'text-amber-300' },
+            ].map((c) => (
+              <div key={c.rotulo} className="rounded-2xl border border-white/10 bg-black/25 p-3.5">
+                <p className="text-[11px] font-black uppercase tracking-[0.16em] text-white/45">
+                  {c.rotulo}
+                </p>
+                <p className={`mt-1 truncate text-xl font-black tabular-nums sm:text-2xl ${c.tom}`}>
+                  {c.valor}
+                </p>
+              </div>
+            ))}
           </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative">
-              <input
-                onChange={(e) => onChangeFiltro(e.target.value)}
-                placeholder="Filtrar por nome..."
-                className="border border-slate-600 bg-slate-800 text-slate-100 rounded-xl pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <span className="absolute left-2 top-1/2 -translate-y-1/2 text-slate-400">🔎</span>
-            </div>
-
-            <select
-              value={ordenacao}
-              onChange={(e) => setOrdenacao(e.target.value as Ordenacao)}
-              className="border border-slate-600 bg-slate-800 text-slate-100 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="nome">Ordenar por Nome</option>
-              <option value="saldo">Ordenar por Saldo</option>
-              <option value="salario_total">Ordenar por Salário</option>
-            </select>
-
-            <button
-              onClick={() => carregarDados()}
-              className="rounded-xl px-3 py-2 text-sm bg-slate-700 text-slate-100 hover:bg-slate-600 border border-slate-600"
-              title="Recarregar agora"
-            >
-              ↻ Atualizar
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button onClick={() => carregarDados()} className={botaoNeutro}>
+              <RefreshCw size={16} className={loading ? 'animate-spin' : ''} /> Atualizar
             </button>
-
             <button
-              onClick={exportarCSV}
-              className="rounded-xl px-3 py-2 text-sm bg-blue-600 text-white hover:bg-blue-500"
-              title="Exportar CSV"
+              onClick={() => setAutoRefresh((v) => !v)}
+              className={`${botaoNeutro} ${autoRefresh ? 'border-emerald-300/40 bg-emerald-400/10 text-emerald-300' : ''}`}
+              aria-pressed={autoRefresh}
             >
-              📥 Exportar
+              Auto-atualizar {autoRefresh ? 'ligado' : 'desligado'}
             </button>
-
-            <label className="flex items-center gap-2 text-xs text-slate-300 ml-1">
-              <input
-                type="checkbox"
-                checked={autoRefresh}
-                onChange={(e) => setAutoRefresh(e.target.checked)}
-                className="accent-blue-600"
-              />
-              Auto-refresh (15s)
-            </label>
+            <button onClick={exportarCSV} className={botaoNeutro}>
+              <Download size={16} /> Exportar CSV
+            </button>
           </div>
-        </div>
+        </header>
 
-        {/* KPIs */}
-        <div className="grid grid-cols-2 md:grid-cols-6 gap-2 p-3 pt-0">
-          <div className="rounded-xl border border-slate-700 bg-slate-800 p-3">
-            <div className="text-xs text-slate-300">Saldo Atual (soma)</div>
-            <div className="text-lg font-semibold text-white">{brl(totais.saldo)}</div>
+        <div className="mt-4 grid grid-cols-1 gap-3 rounded-3xl border border-white/10 bg-white/[0.055] p-4 shadow-xl backdrop-blur-md md:grid-cols-3">
+          <div className="relative">
+            <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40" />
+            <input
+              onChange={(e) => onChangeFiltro(e.target.value)}
+              placeholder="Buscar clube…"
+              className={`${inputCls} pl-11`}
+            />
           </div>
-          <div className="rounded-xl border border-slate-700 bg-slate-800 p-3">
-            <div className="text-xs text-slate-300">Saldo Antes (qui→qui)</div>
-            <div className="text-lg font-semibold text-white">{brl(totais.saldo_anterior)}</div>
-          </div>
-          <div className="rounded-xl border border-slate-700 bg-slate-800 p-3">
-            <div className="text-xs text-slate-300">Variação no Período</div>
-            <div className={`text-lg font-semibold ${totais.saldo - totais.saldo_anterior >= 0 ? 'text-green-400' : 'text-red-400'}`}>
-              {brl(totais.saldo - totais.saldo_anterior)}
-            </div>
-          </div>
-          <div className="rounded-xl border border-slate-700 bg-slate-800 p-3">
-            <div className="text-xs text-slate-300">Entradas (semana)</div>
-            <div className="text-lg font-semibold text-white">{brl(totais.entradas_total)}</div>
-            <div className="mt-1 text-[10px] text-slate-300">
-              Prem.: {brl(totais.entradas_premiacao)} • Gols: {brl(totais.entradas_gols)}
-            </div>
-          </div>
-          <div className="rounded-xl border border-slate-700 bg-slate-800 p-3">
-            <div className="text-xs text-slate-300">Gasto (all-time)</div>
-            <div className="text-lg font-semibold text-white">{brl(totais.gasto)}</div>
-          </div>
-          <div className="rounded-xl border border-slate-700 bg-slate-800 p-3">
-            <div className="text-xs text-slate-300">Recebido (all-time)</div>
-            <div className="text-lg font-semibold text-white">{brl(totais.recebido)}</div>
-          </div>
-        </div>
-      </div>
-
-      {/* Tabela */}
-      <div className="overflow-auto rounded-2xl border border-slate-700 shadow bg-slate-800">
-        <table className="w-full text-sm">
-          {/* Cabeçalho sem sticky (como você pediu) */}
-          <thead>
-            <tr className="bg-slate-700 text-slate-200 text-center">
-              <th className="border border-slate-700 p-3 sticky left-0 bg-slate-700">Time</th>
-              <th className="border border-slate-700 p-3">Saldo Antes</th>
-              <th className="border border-slate-700 p-3">Saldo Agora</th>
-              <th className="border border-slate-700 p-3">Variação</th>
-              <th className="border border-slate-700 p-3">Entradas (semana)</th>
-              <th className="border border-slate-700 p-3">Gasto</th>
-              <th className="border border-slate-700 p-3">Recebido</th>
-              <th className="border border-slate-700 p-3">Média OVR</th>
-              <th className="border border-slate-700 p-3"># Jogadores</th>
-              <th className="border border-slate-700 p-3">Salário Total</th>
-              <th className="border border-slate-700 p-3">Top Nacionalidades</th>
-            </tr>
-          </thead>
-
-          <tbody className="divide-y divide-slate-700">
-            {loading && Array.from({ length: 6 }).map((_, i) => <RowSkeleton key={i} />)}
-
-            {!loading && pageData.map((time, idx) => {
-              const delta = time.saldo - time.saldo_anterior
-              const deltaPct = time.saldo_anterior ? (delta / time.saldo_anterior) * 100 : 0
-              const top = topNacionalidades(time.nacionalidades, 3)
-              const zebra = idx % 2 === 0 ? 'bg-slate-800' : 'bg-slate-800/70'
-
-              return (
-                <tr key={time.id} className={`text-center hover:bg-slate-700/70 transition-colors ${zebra}`}>
-                  {/* Time */}
-                  <td className="border border-slate-700 p-3 text-left sticky left-0 bg-slate-800 z-[5]">
-                    <div className="flex items-center gap-3">
-                      <img src={time.logo_url || ''} alt="Logo" className="h-8 w-8 object-contain rounded-md border border-slate-700 bg-slate-900" />
-                      <div className="flex flex-col">
-                        <span className="font-medium text-white">{time.nome}</span>
-                        <span className="text-[10px] text-slate-400">ID: {time.id.slice(0, 8)}…</span>
-                      </div>
-                    </div>
-                  </td>
-
-                  <td className="border border-slate-700 p-3 text-slate-200">{brl(time.saldo_anterior)}</td>
-                  <td className="border border-slate-700 p-3 font-medium text-slate-100">{brl(time.saldo)}</td>
-
-                  {/* Variação */}
-                  <td className="border border-slate-700 p-3">
-                    <div className="flex flex-col items-center gap-1">
-                      <span className={`font-medium ${delta >= 0 ? 'text-green-400' : 'text-red-400'}`}>
-                        {delta >= 0 ? '▲' : '▼'} {brl(delta)}
-                      </span>
-                      <Pill tone={delta >= 0 ? 'green' : 'red'}>
-                        {deltaPct.toFixed(1)}%
-                      </Pill>
-                    </div>
-                  </td>
-
-                  {/* Entradas (semana) */}
-                  <td className="border border-slate-700 p-3">
-                    <div className="flex flex-col items-center gap-1">
-                      <span className="font-medium text-slate-100">{brl(time.weekly.entradas_total)}</span>
-                      <div className="flex flex-wrap justify-center gap-1">
-                        {time.weekly.entradas_premiacao > 0 && (
-                          <Pill tone="green">Prem.: {brl(time.weekly.entradas_premiacao)}</Pill>
-                        )}
-                        {time.weekly.entradas_gols > 0 && (
-                          <Pill tone="green">Gols: {brl(time.weekly.entradas_gols)}</Pill>
-                        )}
-                        {time.weekly.entradas_vendas > 0 && (
-                          <Pill tone="green">Vendas: {brl(time.weekly.entradas_vendas)}</Pill>
-                        )}
-                        {time.weekly.entradas_outras > 0 && (
-                          <Pill tone="green">Outras: {brl(time.weekly.entradas_outras)}</Pill>
-                        )}
-                      </div>
-                    </div>
-                  </td>
-
-                  <td className="border border-slate-700 p-3 text-slate-200">{brl(time.gasto)}</td>
-                  <td className="border border-slate-700 p-3 text-slate-200">{brl(time.recebido)}</td>
-                  <td className="border border-slate-700 p-3 text-slate-200">{numberFmt(time.media_overall)}</td>
-                  <td className="border border-slate-700 p-3 text-slate-200">{numberFmt(time.qtd_jogadores)}</td>
-                  <td className="border border-slate-700 p-3 text-slate-200">{brl(time.salario_total)}</td>
-
-                  {/* Nacionalidades condensadas */}
-                  <td className="border border-slate-700 p-3">
-                    <div className="flex flex-wrap justify-center gap-2">
-                      {top.map(([nac, qtd]) => (
-                        <div key={nac} className="flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-700 ring-1 ring-slate-600">
-                          <Flag nac={nac} />
-                          <span className="text-xs text-slate-100">
-                            {nac.replaceAll('_', ' ')}: {qtd}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </td>
-                </tr>
-              )
-            })}
-
-            {!loading && pageData.length === 0 && (
-              <tr>
-                <td className="p-6 text-center text-slate-400" colSpan={11}>
-                  {erro ?? 'Nenhum time encontrado.'}
-                </td>
-              </tr>
-            )}
-          </tbody>
-
-          {/* Rodapé com totais do conjunto filtrado */}
-          {!loading && timesFiltradosOrdenados.length > 0 && (
-            <tfoot>
-              <tr className="bg-slate-700/70 font-medium text-slate-100">
-                <td className="border border-slate-700 p-3 text-right">Totais (filtro):</td>
-                <td className="border border-slate-700 p-3 text-center">{brl(totais.saldo_anterior)}</td>
-                <td className="border border-slate-700 p-3 text-center">{brl(totais.saldo)}</td>
-                <td className="border border-slate-700 p-3 text-center">
-                  <span className={`${(totais.saldo - totais.saldo_anterior) >= 0 ? 'text-green-300' : 'text-red-300'}`}>
-                    {brl(totais.saldo - totais.saldo_anterior)}
-                  </span>
-                </td>
-                <td className="border border-slate-700 p-3 text-center">{brl(totais.entradas_total)}</td>
-                <td className="border border-slate-700 p-3 text-center">{brl(totais.gasto)}</td>
-                <td className="border border-slate-700 p-3 text-center">{brl(totais.recebido)}</td>
-                <td className="border border-slate-700 p-3 text-center">—</td>
-                <td className="border border-slate-700 p-3 text-center">{numberFmt(totais.qtd_jogadores)}</td>
-                <td className="border border-slate-700 p-3 text-center">{brl(totais.salario_total)}</td>
-                <td className="border border-slate-700 p-3 text-center">—</td>
-              </tr>
-            </tfoot>
-          )}
-        </table>
-      </div>
-
-      {/* Paginação */}
-      <div className="mt-4 flex flex-col md:flex-row items-center justify-between gap-3">
-        <div className="text-xs text-slate-300">
-          Mostrando <b className="text-slate-100">{pageData.length}</b> de <b className="text-slate-100">{timesFiltradosOrdenados.length}</b> times
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setPage(p => Math.max(1, p - 1))}
-            disabled={page === 1}
-            className="px-3 py-2 rounded-xl border border-slate-600 bg-slate-800 text-slate-100 disabled:opacity-40 hover:bg-slate-700"
+          <select
+            value={ordenacao}
+            onChange={(e) => setOrdenacao(e.target.value as Ordenacao)}
+            className={inputCls}
+            aria-label="Ordenar por"
           >
-            ◀ Anterior
-          </button>
-          <span className="text-sm text-slate-200">Página {page} / {totalPages}</span>
-          <button
-            onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-            disabled={page === totalPages}
-            className="px-3 py-2 rounded-xl border border-slate-600 bg-slate-800 text-slate-100 disabled:opacity-40 hover:bg-slate-700"
-          >
-            Próxima ▶
-          </button>
-
+            <option value="nome">Ordenar por Nome</option>
+            <option value="saldo">Ordenar por Saldo</option>
+            <option value="salario_total">Ordenar por Folha salarial</option>
+          </select>
           <select
             value={perPage}
-            onChange={(e) => { setPerPage(Number(e.target.value)); setPage(1) }}
-            className="ml-2 border border-slate-600 bg-slate-800 text-slate-100 rounded-xl px-2 py-2 text-sm"
+            onChange={(e) => {
+              setPerPage(Number(e.target.value))
+              setPage(1)
+            }}
+            className={inputCls}
+            aria-label="Clubes por página"
           >
-            {[10,12,20,30,50].map(n => <option key={n} value={n}>{n}/página</option>)}
+            {[6, 12, 24, 48].map((n) => (
+              <option key={n} value={n}>
+                {n} por página
+              </option>
+            ))}
           </select>
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => carregarDados()}
-            className="rounded-xl px-3 py-2 text-sm bg-slate-700 text-slate-100 hover:bg-slate-600 border border-slate-600"
-          >
-            Recarregar
-          </button>
-          <button
-            onClick={exportarCSV}
-            className="rounded-xl px-3 py-2 text-sm bg-blue-600 text-white hover:bg-blue-500"
-          >
-            Exportar CSV
-          </button>
-        </div>
+
+        {erro ? (
+          <div className="mt-4 rounded-3xl border border-red-400/30 bg-red-500/10 p-6 text-center shadow-xl">
+            <p className="font-black text-red-300">{erro}</p>
+            <button onClick={() => carregarDados()} className={`${botaoNeutro} mt-3`}>
+              <RefreshCw size={16} /> Tentar de novo
+            </button>
+          </div>
+        ) : loading ? (
+          <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="h-52 animate-pulse rounded-3xl border border-white/10 bg-white/[0.05]" />
+            ))}
+          </div>
+        ) : pageData.length === 0 ? (
+          <div className="mt-4 rounded-3xl border border-white/10 bg-white/[0.055] p-10 text-center shadow-xl backdrop-blur-md">
+            <Users size={36} className="mx-auto text-white/30" />
+            <p className="mt-3 font-black">Nenhum clube encontrado</p>
+            <p className="mt-1 text-sm text-white/50">
+              {filtroNome ? `Nada para “${filtroNome}” — tenta outro nome.` : 'A liga ainda não tem clubes.'}
+            </p>
+          </div>
+        ) : (
+          <div className="mt-4 grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {pageData.map((time) => {
+              const delta = time.saldo - time.saldo_anterior
+              const aberto = expandido === time.id
+              return (
+                <article
+                  key={time.id}
+                  className="overflow-hidden rounded-3xl border border-white/10 bg-white/[0.055] shadow-xl backdrop-blur-md"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setExpandido(aberto ? null : time.id)}
+                    className="block w-full p-4 text-left transition active:scale-[0.99] sm:p-5"
+                    aria-expanded={aberto}
+                  >
+                    <span className="flex items-start gap-3">
+                      {time.logo_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={time.logo_url}
+                          alt={time.nome}
+                          className="h-14 w-14 shrink-0 rounded-2xl object-contain drop-shadow-[0_4px_14px_rgba(0,0,0,0.5)]"
+                        />
+                      ) : (
+                        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/[0.07] text-sm font-black text-white/50 ring-1 ring-white/10">
+                          {time.nome.slice(0, 2).toUpperCase()}
+                        </span>
+                      )}
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-lg font-black uppercase italic leading-tight">
+                          {time.nome}
+                        </span>
+                        <span className="block truncate text-[13px] text-white/55">
+                          👤 {time.tecnico}
+                        </span>
+                        <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
+                          <span className="inline-flex items-center gap-1.5">
+                            <Coins size={14} className="text-amber-300" />
+                            <b className="tabular-nums text-amber-300">{brl(time.saldo)}</b>
+                          </span>
+                          <span className={delta >= 0 ? 'font-bold text-emerald-300' : 'font-bold text-red-300'}>
+                            {delta >= 0 ? '▲' : '▼'} {brl(Math.abs(delta))} na semana
+                          </span>
+                        </span>
+                      </span>
+                      <ChevronDown
+                        size={20}
+                        className={`mt-1 shrink-0 text-white/40 transition ${aberto ? 'rotate-180' : ''}`}
+                      />
+                    </span>
+                    <span className="mt-3.5 flex flex-wrap gap-1.5">
+                      {[
+                        `${time.qtd_jogadores} atletas`,
+                        `OVR médio ${time.media_overall || '—'}`,
+                        `Folha ${brl(time.salario_total)}`,
+                        time.propostas_recebidas
+                          ? `${time.propostas_recebidas} proposta${time.propostas_recebidas > 1 ? 's' : ''} recebida${time.propostas_recebidas > 1 ? 's' : ''}`
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .map((selo) => (
+                          <span
+                            key={selo as string}
+                            className="rounded-full bg-white/[0.07] px-2.5 py-1 text-[11px] font-bold text-white/70 ring-1 ring-white/10"
+                          >
+                            {selo}
+                          </span>
+                        ))}
+                    </span>
+                  </button>
+
+                  {aberto ? (
+                    <div className="border-t border-white/10 px-4 pb-5 pt-3 sm:px-5">
+                      <div className="grid grid-cols-2 gap-3">
+                        <BarraMoral rotulo="📣 Torcida" valor={time.moral_torcida} />
+                        <BarraMoral rotulo="🏢 Diretoria" valor={time.moral_diretoria} />
+                      </div>
+
+                      <h3 className="mt-4 text-[11px] font-black uppercase tracking-[0.18em] text-emerald-300/90">
+                        Semana (quinta → quinta)
+                      </h3>
+                      <LinhaDetalhe rotulo="Saldo antes" valor={brl(time.saldo_anterior)} />
+                      <LinhaDetalhe rotulo="Premiação" valor={brl(time.weekly.entradas_premiacao)} tom="text-emerald-300" />
+                      <LinhaDetalhe rotulo="Bônus de gols" valor={brl(time.weekly.entradas_gols)} tom="text-emerald-300" />
+                      <LinhaDetalhe rotulo="Vendas" valor={brl(time.weekly.entradas_vendas)} tom="text-emerald-300" />
+                      <LinhaDetalhe rotulo="Outras entradas" valor={brl(time.weekly.entradas_outras)} tom="text-emerald-300" />
+                      <LinhaDetalhe rotulo="Saídas" valor={brl(time.weekly.saidas_total)} tom="text-red-300" />
+
+                      <h3 className="mt-4 text-[11px] font-black uppercase tracking-[0.18em] text-emerald-300/90">
+                        Transferências e propostas
+                      </h3>
+                      <LinhaDetalhe rotulo="Gasto em compras (total)" valor={brl(time.gasto)} tom="text-red-300" />
+                      <LinhaDetalhe rotulo="Recebido em vendas (total)" valor={brl(time.recebido)} tom="text-emerald-300" />
+                      <LinhaDetalhe rotulo="Propostas recebidas pendentes" valor={String(time.propostas_recebidas)} />
+                      <LinhaDetalhe rotulo="Propostas enviadas pendentes" valor={String(time.propostas_enviadas)} />
+
+                      <h3 className="mt-4 text-[11px] font-black uppercase tracking-[0.18em] text-emerald-300/90">
+                        Elenco
+                      </h3>
+                      <LinhaDetalhe rotulo="Atletas" valor={String(time.qtd_jogadores)} />
+                      <LinhaDetalhe rotulo="Overall médio" valor={String(time.media_overall || '—')} />
+                      <LinhaDetalhe rotulo="Folha salarial" valor={brl(time.salario_total)} tom="text-amber-300" />
+                      {topNacionalidades(time.nacionalidades, 4).length ? (
+                        <div className="flex flex-wrap items-center gap-2 pt-1.5">
+                          <span className="text-[13px] text-white/50">Nacionalidades</span>
+                          {topNacionalidades(time.nacionalidades, 4).map(([nac, qtd]) => (
+                            <span
+                              key={nac}
+                              className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-2 py-0.5 text-[11px] font-bold text-white/70 ring-1 ring-white/10"
+                            >
+                              <Flag nac={nac} /> {nac.replaceAll('_', ' ')} · {qtd}
+                            </span>
+                          ))}
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </article>
+              )
+            })}
+          </div>
+        )}
+
+        {!loading && !erro && pageData.length > 0 ? <div className="mt-6">{paginacao}</div> : null}
       </div>
-    </div>
+    </main>
   )
 }
