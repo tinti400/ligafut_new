@@ -83,10 +83,10 @@ export default function InicioPage() {
           {logado && (
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link
-                href={temClube ? '/' : '/vitrine'}
+                href={temClube ? '/' : '/sou-jogador'}
                 className="rounded-full bg-white px-5 py-3 text-sm font-black text-black shadow-xl transition hover:bg-yellow-200"
               >
-                {temClube ? 'Ir pro painel do meu clube →' : 'Escolher uma liga na vitrine →'}
+                {temClube ? 'Ir pro painel do meu clube →' : 'Escolher uma liga do meu jogo →'}
               </Link>
             </div>
           )}
@@ -112,7 +112,7 @@ export default function InicioPage() {
             </Link>
 
             <Link
-              href={logado ? '/vitrine' : '/login?modo=cadastro&returnTo=/vitrine'}
+              href="/sou-jogador"
               className="group relative overflow-hidden rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-emerald-300/45 backdrop-blur-md transition hover:-translate-y-1 hover:bg-black/60 hover:ring-emerald-300/80"
             >
               <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 to-yellow-300" />
@@ -121,10 +121,10 @@ export default function InicioPage() {
                 <div>
                   <h2 className="text-2xl font-black italic leading-none">Sou Jogador</h2>
                   <p className="mt-2 text-sm font-bold leading-relaxed text-white/70">
-                    Encontre uma liga da sua região, pegue um clube e monte seu time dos sonhos.
+                    Suas ligas primeiro, depois as vagas abertas — EA FC e eFootball separados.
                   </p>
                   <span className="mt-3 inline-block rounded-full bg-emerald-400 px-4 py-2 text-sm font-black text-black transition group-hover:brightness-110">
-                    {logado ? 'Ver ligas →' : 'Criar meu login →'}
+                    {logado ? 'Minhas ligas e vagas →' : 'Ver ligas do meu jogo →'}
                   </span>
                 </div>
               </div>

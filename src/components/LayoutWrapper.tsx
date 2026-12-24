@@ -10,7 +10,7 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
   const pathname = usePathname()
   const [sidebarOpen, setSidebarOpen] = useState(true)
 
-  const authPages = ['/Login', '/Cadastro', '/login', '/cadastro', '/inicio', '/vitrine', '/minhas-ligas']
+  const authPages = ['/Login', '/Cadastro', '/login', '/cadastro', '/inicio', '/vitrine', '/minhas-ligas', '/administrador', '/sou-jogador']
   const isAuthPage = authPages.includes(pathname)
 
   if (isAuthPage) {
