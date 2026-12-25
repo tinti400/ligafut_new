@@ -1,10 +1,17 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Sidebar from '@/components/Sidebar'
 import TopBar from '@/components/TopBar'
 import { usePathname } from 'next/navigation'
 import { Menu } from 'lucide-react'
+import { createClient } from '@/lib/supabaseLiga'
+import { lerSessao, limparSessao, salvarSessao } from '@/utils/sessao'
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+)
 
 export default function LayoutWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -12,6 +19,39 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
 
   const authPages = ['/Login', '/Cadastro', '/login', '/cadastro', '/inicio', '/vitrine', '/minhas-ligas', '/administrador', '/sou-jogador']
   const isAuthPage = authPages.includes(pathname)
+
+  useEffect(() => {
+    if (isAuthPage) return
+    let vivo = true
+
+    async function validarSessao() {
+      const sessao = lerSessao()
+      if (!sessao?.usuario) return
+
+      const { data, error } = await supabase.rpc('validar_sessao_usuario', {
+        p_usuario: sessao.usuario,
+        p_auth_version: sessao.auth_version ?? null,
+      })
+      if (!vivo || error || !data) return
+
+      if (!data.ok) {
+        limparSessao()
+        window.location.href = '/login'
+        return
+      }
+
+      // Sessões criadas antes do reset ganham a versão atual uma única vez.
+      // Se houver temporária pendente, a RPC acima já derruba a sessão.
+      if (!sessao.auth_version && typeof data.auth_version === 'number') {
+        salvarSessao({ ...sessao, auth_version: data.auth_version })
+      }
+    }
+
+    validarSessao()
+    return () => {
+      vivo = false
+    }
+  }, [isAuthPage, pathname])
 
   if (isAuthPage) {
     return (

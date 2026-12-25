@@ -18,7 +18,7 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 )
 
-type Tela = 'login' | 'cadastro' | 'trocar' | 'escolher-clube'
+type Tela = 'login' | 'cadastro' | 'trocar' | 'trocar-obrigatoria' | 'escolher-clube'
 
 const ERROS: Record<string, string> = {
   credenciais: '❌ Usuário ou senha inválidos!',
@@ -27,6 +27,9 @@ const ERROS: Record<string, string> = {
   usuario_invalido: '⚠️ Usuário só pode ter letras, números, ponto, hífen e underline.',
   nome_curto: '⚠️ Informe seu nome.',
   senha_curta: '⚠️ A senha precisa ter pelo menos 4 caracteres.',
+  senha_igual: '⚠️ A nova senha precisa ser diferente da senha temporária.',
+  senha_temporaria_expirada:
+    '⌛ A senha temporária expirou. Peça uma nova ao administrador da liga.',
 }
 
 export default function LoginPage() {
@@ -37,6 +40,7 @@ export default function LoginPage() {
   const [contato, setContato] = useState('')
   const [senha, setSenha] = useState('')
   const [novaSenha, setNovaSenha] = useState('')
+  const [confirmarNovaSenha, setConfirmarNovaSenha] = useState('')
   const [loading, setLoading] = useState(false)
   const [tela, setTela] = useState<Tela>('login')
   const [showSenha, setShowSenha] = useState(false)
@@ -96,6 +100,13 @@ export default function LoginPage() {
         p_senha: senha.trim(),
       })
       if (error || !data?.ok) return alert(ERROS[data?.erro] || ERROS.credenciais)
+      if (data.precisa_trocar_senha) {
+        setAuthPendente(data as AuthUsuario)
+        setNovaSenha('')
+        setConfirmarNovaSenha('')
+        setTela('trocar-obrigatoria')
+        return
+      }
       concluirLogin(data as AuthUsuario)
     } catch (err) {
       console.error('Erro ao fazer login:', err)
@@ -157,6 +168,51 @@ export default function LoginPage() {
     }
   }
 
+  const handleTrocarSenhaObrigatoria = async () => {
+    if (loading) return
+    const usuarioLimpo = limparTexto(usuario)
+    const nova = novaSenha.trim()
+    if (!usuarioLimpo || !senha.trim() || !nova || !confirmarNovaSenha.trim())
+      return alert('⚠️ Preencha a nova senha e a confirmação!')
+    if (nova.length < 6)
+      return alert('⚠️ A nova senha precisa ter pelo menos 6 caracteres.')
+    if (nova === senha.trim())
+      return alert('⚠️ A nova senha precisa ser diferente da senha temporária.')
+    if (nova !== confirmarNovaSenha.trim())
+      return alert('⚠️ A confirmação não bate com a nova senha.')
+
+    setLoading(true)
+    try {
+      const { data, error } = await supabase.rpc('trocar_senha_usuario', {
+        p_usuario: usuarioLimpo,
+        p_senha_atual: senha.trim(),
+        p_nova_senha: nova,
+      })
+      if (error || !data?.ok) return alert(ERROS[data?.erro] || ERROS.credenciais)
+
+      const { data: auth, error: authError } = await supabase.rpc('autenticar_usuario', {
+        p_usuario: usuarioLimpo,
+        p_senha: nova,
+      })
+      setSenha('')
+      setNovaSenha('')
+      setConfirmarNovaSenha('')
+      if (authError || !auth?.ok) {
+        alert('✅ Senha atualizada! Entre com a nova senha.')
+        setAuthPendente(null)
+        setTela('login')
+        return
+      }
+      alert('✅ Senha atualizada com sucesso!')
+      concluirLogin(auth as AuthUsuario)
+    } catch (err) {
+      console.error('Erro ao trocar senha temporária:', err)
+      alert('❌ Erro ao tentar atualizar a senha.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const escolherClube = (clube: ClubeDoUsuario) => {
     if (!authPendente) return
     salvarSessao(montarSessao(authPendente, clube))
@@ -168,6 +224,7 @@ export default function LoginPage() {
     if (tela === 'login') handleLogin()
     else if (tela === 'cadastro') handleCadastro()
     else if (tela === 'trocar') handleTrocarSenha()
+    else if (tela === 'trocar-obrigatoria') handleTrocarSenhaObrigatoria()
   }
 
   const input =
@@ -180,7 +237,9 @@ export default function LoginPage() {
         ? 'Criar conta de jogador'
         : tela === 'trocar'
           ? 'Trocar Senha'
-          : 'Qual clube você quer comandar?'
+          : tela === 'trocar-obrigatoria'
+            ? 'Crie sua nova senha'
+            : 'Qual clube você quer comandar?'
   const subtitulo =
     tela === 'login'
       ? 'Entre para gerenciar seu clube, elenco e mercado.'
@@ -188,7 +247,9 @@ export default function LoginPage() {
         ? 'Seu login fica vinculado ao clube quando o administrador aceitar você numa liga.'
         : tela === 'trocar'
           ? 'Atualize sua senha com segurança.'
-          : 'Você tem clube em mais de uma liga. Escolha pra entrar no painel.'
+          : tela === 'trocar-obrigatoria'
+            ? 'O administrador resetou seu acesso. Troque a senha temporária para entrar.'
+            : 'Você tem clube em mais de uma liga. Escolha pra entrar no painel.'
 
   return (
     <main className="min-h-screen bg-[#05070d] text-white flex items-center justify-center px-4 relative overflow-hidden">
@@ -234,7 +295,8 @@ export default function LoginPage() {
                 onChange={(e) => setUsuario(e.target.value)}
                 onKeyDown={executarEnter}
                 autoCapitalize="none"
-                className={input}
+                disabled={tela === 'trocar-obrigatoria'}
+                className={`${input} disabled:cursor-not-allowed disabled:opacity-60`}
               />
 
               {tela === 'cadastro' && (
@@ -258,25 +320,27 @@ export default function LoginPage() {
                 </>
               )}
 
-              <div className="relative">
-                <input
-                  type={showSenha ? 'text' : 'password'}
-                  placeholder={tela === 'trocar' ? 'Senha atual' : 'Senha'}
-                  value={senha}
-                  onChange={(e) => setSenha(e.target.value)}
-                  onKeyDown={executarEnter}
-                  className={`${input} pr-12`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowSenha(!showSenha)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-white/60 hover:text-white"
-                >
-                  {showSenha ? '🙈' : '👁️'}
-                </button>
-              </div>
+              {tela !== 'trocar-obrigatoria' && (
+                <div className="relative">
+                  <input
+                    type={showSenha ? 'text' : 'password'}
+                    placeholder={tela === 'trocar' ? 'Senha atual' : 'Senha'}
+                    value={senha}
+                    onChange={(e) => setSenha(e.target.value)}
+                    onKeyDown={executarEnter}
+                    className={`${input} pr-12`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowSenha(!showSenha)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-white/60 hover:text-white"
+                  >
+                    {showSenha ? '🙈' : '👁️'}
+                  </button>
+                </div>
+              )}
 
-              {tela === 'trocar' && (
+              {(tela === 'trocar' || tela === 'trocar-obrigatoria') && (
                 <div className="relative">
                   <input
                     type={showNovaSenha ? 'text' : 'password'}
@@ -296,9 +360,28 @@ export default function LoginPage() {
                 </div>
               )}
 
+              {tela === 'trocar-obrigatoria' && (
+                <input
+                  type={showNovaSenha ? 'text' : 'password'}
+                  placeholder="Confirme a nova senha"
+                  value={confirmarNovaSenha}
+                  onChange={(e) => setConfirmarNovaSenha(e.target.value)}
+                  onKeyDown={executarEnter}
+                  className={input}
+                />
+              )}
+
               <button
                 type="button"
-                onClick={tela === 'login' ? handleLogin : tela === 'cadastro' ? handleCadastro : handleTrocarSenha}
+                onClick={
+                  tela === 'login'
+                    ? handleLogin
+                    : tela === 'cadastro'
+                      ? handleCadastro
+                      : tela === 'trocar-obrigatoria'
+                        ? handleTrocarSenhaObrigatoria
+                        : handleTrocarSenha
+                }
                 disabled={loading}
                 className={[
                   'w-full rounded-2xl py-3 text-sm font-black transition-all shadow-lg',
@@ -313,7 +396,9 @@ export default function LoginPage() {
                     ? 'Entrar no ProLiga FC'
                     : tela === 'cadastro'
                       ? 'Criar conta e entrar'
-                      : 'Atualizar senha'}
+                      : tela === 'trocar-obrigatoria'
+                        ? 'Salvar nova senha e entrar'
+                        : 'Atualizar senha'}
               </button>
             </div>
           )}
@@ -340,10 +425,18 @@ export default function LoginPage() {
             {tela !== 'login' && tela !== 'escolher-clube' && (
               <button
                 type="button"
-                onClick={() => { setTela('login'); setSenha(''); setNovaSenha('') }}
+                onClick={() => {
+                  setTela('login')
+                  setSenha('')
+                  setNovaSenha('')
+                  setConfirmarNovaSenha('')
+                  setAuthPendente(null)
+                }}
                 className="text-xs text-emerald-300 hover:text-emerald-200 hover:underline"
               >
-                Já tenho conta — voltar ao login
+                {tela === 'trocar-obrigatoria'
+                  ? 'Cancelar e voltar ao login'
+                  : 'Já tenho conta — voltar ao login'}
               </button>
             )}
             <Link href="/inicio" className="text-xs text-white/45 hover:text-white hover:underline">
@@ -353,8 +446,9 @@ export default function LoginPage() {
 
           <div className="mt-6 rounded-2xl border border-white/10 bg-black/25 px-4 py-3">
             <p className="text-[11px] leading-relaxed text-white/55 text-center">
-              Jogador novo cria a conta, solicita acesso na vitrine e o administrador
-              linka o login dele a um clube da liga. Depois é só entrar e cair no painel.
+              {tela === 'trocar-obrigatoria'
+                ? 'A senha temporária vale por 72 horas e deixa de funcionar assim que você salvar a nova senha.'
+                : 'Jogador novo cria a conta, solicita acesso na vitrine e o administrador linka o login dele a um clube da liga. Depois é só entrar e cair no painel.'}
             </p>
           </div>
         </div>
