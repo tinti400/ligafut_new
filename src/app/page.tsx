@@ -6,6 +6,7 @@ import { clubeRealComLiga } from '@/utils/ligaClubeReal'
 import { lemaDoClube } from '@/utils/identidadeClube'
 import { createClient } from '@/lib/supabaseLiga'
 import { lerSessao } from '@/utils/sessao'
+import { nomeBase, seloPlataforma } from '@/utils/plataforma'
 import { UniformesClube, coresDoClube } from '@/components/CamisaClube'
 import { useRouter } from 'next/navigation'
 import { motion, useReducedMotion } from 'framer-motion'
@@ -30,6 +31,8 @@ import {
   FaUniversity,
   FaBolt,
   FaCoins,
+  FaCogs,
+  FaUsersCog,
 } from 'react-icons/fa'
 
 const supabase = createClient(
@@ -93,6 +96,15 @@ type RankedTime = {
   total_salarios: number
   escudo_url: string | null
 }
+
+type LigaAdminInfo = {
+  nome: string
+  base?: string | null
+  regiao?: string | null
+  plataforma?: string | null
+}
+
+type ResumoElencoClube = { atletas: number; mediaOverall: number | null }
 
 type LocalUser = {
   nome_time?: string
@@ -362,6 +374,145 @@ function BarraMoral({ rotulo, valor, cor, frase }: { rotulo: string; valor: numb
   )
 }
 
+function BarraMoralMini({ rotulo, valor, cor }: { rotulo: string; valor: number; cor: string }) {
+  const v = Math.max(0, Math.min(100, Math.round(valor)))
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-[10px] font-black uppercase tracking-[0.12em] text-white/55">{rotulo}</span>
+        <span className="text-xs font-black tabular-nums" style={{ color: cor }}>{v}</span>
+      </div>
+      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10 shadow-[inset_0_1px_3px_rgba(0,0,0,0.55)]">
+        <div className="h-full rounded-full" style={{ width: `${v}%`, background: `linear-gradient(90deg, ${cor}99, ${cor})`, boxShadow: `0 0 10px ${cor}66` }} />
+      </div>
+    </div>
+  )
+}
+
+/** Visão do ADM sem clube: os clubes da liga são o conteúdo, não um clube vazio. */
+function GridClubesLiga({
+  times,
+  elencoPorTime,
+  loading,
+  onAbrirPainel,
+}: {
+  times: TimeRow[]
+  elencoPorTime: Record<string, ResumoElencoClube>
+  loading: boolean
+  onAbrirPainel: () => void
+}) {
+  const comTecnico = (t: TimeRow) => !!String(t.tecnico || '').trim()
+  const ordenados = [...times].sort((a, b) => {
+    if (comTecnico(a) !== comTecnico(b)) return comTecnico(a) ? -1 : 1
+    const ma = elencoPorTime[String(a.id)]?.mediaOverall ?? 0
+    const mb = elencoPorTime[String(b.id)]?.mediaOverall ?? 0
+    if (mb !== ma) return mb - ma
+    return a.nome.localeCompare(b.nome)
+  })
+  const totalComTecnico = times.filter(comTecnico).length
+
+  return (
+    <motion.div {...fadeUp(0.12)}>
+      <ShellCard className="mt-5 p-4 sm:p-5">
+        <SectionTitle
+          icon={<FaShieldAlt className="text-amber-300" />}
+          title="Clubes da liga"
+          subtitle={
+            times.length
+              ? `${totalComTecnico} de ${times.length} clube(s) com técnico — toque num card pra abrir o Painel de Times`
+              : 'Os clubes da sua liga aparecem aqui'
+          }
+        />
+        {loading && !times.length ? (
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="h-40 animate-pulse rounded-3xl bg-white/5" />
+            ))}
+          </div>
+        ) : !times.length ? (
+          <div className="mt-4 rounded-3xl border border-dashed border-white/15 bg-black/25 px-4 py-10 text-center">
+            <div className="text-3xl">🏟️</div>
+            <div className="mt-2 text-sm font-black text-white">Nenhum clube nesta liga ainda</div>
+            <div className="mt-1 text-xs text-white/55">Crie os clubes na Administração e eles aparecem aqui.</div>
+          </div>
+        ) : (
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {ordenados.map((t) => {
+              const ativo = comTecnico(t)
+              const resumo = elencoPorTime[String(t.id)]
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={onAbrirPainel}
+                  className={`group relative overflow-hidden rounded-3xl border p-4 text-left backdrop-blur-xl transition hover:-translate-y-0.5 ${
+                    ativo
+                      ? 'border-emerald-300/20 bg-gradient-to-br from-emerald-500/[0.13] via-white/[0.05] to-amber-400/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_16px_38px_rgba(0,0,0,0.42)]'
+                      : 'border-dashed border-white/12 bg-black/25 opacity-70 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] hover:opacity-90'
+                  }`}
+                >
+                  <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+                  <div className="flex items-center gap-3">
+                    {t.escudo_url ? (
+                      <img
+                        src={t.escudo_url}
+                        alt={t.nome}
+                        referrerPolicy="no-referrer"
+                        loading="lazy"
+                        onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none' }}
+                        className="h-14 w-14 shrink-0 object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.6)]"
+                      />
+                    ) : (
+                      <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/[0.07] text-sm font-black ring-1 ring-white/12">
+                        {t.nome.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
+                      </span>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-base font-black tracking-tight text-white">{t.nome}</div>
+                      <div className={`truncate text-xs font-bold ${ativo ? 'text-amber-200/90' : 'text-white/45'}`}>
+                        {ativo ? `Técnico ${t.tecnico}` : 'Clube livre — sem técnico'}
+                      </div>
+                    </div>
+                    {ativo ? (
+                      <span className="shrink-0 rounded-full border border-emerald-300/30 bg-emerald-400/10 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-emerald-200">Ativo</span>
+                    ) : (
+                      <span className="shrink-0 rounded-full border border-white/12 bg-white/[0.04] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white/45">Livre</span>
+                    )}
+                  </div>
+
+                  <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                    <span className="text-white/55">
+                      Caixa{' '}
+                      <span className={`font-black tabular-nums ${Number(t.saldo ?? 0) < 0 ? 'text-red-300' : 'text-white'}`}>
+                        {formatarValor(t.saldo)}
+                      </span>
+                    </span>
+                    {resumo && resumo.atletas > 0 ? (
+                      <span className="text-white/55">
+                        <span className="font-black tabular-nums text-white">{resumo.atletas}</span> atletas
+                        {resumo.mediaOverall ? (
+                          <> • média <span className="font-black tabular-nums text-amber-200">{resumo.mediaOverall.toFixed(1).replace('.', ',')}</span></>
+                        ) : null}
+                      </span>
+                    ) : (
+                      <span className="font-semibold text-white/40">Sem atletas ainda</span>
+                    )}
+                  </div>
+
+                  <div className="mt-3 grid grid-cols-2 gap-3">
+                    <BarraMoralMini rotulo="📣 Torcida" valor={Number(t.moral_torcida ?? 50)} cor="#34d399" />
+                    <BarraMoralMini rotulo="🏢 Diretoria" valor={Number(t.moral_diretoria ?? 50)} cor="#facc15" />
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </ShellCard>
+    </motion.div>
+  )
+}
+
 function HeroManager({
   nomeTime,
   modoAdmin = false,
@@ -383,11 +534,21 @@ function HeroManager({
   onGoElenco,
   onGoBID,
   onGoLogin,
+  onGoAdmin,
+  onGoPainelTimes,
+  ligaAdmin,
+  clubesTotal = 0,
+  clubesComTecnico = 0,
   paused,
   onTogglePaused,
 }: {
   nomeTime: string
   modoAdmin?: boolean
+  ligaAdmin?: LigaAdminInfo | null
+  clubesTotal?: number
+  clubesComTecnico?: number
+  onGoAdmin: () => void
+  onGoPainelTimes: () => void
   logoUrl?: string | null
   logado: boolean
   saldoAtual: number
@@ -432,6 +593,13 @@ function HeroManager({
               onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none' }}
               className="pointer-events-none absolute -right-14 top-1/2 h-[360px] w-[360px] -translate-y-1/2 rotate-6 object-contain opacity-[0.13] [mask-image:radial-gradient(circle,black_55%,transparent_78%)] sm:-right-6 sm:h-[460px] sm:w-[460px]" />
           )}
+        </>
+      ) : modoAdmin ? (
+        <>
+          <div className="absolute inset-0 opacity-60 [background:radial-gradient(circle_at_top_right,rgba(250,204,21,0.16),transparent_55%)]" />
+          <div className="absolute inset-0 opacity-60 [background:radial-gradient(circle_at_top_left,rgba(16,185,129,0.26),transparent_58%)]" />
+          <div aria-hidden className="absolute inset-x-0 top-0 flex h-1.5"><span className="flex-1 bg-emerald-500" /><span className="w-1/4 bg-white/85" /><span className="w-1/5 bg-amber-400" /></div>
+          <div aria-hidden className="pointer-events-none absolute -right-8 top-6 select-none text-[150px] leading-none opacity-[0.07] sm:text-[210px]">🏆</div>
         </>
       ) : (
         <>
@@ -522,17 +690,46 @@ function HeroManager({
                   </div>
                 )}
               </>
+            ) : modoAdmin ? (
+              <>
+                <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                  <span className="rounded-full border border-amber-300/40 bg-amber-400/15 px-3 py-1 text-[11px] font-black uppercase tracking-[0.16em] text-amber-200 shadow-[0_0_22px_rgba(250,204,21,0.18)]">
+                    {ligaAdmin?.base ? nomeBase(ligaAdmin.base) : 'ProLiga FC'}
+                  </span>
+                  <span className="text-[11px] font-black uppercase tracking-[0.28em] text-emerald-300">Sua liga</span>
+                </div>
+                <h1 className="mt-2 text-[34px] font-black uppercase leading-[0.95] tracking-tight text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.65)] sm:text-[54px]">
+                  {ligaAdmin?.nome || 'Sua liga'}
+                </h1>
+                <p className="mt-2.5 max-w-2xl text-sm font-semibold text-white/75 md:text-base">
+                  Gestão no site, resenha no grupo de WhatsApp.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <span className="rounded-full border border-emerald-300/30 bg-black/40 px-3 py-1 text-[11px] font-black text-white backdrop-blur">
+                    {clubesTotal} clube{clubesTotal === 1 ? '' : 's'}
+                  </span>
+                  <span className="rounded-full border border-amber-300/30 bg-black/40 px-3 py-1 text-[11px] font-black text-white backdrop-blur">
+                    {clubesComTecnico} com técnico
+                  </span>
+                  {ligaAdmin?.regiao && (
+                    <span className="rounded-full border border-white/15 bg-black/40 px-3 py-1 text-[11px] font-black text-white backdrop-blur">📍 {ligaAdmin.regiao}</span>
+                  )}
+                  {ligaAdmin?.plataforma && (
+                    <span className="rounded-full border border-white/15 bg-black/40 px-3 py-1 text-[11px] font-black text-white backdrop-blur">{seloPlataforma(ligaAdmin.plataforma)}</span>
+                  )}
+                </div>
+              </>
             ) : (
               <>
                 <h1 className="mt-4 text-[26px] md:text-[38px] font-black leading-tight tracking-tight">
-                  {modoAdmin ? 'Visão da liga, ' : 'Painel do clube, '}{' '}
+                  Painel do clube,{' '}
                   <span className="bg-gradient-to-r from-green-300 via-emerald-200 to-lime-200 bg-clip-text text-transparent">
                     controle
                   </span>
                   .
                 </h1>
                 <p className="mt-3 max-w-2xl text-sm md:text-base text-white/70">
-                  Sua Master Liga online, sem WhatsApp no meio. Com resenha de verdade.
+                  Gestão no site, resenha no grupo de WhatsApp.
                 </p>
               </>
             )}
@@ -540,8 +737,17 @@ function HeroManager({
             <div className="mt-5 grid grid-cols-2 md:grid-cols-4 gap-3">
               <ActionShortcut label="Jogos" tema={clube ? tema : null} icon={<FaFutbol />} onClick={onGoJogos} accent="green" />
               <ActionShortcut label="Classificação" tema={clube ? tema : null} icon={<FaTrophy />} onClick={onGoClassificacao} accent="yellow" />
-              <ActionShortcut label="Mercado" tema={clube ? tema : null} icon={<FaMoneyBillWave />} onClick={onGoMercado} accent="blue" />
-              <ActionShortcut label="Elenco" tema={clube ? tema : null} icon={<FaUsers />} onClick={onGoElenco} accent="purple" />
+              {modoAdmin ? (
+                <>
+                  <ActionShortcut label="Administração" icon={<FaCogs />} onClick={onGoAdmin} accent="blue" />
+                  <ActionShortcut label="Painel de Times" icon={<FaUsersCog />} onClick={onGoPainelTimes} accent="purple" />
+                </>
+              ) : (
+                <>
+                  <ActionShortcut label="Mercado" tema={clube ? tema : null} icon={<FaMoneyBillWave />} onClick={onGoMercado} accent="blue" />
+                  <ActionShortcut label="Elenco" tema={clube ? tema : null} icon={<FaUsers />} onClick={onGoElenco} accent="purple" />
+                </>
+              )}
             </div>
           </div>
 
@@ -560,6 +766,46 @@ function HeroManager({
                 </div>
               </div>
 
+              {modoAdmin ? (
+                <div className="mt-4 rounded-2xl border border-emerald-300/15 bg-gradient-to-br from-emerald-500/[0.12] via-white/[0.04] to-amber-400/[0.08] p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-emerald-500/50 to-amber-400/40 text-2xl ring-1 ring-white/20 shadow-[0_10px_26px_rgba(0,0,0,0.45)]">
+                      🏆
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-white/60">Você comanda esta liga</div>
+                      <div className="mt-0.5 truncate text-xl font-black text-white">{ligaAdmin?.nome || 'Sua liga'}</div>
+                      <div className="truncate text-[11px] font-bold text-amber-200/85">
+                        {[ligaAdmin?.base ? nomeBase(ligaAdmin.base) : null, ligaAdmin?.regiao, ligaAdmin?.plataforma ? seloPlataforma(ligaAdmin.plataforma) : null].filter(Boolean).join(' • ') || 'Administração da liga'}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 grid grid-cols-2 gap-2">
+                    <div className="rounded-xl border border-white/10 bg-black/30 p-3">
+                      <div className="text-[11px] font-semibold text-white/60">Clubes</div>
+                      <div className="mt-1 text-2xl font-black tabular-nums leading-none text-white">{clubesTotal}</div>
+                    </div>
+                    <div className="rounded-xl border border-white/10 bg-black/30 p-3">
+                      <div className="text-[11px] font-semibold text-white/60">Com técnico</div>
+                      <div className="mt-1 text-2xl font-black tabular-nums leading-none text-emerald-300">{clubesComTecnico}</div>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={onGoAdmin}
+                    className="mt-4 w-full rounded-2xl bg-emerald-500 px-4 py-3 text-sm font-black text-black shadow-[0_12px_30px_rgba(16,185,129,0.35)] transition hover:bg-emerald-400"
+                  >
+                    ⚙️ Administração Geral
+                  </button>
+                  <button
+                    onClick={onGoBID}
+                    className="mt-2.5 w-full rounded-2xl border border-white/10 bg-white/10 px-4 py-3 text-sm font-black text-white transition hover:bg-white/15"
+                  >
+                    📰 Abrir BID
+                  </button>
+                </div>
+              ) : (
               <div className="mt-4 rounded-2xl border border-white/10 bg-white/5 p-4">
                 <div className="flex items-center gap-3">
                   {logado && logoUrl ? (
@@ -575,13 +821,13 @@ function HeroManager({
                       {logado && nomeTime ? nomeTime.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase() : '⚽'}
                     </div>
                   )}
-                  {logado && !modoAdmin && nomeTime && (
+                  {logado && nomeTime && (
                     <div className="ml-auto shrink-0"><UniformesClube clube={nomeTime} className="h-12 w-12" /></div>
                   )}
                   <div className="min-w-0">
-                    <div className="text-xs text-white/60">{modoAdmin ? 'Administrador da liga' : 'Clube em gestão'}</div>
+                    <div className="text-xs text-white/60">Clube em gestão</div>
                     <div className="mt-1 text-xl font-black text-white truncate">
-                      {logado ? (modoAdmin ? 'Sem clube vinculado' : nomeTime) : 'Faça login para continuar'}
+                      {logado ? nomeTime : 'Faça login para continuar'}
                     </div>
                   </div>
                 </div>
@@ -613,8 +859,8 @@ function HeroManager({
                 >
                   📰 Abrir BID
                 </button>
-
               </div>
+              )}
             </div>
           </div>
         </div>
@@ -647,6 +893,8 @@ export default function HomePage() {
   const [moralDiretoria, setMoralDiretoria] = useState<number | null>(null)
   const [proximoJogo, setProximoJogo] = useState<ProximoJogo | null>(null)
   const [mediaElenco, setMediaElenco] = useState<number | null>(null)
+  const [ligaAdmin, setLigaAdmin] = useState<LigaAdminInfo | null>(null)
+  const [elencoPorTime, setElencoPorTime] = useState<Record<string, ResumoElencoClube>>({})
   const tema = useMemo(() => (logado && !modoAdmin && nomeTime ? coresDoClube(nomeTime) : null), [logado, modoAdmin, nomeTime])
 
   const [eventosBID, setEventosBID] = useState<BidEvent[]>([])
@@ -721,6 +969,20 @@ export default function HomePage() {
         })) as TimeRow[]
         setTimes(timesData)
 
+        // ADM sem clube: a identidade do hero é a liga ativa da sessão.
+        const sessaoAtual = lerSessao()
+        if (sessaoAtual?.administrador && !sessaoAtual?.time_id) {
+          const ligaId = sessaoAtual.liga_id || localStorage.getItem('liga_id')
+          if (ligaId) {
+            const { data: ligaData } = await supabase
+              .from('plataforma_ligas')
+              .select('nome, base, regiao, plataforma')
+              .eq('id', ligaId)
+              .maybeSingle()
+            if (ligaData) setLigaAdmin(ligaData as LigaAdminInfo)
+          }
+        }
+
         const meu = timesData.find((t) => String(t.id) === String(lerSessao()?.time_id || ''))
         setSaldoAtual(Number(meu?.saldo ?? 0))
         setTecnico(meu?.tecnico ?? null)
@@ -755,31 +1017,57 @@ export default function HomePage() {
         }
 
         // Folha salarial vem do elenco (elenco.salario), não de coluna em `times`.
-        const elencoRes = await supabase.from('elenco').select('id_time, salario, nome, posicao, overall, imagem_url, link_sofifa, time_origem, moral')
-        if (!elencoRes.error) {
+        // Elenco paginado: sem .range(), o Supabase corta em 1000 linhas e
+        // contagem/média/folha dos clubes truncariam numa liga maior.
+        const elencoData: any[] = []
+        let elencoErro = false
+        for (let inicio = 0; ; inicio += 1000) {
+          const pagina = await supabase
+            .from('elenco')
+            .select('id, id_time, salario, nome, posicao, overall, imagem_url, link_sofifa, time_origem, moral')
+            .order('id', { ascending: true })
+            .range(inicio, inicio + 999)
+          if (pagina.error) { elencoErro = true; break }
+          elencoData.push(...((pagina.data || []) as any[]))
+          if (!pagina.data || pagina.data.length < 1000) break
+        }
+        if (!elencoErro) {
           const folhaPorTime = new Map<string, number>()
-          for (const j of (elencoRes.data || []) as any[]) {
+          const resumoPorTime: Record<string, { atletas: number; somaOverall: number }> = {}
+          for (const j of elencoData) {
             folhaPorTime.set(j.id_time, (folhaPorTime.get(j.id_time) || 0) + Number(j.salario || 0))
+            const chave = String(j.id_time)
+            if (!resumoPorTime[chave]) resumoPorTime[chave] = { atletas: 0, somaOverall: 0 }
+            resumoPorTime[chave].atletas += 1
+            resumoPorTime[chave].somaOverall += Number(j.overall || 0)
           }
+          setElencoPorTime(
+            Object.fromEntries(
+              Object.entries(resumoPorTime).map(([id, r]) => [
+                id,
+                { atletas: r.atletas, mediaOverall: r.atletas ? r.somaOverall / r.atletas : null },
+              ])
+            )
+          )
           setTimes((prev) =>
             prev.map((t) => ({ ...t, total_salarios: folhaPorTime.get(t.id) || 0 }))
           )
           if (meu) setTotalSalariosMeuTime(folhaPorTime.get(meu.id) || 0)
           setJogadoresCount(
             meu
-              ? ((elencoRes.data || []) as any[]).filter((j) => j.id_time === meu.id).length
+              ? elencoData.filter((j) => j.id_time === meu.id).length
               : 0
           )
           setLogoTime(meu?.escudo_url ?? null)
           setTitulares(
-            meu ? montarTitulares(((elencoRes.data || []) as any[]).filter((j) => j.id_time === meu.id)) : []
+            meu ? montarTitulares(elencoData.filter((j) => j.id_time === meu.id)) : []
           )
           if (meu) {
-            const meuElenco = ((elencoRes.data || []) as any[]).filter((j) => j.id_time === meu.id)
+            const meuElenco = elencoData.filter((j) => j.id_time === meu.id)
             if (meuElenco.length) setMediaElenco(meuElenco.reduce((a, j) => a + Number(j.overall || 0), 0) / meuElenco.length)
             // Odd fictícia do próximo jogo: overall + moral médios dos elencos
             const forca = (timeId: string) => {
-              const js = ((elencoRes.data || []) as any[]).filter((j) => String(j.id_time) === String(timeId))
+              const js = elencoData.filter((j) => String(j.id_time) === String(timeId))
               if (!js.length) return { overallMedio: 70, moralMedia: 50, formaPontos: 0 }
               return {
                 overallMedio: js.reduce((a, j) => a + Number(j.overall || 70), 0) / js.length,
@@ -931,6 +1219,20 @@ export default function HomePage() {
       totalClubes: safeTimes.length,
     }
   }, [top, safeTimes])
+
+  const resumoLiga = useMemo(() => {
+    const comTecnico = times.filter((t) => !!String(t.tecnico || '').trim())
+    const baseMoral = comTecnico.length ? comTecnico : times
+    return {
+      clubesTotal: times.length,
+      clubesComTecnico: comTecnico.length,
+      caixaTotal: times.reduce((a, t) => a + Number(t.saldo ?? 0), 0),
+      folhaTotal: times.reduce((a, t) => a + Number(t.total_salarios ?? 0), 0),
+      moralMediaTorcida: baseMoral.length
+        ? baseMoral.reduce((a, t) => a + Number(t.moral_torcida ?? 50), 0) / baseMoral.length
+        : null,
+    }
+  }, [times])
 
   function StatCard({
     title,
@@ -1158,8 +1460,55 @@ export default function HomePage() {
           onGoElenco={() => router.push('/elenco')}
           onGoBID={() => router.push('/BID')}
           onGoLogin={() => router.push('/login')}
+          onGoAdmin={() => router.push('/admin')}
+          onGoPainelTimes={() => router.push('/admin/painel_times')}
+          ligaAdmin={ligaAdmin}
+          clubesTotal={resumoLiga.clubesTotal}
+          clubesComTecnico={resumoLiga.clubesComTecnico}
         />
 
+        {modoAdmin ? (
+          <>
+            <div className="mt-5 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+              <StatCard
+                title="Clubes com técnico"
+                value={`${resumoLiga.clubesComTecnico} de ${resumoLiga.clubesTotal}`}
+                Icon={FaUsersCog}
+                tone="green"
+                helper="Clubes ativos na liga"
+              />
+              <StatCard
+                title="Caixa total dos clubes"
+                value={formatarValor(resumoLiga.caixaTotal)}
+                Icon={FaMoneyBillWave}
+                tone="yellow"
+                helper="Soma do saldo de todos os clubes"
+              />
+              <StatCard
+                title="Folha total"
+                value={formatarValor(resumoLiga.folhaTotal)}
+                Icon={FaChartLine}
+                tone="purple"
+                helper="Salários de todos os elencos"
+              />
+              <StatCard
+                title="Moral média da torcida"
+                value={resumoLiga.moralMediaTorcida != null ? String(Math.round(resumoLiga.moralMediaTorcida)) : '—'}
+                Icon={FaUsers}
+                tone="blue"
+                helper="Média dos clubes com técnico"
+              />
+            </div>
+
+            <GridClubesLiga
+              times={times}
+              elencoPorTime={elencoPorTime}
+              loading={loading}
+              onAbrirPainel={() => router.push('/admin/painel_times')}
+            />
+          </>
+        ) : (
+          <>
         <div className="mt-5 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
           <StatCard
             title="Saldo Atual"
@@ -1192,6 +1541,8 @@ export default function HomePage() {
         </div>
 
         <CampinhoFormacao titulares={titulares} logado={logado} nomeTime={nomeTime} tema={tema} />
+          </>
+        )}
 
         <div className="mt-5 grid grid-cols-1 xl:grid-cols-[1.25fr_0.95fr] gap-4">
           <ShellCard tema={tema} className="p-4 sm:p-5">
