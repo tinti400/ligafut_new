@@ -17,6 +17,9 @@ export type AuthUsuario = {
   nome?: string
   administrador?: boolean
   clubes?: ClubeDoUsuario[]
+  precisa_trocar_senha?: boolean
+  senha_temporaria_expira_em?: string | null
+  auth_version?: number
   erro?: string
 }
 
@@ -33,6 +36,7 @@ export type Sessao = {
   id_time: string | null
   nome_time: string | null
   liga_id: string | null
+  auth_version?: number
 }
 
 export function montarSessao(auth: AuthUsuario, clubeAtivo?: ClubeDoUsuario | null): Sessao {
@@ -52,6 +56,7 @@ export function montarSessao(auth: AuthUsuario, clubeAtivo?: ClubeDoUsuario | nu
     id_time: ativo?.time_id || null,
     nome_time: ativo?.clube || null,
     liga_id: ativo?.liga_id || null,
+    auth_version: auth.auth_version,
   }
 }
 
@@ -110,6 +115,7 @@ export function lerSessao(): Sessao | null {
       id_time: ativo?.time_id || null,
       nome_time: ativo?.clube || null,
       liga_id: ud.liga_id || localStorage.getItem('liga_id'),
+      auth_version: typeof ud.auth_version === 'number' ? ud.auth_version : undefined,
     }
   } catch {
     return null

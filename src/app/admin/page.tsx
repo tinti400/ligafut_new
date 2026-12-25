@@ -14,6 +14,7 @@ import {
   Gavel,
   History,
   Inbox,
+  KeyRound,
   Landmark,
   LayoutDashboard,
   Lock,
@@ -437,6 +438,13 @@ export default function AdminHome() {
           titulo="Configurações"
           subtitulo="Dinheiro, disciplina e o regulamento."
           acoes={[
+            {
+              href: '/admin/usuarios',
+              titulo: 'Usuários e Senhas',
+              descricao: 'Resetar acesso com senha temporária e troca obrigatória.',
+              Icone: KeyRound,
+              cor: 'from-amber-300 to-orange-500',
+            },
             {
               href: '/admin/emprestimos',
               titulo: 'Empréstimos',
