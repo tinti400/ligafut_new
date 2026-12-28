@@ -9,6 +9,11 @@ import { createClient } from '@/lib/supabaseLiga'
 import { useAdmin } from '@/hooks/useAdmin'
 import { registrarMovimentacao } from '@/utils/registrarMovimentacao'
 import { precoEfetivo, salarioCompra, podeComprar } from '@/utils/mercadoRegras'
+import { validarEnvio, ehDuplicada } from '@/utils/propostasRegras'
+import { multaRescisoria } from '@/utils/multa'
+import { proxyFoto } from '@/utils/fotoJogador'
+import { clubeRealComLiga } from '@/utils/ligaClubeReal'
+import ImagemComFallback from '@/components/ImagemComFallback'
 import * as XLSX from 'xlsx'
 import toast, { Toaster } from 'react-hot-toast'
 
@@ -58,6 +63,25 @@ async function buscarMercadoCompleto() {
         defending,
         physical
       `)
+      .order('id', { ascending: true })
+      .range(inicio, inicio + tamanhoPagina - 1)
+    if (error) return { data: null, error }
+    const lote = data || []
+    todos.push(...lote)
+    if (lote.length < tamanhoPagina) break
+  }
+  return { data: todos, error: null }
+}
+
+// Jogadores que já têm clube na liga: proposta direta pelo mercado, sem
+// precisar ir às Negociações. Paginado pelo mesmo limite de 1.000 linhas.
+async function buscarElencosCompletos() {
+  const tamanhoPagina = 1000
+  const todos: any[] = []
+  for (let inicio = 0; ; inicio += tamanhoPagina) {
+    const { data, error } = await supabase
+      .from('elenco')
+      .select('id, id_time, nome, posicao, overall, valor, salario, nacionalidade, imagem_url, foto, time_origem, jogos, percentual')
       .order('id', { ascending: true })
       .range(inicio, inicio + tamanhoPagina - 1)
     if (error) return { data: null, error }
@@ -260,6 +284,10 @@ type Jogador = {
   link_sofifa?: string | null
   data_listagem?: string | null
   time_origem?: string | null
+  id_time?: string | null
+  clube_atual?: string | null
+  jogos?: number | null
+  percentual?: number | null
 
   pace?: number | null
   shooting?: number | null
@@ -406,6 +434,16 @@ export default function MercadoPage() {
   const [filtroValorMax, setFiltroValorMax] = useState<number | ''>('')
   const [filtroNacionalidade, setFiltroNacionalidade] = useState('')
   const [filtroClube, setFiltroClube] = useState('')
+  const [fonte, setFonte] = useState<'livres' | 'clubes'>('livres')
+  const [jogadoresClubes, setJogadoresClubes] = useState<Jogador[]>([])
+  const [timesLiga, setTimesLiga] = useState<{ id: string; nome: string }[]>([])
+  const [filtroClubeAtual, setFiltroClubeAtual] = useState('')
+  const [pendentes, setPendentes] = useState<any[]>([])
+  const [propostaAbertaId, setPropostaAbertaId] = useState<string>('')
+  const [tipoProposta, setTipoProposta] = useState<Record<string, 'dinheiro' | 'comprar_percentual'>>({})
+  const [valorProposta, setValorProposta] = useState<Record<string, string>>({})
+  const [percentualProposta, setPercentualProposta] = useState<Record<string, string>>({})
+  const [enviandoProposta, setEnviandoProposta] = useState<Record<string, boolean>>({})
 
   const [excluirOverallMin, setExcluirOverallMin] = useState<number>(79)
   const [excluirOverallMax, setExcluirOverallMax] = useState<number>(80)
@@ -466,10 +504,13 @@ export default function MercadoPage() {
 
     const carregarDados = async () => {
       try {
-        const [resMercado, resTime, resMarketStatus] = await Promise.all([
+        const [resMercado, resTime, resMarketStatus, resElencos, resTimes, resPendentes] = await Promise.all([
           buscarMercadoCompleto(),
           supabase.from('times').select('saldo').eq('id', identidade.id_time).single(),
           supabase.from('configuracoes').select('aberto, abre_em, fecha_em').eq('id', 'estado_mercado').maybeSingle(),
+          buscarElencosCompletos(),
+          supabase.from('times').select('id, nome').order('nome', { ascending: true }),
+          supabase.from('propostas_app').select('id, jogador_id, tipo_proposta, status').eq('id_time_origem', identidade.id_time).eq('status', 'pendente'),
         ])
 
         if (resMercado.error) throw resMercado.error
@@ -479,6 +520,13 @@ export default function MercadoPage() {
         const statusCalculado = calcularStatusMercado(resMarketStatus.data)
 
         setJogadores((resMercado.data || []).filter((j: any) => !j.status || j.status === 'disponivel'))
+        const mapaTimes = new Map((resTimes.data || []).map((t: any) => [String(t.id), t.nome]))
+        setTimesLiga((resTimes.data || []) as { id: string; nome: string }[])
+        setJogadoresClubes(((resElencos.data || []) as any[]).map((j) => ({
+          ...j,
+          clube_atual: mapaTimes.get(String(j.id_time)) || 'Clube da liga',
+        })))
+        setPendentes(resPendentes.data || [])
         setSaldo(resTime.data?.saldo || 0)
         setMarketStatus(statusCalculado.abertoAgora ? 'aberto' : 'fechado')
         setMercadoAbertoManual(statusCalculado.abertoManual)
@@ -1116,14 +1164,75 @@ export default function MercadoPage() {
     }
   }
 
+  const enviarPropostaClube = async (jogador: Jogador) => {
+    const identidade = getTimeLogadoLocal(user)
+    const idOrigem = identidade.id_time
+    const nomeOrigem = identidade.nome_time || 'clube'
+    if (!idOrigem || !jogador.id_time) { toast.error('Clube não identificado. Faça login novamente.'); return }
+    const tipo = tipoProposta[String(jogador.id)] || 'dinheiro'
+    const valor = Number(valorProposta[String(jogador.id)] || 0)
+    const percentual = tipo === 'comprar_percentual' ? Number(percentualProposta[String(jogador.id)] || 0) : 0
+    if (!Number.isFinite(valor) || valor <= 0) { toast.error('Informe um valor válido para a proposta.'); return }
+    if (tipo === 'comprar_percentual' && (percentual <= 0 || percentual > 100)) {
+      toast.error('Percentual inválido (1 a 100). Direitos: no máximo 2 clubes donos.'); return
+    }
+    // Janela: proposta entre clubes continua mesmo com a janela fechada
+    // (mercado livre e multa é que bloqueiam) — mesma regra das Negociações.
+    const [{ data: meuTime }, { data: pendAtual }] = await Promise.all([
+      supabase.from('times').select('saldo').eq('id', idOrigem).single(),
+      supabase.from('propostas_app').select('id, jogador_id, tipo_proposta, status')
+        .eq('id_time_origem', idOrigem).eq('status', 'pendente'),
+    ])
+    const validacao = validarEnvio({
+      idOrigem, idAlvo: String(jogador.id_time),
+      jogosJogador: jogador.jogos ?? 0, valor,
+      saldoOrigem: Number(meuTime?.saldo || 0),
+      duplicada: ehDuplicada(pendAtual || [], String(jogador.id), tipo),
+    })
+    if (!validacao.ok) { toast.error(validacao.erro || 'Proposta inválida.'); return }
+    if (!window.confirm(`Enviar proposta de ${formatarValor(valor)}${tipo === 'comprar_percentual' ? ` por ${percentual}% dos direitos` : ''} por ${jogador.nome} ao ${jogador.clube_atual}?`)) return
+    setEnviandoProposta((prev) => ({ ...prev, [String(jogador.id)]: true }))
+    try {
+      const { error } = await supabase.from('propostas_app').insert([{
+        id_time_origem: idOrigem,
+        nome_time_origem: nomeOrigem,
+        id_time_alvo: jogador.id_time,
+        nome_time_alvo: jogador.clube_atual || 'Clube da liga',
+        jogador_id: jogador.id,
+        tipo_proposta: tipo,
+        valor_oferecido: Math.trunc(valor),
+        percentual_desejado: percentual,
+        percentual,
+        jogadores_oferecidos: [],
+        status: 'pendente',
+        created_at: new Date().toISOString(),
+      }])
+      if (error) throw error
+      await supabase.from('notificacoes').insert({
+        id_time: jogador.id_time,
+        titulo: '📩 Nova proposta recebida',
+        mensagem: `${nomeOrigem} enviou uma proposta por ${jogador.nome}. Veja em Propostas Recebidas.`,
+      })
+      setPendentes((prev) => [...prev, { jogador_id: String(jogador.id), tipo_proposta: tipo, status: 'pendente' }])
+      setPropostaAbertaId('')
+      toast.success('✅ Proposta enviada!')
+    } catch (e: any) {
+      toast.error(e?.message || 'Erro ao enviar a proposta.')
+    } finally {
+      setEnviandoProposta((prev) => ({ ...prev, [String(jogador.id)]: false }))
+    }
+  }
+
   const jogadoresFiltrados = useMemo(() => {
-    const lista = jogadores
+    const base = fonte === 'clubes' ? jogadoresClubes : jogadores
+    const lista = base
       .filter((j) => {
         const termoBusca = normalizarTexto(filtroNome)
         const nomeMatch =
           !termoBusca ||
           normalizarTexto(j.nome).includes(termoBusca) ||
-          normalizarTexto(j.time_origem).includes(termoBusca)
+          normalizarTexto(j.time_origem).includes(termoBusca) ||
+          normalizarTexto(j.clube_atual).includes(termoBusca)
         const posicaoMatch = filtroPosicao ? j.posicao === filtroPosicao : true
         const overallMin = filtroOverallMin === '' ? 0 : filtroOverallMin
         const overallMax = filtroOverallMax === '' ? 99 : filtroOverallMax
@@ -1137,10 +1246,12 @@ export default function MercadoPage() {
           : true
 
         const clubeMatch = filtroClube ? (j.time_origem || '') === filtroClube : true
+        const clubeAtualMatch =
+          fonte === 'clubes' && filtroClubeAtual ? String(j.id_time || '') === filtroClubeAtual : true
         const overallMatch = Number(j.overall || 0) >= overallMin && Number(j.overall || 0) <= overallMax
         const valorMatch = precoEfetivo(Number(j.valor || 0), j.data_listagem) <= valorMax
 
-        return nomeMatch && posicaoMatch && overallMatch && valorMatch && nacionalidadeMatch && clubeMatch
+        return nomeMatch && posicaoMatch && overallMatch && valorMatch && nacionalidadeMatch && clubeMatch && clubeAtualMatch
       })
       .sort((a, b) => {
         if (ordenarPor === 'valor_asc') return precoEfetivo(a.valor, a.data_listagem) - precoEfetivo(b.valor, b.data_listagem)
@@ -1152,7 +1263,10 @@ export default function MercadoPage() {
 
     return lista
   }, [
+    fonte,
     jogadores,
+    jogadoresClubes,
+    filtroClubeAtual,
     filtroNome,
     filtroPosicao,
     filtroOverallMin,
@@ -1165,12 +1279,23 @@ export default function MercadoPage() {
 
   const clubesMercado = useMemo(() => {
     const mapa = new Map<string, number>()
-    for (const j of jogadores) {
+    for (const j of fonte === 'clubes' ? jogadoresClubes : jogadores) {
       const c = (j.time_origem || '').trim()
       if (c) mapa.set(c, (mapa.get(c) || 0) + 1)
     }
     return [...mapa.entries()].sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'))
-  }, [jogadores])
+  }, [fonte, jogadores, jogadoresClubes])
+
+  const clubesAtuais = useMemo(() => {
+    const mapa = new Map<string, number>()
+    for (const j of jogadoresClubes) {
+      const id = String(j.id_time || '')
+      if (id) mapa.set(id, (mapa.get(id) || 0) + 1)
+    }
+    return timesLiga
+      .filter((t) => mapa.has(String(t.id)))
+      .map((t) => ({ ...t, qtd: mapa.get(String(t.id)) || 0 }))
+  }, [jogadoresClubes, timesLiga])
 
   const totalResultados = jogadoresFiltrados.length
   const totalPaginas = Math.max(1, Math.ceil(totalResultados / itensPorPagina))
@@ -1193,6 +1318,7 @@ export default function MercadoPage() {
     setFiltroValorMax('')
     setFiltroNacionalidade('')
     setFiltroClube('')
+    setFiltroClubeAtual('')
     setOrdenarPor('')
     setPaginaAtual(1)
   }
@@ -1408,6 +1534,31 @@ export default function MercadoPage() {
               </div>
             </div>
 
+            <div className="mb-4 grid grid-cols-2 gap-2">
+              {([
+                { id: 'livres' as const, rotulo: `🆓 Mercado livre (${jogadores.length})` },
+                { id: 'clubes' as const, rotulo: `🏟️ Jogadores dos clubes (${jogadoresClubes.length})` },
+              ]).map((op) => (
+                <button
+                  key={op.id}
+                  onClick={() => { setFonte(op.id); resetarPagina() }}
+                  className={[
+                    'rounded-2xl px-3 py-3 text-sm font-black transition',
+                    fonte === op.id
+                      ? 'bg-gradient-to-r from-emerald-400 to-lime-300 text-black shadow-lg shadow-emerald-500/25'
+                      : 'border border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white',
+                  ].join(' ')}
+                >
+                  {op.rotulo}
+                </button>
+              ))}
+            </div>
+            <p className="mb-4 text-xs text-white/55">
+              {fonte === 'livres'
+                ? 'Jogador livre: compra direta com a janela aberta. Filtre pelo clube de origem.'
+                : 'Qualquer jogador existente na liga: filtre pelo clube atual ou de origem e faça proposta — dinheiro ou percentual dos direitos. Proposta entre clubes continua mesmo com a janela fechada.'}
+            </p>
+
             <div className="mb-4 flex flex-wrap gap-2">
               {['', 'GOL', 'ZAG', 'LD', 'LE', 'VOL', 'MC', 'MEI', 'MD', 'ME', 'PD', 'PE', 'ATA'].map((pos) => (
                 <button
@@ -1428,7 +1579,7 @@ export default function MercadoPage() {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <input
                 type="text"
-                placeholder="🔎 Buscar por nome"
+                placeholder="🔎 Buscar por nome ou clube (sem acento)"
                 value={filtroNome}
                 onChange={(e) => {
                   setFiltroNome(e.target.value)
@@ -1480,11 +1631,24 @@ export default function MercadoPage() {
                 }}
                 className="w-full rounded-2xl border border-white/10 bg-gray-800 px-4 py-3 text-sm outline-none transition focus:border-green-500"
               >
-                <option value="">🏟️ Todos os clubes</option>
+                <option value="">🌍 Clube de origem: todos</option>
                 {clubesMercado.map(([clube, qtd]) => (
                   <option key={clube} value={clube}>{clube} ({qtd})</option>
                 ))}
               </select>
+
+              {fonte === 'clubes' && (
+                <select
+                  value={filtroClubeAtual}
+                  onChange={(e) => { setFiltroClubeAtual(e.target.value); resetarPagina() }}
+                  className="w-full rounded-2xl border border-emerald-400/30 bg-gray-800 px-4 py-3 text-sm outline-none transition focus:border-green-500"
+                >
+                  <option value="">🏟️ Clube atual na liga: todos</option>
+                  {clubesAtuais.map((t) => (
+                    <option key={t.id} value={t.id}>{t.nome} ({t.qtd})</option>
+                  ))}
+                </select>
+              )}
 
               <select
                 value={ordenarPor}
@@ -1615,6 +1779,121 @@ export default function MercadoPage() {
             onChange={irParaPagina}
           />
 
+          {fonte === 'clubes' && (
+            <div className="mt-6 grid grid-cols-1 gap-2.5 xl:grid-cols-2">
+              {jogadoresPaginados.length > 0 ? jogadoresPaginados.map((jogador) => {
+                const idStr = String(jogador.id)
+                const meuClube = String(jogador.id_time || '') === String(user?.id_time || '')
+                const aberta = propostaAbertaId === idStr
+                const tp = tipoProposta[idStr] || 'dinheiro'
+                const temPendente = pendentes.some((pp) => String(pp.jogador_id) === idStr)
+                const origem = clubeRealComLiga(jogador.time_origem) || jogador.time_origem || ''
+                return (
+                  <div key={idStr} className="w-full">
+                    <div className={`flex items-center gap-3 rounded-2xl border p-2.5 transition ${aberta ? 'border-emerald-400/70 bg-emerald-400/10' : 'border-white/10 bg-black/30'}`}>
+                      <ImagemComFallback
+                        src={proxyFoto(jogador.imagem_url || jogador.foto)}
+                        alt={jogador.nome}
+                        playerName={jogador.nome}
+                        position={jogador.posicao}
+                        overall={jogador.overall ?? undefined}
+                        width={56}
+                        height={72}
+                        className="h-[72px] w-14 shrink-0 rounded-xl object-cover object-[center_18%] ring-1 ring-white/15"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-[15px] font-black leading-tight text-white">{jogador.nome}</div>
+                        <div className="mt-0.5 text-xs font-bold text-white/70">
+                          <span className="text-yellow-300">{jogador.overall ?? '--'}</span> {jogador.posicao}
+                          {origem ? <span className="font-semibold text-white/50"> • {origem}</span> : null}
+                        </div>
+                        <div className="mt-0.5 truncate text-xs font-black text-emerald-300">
+                          {formatarValor(Number(jogador.valor || 0))}
+                          <span className="ml-2 font-bold text-amber-200/90">📄 Multa: {formatarValor(multaRescisoria(jogador.valor, jogador.overall))}</span>
+                        </div>
+                        <div className="mt-1 flex flex-wrap gap-1.5 text-[10px] font-black uppercase tracking-wide">
+                          <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-sky-200 ring-1 ring-sky-400/30">🏟️ {jogador.clube_atual}</span>
+                          {(jogador.percentual ?? 100) < 100 && (
+                            <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-amber-200 ring-1 ring-amber-400/30">Direitos {jogador.percentual}%</span>
+                          )}
+                          {temPendente && <span className="rounded-full bg-yellow-400 px-2 py-0.5 text-black">Proposta pendente</span>}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={meuClube}
+                        onClick={() => {
+                          setPropostaAbertaId(aberta ? '' : idStr)
+                          setTipoProposta((prev) => ({ ...prev, [idStr]: prev[idStr] ?? 'dinheiro' }))
+                          setPercentualProposta((prev) => ({ ...prev, [idStr]: prev[idStr] ?? '80' }))
+                        }}
+                        className="shrink-0 rounded-xl bg-emerald-500 px-3 py-2.5 text-[11px] font-black uppercase tracking-wide text-black transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/40"
+                      >
+                        {meuClube ? 'Seu clube' : aberta ? 'Fechar' : 'Fazer proposta'}
+                      </button>
+                    </div>
+                    {aberta && !meuClube && (
+                      <div className="mt-2.5 space-y-3 rounded-3xl border border-white/10 bg-white/[0.055] p-4">
+                        <div>
+                          <label className="text-xs font-semibold text-white/70">Tipo de proposta</label>
+                          <select
+                            className="mt-1 w-full rounded-2xl border border-white/10 bg-gray-800 px-4 py-3 text-sm outline-none focus:border-green-500"
+                            value={tp}
+                            onChange={(e) => setTipoProposta((prev) => ({ ...prev, [idStr]: e.target.value as 'dinheiro' | 'comprar_percentual' }))}
+                          >
+                            <option value="dinheiro">💰 Apenas dinheiro (100%)</option>
+                            <option value="comprar_percentual">📈 Comprar percentual dos direitos</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="text-xs font-semibold text-white/70">Valor oferecido (R$)</label>
+                          <input
+                            type="number"
+                            className="mt-1 w-full rounded-2xl border border-white/10 bg-gray-800 px-4 py-3 text-sm outline-none focus:border-green-500"
+                            value={valorProposta[idStr] || ''}
+                            onChange={(e) => setValorProposta((prev) => ({ ...prev, [idStr]: e.target.value }))}
+                            placeholder={`Valor atual: ${formatarValor(Number(jogador.valor || 0))}`}
+                          />
+                        </div>
+                        {tp === 'comprar_percentual' && (
+                          <div>
+                            <label className="text-xs font-semibold text-white/70">Percentual desejado (%)</label>
+                            <input
+                              type="number" min={1} max={100}
+                              className="mt-1 w-full rounded-2xl border border-white/10 bg-gray-800 px-4 py-3 text-sm outline-none focus:border-green-500"
+                              value={percentualProposta[idStr] || ''}
+                              onChange={(e) => setPercentualProposta((prev) => ({ ...prev, [idStr]: e.target.value }))}
+                              placeholder="Ex: 80"
+                            />
+                            <p className="mt-1 text-[11px] text-white/50">Máximo 2 clubes donos: comprar 80% deixa o vendedor com 20% de uma futura venda.</p>
+                          </div>
+                        )}
+                        <button
+                          type="button"
+                          disabled={!!enviandoProposta[idStr]}
+                          onClick={() => enviarPropostaClube(jogador)}
+                          className="w-full rounded-2xl bg-emerald-500 px-4 py-3 text-sm font-black text-black transition hover:bg-emerald-400 disabled:opacity-60"
+                        >
+                          {enviandoProposta[idStr] ? 'Enviando...' : 'Enviar proposta'}
+                        </button>
+                        <p className="text-[11px] text-white/45">
+                          {mercadoFechado
+                            ? 'Janela fechada: proposta entre clubes continua; compra no mercado livre e multa só com a janela aberta.'
+                            : 'Janela aberta. Troca com jogadores continua em Negociações.'}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )
+              }) : (
+                <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-10 text-center xl:col-span-2">
+                  <p className="text-gray-300">Nenhum jogador encontrado com os filtros atuais.</p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {fonte === 'livres' && (
           <div className="mt-6 grid grid-cols-4 justify-items-stretch gap-2 px-0 sm:grid-cols-5 sm:gap-3 lg:grid-cols-6 xl:grid-cols-8">
             {jogadoresPaginados.length > 0 ? (
               jogadoresPaginados.map((jogador) => (
@@ -1684,6 +1963,13 @@ export default function MercadoPage() {
                   >
                     📋 Ficha técnica
                   </Link>
+                  <button
+                    type="button"
+                    onClick={() => solicitarCompra(jogador)}
+                    className="mt-1.5 flex h-8 w-full items-center justify-center rounded-lg bg-emerald-500 px-1 text-center text-[10px] font-black uppercase tracking-wide text-black transition hover:bg-emerald-400"
+                  >
+                    Fazer proposta
+                  </button>
                 </div>
               ))
             ) : (
@@ -1694,6 +1980,7 @@ export default function MercadoPage() {
               </div>
             )}
           </div>
+          )}
 
           <Paginacao
             paginaAtual={paginaSegura}
