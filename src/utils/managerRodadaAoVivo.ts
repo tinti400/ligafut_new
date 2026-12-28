@@ -199,6 +199,11 @@ export function eventosAoVivo(jogos: JogoAoVivo[]): EventoGolAoVivo[] {
   return eventos.sort((a, b) => a.minuto - b.minuto)
 }
 
+const cacheTabelaBase = new WeakMap<
+  JogoAoVivo[],
+  { clubes: { id: string; nome: string }[]; base: LinhaTabelaAoVivo[]; posicaoAnterior: Map<string, number> }
+>()
+
 export type LinhaTabelaAoVivo = {
   clube_id: string
   nome: string
@@ -225,7 +230,7 @@ export function tabelaAoVivo(
   jogosRodada: JogoAoVivo[],
   minuto: number
 ): LinhaTabelaAoVivo[] {
-  const montar = (incluirRodada: boolean) => {
+  const montarBase = () => {
     const mapa = new Map<string, LinhaTabelaAoVivo>()
     for (const c of clubes) {
       mapa.set(c.id, {
@@ -249,12 +254,6 @@ export function tabelaAoVivo(
       if (j.gols_mandante == null || j.gols_visitante == null) continue
       aplicar(j, j.gols_mandante, j.gols_visitante)
     }
-    if (incluirRodada && minuto > 0) {
-      for (const j of jogosRodada) {
-        const parcial = placarParcial(j, minuto)
-        aplicar(j, parcial.gols_mandante, parcial.gols_visitante)
-      }
-    }
     const linhas = [...mapa.values()]
     for (const l of linhas) l.saldo = l.gols_pro - l.gols_contra
     return linhas.sort(
@@ -263,11 +262,45 @@ export function tabelaAoVivo(
         b.gols_pro - a.gols_pro || a.nome.localeCompare(b.nome)
     )
   }
-  const anterior = montar(false)
-  const posicaoAnterior = new Map(anterior.map((l, i) => [l.clube_id, i + 1]))
-  const atual = montar(true)
-  for (const l of atual) l.posicao_anterior = posicaoAnterior.get(l.clube_id) ?? null
-  return atual
+  // Base (jogos anteriores) não muda durante a exibição: cache por
+  // identidade dos arrays pra não recalcular a temporada a cada minuto.
+  let cache = cacheTabelaBase.get(jogosAnteriores)
+  if (!cache || cache.clubes !== clubes) {
+    const base = montarBase()
+    cache = {
+      clubes, base,
+      posicaoAnterior: new Map(base.map((l, i) => [l.clube_id, i + 1])),
+    }
+    cacheTabelaBase.set(jogosAnteriores, cache)
+  }
+  // Atual = clone da base + placar parcial da rodada (só isso por minuto).
+  const mapa = new Map(cache.base.map((l) => [l.clube_id, { ...l }]))
+  if (minuto > 0) {
+    for (const j of jogosRodada) {
+      const m = mapa.get(j.mandante_id)
+      const v = mapa.get(j.visitante_id)
+      if (!m || !v) continue
+      const parcial = placarParcial(j, minuto)
+      const gm = parcial.gols_mandante
+      const gv = parcial.gols_visitante
+      m.jogos++; v.jogos++
+      m.gols_pro += gm; m.gols_contra += gv
+      v.gols_pro += gv; v.gols_contra += gm
+      if (gm > gv) { m.pontos += 3; m.vitorias++; v.derrotas++ }
+      else if (gm < gv) { v.pontos += 3; v.vitorias++; m.derrotas++ }
+      else { m.pontos++; v.pontos++; m.empates++; v.empates++ }
+    }
+  }
+  const atual = [...mapa.values()]
+  for (const l of atual) {
+    l.saldo = l.gols_pro - l.gols_contra
+    l.posicao_anterior = cache.posicaoAnterior.get(l.clube_id) ?? null
+  }
+  return atual.sort(
+    (a, b) =>
+      b.pontos - a.pontos || b.vitorias - a.vitorias || b.saldo - a.saldo ||
+      b.gols_pro - a.gols_pro || a.nome.localeCompare(b.nome)
+  )
 }
 
 /** Rótulo do relógio: 0' apita, 45' intervalo, 90' fim de jogo. */
@@ -277,4 +310,48 @@ export function rotuloRelogio(minuto: number): string {
   if (m === 45) return "45' · intervalo"
   if (m >= MINUTO_FINAL) return "90' · fim de jogo"
   return `${m}' · ${m <= 45 ? '1º tempo' : '2º tempo'}`
+}
+
+/**
+ * Regra do Bruno (2026-12-28): notificação de gol (banner/destaque) só
+ * dos clubes com técnico online. O resto só vai mudando o placar e
+ * informando os gols na lista, sem banner.
+ */
+export function eventoNotificaGol(
+  evento: EventoGolAoVivo,
+  clubesOnlineIds: Iterable<string>,
+  meuClubeId: string | null
+): boolean {
+  if (meuClubeId && evento.gol.clube_id === meuClubeId) return true
+  for (const id of clubesOnlineIds) if (id === evento.gol.clube_id) return true
+  return false
+}
+
+/** Eventos agrupados por jogo (chave = referência do jogo), uma vez só. */
+export function eventosPorJogo(
+  eventos: EventoGolAoVivo[]
+): Map<JogoAoVivo, EventoGolAoVivo[]> {
+  const mapa = new Map<JogoAoVivo, EventoGolAoVivo[]>()
+  for (const e of eventos) {
+    const lista = mapa.get(e.jogo)
+    if (lista) lista.push(e)
+    else mapa.set(e.jogo, [e])
+  }
+  return mapa
+}
+
+/** Placar parcial a partir dos eventos já calculados do jogo. */
+export function placarDosEventos(
+  jogo: JogoAoVivo,
+  eventosDoJogo: EventoGolAoVivo[],
+  minuto: number
+): { gols_mandante: number; gols_visitante: number } {
+  let gm = 0
+  let gv = 0
+  for (const e of eventosDoJogo) {
+    if (e.minuto > minuto) break
+    if (e.gol.clube_id === jogo.mandante_id) gm++
+    else gv++
+  }
+  return { gols_mandante: gm, gols_visitante: gv }
 }
