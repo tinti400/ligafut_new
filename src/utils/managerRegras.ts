@@ -68,21 +68,36 @@ const PESO_GOL: Record<string, number> = {
  * Artilheiros saem do elenco real: atacante e titular têm muito mais
  * chance; goleiro só numa raridade. rand injetável pra teste.
  */
+export type SubstituicaoSimulacao = { sai_id: string; entra_id: string; minuto: number }
+
+/**
+ * Artilheiros saem do elenco real: atacante e titular têm muito mais
+ * chance; goleiro só numa raridade. Com substituições planejadas, o
+ * minuto do gol é sorteado primeiro e só quem está em campo naquele
+ * minuto pode marcar: quem saiu não marca depois, quem entrou só
+ * marca depois de entrar (e com peso de titular). rand injetável.
+ */
 export function sortearArtilheiros(
   elenco: JogadorManager[],
   gols: number,
-  rand: () => number = Math.random
+  rand: () => number = Math.random,
+  substituicoes: SubstituicaoSimulacao[] = []
 ): GolManager[] {
   if (!elenco.length || gols <= 0) return []
-  const pesos = elenco.map((j) =>
-    (PESO_GOL[j.posicao] ?? 2) *
-    Math.max(0.2, (Number(j.overall) - 60) / 15) *
-    // Titular escolhido decide; reserva entra no 2º tempo; fora do banco, quase nada.
-    (j.titular ? 1 : j.reserva ? 0.25 : 0.05)
-  )
-  const total = pesos.reduce((s, p) => s + p, 0)
   const marcados: GolManager[] = []
   for (let i = 0; i < gols; i++) {
+    const minuto = 1 + Math.floor(rand() * 90)
+    const pesos = elenco.map((j) => {
+      let fator = j.titular ? 1 : j.reserva ? 0.25 : 0.05
+      for (const sub of substituicoes) {
+        if (sub.sai_id === j.id && minuto >= sub.minuto) fator = 0
+        if (sub.entra_id === j.id) fator = minuto >= sub.minuto ? 1 : 0
+      }
+      return (PESO_GOL[j.posicao] ?? 2) *
+        Math.max(0.2, (Number(j.overall) - 60) / 15) * fator
+    })
+    const total = pesos.reduce((s, p) => s + p, 0)
+    if (total <= 0) continue
     let sorteio = rand() * total
     let escolhido = elenco[elenco.length - 1]
     for (let k = 0; k < elenco.length; k++) {
@@ -94,7 +109,7 @@ export function sortearArtilheiros(
       clube_id: escolhido.clube_id,
       nome: escolhido.nome,
       posicao: escolhido.posicao,
-      minuto: 1 + Math.floor(rand() * 90),
+      minuto,
     })
   }
   return marcados.sort((a, b) => a.minuto - b.minuto)
