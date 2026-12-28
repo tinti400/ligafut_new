@@ -175,7 +175,29 @@ export const ESCUDOS_CLUBE: Record<string, string> = {
   'vasco': 'https://hceqyuvryhtihhbvacyo.supabase.co/storage/v1/object/public/logos/logo-vasco-da-gama-4096.png',
 }
 
-const chave = (nome?: string | null) => (nome || '').trim().toLowerCase()
+// Nomes como vêm nas bases dos jogos (catálogo de torneios) → chave cadastrada.
+const APELIDOS_CLUBE: Record<string, string> = {
+  'cr flamengo': 'flamengo', 'sc internacional': 'internacional',
+  'fluminense fc': 'fluminense', 'grêmio fbpa': 'grêmio',
+  'mirassol fc': 'mirassol', 'são paulo f.c.': 'são paulo',
+  'ec bahia': 'bahia', 'santos fc': 'santos',
+  'cr vasco da gama': 'vasco', 'vasco da gama': 'vasco',
+  'ec vitória': 'vitória', 'red bull bragantino': 'bragantino',
+  'botafogo fr': 'botafogo', 'coritiba fbc': 'coritiba',
+  'chapecoense af': 'chapecoense', 'athletico paranaense': 'athletico-pr',
+  'atlético mineiro': 'atlético-mg', 'américa mineiro': 'américa-mg',
+  'atlético goianiense': 'atlético-go', 'operário ferroviário': 'operário-pr',
+}
+
+const chave = (nome?: string | null) => {
+  const bruto = (nome || '').trim().toLowerCase()
+  if (CORES_CLUBE[bruto] || ESCUDOS_CLUBE[bruto] || LEMAS_CLUBE[bruto]) return bruto
+  if (APELIDOS_CLUBE[bruto]) return APELIDOS_CLUBE[bruto]
+  // Remove siglas societárias comuns (FC, EC, SC, CR, FR, AF, FBC, FBPA).
+  const limpo = bruto.replace(/\b(fc|ec|sc|cr|fr|af|fbc|fbpa|f\.c\.)\b\.?/g, ' ')
+    .replace(/\s+/g, ' ').trim()
+  return APELIDOS_CLUBE[limpo] || limpo
+}
 
 export const lemaDoClube = (nome?: string | null) =>
   LEMAS_CLUBE[chave(nome)] || 'Sua casa, sua torcida, sua história.'
@@ -202,7 +224,7 @@ export function identidadeDoClube(nome?: string | null): IdentidadeClube {
     secundaria: cores?.[1] || '#facc15',
     lema: lemaDoClube(nome),
     escudo: ESCUDOS_CLUBE[chave(nome)] || null,
-    sigla: siglaDoClube(nome),
+    sigla: siglaDoClube(chave(nome)),
     temTema: !!cores,
   }
 }
