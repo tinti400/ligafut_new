@@ -1,0 +1,2062 @@
+{
+  "clubes": [
+    {
+      "clube": "Flamengo",
+      "fonte_url": "https://pt.wikipedia.org/wiki/Predefini%C3%A7%C3%A3o:Elenco_do_Clube_de_Regatas_do_Flamengo",
+      "jogadores": [
+        {
+          "nome": "Rossi",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Andrew",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Dyogo Alves",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Varela",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Emerson Royal",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Ayrton Lucas",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Alex Sandro",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Léo Ortiz",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Léo Pereira",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Danilo",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Vitão",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "João Victor",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Erick",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Jorginho",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Evertton Araújo",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Saúl",
+          "posicao": "MC"
+        },
+        {
+          "nome": "De Arrascaeta",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Lucas Paquetá",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Jorge Carrascal",
+          "posicao": "MC"
+        },
+        {
+          "nome": "De la Cruz",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Luiz Araújo",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Pedro",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Anthony Valencia",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Samuel Lino",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Gonzalo Plata",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Bruno Henrique",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Joaquín Freitas",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Palmeiras",
+      "fonte_url": "https://pt.wikipedia.org/wiki/Predefini%C3%A7%C3%A3o:Elenco_da_Sociedade_Esportiva_Palmeiras",
+      "jogadores": [
+        {
+          "nome": "Carlos Miguel",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Marcelo Lomba",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Bruno Bertinato",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Agustín Giay",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Khellven",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Jefté",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Joaquín Piquerez",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Arthur",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Alexander Barboza",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Bruno Fuchs",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Gustavo Gómez",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Murilo",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Benedetti",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Marlon Freitas",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Lucas Evangelista",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Emiliano Martínez",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Larson",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Andreas Pereira",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Maurício",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Erick Belé",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Felipe Anderson",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Vitor Roque",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Paulinho",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Jhon Arias",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Ramón Sosa",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Flaco López",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "São Paulo",
+      "fonte_url": "https://pt.wikipedia.org/wiki/Predefini%C3%A7%C3%A3o:Elenco_do_S%C3%A3o_Paulo_Futebol_Clube",
+      "jogadores": [
+        {
+          "nome": "Rafael",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Carlos Coronel",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "João Pedro",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Lucas Ramon",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Aurélio Buta",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Pedro Lima",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Igor Felisberto",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Wendell",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Nicolas",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Domingos Duarte",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Sabino",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Isac",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Osório",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Marcos Antônio",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Damián Bobadilla",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Newton",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Pablo Maia",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Danielzinho",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Pedro Ferreira",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Djhordney",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Lucas Moura",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Jonathan Calleri",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Luciano",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Ferreira",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "André Silva",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Victor Sá",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Tetê",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Gustavo Santana",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Lucca",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Ryan Francisco",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Corinthians",
+      "fonte_url": "https://pt.wikipedia.org/wiki/Predefini%C3%A7%C3%A3o:Elenco_do_Sport_Club_Corinthians_Paulista",
+      "jogadores": [
+        {
+          "nome": "Hugo Souza",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Felipe Longo",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Kauê",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Matheuzinho",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Pedro Milans",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Matheus Bidu",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Fabrizio Angileri",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Hugo",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Gabriel Paulista",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "João Pedro",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "André Ramalho",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Gustavo Henrique",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Raniele",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Allan",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Charles",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Alex Santana",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "André",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Breno Bidon",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Rodrigo Garro",
+          "posicao": "MC"
+        },
+        {
+          "nome": "André Carrillo",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Matheus Pereira",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Yuri Alberto",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Memphis Depay",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Vitinho",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Pedro Raul",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Kayke",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Kaio César",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Gui Negão",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Jesse Lingard",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Zakaria Labyad",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Atlético-MG",
+      "fonte_url": "https://www.galodigital.com.br/enciclopedia/Futebol_Profissional_-_Temporada_2026",
+      "jogadores": [
+        {
+          "nome": "Everson",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Gabriel Delfim",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Robert",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Preciado",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Natanael",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Renan Lodi",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Pascini",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Léo Duarte",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Lyanco",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Ruan",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Vitor Hugo",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Vitão",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Fred",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Alan Franco",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Kevin Castaño",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Maycon",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Alexsander",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Tomás Pérez",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Bernard",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Gustavo Scarpa",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Igor Gomes",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Reinier",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Victor Hugo",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Cassierra",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Cuello",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Dudu",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Alan Minda",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Cauã Soares",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Murillo",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Thiago Borbas",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Grêmio",
+      "fonte_url": "https://pt.wikipedia.org/wiki/Predefini%C3%A7%C3%A3o:Elenco_do_Gr%C3%AAmio_FBPA",
+      "jogadores": [
+        {
+          "nome": "Weverton",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Gabriel Grando",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Thiago Beltrame",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Marcos Rocha",
+          "posicao": "LD"
+        },
+        {
+          "nome": "João Pedro",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Marlon",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Caio Paulista",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Balbuena",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Wagner Leonardo",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Kannemann",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Gustavo Martins",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Luis Eduardo",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Wallace",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Nardoni",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Dodi",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Noriega",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Villasanti",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Tiago",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Danilo Barbosa",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Krovinović",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Monsalve",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Roger",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Riquelme",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Pavon",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Amuzu",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Tetê",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Braithwaite",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Matheus Nascimento",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Gabriel Mec",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Carlos Vinícius",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Internacional",
+      "fonte_url": "https://en.wikipedia.org/wiki/2026_Sport_Club_Internacional_season",
+      "jogadores": [
+        {
+          "nome": "Sergio Rochet",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Anthoni",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Kauan Jesus",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Matheus Cunha",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Diego Esser",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Guillermo Maripán",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Félix Torres",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Matheus Bahia",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Bruno Gomes",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Juninho",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Gabriel Mercado",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Alexandro Bernabei",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Braian Aguirre",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Victor Gabriel",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Rodrigo Villagra",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Bruno Henrique",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Alan Patrick",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Ronaldo",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Paulinho",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Thiago Maia",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Calebe",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Johan Carbonero",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Alerrandro",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Kayky",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Niclas Eliasson",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Antonio Sanabria",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Vitinho",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Fluminense",
+      "fonte_url": "https://pt.wikipedia.org/wiki/Predefini%C3%A7%C3%A3o:Elenco_do_Fluminense_Football_Club",
+      "jogadores": [
+        {
+          "nome": "Fábio",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Marcelo Pitaluga",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Vitor Eudes",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Samuel Xavier",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Guga",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Julio Fidélis",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Renê",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Guilherme Arana",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Thiago Silva",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Ignácio",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Igor Rabello",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Freytes",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Millán",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Jemmes",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Martinelli",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Nonato",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Hércules",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Otávio",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Savarino",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Lucho Acosta",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Alisson",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Hulk",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "John Kennedy",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Germán Cano",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Canobbio",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Castillo",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Riquelme",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Soteldo",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Kevin Serna",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Botafogo",
+      "fonte_url": "https://pt.wikipedia.org/wiki/Predefini%C3%A7%C3%A3o:Elenco_atual_Botafogo_de_Futebol_e_Regatas",
+      "jogadores": [
+        {
+          "nome": "Gabriel Batista",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Warleson",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Cristhian Loor",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Vitinho",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Mateo Ponte",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Marçal",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Alex Telles",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Paulinho",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Jhoan Hernández",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Arthur Chaves",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Ferraresi",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Kaio Pantaleão",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Justino",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Cristian Medina",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Danilo",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Allan",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Wallace Davi",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Huguinho",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Edenilson",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Domingos Andrade",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Montoro",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Júnior Santos",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Tiquinho Soares",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Matheus Martins",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Jordan Barrera",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Arthur Cabral",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Ziyech",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Lucas Villalba",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Kadir",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Danilo Pereira",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Santos",
+      "fonte_url": "https://pt.wikipedia.org/wiki/Predefini%C3%A7%C3%A3o:Elenco_do_Santos_Futebol_Clube",
+      "jogadores": [
+        {
+          "nome": "Diógenes",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "João Paulo",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Gabriel Brazão",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Igor Vinícius",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Mayke",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Vinicius Lira",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Escobar",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Lucas Veríssimo",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Luan Peres",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "João Ananias",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Adonis Frías",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "João Schmidt",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Zé Rafael",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Willian Arão",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Gabriel Bontempo",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Gustavo Henrique",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Thaciano",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Gabriel Menino",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Christian Oliva",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Robinho Jr.",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Gabriel Barbosa",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Neymar",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Rony",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Gustavo Caballero",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Moisés",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Barreal",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Rollheiser",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Mateus Xavier",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Bahia",
+      "fonte_url": "https://pt.wikipedia.org/wiki/Predefini%C3%A7%C3%A3o:Elenco_do_Esporte_Clube_Bahia",
+      "jogadores": [
+        {
+          "nome": "Ronaldo",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Guido Herrera",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Léo Vieira",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Román Gómez",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Luciano Juba",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Iago Borduchi",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Zé Guilherme",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Marco Moreno",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Wagner Leonardo",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Luiz Gustavo",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Marcos Victor",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "David Duarte",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Fredi Lippert",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Acevedo",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Jean Lucas",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Caio Alexandre",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Erick",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Éverton Ribeiro",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Rodrigo Nestor",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Michel Araújo",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Erick Pulga",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Willian José",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Ademir",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Alejo Véliz",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Mateo Sanabria",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Everaldo",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Kauê Furquim",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Ruan Pablo",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Dell",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Caio Suassuna",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Fortaleza",
+      "fonte_url": "https://pt.wikipedia.org/wiki/Predefini%C3%A7%C3%A3o:Elenco_atual_do_Fortaleza_Esporte_Clube",
+      "jogadores": [
+        {
+          "nome": "João Ricardo",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Magrão",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Vinicius Silvestre",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Maílton",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Paulinho",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Maurício Mucuri",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Gabriel Fuentes",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Lucas Gazal",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Luan Freitas",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Tomás Cardona",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Neris",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Pierre",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Rodrigo Santos",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Ryan",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Lucas Sasha",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Ronald",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Lucas Crispim",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Lucas Emanoel",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Lucca Prior",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Rodriguinho",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Juan Miritello",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Vitinho",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Pedro Henrique",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Nathan Fogaça",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Welliton",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Luiz Fernando",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Bruninho",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Paulo Baya",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Vasco",
+      "fonte_url": "https://pt.wikipedia.org/wiki/Predefini%C3%A7%C3%A3o:Elenco_Club_de_Regatas_Vasco_da_Gama",
+      "jogadores": [
+        {
+          "nome": "Léo Jardim",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Daniel Fuzato",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Puma Rodríguez",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Paulo Henrique",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Lucas Piton",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Cuiabano",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Alan Saldivia",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Robert Renan",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Lucas Freitas",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Carlos Cuesta",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Santiago Sosa",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Jair",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Cauan Barros",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Tchê Tchê",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Johan Rojas",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Thiago Mendes",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Ramon Rique",
+          "posicao": "MC"
+        },
+        {
+          "nome": "David",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Facundo Colidio",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Andrés Gómez",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Nuno Moreira",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Marino Hinestroza",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Brenner",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Adson",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Claudio Spinelli",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Cruzeiro",
+      "fonte_url": "https://pt.wikipedia.org/wiki/Predefini%C3%A7%C3%A3o:Elenco_do_Cruzeiro_Esporte_Clube",
+      "jogadores": [
+        {
+          "nome": "Cássio",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Léo Aragão",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Otávio",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Kauã Moraes",
+          "posicao": "LD"
+        },
+        {
+          "nome": "William",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Fagner",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Gabriel Rojas",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Fabrício Bruno",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Lucas Villalba",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Jonathan Jesus",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "João Marcelo",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Zé Lucas",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Matheus Henrique",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Gerson",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Lucas Silva",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Lucas Romero",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Matheus Pereira",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Felipe Morais",
+          "posicao": "MC"
+        },
+        {
+          "nome": "João Costa",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Bruno Rodrigues",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Marquinhos",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Luis Sinisterra",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Kaio Jorge",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Wesley",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Néiser Villarreal",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Kenji",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Gabriel Pec",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Lucho Rodríguez",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Wanderson",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Keny Arroyo",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Bragantino",
+      "fonte_url": "https://pt.wikipedia.org/wiki/Red_Bull_Bragantino",
+      "jogadores": [
+        {
+          "nome": "Cleiton",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Fernando Costa",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Fabrício",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Lucão",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Agustín Sant'Anna",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Andrés Hurtado",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Vanderlan",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Juninho Capixaba",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Guilherme Lopes",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Guzmán Rodríguez",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Eduardo Santos",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Alix Vinicius",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Gustavo Marques",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Fabinho",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Gabriel",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Matheus Fernandes",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Ramires",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Jhon Jhon",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Gustavo Neves",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Praxedes",
+          "posicao": "MC"
+        },
+        {
+          "nome": "João Neto",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Sasha",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Pitta",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Fernando",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Vinicinho",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Thiago Borbas",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Lucas Barbosa",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Mosquera",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Marcelinho Braz",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Athyrson",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Vitória",
+      "fonte_url": "https://en.wikipedia.org/wiki/2026_Esporte_Clube_Vit%C3%B3ria_season",
+      "jogadores": [
+        {
+          "nome": "Lucas Arcanjo",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Fintelman",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Yuri Sena",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Emanuel Brítez",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Darlan",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Camutanga",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Ramon",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Kauan Coutinho",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Cacá",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Edenilson",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Luan Cândido",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Edu Ribeiro",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Nathan Mendes",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Emmanuel Martínez",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Tomás Pochettino",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Matheuzinho",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Walace",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Rúben Ismael",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Dudu",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Wendell Santos",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Gabriel Baralhas",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Zé Vitor",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Marinho",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Alex Bruno",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Diego Tarzia",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Lucas Silva",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Fabrí",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Erick",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Renato Kayzer",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Renê",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Mirassol",
+      "fonte_url": "https://en.wikipedia.org/wiki/2026_Mirassol_Futebol_Clube_season",
+      "jogadores": [
+        {
+          "nome": "Georgemy",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Walter",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Alex Muralha",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Willian Machado",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "João Victor",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Lucas Oliveira",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Gabriel Knesowitsch",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Reinaldo",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Victor Luís",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Igor Formiga",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Elias",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Daniel Borges",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Neto Moura",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Wallisson",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Gustavo Cazonatti",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Denilson",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Aldo Filho",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Japa",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Shaylon",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Eduardo",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Chico Kim",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Alesson",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Fernandinho",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Negueba",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Gustavo Silva",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Edson Carioca",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "André Luis",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Zé Roberto",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Bruno Santos",
+          "posicao": "ATA"
+        }
+      ]
+    }
+  ]
+}

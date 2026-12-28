@@ -1,0 +1,1952 @@
+{
+  "clubes": [
+    {
+      "clube": "Juventude",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025_Esporte_Clube_Juventude_season",
+      "jogadores": [
+        {
+          "nome": "Gustavo",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Marcão",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Ewerthon",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Wilker Ángel",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Cipriano",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Felipinho",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Abner",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Alan Ruschel",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Rodrigo Sam",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Marcos Paulo",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Daniel Giraldo",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Nenê",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Kelvi",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Jadson",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Caíque Gonçalves",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Luis Mandaca",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Daniel Peixoto",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Gilberto",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Giovanny",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Matheus Babi",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Emerson Galego",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Gabriel Taliari",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Emerson Batalla",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Ceará",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025_Cear%C3%A1_Sporting_Club_season",
+      "jogadores": [
+        {
+          "nome": "Richard",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Fernando Miguel",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Rafael Ramos",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Marllon",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Luiz Otávio",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Gabriel Lacerda",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Dieguinho",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Willian Machado",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Bruno Tubarão",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Éder",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Matheus Araújo",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Lucas Mugni",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Rômulo",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Richardson",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Jorge Recalde",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Lucas Lima",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Fernando Sobral",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Pedro Henrique",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Pedro Raul",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Aylon",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "João Victor",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Lelê",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Alejandro Martínez",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Sport",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025_Sport_Club_do_Recife_season",
+      "jogadores": [
+        {
+          "nome": "Gabriel",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Caíque França",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Kevyson",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "João Silva",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Aderlan",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Rafael Thyere",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Igor Cariús",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Hereda",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Matheus Alexandre",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Luan Cândido",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Lucas Lima",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Christian Rivera",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Matheusinho",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Hyoran",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Lucas Kal",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Sérgio Oliveira",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Pedro Augusto",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Gonçalo Paciência",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Colo Ramírez",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Romarinho",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Derik Lacerda",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Rodrigo Atencio",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Chrystian Barletta",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "América-MG",
+      "fonte_url": "https://kiwix.presumenothing.net/content/wikipedia_en_top1m_maxi_2025-07/Am%C3%A9rica_Mineiro",
+      "jogadores": [
+        {
+          "nome": "Matheus Mendes",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Jori",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Lucão",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Pedro Barcelos",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Marlon",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Rafa Barcelos",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Júlio César",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Mariano",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Paulinho",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Ricardo Silva",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Fernando Elizari",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Miguel Terceros",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Felipe Amaral",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Martín Benítez",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Kauã Diniz",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Alê Egea",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Miqueias",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Willian",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Adyson",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Stênio",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Guilherme Pato",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Figueiredo",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Fabinho",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Atlético-GO",
+      "fonte_url": "https://pt.wikipedia.org/wiki/Predefini%C3%A7%C3%A3o:Elenco_Atl%C3%A9tico_Clube_Goianiense",
+      "jogadores": [
+        {
+          "nome": "Paulo Vítor",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Vladimir",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Adriano Martins",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Pedro Henrique",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Natã Felipe",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Wallace",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Dudu",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Ruan",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Guilherme Romão",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Conrado",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Luizão",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Ezequiel Ham",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Rhaldney",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Willian Maranhão",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Kauan",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Shaylon",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Ángelo Araos",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Kelvin",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Daniel",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Federico Martínez",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Ariel",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Yuri Alves",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Talisson",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Avaí",
+      "fonte_url": "https://fbref.com/en/squads/f205258a/2025/Avai-Stats",
+      "jogadores": [
+        {
+          "nome": "César Reis",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Igor Bohn",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Eduardo Brock",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Marcos Vinicius",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Jonathan Costa",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Mario Sergio",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Andrey",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "DG",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Pedrão",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Wanderson",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Marquinhos Gabriel",
+          "posicao": "MC"
+        },
+        {
+          "nome": "João Vitor",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Zé Ricardo",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Barreto",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Judson",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Jamerson",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Gabriel Mendes",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Cléber",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Emerson Negueba",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Alef Manga",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Hygor",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Gaspar",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Léo Reis",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Botafogo-SP",
+      "fonte_url": "https://fbref.com/en/squads/3cc399a5/2025/Botafogo-SP-Stats",
+      "jogadores": [
+        {
+          "nome": "Victor Souza",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "João Carlos",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Gabriel Risso Patrón",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Jeferson",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Ericson",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Carlão",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Wallison Silva",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Rafael Milhorim",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Edson",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Gustavo Vilar",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Leandro Maciel",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Jefferson Nem",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Gabriel Bispo",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Jonathan Cafu",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Alejo Dramisino",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Wesley",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Marquinho",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Alexandre Jesus",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Léo Gamalho",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Ronie Carrillo",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Guilherme Queiróz",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Robinho",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Pablo Thomaz",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "CRB",
+      "fonte_url": "https://fbref.com/en/squads/7fcb6e83/2025/",
+      "jogadores": [
+        {
+          "nome": "Matheus Albino",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Vitor Caetano",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Matheus Ribeiro",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Henri",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Luis Segovia",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Fábio Alemão",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Léo Campos",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Willian Bahia",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Hayner",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Darlisson",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Higor Meritão",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Danielzinho",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Gegê",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Crystopher",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Lucas Kallyel",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Fernando Henrique",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Vinícius Barata",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Thiaguinho",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Mikael",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Douglas Baggio",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Adailson Dadá",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Breno Herculano",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "William Pottker",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Criciúma",
+      "fonte_url": "https://kiwix.presumenothing.net/content/wikipedia_en_top1m_maxi_2025-07/Crici%C3%BAma_Esporte_Clube",
+      "jogadores": [
+        {
+          "nome": "Alisson",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Kauã",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Rodrigo",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Luciano Castán",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Marcinho",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Jonathan",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Marcelo Benevenuto",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Matheus Streit",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Octávio",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Marcelo Hermes",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Matheus Trindade",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Fellipe Mateus",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Hudson",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Jhonata Robert",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Eliedson",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Paulo Vitor",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Léo Gonçalves",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Nicolas",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Gabriel Novaes",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Gabriel Barros",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "João Carlos",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Samuel Otusanya",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Diego Gonçalves",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Cuiabá",
+      "fonte_url": "https://pt.wikipedia.org/wiki/Predefini%C3%A7%C3%A3o:Elenco_do_Cuiab%C3%A1_Esporte_Clube",
+      "jogadores": [
+        {
+          "nome": "Arthur",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Mateus Pasinato",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Léo Ataíde",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Bruno Alves",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Sander",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Léo Oliveira",
+          "posicao": "LD"
+        },
+        {
+          "nome": "João Victor",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Railan",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Mateusinho",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Max",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Dudu",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "David",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Lucas Mineiro",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Ruan Oliveira",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Calebe",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Pedrinho",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Eliel",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Jadson",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "André Luis",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Lucas Cardoso",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Ferroviária",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025_Associa%C3%A7%C3%A3o_Ferrovi%C3%A1ria_de_Esportes_season",
+      "jogadores": [
+        {
+          "nome": "Denis Júnior",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Filipe Costa",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Gustavo Medina",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "João Paulo",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Ronaldo Alves",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Bernardo",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Edson Lucas",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Eric",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Lucas Rodrigues",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Weverton",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Alencar",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Cássio Gabriel",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Ian Luccas",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Juninho",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Paulinho Santos",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Ricardinho",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Tárik",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Cauã Aguiar",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Denilson",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Luis Henrique",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Quirino",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Ronaldo",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Thayllon",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Goiás",
+      "fonte_url": "https://pt.wikipedia.org/wiki/Predefini%C3%A7%C3%A3o:Elenco_do_Goi%C3%A1s_Esporte_Clube",
+      "jogadores": [
+        {
+          "nome": "Thiago Rodrigues",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Tadeu",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Rodrigo Soares",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Luiz Felipe",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Ramon Menezes",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Nicolas",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Anthony",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Lucas Ribeiro",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Lucas Lovat",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Danilo Cunha",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Machado",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Juninho",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Esli García",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Aloísio",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Jean Carlos",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Vitinho",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Rodrigo Andrade",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Jajá",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Anselmo Ramon",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Halerrandrio",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Pedrinho",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Edson Carioca",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Wellington Rato",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Grêmio Novorizontino",
+      "fonte_url": "https://fbref.com/en/squads/7a1064a2/2025/",
+      "jogadores": [
+        {
+          "nome": "Airton Moraes",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Jordi Almeida",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Rodrigo Alves Soares",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Patrick",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "César",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Dantas",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Mayk",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Rafael Donato",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Igor Marques",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Renato Palma",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Fábio Matheus",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Luis Oyama",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Jean",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Romulo",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Marlon",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Willian Farias",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Tavinho",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Matheus Frizzo",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Bruno José",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Robson",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Waguinho",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Nathan Fogaça",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Pablo Dyego",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Operário-PR",
+      "fonte_url": "https://fbref.com/en/squads/d2dc922e/2025/Operario-Stats",
+      "jogadores": [
+        {
+          "nome": "Elias Martello Curzel",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Vagner da Silva",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Miranda",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Cristiano da Silva Leite",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Joseph",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Diogo Mateus",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Gabriel Feliciano",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Jaime Giraldo",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Gabriel Souza",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Allan Godói",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Gabriel Boschilia",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Juan Pablo Zuluaga",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Neto Paraíba",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Bruno Reis Índio",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Fransérgio",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Pedro Vilhena",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Kleiton",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Rodrigo Farofa",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Vinicius Mingotti",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Daniel Amorim",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Allano",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Ademilson",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Léo Gaúcho",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Paysandu",
+      "fonte_url": "https://fbref.com/en/squads/81f8aeb6/",
+      "jogadores": [
+        {
+          "nome": "Matheus Nogueira",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Gabriel Mesquita",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Reverson",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Thalisson Gabriel",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Edílson Júnior",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Bryan",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Luan Freitas",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Joaquín Ariel Novillo",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Maurício Antônio",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Thiago Heleno",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Marlon",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Leandro Vilela",
+          "posicao": "MC"
+        },
+        {
+          "nome": "André Lima",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Denner",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Rossi",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Anderson Leite",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Matheus de Vargas",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Maurício Garcez",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Diogo",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Jorge Benítez",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Marcelinho",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Vinícius Faria",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Wendel Rosas",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Remo",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025_Clube_do_Remo_season",
+      "jogadores": [
+        {
+          "nome": "Marcelo Rangel",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Léo Lang",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "William Klaus",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Sávio",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Alan Rodríguez",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Nathan Santos",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Kayky Almeida",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Reynaldo",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Marcelinho",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Pedro Costa",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Giovanni Pavani",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Jáderson",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Pedro Castro",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Caio Vinícius",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Luan Martins",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Dodô",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Panagiotis Tachtsidis",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Pedro Rocha",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Janderson",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Nicolás Ferreira",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Marrony",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Diego Hernández",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "João Pedro",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Vila Nova",
+      "fonte_url": "https://kiwix.presumenothing.net/content/wikipedia_en_top1m_maxi_2025-07/Vila_Nova_Futebol_Clube",
+      "jogadores": [
+        {
+          "nome": "Maurício Kozlinski",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Halls",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Elias",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Bernardo Schappo",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Tiago Pagnussat",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Igor Inocêncio",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Willian Formiga",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Walisson Maia",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Lucas Sena",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Eric Davis",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "João Vieira",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Ralf",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Diego Torres",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Paulinho",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Arilson",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Igor Henrique",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Jean Mota",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Emerson Urso",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Gabriel Poveda",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Bruno Mendes",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Vinícius Paiva",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Júnior Todinho",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Facundo Labandeira",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Volta Redonda",
+      "fonte_url": "https://theoldnet.com/get?decode=false&scripts=false&year=current&url=http://en.wikipedia.org/wiki/Volta_Redonda_FC",
+      "jogadores": [
+        {
+          "nome": "Avelino",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Jean Drosny",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Wellington Silva",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Gabriel Pinheiro",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Fabrício",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Sanchez",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Jhonny",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Lucas Adell",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Igor Morais",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Caio Roque",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Bruno Barra",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Thallyson",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Patrick",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Chay",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Raí",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Dener",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Henrique Silva",
+          "posicao": "MC"
+        },
+        {
+          "nome": "João Pedro",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Ítalo",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Marcos Vinícius",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Vitinho Lopes",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Marquinhos",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Matheus Lucas",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Athletic Club",
+      "fonte_url": "https://fbref.com/en/squads/5237f85d/2025/Athletic-Stats",
+      "jogadores": [
+        {
+          "nome": "Adriel",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Jefferson Luis",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Sidimar",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Douglas Pelé",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Rodrigo Gelado",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Marcelo Ajul",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Yuri",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Wesley Gasolina",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Alex",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Jhonatan Silva",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Sandry",
+          "posicao": "MC"
+        },
+        {
+          "nome": "David Braga",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Max",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Fabrício Isidoro",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Amorim",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Fernando Martínez",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Diego Fumaca",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Welinton Torrão",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Ronaldo Tavares",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Neto Costa",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Alessio da Cruz",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Ezequiel",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Lincoln",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Amazonas",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025_Amazonas_Futebol_Clube_season",
+      "jogadores": [
+        {
+          "nome": "João Lopes",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Pedro Caracoci",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Rafael Monteiro",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Thiago Spice",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Wellington Nascimento",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Luiz Felipe",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Fabiano",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Raimar",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Zé Gabriel",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Carlos Akapo",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Bruno Ramires",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Rafael Tavares",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Larry Vásquez",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Guilherme Xavier",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Cocote",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Eliton Júnior",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Pará",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Gustavo Ermel",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Luan Silva",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Luquinhas",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "William Barbio",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Vitão",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Diego Zabala",
+          "posicao": "ATA"
+        }
+      ]
+    }
+  ]
+}
