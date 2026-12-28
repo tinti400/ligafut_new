@@ -15,7 +15,8 @@ const dir = mkdtempSync(join(tmpdir(), 'ao-vivo-'))
 const arquivo = join(dir, 'mod.mjs')
 writeFileSync(arquivo, outputText)
 const {
-  agruparJogosAoVivo, gruposDoUsuario, placarParcial, eventosAoVivo,
+  agruparJogosAoVivo, gruposDoUsuario, separarGruposAoVivo,
+  filtrarGruposPorBusca, placarParcial, eventosAoVivo,
   tabelaAoVivo, rotuloRelogio,
 } = await import(pathToFileURL(arquivo).href)
 
@@ -117,6 +118,37 @@ t('rótulo do relógio', () => {
   assert.match(rotuloRelogio(45), /intervalo/)
   assert.match(rotuloRelogio(90), /fim de jogo/)
   assert.match(rotuloRelogio(70), /2º tempo/)
+})
+
+t('ao vivo só competição com time online; resto é universo pesquisável', () => {
+  const jogos = [
+    jogo(), // liga A: pal x fla
+    jogo({ competicao: 'Libertadores', divisao: null, mandante_id: 'gre', visitante_id: 'boc' }),
+    jogo({ competicao: 'Premier League', divisao: null, mandante_id: 'ars', visitante_id: 'che' }),
+    jogo({ divisao: 'B', mandante_id: 'x', visitante_id: 'y' }),
+  ]
+  // pal (meu) e gre online: liga A e Libertadores rodam ao vivo
+  const { online, universo } = separarGruposAoVivo(jogos, ['gre'], 'pal')
+  assert.deepEqual(online.map((g) => g.competicao), ['liga', 'Libertadores'])
+  assert.equal(universo.length, 2)
+  // busca sem acento acha competição do universo
+  const achou = filtrarGruposPorBusca(universo, 'premier', (g) => g.competicao)
+  assert.equal(achou.length, 1)
+  assert.equal(achou[0].competicao, 'Premier League')
+  assert.equal(filtrarGruposPorBusca(universo, '', (g) => g.competicao).length, 0)
+  assert.equal(filtrarGruposPorBusca(universo, 'inexistente', (g) => g.competicao).length, 0)
+})
+
+t('sem online detectado, tela abre no maior grupo e resto pesquisável', () => {
+  const jogos = [
+    jogo(),
+    jogo({ mandante_id: 'gre', visitante_id: 'int' }),
+    jogo({ competicao: 'Premier League', divisao: null, mandante_id: 'ars', visitante_id: 'che' }),
+  ]
+  const { online, universo } = separarGruposAoVivo(jogos, [], null)
+  assert.equal(online.length, 1)
+  assert.equal(online[0].competicao, 'liga')
+  assert.equal(universo.length, 1)
 })
 
 console.log(`\n${ok} testes passaram`)

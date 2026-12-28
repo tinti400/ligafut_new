@@ -22,7 +22,10 @@ grant select, insert, update, delete on public.manager_presenca to anon, authent
 grant all on public.manager_presenca to service_role;
 
 -- Registra o heartbeat do técnico e devolve quantos técnicos com
--- clube estão online na liga agora (janela de 90 segundos).
+-- clube estão online na liga agora (janela de 90 segundos) e quais
+-- clubes são deles — a tela ao vivo mostra a competição dos times
+-- online; o resto do universo só aparece na pesquisa (Bruno,
+-- 2026-12-28).
 create or replace function public.manager_registrar_presenca(
   p_universo uuid,
   p_ator_manager_id uuid
@@ -32,6 +35,7 @@ language plpgsql security definer set search_path to 'public'
 as $function$
 declare
   v_online int;
+  v_clubes jsonb;
 begin
   if not exists (select 1 from public.manager_usuarios where id = p_ator_manager_id) then
     return jsonb_build_object('ok', false, 'erro', 'usuario');
@@ -41,7 +45,9 @@ begin
   on conflict (universo_id, manager_usuario_id)
   do update set visto_em = now();
 
-  select count(distinct p.manager_usuario_id) into v_online
+  select count(distinct p.manager_usuario_id),
+         coalesce(jsonb_agg(distinct c.id), '[]'::jsonb)
+    into v_online, v_clubes
   from public.manager_presenca p
   join public.manager_clubes c
     on c.universo_id = p.universo_id
@@ -49,7 +55,11 @@ begin
   where p.universo_id = p_universo
     and p.visto_em > now() - interval '90 seconds';
 
-  return jsonb_build_object('ok', true, 'online', coalesce(v_online, 0));
+  return jsonb_build_object(
+    'ok', true,
+    'online', coalesce(v_online, 0),
+    'clubes_online', coalesce(v_clubes, '[]'::jsonb)
+  );
 end
 $function$;
 grant execute on function public.manager_registrar_presenca(uuid, uuid) to anon, authenticated;

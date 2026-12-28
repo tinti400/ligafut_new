@@ -89,6 +89,53 @@ export function gruposDoUsuario(
 }
 
 /**
+ * Regra do Bruno (2026-12-28): a tela ao vivo mostra a competição
+ * dos times que são online (clube com técnico humano online). Time
+ * que é só parte do universo continua simulado normalmente, mas não
+ * roda ao vivo na tela — só aparece se alguém pesquisar a competição.
+ */
+export function separarGruposAoVivo(
+  jogos: JogoAoVivo[],
+  clubesOnlineIds: Iterable<string>,
+  meuClubeId: string | null
+): { online: GrupoAoVivo[]; universo: GrupoAoVivo[] } {
+  const onlineIds = new Set(clubesOnlineIds)
+  if (meuClubeId) onlineIds.add(meuClubeId) // quem está vendo está online
+  const temOnline = (g: GrupoAoVivo) =>
+    g.jogos.some((j) => onlineIds.has(j.mandante_id) || onlineIds.has(j.visitante_id))
+  const meuJogo = (g: GrupoAoVivo) =>
+    meuClubeId
+      ? g.jogos.some((j) => j.mandante_id === meuClubeId || j.visitante_id === meuClubeId)
+      : false
+  const ordenar = (a: GrupoAoVivo, b: GrupoAoVivo) =>
+    Number(meuJogo(b)) - Number(meuJogo(a)) ||
+    Number(b.competicao === 'liga') - Number(a.competicao === 'liga') ||
+    b.jogos.length - a.jogos.length
+  const grupos = agruparJogosAoVivo(jogos)
+  const online = grupos.filter(temOnline).sort(ordenar)
+  const universo = grupos.filter((g) => !temOnline(g)).sort(ordenar)
+  // Sem nenhum online detectado (presença ainda carregando/replay),
+  // cai no maior grupo pra tela nunca abrir vazia.
+  if (!online.length && universo.length) online.push(universo.shift()!)
+  return { online, universo }
+}
+
+const semAcento = (s: string) =>
+  s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
+/** Busca de competição sem acento ("premier", "serie b", "libertadores"). */
+export function filtrarGruposPorBusca<T extends GrupoAoVivo>(
+  grupos: T[],
+  termo: string,
+  rotulo: (g: T) => string
+): T[] {
+  const busca = semAcento(termo.trim())
+  if (!busca) return []
+  return grupos.filter((g) =>
+    semAcento(`${rotulo(g)} ${g.competicao} ${g.divisao || ''}`).includes(busca))
+}
+
+/**
  * Minutos dos gols de um lado do jogo. Usa os artilheiros gravados;
  * se faltarem ou não baterem com o placar (jogo antigo), distribui
  * os gols de forma determinística — o placar final é sempre o gravado.

@@ -11,16 +11,24 @@
 // todo mundo — relógio compartilhado a partir do giro da rodada,
 // sem pular, sem pausar e sem mudar velocidade — pra ninguém ver
 // o resultado antes dos outros. Replay de rodada antiga é livre.
+//
+// Regra do Bruno (2026-12-28) pra tela: mostra a competição dos
+// times que são online. Time que é só parte do universo continua
+// simulado, mas não roda ao vivo na tela — só aparece se alguém
+// pesquisar aquela competição na busca.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import EscudoClube from '@/components/EscudoClube'
 import {
   MINUTO_FINAL, placarParcial, eventosAoVivo, tabelaAoVivo, rotuloRelogio,
+  filtrarGruposPorBusca,
   type GrupoAoVivo, type JogoAoVivo,
 } from '@/utils/managerRodadaAoVivo'
 
 export type GrupoExibicaoAoVivo = GrupoAoVivo & {
   rotulo: string
+  /** Competição com clube de técnico humano online: roda ao vivo. */
+  online: boolean
   clubesTabela: { id: string; nome: string }[]
   jogosAnteriores: JogoAoVivo[]
   mostrarTabela: boolean
@@ -52,8 +60,14 @@ export default function RodadaAoVivoManager({
   tecnicosOnline: number
   onFechar: () => void
 }) {
-  const [grupoChave, setGrupoChave] = useState(grupos[0]?.chave || '')
-  const grupo = grupos.find((g) => g.chave === grupoChave) || grupos[0]
+  const gruposOnline = grupos.filter((g) => g.online)
+  const gruposUniverso = grupos.filter((g) => !g.online)
+  const [grupoChave, setGrupoChave] = useState(
+    (gruposOnline[0] || grupos[0])?.chave || '')
+  const grupo = grupos.find((g) => g.chave === grupoChave) || gruposOnline[0] || grupos[0]
+  const [buscaCompeticao, setBuscaCompeticao] = useState('')
+  const resultadosBusca = filtrarGruposPorBusca(
+    gruposUniverso, buscaCompeticao, (g) => g.rotulo).slice(0, 30)
 
   // Com 2+ online na rodada ao vivo: relógio compartilhado e travado.
   const compartilhado = modo === 'ao_vivo' && tecnicosOnline >= 2
@@ -137,16 +151,54 @@ export default function RodadaAoVivoManager({
             </div>
           </div>
 
-          {grupos.length > 1 && (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {grupos.map((g) => (
+          <div className="mt-4">
+            <p className="text-[11px] font-black uppercase tracking-widest text-emerald-300">
+              🟢 Competições com time online
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {gruposOnline.map((g) => (
                 <button key={g.chave} onClick={() => setGrupoChave(g.chave)}
                   className={`rounded-full px-4 py-2 text-sm font-black ring-1 ${g.chave === grupo.chave ? 'bg-emerald-400 text-black ring-emerald-300' : 'bg-white/10 ring-white/25'}`}>
                   {g.rotulo}
                 </button>
               ))}
             </div>
-          )}
+            {!grupo.online && (
+              <p className="mt-3 flex flex-wrap items-center gap-2 text-sm font-bold text-white/70">
+                <span className="rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/25">
+                  🌎 {grupo.rotulo} · só parte do universo
+                </span>
+                <button onClick={() => setGrupoChave((gruposOnline[0] || grupos[0]).chave)}
+                  className="rounded-full bg-emerald-400 px-3 py-1.5 font-black text-black">
+                  ← Voltar pras online
+                </button>
+              </p>
+            )}
+            {gruposUniverso.length > 0 && (
+              <div className="mt-3">
+                <input value={buscaCompeticao}
+                  onChange={(e) => setBuscaCompeticao(e.target.value)}
+                  placeholder="🔎 Pesquisar outra competição do universo…"
+                  aria-label="Pesquisar competição do universo"
+                  className="w-full max-w-md rounded-full bg-white/10 px-4 py-2.5 text-sm font-bold ring-1 ring-white/25 placeholder:text-white/40" />
+                {buscaCompeticao.trim() && (
+                  resultadosBusca.length === 0
+                    ? <p className="mt-2 text-sm font-bold text-white/55">
+                        Nenhuma competição do universo com esse nome nesta rodada.
+                      </p>
+                    : <div className="mt-2 flex max-h-44 flex-wrap gap-2 overflow-y-auto">
+                        {resultadosBusca.map((g) => (
+                          <button key={g.chave}
+                            onClick={() => { setGrupoChave(g.chave); setBuscaCompeticao('') }}
+                            className={`rounded-full px-4 py-2 text-sm font-black ring-1 ${g.chave === grupo.chave ? 'bg-emerald-400 text-black ring-emerald-300' : 'bg-white/5 ring-white/20'}`}>
+                            🌎 {g.rotulo}
+                          </button>
+                        ))}
+                      </div>
+                )}
+              </div>
+            )}
+          </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {podeControlar ? (
