@@ -75,5 +75,17 @@ const golsGoleiro = gols.filter((g) => g.posicao === 'GOL').length
 confere(`atacante marca muito mais que goleiro (${golsAtacantes} x ${golsGoleiro})`, golsAtacantes > golsGoleiro * 10)
 confere('sem gols = sem artilheiro', sortearArtilheiros(elenco, 0, rand2).length === 0)
 
+// Substituição planejada: t9 (ATA titular) sai aos 60, b1 entra.
+// Quem saiu não marca de 60 em diante; quem entrou só marca de 60 em diante.
+let semente3 = 42
+const rand3 = () => { semente3 = (semente3 * 1103515245 + 12345) % 2147483648; return semente3 / 2147483648 }
+const elencoSub = elenco.map((j) => j.id === 'b1' ? { ...j, reserva: true } : j)
+const golsSub = sortearArtilheiros(elencoSub, 500, rand3,
+  [{ sai_id: 't9', entra_id: 'b1', minuto: 60 }])
+confere('substituição: quem saiu não marca depois dos 60',
+  golsSub.every((g) => g.jogador_id !== 't9' || g.minuto < 60))
+confere('substituição: quem entrou só marca dos 60 em diante',
+  golsSub.every((g) => g.jogador_id !== 'b1' || g.minuto >= 60))
+
 console.log(falhas ? `\n${falhas} falha(s)` : '\nTodos os testes passaram')
 process.exit(falhas ? 1 : 0)
