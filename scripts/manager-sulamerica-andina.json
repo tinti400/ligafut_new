@@ -1,0 +1,5539 @@
+{
+  "paises": [
+    {
+      "pais": "Chile",
+      "liga": "Primera División",
+      "formato": "Pontos corridos em turno e returno (30 rodadas); o campeão é quem somar mais pontos (empate no 1º lugar é decidido em jogo extra em campo neutro) e os dois últimos são rebaixados. Na Libertadores, campeão e vice vão direto à fase de grupos, o campeão da Copa de la Liga fica com a vaga Chile 3 e há um playoff entre o 3º da liga e o campeão da Copa Chile pela Chile 4; o perdedor desse playoff e o 6º, 7º e 8º colocados vão à Sul-Americana.",
+      "vagas_libertadores": 4,
+      "vagas_sulamericana": 4,
+      "clubes": [
+        {
+          "clube": "Audax Italiano",
+          "cores": [
+            "#009444",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.fotmob.com/teams/4058/squad/audax-italiano",
+          "jogadores": [
+            {
+              "nome": "Tomás Ahumada",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Pedro Garrido",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Martín Jiménez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Raimundo Rebolledo",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Enzo Ferrario",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Diego Monreal",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Oliver Rojas",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Marcelo Ortiz",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Felipe Salomoni",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Cristóbal Muñoz",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Marco Collao",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Bryan Soto",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Vicente Zenteno",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Mario Sandoval",
+              "posicao": "MC"
+            },
+            {
+              "nome": "César Pinares",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Nicolás Aedo",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Federico Mateos",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Paolo Guajardo",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Rodrigo Cabral",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Favian Loyola",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Diego Coelho",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Franco Troyansky",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Damián Pizarro",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Cobresal",
+          "cores": [
+            "#F26522",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.fotmob.com/teams/4055/squad/cobresal",
+          "jogadores": [
+            {
+              "nome": "Matías Olguín",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Alejandro Santander",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Guillermo Pacheco",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Victor Campos",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Franco Bechtholdt",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Christian Moreno",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "José Tiznado",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Rodrigo Sandoval",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Antonio Castillo",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Benjamín Villarroel",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Esteban Valencia",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Felipe Villagrán",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "César Yanis",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Bryan Carvallo",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Benjamín Valenzuela",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Juan Fuentes",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Aarón Astudillo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Steffan Pino",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Julián Brea",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Franco Frías",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Janpol Morales",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Renato Huerta",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Benjamín Ramírez",
+              "posicao": "PD"
+            }
+          ]
+        },
+        {
+          "clube": "Colo-Colo",
+          "cores": [
+            "#FFFFFF",
+            "#000000"
+          ],
+          "fonte_url": "https://www.fotmob.com/es/teams/7815/overview/colo-colo",
+          "jogadores": [
+            {
+              "nome": "Fernando de Paul",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Vozinha",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Matías Fernández",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Jeyson Rojas",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Jonathan Villagra",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Joaquín Sosa",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Iván Román",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Javier Méndez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Erick Wiemberg",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Diego Ulloa",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Arturo Vidal",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Tomás Alarcón",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Álvaro Madrid",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Felipe Méndez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Claudio Aquino",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Bastián Silva",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Rodrigo Catalán",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Marcos Bolados",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Francisco Marchant",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Lautaro Pastrán",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Javier Correa",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Maximiliano Romero",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Yastin Cuevas",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Coquimbo Unido",
+          "cores": [
+            "#FFD200",
+            "#000000"
+          ],
+          "fonte_url": "https://www.fotmob.com/teams/4062/squad/coquimbo-unido",
+          "jogadores": [
+            {
+              "nome": "Diego Sánchez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Gonzalo Flores",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Francisco Salinas",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Lukas Soza",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Benjamín Gazzolo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Manuel Fernández",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Elvis Hernández",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Joshua Arancibia",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Cornejo",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Sebastián Cabrera",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Sebastián Galani",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Alejandro Camargo",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Salvador Cordero",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Matías Zepeda",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Guido Vadalá",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Pablo Rodríguez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Diego Chávez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Cristián Zavala",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Gino Alfaro",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Benjamín Chandía",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Lucas Pratto",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Luis Riveros",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Rodrigo Holgado",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Deportes Concepción",
+          "cores": [
+            "#6A1B9A",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.fotmob.com/teams/4134/overview/deportes-concepcion,players,teams,teams",
+          "jogadores": [
+            {
+              "nome": "Nery Veloso",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Nicolás Araya",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Diego Carrasco",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Ariel Cáceres",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Brayan Véjar",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Norman Rodríguez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Cristián Riquelme",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Mateo González",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Dilan Varas",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Fausto Grillo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Fernando Martínez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Sebastián Martínez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Mario Sandoval",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Yonatan Rodríguez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jorge Henríquez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Misael Dávila",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Leenhan Romero",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Carlos Escobar",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Joaquín Montecinos",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Aldrix Jara",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Matías Cavalleri",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Ethan Espinoza",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Joaquín Larrivey",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Deportes La Serena",
+          "cores": [
+            "#D22630",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.fotmob.com/teams/1891/overview/la-serena,players,teams,teams,players,teams,players,teams,players,teams,teams",
+          "jogadores": [
+            {
+              "nome": "José Tapia",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Federico Lanzillotta",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Joaquín Gutiérrez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Andrés Zanini",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Matías Pérez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Lucas Alarcón",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Ian Rasso",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Rafael Delgado",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Bruno Gutiérrez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Yahir Salazar",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Sebastián Díaz",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Francis Mac Allister",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Gonzalo Escalante",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Matías Marín",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Felipe Chamorro",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Joan Orellana",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Milovan Velásquez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jeisson Vargas",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Alexander Oroz",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Bastián Contreras",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Diego Rubio",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Ángelo Henríquez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Nicolás Stefanelli",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Deportes Limache",
+          "cores": [
+            "#E30613",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.fotmob.com/teams/584840/overview/deportes-limache,teams,players",
+          "jogadores": [
+            {
+              "nome": "César",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Claudio González",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Augusto Aguirre",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Benjamín Molina",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Marcelo Flores",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Axel Alfonzo",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Javier Rojas",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Alfonso Parot",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Dylan Escobar",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Yerko González",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "César Fuentes",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Leonardo Valencia",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Hugo Martínez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Flavio Moya",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Misael Llantén",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Tiago Galletto",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Ramón Martínez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jean Meneses",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Gonzalo Sosa",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Daniel Castro",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Marcos Arturia",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Carlos Morales",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Gonzalo Abán",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Everton",
+          "cores": [
+            "#FFD200",
+            "#003DA5"
+          ],
+          "fonte_url": "https://www.fotmob.com/en-GB/teams/1890/squad/everton-cd",
+          "jogadores": [
+            {
+              "nome": "Ignacio González",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Kirkman Esteban",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Óscar Opazo",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Lucas Soto",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Hugo Magallanes",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Ramiro González",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Nicolás Baeza",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Vicente Fernández",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Cristopher Barrera",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Valentín Vidal",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Gustavo Charrupí",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Joaquín Moya",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Benjamín Berríos",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Alan Medina",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Josué Ovalle",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Ricardo Rebolledo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "José Hernández",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Julián Alfaro",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Braian Martínez",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Cristian Palacios",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Sebastián Sosa",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Nicolás Montiel",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Emiliano Ramos",
+              "posicao": "PE"
+            }
+          ]
+        },
+        {
+          "clube": "Huachipato",
+          "cores": [
+            "#003DA5",
+            "#000000"
+          ],
+          "fonte_url": "https://www.fotmob.com/teams/4056/overview/huachipato,players,teams,teams,teams,players,teams,teams",
+          "jogadores": [
+            {
+              "nome": "Christian Bravo",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Sebastián Mella",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Guillermo Guaiquil",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Maicol León",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Cristián Toro",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Nicolás Vargas",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Rafael Caroca",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Benjamín Mellado",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Lucas Velásquez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "José Castro",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Claudio Sepúlveda",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Carlos Herrera",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Ezequiel Cañete",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Javier Cárcamo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Kevin Altez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Benjamín Ampuero",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Nicolás Cárcamo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Mario Briceño",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Juan Ignacio Figueroa",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Claudio Torres",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Maximiliano Rodríguez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Lionel Altamirano",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Sergio Núñez",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "O'Higgins",
+          "cores": [
+            "#7EC8E3",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.fotmob.com/teams/6296/overview/O'Higgins,teams,players",
+          "jogadores": [
+            {
+              "nome": "Omar Carabalí",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Jorge Peña",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Cristián Morales",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Benjamín Rojas",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Alan Robledo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Miguel Brizuela",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Nicolás Garrido",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "José Tomás Movillo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Luis Pavez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Leandro Díaz",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Tomás Avilés",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Felipe Ogaz",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Gabriel Pinto",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Juan Leiva",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Bryan Rabello",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Martín Maturana",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Santiago Toloza",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Bastián Yáñez",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Joaquín Tapia",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Ignacio Schor",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Walter Bou",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Thiago Vecino",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Arnaldo Castillo",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Palestino",
+          "cores": [
+            "#D22630",
+            "#009444"
+          ],
+          "fonte_url": "https://www.fotmob.com/teams/6455/overview/palestino",
+          "jogadores": [
+            {
+              "nome": "Sebastián Pérez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Sebastián Salas",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Ian Garguez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Vicente Espinoza",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Enzo Roco",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Antonio Ceza",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "José Bizama",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Simón Pinto",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Dilan Zúñiga",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Jason León",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Dylan Glaby",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Francisco Montes",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Nicolás Meza",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Sebastián Gallegos",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Ariel Martínez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Joe Abrigo",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Marcelo Eggel",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Bryan Carrasco",
+              "posicao": "PD"
+            },
+            {
+              "nome": "César Munder",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Ian Alegría",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Gonzalo Tapia",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Ronnie Fernández",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Nelson da Silva",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Universidad Católica",
+          "cores": [
+            "#FFFFFF",
+            "#003DA5"
+          ],
+          "fonte_url": "https://www.fotmob.com/teams/6458/overview/universidad-catolica",
+          "jogadores": [
+            {
+              "nome": "Vicente Bernedo",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Darío Melo",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Sebastián Arancibia",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Tomás Asta-Buruaga",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Daniel González",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Ignacio Díaz",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Branco Ampuero",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Agustín García Basso",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Ignacio Pérez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Nicolás L'Huillier",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Jhojan Valencia",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Agustín Farías",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Gary Medel",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jimmy Martínez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Alfred Canales",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Fernando Zuqui",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Matías Palavecino",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Cristián Cuevas",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Clemente Montes",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Justo Giani",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Fernando Zampedri",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Juan Francisco Rossel",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Diego Valencia",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Universidad de Chile",
+          "cores": [
+            "#001F5B",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.fotmob.com/teams/6310/squad/universidad-de-chile",
+          "jogadores": [
+            {
+              "nome": "Gabriel Castellón",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Cristopher Toselli",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Fabián Hormazábal",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Nicolás Fernández",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Igor Lichnovsky",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Nicolás Ramírez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Matías Zaldivia",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Bianneider Tamayo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Marcelo Morales",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Diego Vargas",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Israel Poblete",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Marcelo Díaz",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Charles Aránguiz",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Tobías Reinhart",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Javier Altamirano",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Agustín Arce",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Lucas Barrera",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Maximiliano Guerrero",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Ignacio Vásquez",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Gonzalo Reyna",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Juan Martín Lucero",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Octavio Rivero",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Eduardo Vargas",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Universidad de Concepción",
+          "cores": [
+            "#FFD200",
+            "#003DA5"
+          ],
+          "fonte_url": "https://www.fotmob.com/teams/4054/overview/universidad-de-concepcion",
+          "jogadores": [
+            {
+              "nome": "Jorge Broun",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "José Sanhueza",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Jorge Espejo",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Moisés González",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Miguel Barbieri",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Osvaldo González",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Bastián Ubal",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "David Retamal",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Antonio Díaz",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Yerco Oyanedel",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Cristhofer Mesías",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Bryan Ogaz",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Facundo Mater",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jeison Fuentealba",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Pablo Parra",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Luis Rojas",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Francisco Herrera",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Harol Salgado",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Iam González",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Tomás Roco",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Cecilio Waterman",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Rogelio Funes Mori",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Daniel Barrea",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Unión La Calera",
+          "cores": [
+            "#D22630",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.fotmob.com/en-GB/teams/192435/overview/union-la-calera",
+          "jogadores": [
+            {
+              "nome": "Nicolás Avellaneda",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Nelson Espinoza",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Christopher Díaz",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Yonathan Andía",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Daniel Gutiérrez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Rodrigo Cáseres",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Salomoni",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Nicolás Palma",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Vicente Lavín",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Cristián Gutiérrez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Camilo Moya",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Yerko Leiva",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Rodrigo Pérez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Joaquín Soto",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Carlos Villanueva",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Joan Cruz",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Axel Encinas",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Kevin Méndez",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Bayron Oyarzo",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Martín Hiriart",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Francisco Pozzo",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Sebastián Sáez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Nicolás Ferreyra",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Ñublense",
+          "cores": [
+            "#D22630",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://en.wikipedia.org/wiki/Template:%C3%91ublense_squad",
+          "jogadores": [
+            {
+              "nome": "Nicola Pérez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Hernán Muñoz",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Felipe Reyes",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Carlos Salomón",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Osvaldo Bosso",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Felipe Campos",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Pablo Calderón",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jovany Campusano",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Sebastián Valencia",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Diego Sanhueza",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Gabriel Graciani",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Matías Plaza",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Diego Céspedes",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Lorenzo Reyes",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Crisstofer Montecinos",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Justin Poblete",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Manuel Rivera",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Fernando Ovelar",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Franco Rami",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Lucas Molina",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Daniel Saavedra",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Ignacio Tapia",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Ignacio Jeraldino",
+              "posicao": "ATA"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pais": "Colômbia",
+      "liga": "Primera A",
+      "formato": "Dois torneios independentes por ano, Apertura e Finalización, cada um com fase de 19 rodadas entre os 20 clubes e os 8 primeiros avançando à fase final (mata-mata no Apertura de 2026; dois quadrangulares semifinais e final em dois jogos no Finalización). Os campeões dos dois torneios e os dois melhores da tabela agregada anual (exceto os campeões) vão à Libertadores; os três seguintes da agregada e o campeão da Copa da Colômbia vão à Sul-Americana. Dois clubes são rebaixados ao fim da temporada pela média de pontos.",
+      "vagas_libertadores": 4,
+      "vagas_sulamericana": 4,
+      "clubes": [
+        {
+          "clube": "Alianza",
+          "cores": [
+            "#003DA5",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/alianza-fc/kader/verein/22902/sort/name",
+          "jogadores": [
+            {
+              "nome": "Johan Wallens",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Eduar Esteban",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Israel Alba",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Jhildrey Lasso",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Leonardo Saldaña",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Kevin Moreno",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Pedro Franco",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jesús Figueroa",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Sebastián Quiñones",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Viveros",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Wiston Fernández",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Ever Meza",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jair Castillo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Carlos Esparragoza",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Fabián Cantillo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Charly Villegas",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Yeiner Londoño",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Felipe Pardo",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Jesús Muñoz",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Déinner Quiñones",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Sergio Aponzá",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Misael Martínez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Cristian Vergara",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "América de Cali",
+          "cores": [
+            "#D22630",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.fotmob.com/teams/10280/overview/america-de-cali",
+          "jogadores": [
+            {
+              "nome": "Juan Montoya",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Alejandro Benítez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Mateo Castillo",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Yhorman Hurtado",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Marlon Torres",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Cristian Tovar",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Nicolás Hernández",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Brayan Córdoba",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Marcos Mina",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Omar Bertel",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Josen Escobar",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Yani Quintero",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "José Cavadía",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Rafael Carrascal",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Yeison Guzmán",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Jhon Palacios",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Camilo Amú",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jhon Murillo",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Jan Lucumí",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Luis Quiñones",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Edson Tortolero",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Tomás Ángel",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Adrián Ramos",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Atlético Bucaramanga",
+          "cores": [
+            "#FFD200",
+            "#009444"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/atletico-bucaramanga/kader/verein/6495/sort/age",
+          "jogadores": [
+            {
+              "nome": "Cristopher Fiermarín",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Luis Vásquez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Nilson Castrillón",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Aldair Gutiérrez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "José García",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Carlos Romaña",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Martín Rea",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jefferson Mena",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Camilo Mosquera",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Carlos de las Salas",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Leonardo Flores",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Víctor Cantillo",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Aldair Zárate",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Fabry Castro",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Felix Charrupí",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Fabián Sambueza",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Nilzo Ramírez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Emerson Batalla",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Jhon Fredy Salazar",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Omar Albornoz",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Fredy Hinestroza",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Luciano Pons",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Brandon Caicedo",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Atlético Nacional",
+          "cores": [
+            "#009444",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.fotmob.com/teams/6368/overview/atletico-nacional",
+          "jogadores": [
+            {
+              "nome": "Franco Armani",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Luis Marquínez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Andrés Román",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Xavi Rios",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Néider Parra",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "César Haydar",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Andrés Reyes",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "William Tesillo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Samuel Velásquez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Milton Casco",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Jorman Campuzano",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Mateus Uribe",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Juan Zapata",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Juan Manuel Rengifo",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Elías Cabrera",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "James Rodríguez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Edwin Cardona",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Andrés Sarmiento",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Marlos Moreno",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Nicolás Rodríguez",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Ian Poveda",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Alfredo Morelos",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Cristian Arango",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Boyacá Chicó",
+          "cores": [
+            "#00843D",
+            "#000000"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/boyaca-chico-fc/kader/verein/14649/plus/0/galerie/0/sort/trikotNumber.desc",
+          "jogadores": [
+            {
+              "nome": "David Agudelo",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Rogerio Caicedo",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Cristián Mosquera",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Jhonier Alomía",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Sebastián Palma",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Daniel Polanco",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jefferson Mena",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Arlen Banguero",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Quiceno",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Cristian Blanco",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Juan Díaz",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Sebastián Salazar",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Sebastián Viveros",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Delio Ramírez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jesús Cárdenas",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Yesús Cabrera",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Jeison Mena",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Estiven Sarria",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Juan Peñaloza",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Jacobo Pimentel",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Alejandro Maya",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Isaac Camargo",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Felipe Cifuentes",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Cúcuta Deportivo",
+          "cores": [
+            "#E30613",
+            "#000000"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/cucuta-deportivo/startseite/verein/13379",
+          "jogadores": [
+            {
+              "nome": "Federico Abadía",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Juan David Ramírez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Joao Abonia",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Diego Calcaterra",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Brayan Montaño",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jhon Quiñones",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Hernán Lópes",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Armando Ballesteros",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Kevin Tamayo",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Mauricio Duarte",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Víctor Mejía",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Samir Mayo",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Léider Berdugo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Juan Ceballos",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Kevin Londoño",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Sebastián Támara",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Lucas Ríos",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Dayan Pérez",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Gustavo Torres",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Jaime Peralta",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Jhonatan Agudelo",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Marlon Carabalí",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Cristian Córdoba",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Deportes Tolima",
+          "cores": [
+            "#7A1F3D",
+            "#FFD200"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/jumplist/startseite/verein/10503/sort/trikotNumber.desc",
+          "jogadores": [
+            {
+              "nome": "Neto Volpi",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Miguel Ortega",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Jherson Mosquera",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Cristian Arrieta",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Yordan Osorio",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Anderson Angulo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Daniel Pedrozo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jan Angulo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Shean Barbosa",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Junior Hernández",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Brayan Rovira",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Sebastián Guzmán",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Homer Martínez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Cristian Trujillo",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Victor Reyes",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Yoimar Moreno",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Luis Sánchez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Edwar López",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Luis Sandoval",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Adrián Parra",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Jader Valencia",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Jorge Hurtado",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Sergio Aguayo",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Deportivo Cali",
+          "cores": [
+            "#007A33",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.fotmob.com/teams/6387/overview/deportivo-cali",
+          "jogadores": [
+            {
+              "nome": "Pedro Gallese",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Alejandro Rodríguez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Leyser Chaverra",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Fabián Viáfara",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Fernando Álvarez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "José Caldera",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "José Moya",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Keimer Sandoval",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Kalazan Suárez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Edwin Velasco",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Gustavo Cuéllar",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Ronaldo Pájaro",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Daniel Giraldo",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Joan Gómez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Kevin Suárez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Emanuel Reynoso",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Nicolás Benedetti",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Eduard Bello",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Avilés Hurtado",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Alexis Manyoma",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Juan Dinenno",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Carlos Bacca",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Johan Martínez",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Deportivo Pasto",
+          "cores": [
+            "#004B8D",
+            "#E30613"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/deportivo-pasto/startseite/verein/10090",
+          "jogadores": [
+            {
+              "nome": "Ederson Cabezas",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Geovanni Banguera",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Santiago Jiménez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Nicolás Gil",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Joyce Ríos",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Fáiner Torijano",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Julián Quiñónes",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Derik Osede",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Hervin Goyes",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Mateo Garavito",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Enrique Serje",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Franco Leys",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Harrinson Mancilla",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Yéiler Góez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Diego Chávez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jonathan Perlaza",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Yeison Tolosa",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Matías Pisano",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Mayer Gil",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Santiago Córdoba",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Jorge Obregón",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Patrick Preciado",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Joider Micolta",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Deportivo Pereira",
+          "cores": [
+            "#FFD200",
+            "#E30613"
+          ],
+          "fonte_url": "https://www.Fotmob.Com/teams/4404/overview/deportivo-pereira",
+          "jogadores": [
+            {
+              "nome": "Yimy Gómez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Jorge Martínez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Walmer Pacheco",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Jordy Monroy",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Danilo Ortiz",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Santiago Aguilar",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Richard Rentería",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Tobías Bovone",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Sebastián Urrea",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Fabio Delgado",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Jorge Bermúdez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Luis Mosquera",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Nicolás Rengifo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Ederson Moreno",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Miguel Aguirre",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Juan Morales",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Sebastián Acosta",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Ánderson Plata",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Yúber Quiñones",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Jhon Largacha",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Miguel Palacios",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Marco Pérez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Jhonny Jordán",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Fortaleza",
+          "cores": [
+            "#0057A8",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/fortaleza-ceif/startseite/verein/32041",
+          "jogadores": [
+            {
+              "nome": "Williams Barlasina",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Cristian Santander",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Jonathan Marulanda",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Juan Castillo",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Yesid Díaz",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jhon Balanta",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Andrés Copete",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "David Ramírez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Edwin Cabezas",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Santiago Cuero",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Kevin Balanta",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Leonardo Pico",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Sebastián Navarro",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jhon Solís",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jerónimo Barrera",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Mariano Vázquez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Jhon Velásquez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Andy Batioja",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Richardson Rivas",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Ítalo Montaño",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Sebastián Herrera",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Jhonier Blanco",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Franco Pulicastro",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Independiente Medellín",
+          "cores": [
+            "#E30613",
+            "#002D62"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/independiente-medellin/startseite/verein/10093",
+          "jogadores": [
+            {
+              "nome": "Salvador Ichazo",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Eder Chaux",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Esneyder Mena",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Hayen Palacios",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Kevin Mantilla",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Alfonso Simarra",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Joaquín Varela",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Luis Escorcia",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Frank Fabra",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Jhan Mena",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Halam Loboa",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Diego Moreno",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Didier Moreno",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Léider Berrío",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Juan Fernando Quintero",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Agustín Martegani",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Daniel Cataño",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "John Montaño",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Yony González",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Jeison Medina",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Carlos Lucumí",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Enzo Larrosa",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Jackson Martínez",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Internacional de Bogotá",
+          "cores": [
+            "#000000",
+            "#C9A227"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/cd-la-equidad-seguros-sa/kader/verein/17425",
+          "jogadores": [
+            {
+              "nome": "Wuilker Fariñez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Kevin Cataño",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Joan Castro",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Ronaldo Junior",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Carlos Vivas",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Agustín Irazoque",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Mateo Rodas",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Miguel Amaya",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Yulián Gómez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Miguel Pernía",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Larry Vásquez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Rubén Manjarrés",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Dewar Victoria",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jhon Palomeque",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Facundo Boné",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Fabián Chaverra",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Sebastián Girado",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Cristian Dájome",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Johan Caballero",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Fabricio Sanguinetti",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Diego Duarte",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Jefferson Asprilla",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Emilio Gutiérrez",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Jaguares",
+          "cores": [
+            "#0099D8",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/-/startseite/verein/39252",
+          "jogadores": [
+            {
+              "nome": "Franklin Mosquera",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Diego Martínez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Edwin Martínez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Luis Jiménez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Jerson Malagón",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jonathan Lovera",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Carlos Henao",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Esteban Franco",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Nicolás Giraldo",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Juan Pablo Arcila",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Johan Hinestroza",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Royscer Colpa",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Rafael Bustamante",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Yan Mosquera",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "José Yanez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Cristian Álvarez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Johan Beltrán",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Faber Gil",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Wilfrido De la Rosa",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Jáder Maza",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Andrés Rentería",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Johar Mejía",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Darwin López",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Junior",
+          "cores": [
+            "#E30613",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.globalscorex.com/football/team/1135/junior",
+          "jogadores": [
+            {
+              "nome": "Mauro Silveira",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Jefersson Martínez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Edwin Herrera",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Jean Pestaña",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jermein Peña",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Daniel Rivera",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Carlos Pérez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Daniel Socarrás",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Yeison Suárez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Kevin Pérez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Guillermo Celis",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Juan David Ríos",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Fabián Ángel",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jesús Rivas",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Harold Rivera",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jannenson Sarmiento",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Yimmi Chará",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Cristian Barrios",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Déiber Caicedo",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Bryan Castrillón",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Luis Muriel",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Guillermo Paiva",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Teófilo Gutiérrez",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Llaneros",
+          "cores": [
+            "#000000",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/llaneros-fc/kader/verein/38628/sort/trikotNumber.desc",
+          "jogadores": [
+            {
+              "nome": "Roameth Romaña",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Juan Loaiza",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Daniel Quiñones",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Juan Pertuz",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Francisco Meza",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Alejandro Moralez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Howell Mena",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Dennis Quintero",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jimmy Medranda",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Jhojan Escobar",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Eyder Restrepo",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Kevin Rincón",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Marlon Sierra",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Juan Castilla",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Kevin Caicedo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Kelvin Osorio",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Juan Ramirez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Néider Ospina",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Jhon Vásquez",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Luis Miranda",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Daniel Mantilla",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Yorleys Mena",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Carlos Cortés",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Millonarios",
+          "cores": [
+            "#004B8D",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/millonarios-fc/startseite/verein/2350/sort/name",
+          "jogadores": [
+            {
+              "nome": "Javier Burrai",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "James Aguirre",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Jhomier Guerrero",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Samuel Martín",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Stiven Barreiro",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jorge Arias",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Sergio Mosquera",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Andrés Llinás",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Danovis Banguero",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Sebastián Valencia",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Rodrigo Ureña",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Stiven Vega",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Mateo García",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Sebastián Viveros",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Juan Carlos Pereira",
+              "posicao": "MC"
+            },
+            {
+              "nome": "David Silva",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Darwin Quintero",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Juan Cuadrado",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Julián Angulo",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Francisco Chaverra",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Leonardo Castro",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Rodrigo Contreras",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Andrey Estupiñán",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Once Caldas",
+          "cores": [
+            "#FFFFFF",
+            "#007A33"
+          ],
+          "fonte_url": "https://www.fotmob.com/teams/6024/overview/once-caldas/players",
+          "jogadores": [
+            {
+              "nome": "Joan Parra",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Jesús Camargo",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Juan Cuesta",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Efraín Navarro",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Jorge Cardona",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Castaño",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jeider Riquett",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Daniel Marmolejo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Patiño",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Andrés Correa",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Jaime Alvarado",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Andrés Colorado",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jader Quiñónes",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Juan Pablo Nieto",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Tomás García",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Rafael Acuña",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Andrés Roa",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Michael Barrios",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Edwin Torres",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Mateo Zuleta",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Pipe Gómez",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Jefry Zapata",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Dayro Moreno",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Santa Fe",
+          "cores": [
+            "#E30613",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/independiente-santa-fe/kader/verein/11648",
+          "jogadores": [
+            {
+              "nome": "Andrés Mosquera Marmolejo",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Weimar Asprilla",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Luis Palacios",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Helibelton Palacios",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Víctor Moreno",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Emmanuel Olivera",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Iván Scarpeta",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Quintero",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Christian Mafla",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Jeison Angulo",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Jhojan Torres",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Kilian Toscano",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Yilmar Velásquez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Ewil Murillo",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Daniel Torres",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Alexis Zapata",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Maximiliano Lovera",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Jader Obrian",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Emerson Rodríguez",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Omar Fernández",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Franco Fagúndez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Nahuel Bustos",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Hugo Rodallega",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Águilas Doradas",
+          "cores": [
+            "#FFD200",
+            "#000000"
+          ],
+          "fonte_url": "https://www.fotmob.com/teams/193025/overview/aguilas-doradas",
+          "jogadores": [
+            {
+              "nome": "Jorge Soto",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Juan Hurtado",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Dylan Lozano",
+              "posicao": "LD"
+            },
+            {
+              "nome": "John García",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "John Ontaneda",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Andrés Mosquera",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Sebastián Rodríguez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Emanuel Betancur",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Luis Vásquez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Javier Mena",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Nicolás Lara",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Frank Lozano",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Iván Rojas",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Andrés Ricaurte",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Junior Noguera",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Juan Roa",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Carlos Londoño",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Alberto Higgins",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Eduar Arízalas",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Juan Ávalo",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Tomás Blandón",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Anthony Vásquez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Fabián Charales",
+              "posicao": "ATA"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pais": "Peru",
+      "liga": "Liga 1",
+      "formato": "Apertura e Clausura, cada um em turno único de 17 rodadas (34 jogos por clube), com tabela acumulada do ano. Os vencedores dos dois torneios (se terminarem no top 8 da acumulada) e os melhores da acumulada disputam os playoffs do título, com semifinais e final em ida e volta; quem vence os dois torneios é campeão direto. Os finalistas do playoff vão à fase de grupos da Libertadores e as demais vagas continentais seguem a ordem do playoff e da tabela acumulada. Os dois últimos da acumulada são rebaixados à Liga 2.",
+      "vagas_libertadores": 4,
+      "vagas_sulamericana": 4,
+      "clubes": [
+        {
+          "clube": "ADT",
+          "cores": [
+            "#6EC6E8",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/asociacion-deportiva-tarma/startseite/verein/35588",
+          "jogadores": [
+            {
+              "nome": "Juan Valencia",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Carlos Solís",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Alejandro Ramos",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Jerry Navarro",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Jhair Soto",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Leonardo Rugel",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Horacio Benincasa",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "John Narváez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Joaquín Pereyra",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Orlando Núñez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Luis Pérez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Ángel Ojeda",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Josue Alvino",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jair Reyes",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Emerson García",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Víctor Cedrón",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Joao Rojas",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Jeremy Canela",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Aylton Mazzo",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Aldair Rodríguez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Jonatan Bauman",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Hernán Rengifo",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Said Peralta",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Alianza Atlético",
+          "cores": [
+            "#0099D8",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://livesports.co/en/fc/alianza-atletico-sullana/",
+          "jogadores": [
+            {
+              "nome": "Daniel Prieto",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Steven Rivadeneyra",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Erick Perleche",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Stéfano Fernández",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Román Suárez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "José Luján",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Williams Guzmán",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "José Villegas",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Anthony Gordillo",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Jesús Mendieta",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Germán Díaz",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Juan Delgado",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Hernán Lupú",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jimmy Pérez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Ariel Muñoz",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jorge del Castillo",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Elian Muñoz",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Guillermo Larios",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Cristian Penilla",
+              "posicao": "PE"
+            },
+            {
+              "nome": "José Ingratti",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Jairo Molina",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Valentín Robaldo",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Franchesco Flores",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Alianza Lima",
+          "cores": [
+            "#002D62",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/-/startseite/verein/184/sort/name",
+          "jogadores": [
+            {
+              "nome": "Alejandro Duarte",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Ángel de la Cruz",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Luis Advíncula",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Josué Estrada",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Renzo Garcés",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Nicolás Díaz",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Mateo Antoni",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Gianfranco Chávez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Cristian Carbajal",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Marco Huamán",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Esteban Pavez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jesús Castillo",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jean Pierre Archimbaud",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Fernando Gaibor",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Alessandro Burlamaqui",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jairo Vélez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Piero Cari",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Kevin Quevedo",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Erick Castillo",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Alan Cantero",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Federico Girotti",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Paolo Guerrero",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Luis Ramos",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Atlético Grau",
+          "cores": [
+            "#E30613",
+            "#FFD200"
+          ],
+          "fonte_url": "https://namescore.com/football/team/atletico-grau-2943",
+          "jogadores": [
+            {
+              "nome": "Patricio Álvarez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Aamet Calderón",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Christian Vásquez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Diego Rodríguez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Rodrigo Tapia",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Ignacio Tapia",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Lucas Acevedo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "José Ataupillco",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Gabriel Alfaro",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Elsar Rodas",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Rafael Guarderas",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Freddy Oncoy",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Eslyn Correa",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Adrián de la Cruz",
+              "posicao": "MC"
+            },
+            {
+              "nome": "César Vásquez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Pablo Lavandeira",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Diego Barreto",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Mauro Da Luz",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Paulo de la Cruz",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Nicolás Delgadillo",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Adrián Fernández",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Raúl Ruidíaz",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Yamir Ruidíaz",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Cajamarca",
+          "cores": [
+            "#004B8D",
+            "#C9A227"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/fc-cajamarca/startseite/verein/120792",
+          "jogadores": [
+            {
+              "nome": "Jonathan Medina",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Samuel Aspajo",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Carlos Gómez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Renato Suárez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Yordi Vílchez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Alejandro Pósito",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Hairo Timaná",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Alexis Rodas",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "José Soto",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Arthur Gutiérrez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Jhon Vega",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jefferson Orejuela",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Paulo Goyoneche",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Edson Aubert",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Carlos Correa",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Mauricio Arrasco",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Valentino Sandoval",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Carlos Meza",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Brandon Palacios",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Jonathan Betancourt",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Pedro Cejas",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "José Lugo",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Sebastien Pineau",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Cienciano",
+          "cores": [
+            "#C8102E",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/-/startseite/verein/2729",
+          "jogadores": [
+            {
+              "nome": "Gonzalo Falcón",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Ítalo Espinoza",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Renzo Salazar",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Carlos Cabello",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Kevin Becerra",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Claudio Nuñez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Rotceh Aguilar",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Maximiliano Amondarain",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Alonso Yovera",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Marcos Martinich",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Santiago Arias",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Henry Caparó",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Gonzalo Aguirre",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Ademar Robles",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Gerson Barreto",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Sebastián Cavero",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Alejandro Hohberg",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Cristian Souza",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Didier La Torre",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Ray Sandoval",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Carlos Garcés",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Matías Succar",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Neri Bandiera",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Comerciantes Unidos",
+          "cores": [
+            "#6C2EB9",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/comerciantes-unidos/startseite/verein/47107",
+          "jogadores": [
+            {
+              "nome": "Matías Córdova",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "José Charún",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Fabio Rojas",
+              "posicao": "LD"
+            },
+            {
+              "nome": "José Parodi",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Piero Guzmán",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Paolo Fuentes",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Flavio Alcedo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan José Rodríguez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Alexis Cossio",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Daniel Lino",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Agustín Rodríguez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Yimy Gamero",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Alexis Arias",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Thiago Salinas",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Oscar Pinto",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Rodrigo Vilca",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Mathías Carpio",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Jhon Sánchez",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Josuee Herrera",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Wilter Ayoví",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Matías Sen",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Maximiliano Pérez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Jean Carlo Olivares",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Cusco",
+          "cores": [
+            "#C9A227",
+            "#000000"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/team/startseite/verein/28999/sort/marketValueRaw",
+          "jogadores": [
+            {
+              "nome": "Pedro Díaz",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Andy Vidal",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "José Zevallos",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Marlon Ruidías",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Aldair Fuentes",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Carlos Gamarra",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Álvaro Ampuero",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Alex Custodio",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Ricardo Lagos",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Gu Choi",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Miguel Aucca",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Carlo Diez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Oswaldo Valenzuela",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Diego Soto",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jean Montaño",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Iván Colman",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Miguel Silveira",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Nicolás Silva",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Joel Herrera",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Lucas Colitto",
+              "posicao": "PE"
+            },
+            {
+              "nome": "José Manzaneda",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Facundo Callejo",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Juan Manuel Tévez",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Deportivo Garcilaso",
+          "cores": [
+            "#6EC6E8",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/deportivo-garcilaso/startseite/verein/76945",
+          "jogadores": [
+            {
+              "nome": "Patrick Zubczuk",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Juniors Barbieri",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Erick Canales",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Samir Villacorta",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Agustín Gómez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Aldair Salazar",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jefferson Portales",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Xavi Moreno",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Anthony Rosell",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Mathias Olivera",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Claudio Torrejón",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "César Flores",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Carlos Ramos",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Agustín González",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Joao Mendoza",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Kevin Sandoval",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Adrián Ascues",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Francisco Arancibia",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Beto da Silva",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Fernando Pacheco",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Lucas Ríos",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Christopher Olivares",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Facundo Castelli",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Deportivo Moquegua",
+          "cores": [
+            "#007A33",
+            "#FFD200"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/ucv-moquegua/startseite/verein/114625",
+          "jogadores": [
+            {
+              "nome": "Carlos Grados",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Renzo Figueroa",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Aldair Perleche",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Jimmy Jiménez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Cristian Enciso",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "José Luis Granda",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Diego Lojas",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Mathias Panizo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Nicolás Amasifuén",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Kevin Moreno",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Ricardo Chipao",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Claudio Ramírez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Diego Ramírez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Cristian Mejía",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Nicolás Chávez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Edgar Santillán",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Róger Torres",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Edgar Lastre",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Kevin Ruíz",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Yorman Zapata",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Bryan Angulo",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Jeferson Collazos",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Marcello Negrón",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Juan Pablo II College",
+          "cores": [
+            "#FFD200",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/club-juan-pablo-ii-college/startseite/verein/99517",
+          "jogadores": [
+            {
+              "nome": "Matías Vega",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Ismael Quispe",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Hugo Ancajima",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Sthefano Luzquiños",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Arón Sánchez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Matías Almirón",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Pablo Míguez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jorge Toledo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Paolo Reyna",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Fabio Agurto",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Christian Flores",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jack Carhuallanqui",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Álvaro Rojas",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jorge Quijano",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Josue Torres",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Nilton Ramirez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Martín Alaníz",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Erinson Ramírez",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Jack Durán",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Juan Pablo Goicochea",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Janio Pósito",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Héctor Bazán",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Mateo Rodríguez",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Los Chankas",
+          "cores": [
+            "#E30613",
+            "#FFD200"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/cd-los-chankas/startseite/verein/54478",
+          "jogadores": [
+            {
+              "nome": "Hairo Camacho",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Luis Pretel",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Michael Kaufman",
+              "posicao": "LD"
+            },
+            {
+              "nome": "David Gonzáles",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Gonzalo Rizzo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Héctor González",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Carlos Pimienta",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "José Cárdenas",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Brayan Guevara",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Axel Chávez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Kelvin Sánchez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jorge Palomino",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Christian Velarde",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Abdiel Ayarza",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Sebastián Zarabia",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Accel Campos",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Franco Torres",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Oshiro Takeuchi",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Kenyi Barrios",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Félix Espinoza",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Juan Ospina",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Jarlín Quintero",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Marlon Torres",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Melgar",
+          "cores": [
+            "#C8102E",
+            "#000000"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/fbc-melgar/startseite/verein/2734/sort/marketValueRaw",
+          "jogadores": [
+            {
+              "nome": "Jorge Cabezudo",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Carlos Cáceda",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Matías Lazo",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Diego Rodríguez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Alec Deneumostier",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Leonel González",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Escobar",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jesús Alcántar",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Nelson Cabanillas",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Ángel Obando",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Kevin Minda",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Walter Tandazo",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Horacio Orzán",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Marcos Portillo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Gian García",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Nicolás Quagliata",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Abraham Aguinaga",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Cristian Bordacahar",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Franco Zanelatto",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Jhamir D'Arrigo",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Johnny Vidales",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Bernardo Cuesta",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Lautaro Guzmán",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Sport Boys",
+          "cores": [
+            "#F4A6C0",
+            "#000000"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/sport-boys-association/kader/verein/2730/plus/0/galerie/0",
+          "jogadores": [
+            {
+              "nome": "Diego Melián",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Jeferson Nolasco",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Oslimg Mora",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Emilio Saba",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Gustavo Dulanto",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Renzo Alfani",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Hansell Riojas",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Carlos Zambrano",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Mathías Llontop",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Nilson Loyola",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Erick Gonzales",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Federico Illanes",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Leonel Solís",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Hernán Da Campo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "André Vasquez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Yuriel Celi",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Christian Cueva",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Alexis Huamán",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Jostin Alarcón",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Luis Urruti",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Pablo Erustes",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Percy Liza",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Rolando Díaz",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Sport Huancayo",
+          "cores": [
+            "#E30613",
+            "#FFD200"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/sport-huancayo/startseite/verein/21655",
+          "jogadores": [
+            {
+              "nome": "Ángel Zamudio",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Diego Campos",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Jean Franco Falconí",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Jeremy Rostaing",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Marcelo Gaona",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Barreda",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Yonatan Murillo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jimmy Valoyes",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Hugo Ángeles",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Ronaldo Andía",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Edu Villar",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Ricardo Salcedo",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Leonardo Villar",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Diego Carabaño",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Aldo Quiñónez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Nahuel Luján",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Javier Sanguinetti",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Piero Magallanes",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Rick Campodónico",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Daniel Porozo",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Ronal Huaccha",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Juan Martínez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Franco Caballero",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Sporting Cristal",
+          "cores": [
+            "#6EC6E8",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/club-sporting-cristal/kader/verein/1450/plus/0/galerie/0/sort/trikotNumber",
+          "jogadores": [
+            {
+              "nome": "Diego Enríquez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Renato Solís",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Leandro Sosa",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Duham Ballumbrosio",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Miguel Araujo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Rafael Lutiger",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Luis Abram",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Leonardo Díaz",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Cristiano Silva",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Juan Cruz González",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Agustín Álvarez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Yoshimar Yotún",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Martín Távara",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Catriel Cabellos",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Ian Wisdom",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Christofer Gonzales",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Gabriel Santana",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Santiago González",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Maxloren Castro",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Luis Iberico",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Hernán Barcos",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Írven Ávila",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Michael Hoyos",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "UTC",
+          "cores": [
+            "#FFF3D6",
+            "#004B8D"
+          ],
+          "fonte_url": "https://livesports.co/en/fc/utc-cajamarca/",
+          "jogadores": [
+            {
+              "nome": "Ángelo Campos",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Ignacio Barrios",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Gilmar Paredes",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Kevin Ramírez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Bruno Duarte",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Manuel Ganoza",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Carlos Huerto",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Francesco Cavagna",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Hafid Saldana",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Luis Garro",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Dylan Caro",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Arquímedes Figuera",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "David Dioses",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Luis Arce",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Joshua Cantt",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Marcos Lliuya",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Josephe Atencia",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Abdiel Arroyo",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Adolfo Muñoz",
+              "posicao": "PE"
+            },
+            {
+              "nome": "David Camacho",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Marlon de Jesús",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Jhosep Núñez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Santiago Gálvez",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Universitario",
+          "cores": [
+            "#FFF3D6",
+            "#7A1F3D"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/universitario-de-deportes/startseite/verein/6593",
+          "jogadores": [
+            {
+              "nome": "Diego Romero",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Miguel Vargas",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Aldo Corzo",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Jorge Gutiérrez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Anderson Santamaría",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Williams Riveros",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Caín Fara",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Matías Di Benedetto",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "César Inga",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Junior Díaz",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Jorge Murrugarra",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Juan Manuel Requena",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jairo Concha",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Adrián Quiroz",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jordan Guivin",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Horacio Calcaterra",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Piero Quispe",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Andy Polo",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Héctor Fértoli",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Bryan Reyna",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Álex Valera",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Gianluca Lapadula",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Edison Flores",
+              "posicao": "ATA"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
