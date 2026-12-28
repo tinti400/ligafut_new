@@ -1,0 +1,293 @@
+'use client'
+
+// ProLiga Manager — tela "rodada ao vivo": apresentação minuto a
+// minuto de uma rodada já simulada e gravada. Relógio acelerado
+// (1x = 90 minutos de jogo em ~90 segundos reais), gol aparece na
+// hora com artilheiro, tabela mexendo ao vivo e destaque pro jogo
+// do clube do usuário.
+//
+// Regra do Bruno pro botão pular: só pula pro final se tiver só 1
+// jogador online na liga. Com 2+ online, o tempo passa igual pra
+// todo mundo — relógio compartilhado a partir do giro da rodada,
+// sem pular, sem pausar e sem mudar velocidade — pra ninguém ver
+// o resultado antes dos outros. Replay de rodada antiga é livre.
+
+import { useEffect, useMemo, useRef, useState } from 'react'
+import EscudoClube from '@/components/EscudoClube'
+import {
+  MINUTO_FINAL, placarParcial, eventosAoVivo, tabelaAoVivo, rotuloRelogio,
+  type GrupoAoVivo, type JogoAoVivo,
+} from '@/utils/managerRodadaAoVivo'
+
+export type GrupoExibicaoAoVivo = GrupoAoVivo & {
+  rotulo: string
+  clubesTabela: { id: string; nome: string }[]
+  jogosAnteriores: JogoAoVivo[]
+  mostrarTabela: boolean
+}
+
+const VELOCIDADES = [0.5, 1, 2, 4]
+
+export default function RodadaAoVivoManager({
+  titulo,
+  grupos,
+  meuClubeId,
+  nomeClube,
+  jornal,
+  modo,
+  inicioCompartilhadoEm,
+  tecnicosOnline,
+  onFechar,
+}: {
+  titulo: string
+  grupos: GrupoExibicaoAoVivo[]
+  meuClubeId: string | null
+  nomeClube: (id: string) => string
+  jornal?: string | null
+  /** 'ao_vivo' = rodada que acabou de girar; 'replay' = rodada antiga. */
+  modo: 'ao_vivo' | 'replay'
+  /** Instante em que a rodada girou (simulada_em), pro relógio igual. */
+  inicioCompartilhadoEm?: string | null
+  /** Técnicos com clube online na liga agora (heartbeat). */
+  tecnicosOnline: number
+  onFechar: () => void
+}) {
+  const [grupoChave, setGrupoChave] = useState(grupos[0]?.chave || '')
+  const grupo = grupos.find((g) => g.chave === grupoChave) || grupos[0]
+
+  // Com 2+ online na rodada ao vivo: relógio compartilhado e travado.
+  const compartilhado = modo === 'ao_vivo' && tecnicosOnline >= 2
+  const podeControlar = !compartilhado
+
+  const minutoCompartilhado = () => {
+    if (!inicioCompartilhadoEm) return 0
+    const decorridoSeg = (Date.now() - new Date(inicioCompartilhadoEm).getTime()) / 1000
+    return Math.max(0, Math.min(MINUTO_FINAL, decorridoSeg))
+  }
+
+  const [minuto, setMinuto] = useState(() => (compartilhado ? minutoCompartilhado() : 0))
+  const [rodando, setRodando] = useState(true)
+  const [velocidade, setVelocidade] = useState(1)
+  const ultimoTick = useRef<number>(Date.now())
+
+  useEffect(() => {
+    ultimoTick.current = Date.now()
+    const timer = setInterval(() => {
+      const agora = Date.now()
+      const deltaSeg = (agora - ultimoTick.current) / 1000
+      ultimoTick.current = agora
+      if (compartilhado) {
+        setMinuto(minutoCompartilhado())
+      } else if (rodando) {
+        setMinuto((m) => Math.min(MINUTO_FINAL, m + deltaSeg * velocidade))
+      }
+    }, 200)
+    return () => clearInterval(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [compartilhado, rodando, velocidade, inicioCompartilhadoEm])
+
+  const acabou = minuto >= MINUTO_FINAL
+  const eventos = useMemo(() => (grupo ? eventosAoVivo(grupo.jogos) : []), [grupo])
+  const eventosAteAgora = eventos.filter((e) => e.minuto <= minuto)
+  const ultimoEvento = eventosAteAgora[eventosAteAgora.length - 1] || null
+  const tabela = useMemo(
+    () => (grupo?.mostrarTabela
+      ? tabelaAoVivo(grupo.clubesTabela, grupo.jogosAnteriores, grupo.jogos, minuto)
+      : []),
+    [grupo, minuto]
+  )
+
+  if (!grupo) return null
+
+  const jogosOrdenados = [...grupo.jogos].sort((a, b) => {
+    const meuA = meuClubeId && (a.mandante_id === meuClubeId || a.visitante_id === meuClubeId) ? 0 : 1
+    const meuB = meuClubeId && (b.mandante_id === meuClubeId || b.visitante_id === meuClubeId) ? 0 : 1
+    return meuA - meuB
+  })
+
+  return (
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#04120b]/97 p-3 text-white sm:p-5" role="dialog" aria-label="Rodada ao vivo">
+      <div className="mx-auto max-w-5xl">
+        <header className="rounded-[1.75rem] bg-black/55 p-5 ring-1 ring-emerald-300/35">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-black uppercase tracking-[0.25em] text-emerald-300">
+                {modo === 'ao_vivo' ? '🔴 Rodada ao vivo' : '▶️ Replay da rodada'}
+              </p>
+              <h2 className="mt-1 text-2xl font-black italic sm:text-3xl">{titulo}</h2>
+              <p className="mt-1 text-sm font-bold text-white/65">
+                {grupo.rotulo} · {tecnicosOnline} técnico{tecnicosOnline === 1 ? '' : 's'} online na liga
+                {compartilhado ? ' · relógio igual pra todo mundo' : ''}
+              </p>
+            </div>
+            <button onClick={onFechar} aria-label="Fechar rodada ao vivo"
+              className="rounded-full bg-white/10 px-4 py-2 font-black ring-1 ring-white/25">✕ Fechar</button>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <span className={`rounded-2xl px-5 py-3 text-3xl font-black tabular-nums ring-1 ${acabou ? 'bg-white/10 ring-white/25' : 'bg-emerald-400 text-black ring-emerald-300'}`}>
+              {Math.floor(minuto)}&apos;
+            </span>
+            <div className="min-w-40 flex-1">
+              <p className="font-black">{rotuloRelogio(minuto)}</p>
+              <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-white/15">
+                <div className="h-full rounded-full bg-emerald-400 transition-[width] duration-200"
+                  style={{ width: `${(minuto / MINUTO_FINAL) * 100}%` }} />
+              </div>
+            </div>
+          </div>
+
+          {grupos.length > 1 && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {grupos.map((g) => (
+                <button key={g.chave} onClick={() => setGrupoChave(g.chave)}
+                  className={`rounded-full px-4 py-2 text-sm font-black ring-1 ${g.chave === grupo.chave ? 'bg-emerald-400 text-black ring-emerald-300' : 'bg-white/10 ring-white/25'}`}>
+                  {g.rotulo}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {podeControlar ? (
+              <>
+                <button onClick={() => { if (acabou) { setMinuto(0); setRodando(true) } else setRodando((r) => !r) }}
+                  className="rounded-full bg-emerald-400 px-4 py-2 font-black text-black">
+                  {acabou ? '↺ Assistir de novo' : rodando ? '⏸️ Pausar' : '▶️ Continuar'}
+                </button>
+                {VELOCIDADES.map((v) => (
+                  <button key={v} onClick={() => setVelocidade(v)}
+                    className={`rounded-full px-3 py-2 text-sm font-black ring-1 ${velocidade === v ? 'bg-emerald-400 text-black ring-emerald-300' : 'bg-white/10 ring-white/25'}`}>
+                    {String(v).replace('.', ',')}x
+                  </button>
+                ))}
+                {!acabou && (
+                  <button onClick={() => { setMinuto(MINUTO_FINAL); setRodando(false) }}
+                    className="rounded-full bg-white/10 px-4 py-2 font-black ring-1 ring-white/25">
+                    ⏭️ Pular pro final
+                  </button>
+                )}
+              </>
+            ) : (
+              <p className="rounded-2xl bg-amber-400/15 px-4 py-2.5 text-sm font-bold text-amber-100 ring-1 ring-amber-300/40">
+                🔒 {tecnicosOnline} técnicos online: sem pular nem acelerar — o tempo passa igual pra todo mundo,
+                pra ninguém ver o resultado antes dos outros.
+              </p>
+            )}
+          </div>
+        </header>
+
+        {ultimoEvento && minuto - ultimoEvento.minuto < 4 && !acabou && (
+          <p className="mt-3 rounded-[1.5rem] bg-emerald-400 px-5 py-3 text-center text-lg font-black text-black">
+            ⚽ GOOOL do {nomeClube(ultimoEvento.gol.clube_id)}! {ultimoEvento.gol.nome} aos {ultimoEvento.minuto}&apos; —
+            {' '}{nomeClube(ultimoEvento.jogo.mandante_id)} {ultimoEvento.placar_mandante} × {ultimoEvento.placar_visitante} {nomeClube(ultimoEvento.jogo.visitante_id)}
+          </p>
+        )}
+
+        <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.5fr_1fr]">
+          <section className="grid gap-2">
+            {jogosOrdenados.map((jogo, i) => {
+              const parcial = placarParcial(jogo, minuto)
+              const meuJogo = !!meuClubeId && (jogo.mandante_id === meuClubeId || jogo.visitante_id === meuClubeId)
+              const golRecente = eventosAteAgora.some(
+                (e) => e.jogo === jogo && minuto - e.minuto < 4)
+              const golsJogo = eventosAteAgora.filter((e) => e.jogo === jogo)
+              return (
+                <article key={jogo.id || `${jogo.mandante_id}-${jogo.visitante_id}-${i}`}
+                  className={`rounded-2xl px-4 py-3 ring-1 transition-colors ${golRecente && !acabou ? 'bg-emerald-400/25 ring-emerald-300' : meuJogo ? 'bg-emerald-400/10 ring-emerald-300/60' : 'bg-black/45 ring-white/12'}`}>
+                  {meuJogo && <p className="mb-1 text-[11px] font-black uppercase tracking-widest text-emerald-300">⭐ Teu jogo</p>}
+                  <div className="flex items-center justify-between gap-2 font-black">
+                    <span className="flex min-w-0 items-center gap-2">
+                      <EscudoClube clube={nomeClube(jogo.mandante_id)} className="h-9 w-9 shrink-0" />
+                      <span className="truncate">{nomeClube(jogo.mandante_id)}</span>
+                    </span>
+                    <span className="shrink-0 rounded-full bg-emerald-400 px-3 py-1 tabular-nums text-black">
+                      {parcial.gols_mandante} × {parcial.gols_visitante}
+                    </span>
+                    <span className="flex min-w-0 items-center justify-end gap-2 text-right">
+                      <span className="truncate">{nomeClube(jogo.visitante_id)}</span>
+                      <EscudoClube clube={nomeClube(jogo.visitante_id)} className="h-9 w-9 shrink-0" />
+                    </span>
+                  </div>
+                  {golsJogo.length > 0 && (
+                    <p className="mt-1.5 text-xs font-bold leading-relaxed text-white/65">
+                      ⚽ {golsJogo.map((e) => `${e.gol.nome} ${e.minuto}' (${nomeClube(e.gol.clube_id)})`).join(' · ')}
+                    </p>
+                  )}
+                  {acabou && jogo.vencedor_penaltis_id && (
+                    <p className="mt-1.5 text-xs font-black text-amber-200">
+                      🥅 {nomeClube(jogo.vencedor_penaltis_id)} venceu nos pênaltis
+                    </p>
+                  )}
+                </article>
+              )
+            })}
+          </section>
+
+          <div className="grid gap-4">
+            {grupo.mostrarTabela && tabela.length > 0 && (
+              <section className="overflow-x-auto rounded-[1.5rem] bg-black/45 p-4 ring-1 ring-white/15">
+                <h3 className="mb-2 text-lg font-black italic">📊 Tabela ao vivo</h3>
+                <table className="w-full min-w-[340px] text-sm font-bold">
+                  <thead className="text-left text-white/50">
+                    <tr><th className="p-1.5">#</th><th className="p-1.5">Clube</th><th className="p-1.5">P</th><th className="p-1.5">J</th><th className="p-1.5">SG</th><th className="p-1.5" aria-label="Variação" /></tr>
+                  </thead>
+                  <tbody>
+                    {tabela.map((l, i) => {
+                      const variacao = l.posicao_anterior == null ? 0 : l.posicao_anterior - (i + 1)
+                      return (
+                        <tr key={l.clube_id}
+                          className={`border-t border-white/10 ${l.clube_id === meuClubeId ? 'bg-emerald-400/15' : ''}`}>
+                          <td className="p-1.5 font-black">{i + 1}</td>
+                          <td className="p-1.5">
+                            <span className="flex items-center gap-2">
+                              <EscudoClube clube={l.nome} className="h-6 w-6 shrink-0" />
+                              <span className="truncate">{l.nome}</span>
+                            </span>
+                          </td>
+                          <td className="p-1.5 font-black">{l.pontos}</td>
+                          <td className="p-1.5">{l.jogos}</td>
+                          <td className="p-1.5">{l.saldo}</td>
+                          <td className="p-1.5 text-xs">
+                            {minuto > 0 && variacao > 0 && <span className="font-black text-emerald-300">▲{variacao}</span>}
+                            {minuto > 0 && variacao < 0 && <span className="font-black text-red-300">▼{-variacao}</span>}
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </section>
+            )}
+
+            <section className="rounded-[1.5rem] bg-black/45 p-4 ring-1 ring-white/15">
+              <h3 className="mb-2 text-lg font-black italic">⚽ Gols da rodada</h3>
+              {eventosAteAgora.length === 0
+                ? <p className="text-sm font-bold text-white/55">Nenhum gol ainda…</p>
+                : <ul className="grid gap-1.5 text-sm font-bold">
+                    {[...eventosAteAgora].reverse().map((e, i) => (
+                      <li key={`${e.minuto}-${e.gol.nome}-${i}`} className="rounded-xl bg-white/5 px-3 py-2 ring-1 ring-white/10">
+                        <span className="text-emerald-300">{e.minuto}&apos;</span> {e.gol.nome} ({nomeClube(e.gol.clube_id)}) —
+                        {' '}{nomeClube(e.jogo.mandante_id)} {e.placar_mandante} × {e.placar_visitante} {nomeClube(e.jogo.visitante_id)}
+                      </li>
+                    ))}
+                  </ul>}
+            </section>
+          </div>
+        </div>
+
+        {acabou && jornal && (
+          <p className="mt-4 rounded-[1.5rem] bg-black/55 p-5 text-sm font-bold leading-relaxed ring-1 ring-emerald-300/35">
+            {jornal}
+          </p>
+        )}
+        {acabou && (
+          <button onClick={onFechar}
+            className="mt-4 w-full rounded-full bg-emerald-400 px-5 py-3 font-black text-black">
+            Ver tabela, artilharia e jornal da rodada
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
