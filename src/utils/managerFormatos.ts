@@ -4,8 +4,9 @@
 // (jogo único nas iniciais, ida/volta das oitavas em diante no desenho
 // clássico: 1ª/2ª fase únicas, 3ª fase em diante ida e volta, 12 clubes
 // entram direto na 3ª fase) e Brasileirão pontos corridos.
-// O universo tem 100 clubes, então os formatos são o desenho real
-// escalado pro tamanho de cada divisão regional — sem inventar regra.
+// Cada divisão regional tem os clubes reais dela (Paulistão A1 com os
+// 16 reais, A2/A3 idem) e o formato segue o regulamento 2026 de cada
+// federação, com a classificatória no tamanho real da divisão.
 
 // Tipos locais (compatíveis com managerRegras) pra este módulo ser
 // testável direto no Node, sem resolução de import do Next.
@@ -75,8 +76,12 @@ export type Confronto = {
 }
 
 export const RODADAS_CLASSIFICATORIA_ESTADUAL = 6
-/** 6 classificatória + quartas/semi/final (ida e volta onde o regulamento pede). */
-export const RODADAS_ESTADUAL = 12
+/**
+ * Teto da fase estadual: a divisão mais longa é o Paulistão A2/A3 —
+ * turno único de 15 rodadas (16 clubes) + mata-mata ida e volta (6).
+ * Divisões menores terminam antes e param de gerar jogo.
+ */
+export const RODADAS_ESTADUAL = 21
 
 export type FormatoEstadual = {
   grupos: boolean
@@ -85,46 +90,73 @@ export type FormatoEstadual = {
   semi: 'unica' | 'ida_volta'
   final: 'unica' | 'ida_volta'
   descricao: string
+  /** Rodadas da fase classificatória no tamanho real da divisão. */
+  rodadasClassificatoria: number
+  /** Tabela única (Paulistão A1 2026: potes, 8 jogos, top 8 nas quartas). */
+  tabelaUnica?: boolean
+  /** Três grupos cruzados, líderes + melhor 2º na semifinal (Mineiro). */
+  grupos3?: boolean
+  /** Sem quartas: classificatória cai direto na semifinal. */
+  semQuartas?: boolean
 }
 
-/** Formato de cada federação maior; pequenos: classificatória + mata-mata ida/volta simplificado. */
-export function formatoEstadual(uf: string, nivel: number): FormatoEstadual {
+/**
+ * Formato 2026 de cada federação maior, no tamanho real da divisão
+ * (`totalClubes` = clubes daquela divisão regional). Pequenos: turno
+ * único completo + mata-mata ida e volta.
+ */
+export function formatoEstadual(uf: string, nivel: number, totalClubes = 0): FormatoEstadual {
+  const turnoUnico = Math.max(1, (totalClubes || 12) - 1)
   if (uf === 'SP' && nivel === 1) return {
-    grupos: true, cruzamento: 'grupo', quartas: 'unica', semi: 'unica', final: 'ida_volta',
-    descricao: 'Paulistão A1: grupos cruzados, quartas e semifinal em jogo único na casa da melhor campanha, final ida e volta. Os 2 últimos da classificação geral caem pra A2.',
+    grupos: false, tabelaUnica: true, cruzamento: 'geral',
+    quartas: 'unica', semi: 'unica', final: 'ida_volta',
+    rodadasClassificatoria: 8,
+    descricao: 'Paulistão A1: 16 clubes em tabela única (potes, 8 jogos por clube); os 8 melhores vão às quartas em jogo único, semifinal única e final ida e volta. Os 2 últimos caem pra A2.',
   }
   if (uf === 'SP') return {
     grupos: false, cruzamento: 'geral', quartas: 'ida_volta', semi: 'ida_volta', final: 'ida_volta',
-    descricao: 'Paulistão A2/A3: turno único, 8 melhores no mata-mata ida e volta; os 2 finalistas sobem e os 2 últimos caem.',
+    rodadasClassificatoria: turnoUnico,
+    descricao: 'Paulistão A2/A3: 16 clubes em turno único (15 rodadas), 8 melhores no mata-mata ida e volta; os 2 finalistas sobem e os 2 últimos caem.',
   }
   if (uf === 'RJ' && nivel === 1) return {
     grupos: true, cruzamento: 'grupo', quartas: 'unica', semi: 'ida_volta', final: 'unica',
-    descricao: 'Carioca (Taça Guanabara): grupos cruzados, quartas dentro do grupo em jogo único, semifinal ida e volta e final única. Piores campanhas caem pra A2.',
+    rodadasClassificatoria: 6,
+    descricao: 'Carioca (Taça Guanabara): 12 clubes em 2 grupos de 6, jogos contra o outro grupo (6 rodadas); 4 melhores de cada grupo nas quartas dentro do grupo em jogo único, semifinal ida e volta e final única. Piores campanhas caem pra A2.',
   }
   if (uf === 'MG' && nivel === 1) return {
-    grupos: true, cruzamento: 'cruzado', quartas: 'ida_volta', semi: 'ida_volta', final: 'ida_volta',
-    descricao: 'Mineiro Módulo I: grupos cruzados, quartas/semifinal/final ida e volta e rebaixamento ao Módulo II.',
+    grupos: true, grupos3: true, semQuartas: true, cruzamento: 'cruzado',
+    quartas: 'ida_volta', semi: 'ida_volta', final: 'unica',
+    rodadasClassificatoria: 8,
+    descricao: 'Mineiro Módulo I: 12 clubes em 3 grupos de 4, jogos contra os outros grupos (8 rodadas); líderes de cada grupo e o melhor 2º vão à semifinal ida e volta, final em jogo único. Os 2 piores caem pro Módulo II.',
   }
   if (uf === 'RS' && nivel === 1) return {
     grupos: true, cruzamento: 'cruzado', quartas: 'unica', semi: 'ida_volta', final: 'ida_volta',
-    descricao: 'Gauchão: grupos cruzados, quartas em jogo único, semifinal e final ida e volta; piores campanhas caem pra A2.',
+    rodadasClassificatoria: 6,
+    descricao: 'Gauchão: 12 clubes em 2 grupos de 6, jogos contra o outro grupo (6 rodadas); 4 melhores de cada grupo nas quartas cruzadas em jogo único, semifinal e final ida e volta. Piores campanhas caem pra A2.',
   }
   return {
     grupos: false, cruzamento: 'geral', quartas: 'ida_volta', semi: 'ida_volta', final: 'ida_volta',
+    rodadasClassificatoria: turnoUnico,
     descricao: 'Fase classificatória em turno único e mata-mata ida e volta (quartas, semifinal e final); finalistas sobem de divisão e os 2 piores caem.',
   }
 }
 
+/** Última rodada do estadual naquele formato (classificatória + mata-mata). */
+export function ultimaRodadaEstadual(f: FormatoEstadual): number {
+  const etapas = etapasEstadual(f)
+  return etapas.length ? etapas[etapas.length - 1].rodada : f.rodadasClassificatoria
+}
+
 type Etapa = { nome: string; pernas: ('unica' | 'ida' | 'volta')[] }
-/** Etapas do mata-mata estadual na ordem, com as rodadas que ocupam (7 em diante). */
+/** Etapas do mata-mata estadual na ordem, com as rodadas que ocupam. */
 export function etapasEstadual(f: FormatoEstadual): { fase: string; rodada: number; decisivo: boolean }[] {
   const etapas: Etapa[] = [
-    { nome: 'quartas', pernas: f.quartas === 'unica' ? ['unica'] : ['ida', 'volta'] },
+    ...(f.semQuartas ? [] : [{ nome: 'quartas', pernas: f.quartas === 'unica' ? ['unica'] : ['ida', 'volta'] } as Etapa]),
     { nome: 'semifinal', pernas: f.semi === 'unica' ? ['unica'] : ['ida', 'volta'] },
     { nome: 'final', pernas: f.final === 'unica' ? ['unica'] : ['ida', 'volta'] },
   ]
   const saida: { fase: string; rodada: number; decisivo: boolean }[] = []
-  let rodada = RODADAS_CLASSIFICATORIA_ESTADUAL
+  let rodada = f.rodadasClassificatoria
   for (const e of etapas) {
     for (const perna of e.pernas) {
       rodada++
@@ -139,7 +171,7 @@ export function etapasEstadual(f: FormatoEstadual): { fase: string; rodada: numb
 }
 
 export function faseEstadualDaRodada(f: FormatoEstadual, rodada: number): string {
-  if (rodada <= RODADAS_CLASSIFICATORIA_ESTADUAL) return 'classificatoria'
+  if (rodada <= f.rodadasClassificatoria) return 'classificatoria'
   return etapasEstadual(f).find((e) => e.rodada === rodada)?.fase || 'encerrado'
 }
 
@@ -150,10 +182,49 @@ export function gruposEstadual<T extends { id: string }>(clubes: T[]): [T[], T[]
   return [a, b]
 }
 
-/** Classificatória: grupos cruzados (A x B) ou turno único. */
+/** Três grupos de 4 (Mineiro): cada clube enfrenta os 8 dos outros grupos em 8 rodadas. */
+function rodadasGrupos3<T extends ClubeManager>(clubes: T[]): [string, string][][] {
+  const grupos = [clubes.slice(0, 4), clubes.slice(4, 8), clubes.slice(8, 12)]
+  const grupoDe = new Map<string, number>()
+  grupos.forEach((g, i) => g.forEach((c) => grupoDe.set(c.id, i)))
+  const jogados = new Set<string>()
+  const rodadas: [string, string][][] = []
+  for (let r = 0; r < 8; r++) {
+    const livres = clubes.map((c) => c.id)
+    const pares: [string, string][] = []
+    const montar = (): boolean => {
+      if (!livres.length) return true
+      const a = livres[0]
+      for (let i = 1; i < livres.length; i++) {
+        const b = livres[i]
+        if (grupoDe.get(a) === grupoDe.get(b)) continue
+        if (jogados.has([a, b].sort().join('|'))) continue
+        livres.splice(i, 1); livres.splice(0, 1)
+        pares.push([a, b])
+        if (montar()) return true
+        pares.pop(); livres.splice(0, 0, a); livres.splice(i, 0, b)
+      }
+      return false
+    }
+    montar()
+    for (const [a, b] of pares) jogados.add([a, b].sort().join('|'))
+    rodadas.push(pares)
+  }
+  return rodadas
+}
+
+/** Classificatória: grupos cruzados (A x B), 3 grupos ou turno único/tabela única. */
 export function confrontosClassificatoria<T extends ClubeManager>(
   clubes: T[], rodada: number, f: FormatoEstadual
 ): Confronto[] {
+  if (f.grupos3) {
+    const pares = rodadasGrupos3(clubes)[rodada - 1] || []
+    return pares.map(([x, y], i) => ({
+      mandante_id: (rodada + i) % 2 === 0 ? x : y,
+      visitante_id: (rodada + i) % 2 === 0 ? y : x,
+      fase: 'classificatoria', decisivo: false,
+    }))
+  }
   if (!f.grupos) {
     return gerarRodada(clubes, rodada).map(({ mandante, visitante }) => ({
       mandante_id: mandante.id, visitante_id: visitante.id,
@@ -185,6 +256,28 @@ export function chaveamentoEstadual<T extends ClubeManager>(
   if (clubes.length < 4) {
     const tab = tabelaManager(clubes, jogosClassificatoria)
     return tab.length >= 2 ? [[tab[0].clube_id, tab[1].clube_id]] : []
+  }
+  if (f.tabelaUnica) {
+    // Paulistão A1: 8 melhores da tabela única, cruzamento olímpico.
+    const s = tabelaManager(clubes, jogosClassificatoria).slice(0, 8).map((l) => l.clube_id)
+    if (s.length < 8) return s.length >= 4
+      ? [[s[0], s[3]], [s[1], s[2]]] : [[s[0], s[1]]]
+    return [[s[0], s[7]], [s[3], s[4]], [s[1], s[6]], [s[2], s[5]]]
+  }
+  if (f.grupos3) {
+    // Mineiro: líderes dos 3 grupos + melhor 2º, semifinal 1x4 e 2x3
+    // pela campanha geral.
+    const grupos = [clubes.slice(0, 4), clubes.slice(4, 8), clubes.slice(8, 12)]
+    const tabelas = grupos.map((g) => tabelaManager(g, jogosClassificatoria))
+    const geral = tabelaManager(clubes, jogosClassificatoria)
+    const posGeral = new Map(geral.map((l, i) => [l.clube_id, i]))
+    const segundos = tabelas.map((t) => t[1]).filter(Boolean)
+      .sort((a, b) => (posGeral.get(a.clube_id) ?? 99) - (posGeral.get(b.clube_id) ?? 99))
+    const classificados = [...tabelas.map((t) => t[0]?.clube_id), segundos[0]?.clube_id]
+      .filter(Boolean) as string[]
+    classificados.sort((a, b) => (posGeral.get(a) ?? 99) - (posGeral.get(b) ?? 99))
+    if (classificados.length < 4) return []
+    return [[classificados[0], classificados[3]], [classificados[1], classificados[2]]]
   }
   if (f.grupos) {
     const [ga, gb] = gruposEstadual(clubes)
@@ -249,13 +342,13 @@ export function confrontosEstadual<T extends ClubeManager>(
   clubes: T[], jogosPrevios: JogoFormato[], f: FormatoEstadual, rodada: number
 ): Confronto[] {
   if (clubes.length < 2 || rodada > RODADAS_ESTADUAL) return []
-  if (rodada <= RODADAS_CLASSIFICATORIA_ESTADUAL) {
+  if (rodada <= f.rodadasClassificatoria) {
     return confrontosClassificatoria(clubes, rodada, f)
   }
   const etapa = etapasEstadual(f).find((e) => e.rodada === rodada)
   if (!etapa) return []
   const nomeEtapa = etapa.fase.replace(/-(ida|volta)$/, '')
-  const jogosClass = jogosPrevios.filter((j) => (j.rodada || 0) <= RODADAS_CLASSIFICATORIA_ESTADUAL)
+  const jogosClass = jogosPrevios.filter((j) => (j.rodada || 0) <= f.rodadasClassificatoria)
   const chave = chaveamentoEstadual(clubes, jogosClass, f)
   // Divisão pequena: chave já é semifinal (2 pares) ou final (1 par);
   // as etapas anteriores ficam vazias e o jogo cai na etapa certa.

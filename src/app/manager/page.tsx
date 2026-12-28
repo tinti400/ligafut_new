@@ -36,7 +36,7 @@ import {
 import {
   formatoEstadual, confrontosEstadual, confrontosCopaBrasil, faseEstadualDaRodada,
   finalistasEstadual, regulamentoCopaBrasil, regulamentoBrasileirao, zonaBrasileirao,
-  RODADAS_CLASSIFICATORIA_ESTADUAL, RODADAS_ESTADUAL, FASES_COPA_BRASIL, NOME_FASE_COPA,
+  RODADAS_ESTADUAL, FASES_COPA_BRASIL, NOME_FASE_COPA,
 } from '@/utils/managerFormatos'
 import {
   slotsDaFormacao, compativel, penalidadePosicao, overallEfetivo,
@@ -293,11 +293,12 @@ export default function ManagerPage() {
     nome: nomeComp, nivel: i + 1,
     tabela: tabelaManager(
       clubesUf.filter((c) => divisaoRegionalDoClube(c, clubes) === i + 1),
-      jogos.filter((j) => j.rodada <= RODADAS_CLASSIFICATORIA_ESTADUAL &&
+      jogos.filter((j) => j.rodada <= formatoEstadual(ufCalendario, i + 1,
+          clubesUf.filter((c) => divisaoRegionalDoClube(c, clubes) === i + 1).length).rodadasClassificatoria &&
         (j.competicao === nomeComp || (i === 0 && j.competicao === ESTADUAL_POR_UF[ufCalendario])))),
   }))
   const tabelaEstadualGeral = tabelaManager(clubes,
-    jogos.filter((j) => ehCompeticaoEstadual(j.competicao) && j.rodada <= RODADAS_CLASSIFICATORIA_ESTADUAL))
+    jogos.filter((j) => ehCompeticaoEstadual(j.competicao) && j.rodada <= 15))
   const classificadosSerieD = vagasSerieD(clubes, tabelaEstadualGeral)
   const clubesHumanos = clubes.filter((c) => c.dono_manager_id)
   const confirmadosIds = new Set(confirmacoes.map((c) => c.clube_id))
@@ -771,7 +772,7 @@ export default function ManagerPage() {
       let faseRodada = ''
       for (const [chave, doGrupo] of porUf) {
         const [uf, nivelTxt] = chave.split('-')
-        const formato = formatoEstadual(uf, Number(nivelTxt))
+        const formato = formatoEstadual(uf, Number(nivelTxt), doGrupo.length)
         faseRodada = faseEstadualDaRodada(formato, rodada)
         const ordenados = [...doGrupo].sort((a, b) => b.forca - a.forca || a.nome.localeCompare(b.nome))
         const nomeComp = competicaoRegionalDoClube(ordenados[0], clubes)
@@ -924,8 +925,8 @@ export default function ManagerPage() {
         const jogosComp = jogos.filter((j) => j.competicao === nomeComp)
         const tab = tabelaManager(
           doEstado.filter((c) => divisaoRegionalDoClube(c, clubes) === nivel),
-          jogosComp.filter((j) => j.rodada <= RODADAS_CLASSIFICATORIA_ESTADUAL))
-        const finalistas = nivel > 1 ? finalistasEstadual(jogosComp, formatoEstadual(uf, nivel)) : []
+          jogosComp.filter((j) => j.rodada <= formatoEstadual(uf, nivel, doEstado.filter((c) => divisaoRegionalDoClube(c, clubes) === nivel).length).rodadasClassificatoria))
+        const finalistas = nivel > 1 ? finalistasEstadual(jogosComp, formatoEstadual(uf, nivel, tab.length)) : []
         tab.forEach((l, i) => {
           if (finalistas.includes(l.clube_id)) novaRegional[l.clube_id] = nivel - 1
           else if (nivel > 1 && !finalistas.length && i < 2) novaRegional[l.clube_id] = nivel - 1

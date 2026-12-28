@@ -8,7 +8,7 @@ import {
 let falhas = 0
 const confere = (nome, ok) => { console.log(`${ok ? '✅' : '❌'} ${nome}`); if (!ok) falhas++ }
 
-confere('100 clubes com UF real', Object.keys(UF_CLUBE).length === 100)
+confere('clubes com UF real (100 originais + regionais)', Object.keys(UF_CLUBE).length >= 350)
 
 const clubes = [
   { id: 'pal', nome: 'Palmeiras', divisao: 'A', forca: 88 },
@@ -29,7 +29,7 @@ confere('Palmeiras tem Libertadores, Copa e Brasileirão A',
 
 const santa = clubes.find((c) => c.id === 'santa')
 const calSanta = calendarioDoClube(santa, clubes)
-confere('Santa Cruz começa pelo Pernambucano (divisão de acesso)', calSanta[0].competicao.startsWith('Pernambucano Série'))
+confere('Santa Cruz começa pelo Pernambucano A1', calSanta[0].competicao === 'Pernambucano A1')
 confere('sem divisão não tem liga nacional classificada',
   !calSanta.some((e) => e.tipo === 'liga' && e.status === 'classificado'))
 confere('sem divisão busca Série D pelo estadual',
@@ -56,9 +56,9 @@ confere('4 vagas na Série D, sem clube de divisão nacional',
 confere('1 vaga por estado antes da segunda (PB só Treze na 1ª volta)',
   vagas.includes('treze') && vagas.includes('bangu') && vagas.includes('gama') && vagas.includes('santa'))
 
-confere('estadual roda 12 rodadas (classificatória + mata-mata) e vira nacional',
-  avancarCalendario('estadual', 11).fase === 'estadual' &&
-  avancarCalendario('estadual', 12).fase === 'nacional')
+confere('estadual roda até 21 rodadas (classificatória + mata-mata) e vira nacional',
+  avancarCalendario('estadual', 20).fase === 'estadual' &&
+  avancarCalendario('estadual', 21).fase === 'nacional')
 
 confere('regional maior tem 3 divisões (SP A1/A2/A3)', nomesDivisoesRegionais('SP',19).join() === 'Paulistão A1,Paulistão A2,Paulistão A3')
 confere('regional pequeno tem 2 divisões', nomesDivisoesRegionais('SE',4).length === 2)

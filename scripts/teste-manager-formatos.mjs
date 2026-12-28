@@ -15,7 +15,7 @@ const clube = (id, nome, divisao, forca) => ({ id, nome, divisao, forca })
 
 // --- Estadual: Paulistão A1 com 8 clubes, jogo a jogo até o campeão ---
 function simulaEstadual(clubes, uf, nivel) {
-  const formato = formatoEstadual(uf, nivel)
+  const formato = formatoEstadual(uf, nivel, clubes.length)
   const jogos = []
   for (let rodada = 1; rodada <= RODADAS_ESTADUAL; rodada++) {
     for (const conf of confrontosEstadual(clubes, jogos, formato, rodada)) {
@@ -35,33 +35,44 @@ function simulaEstadual(clubes, uf, nivel) {
   return { formato, jogos }
 }
 
-const sp = Array.from({ length: 8 }, (_, i) => clube('sp' + i, 'SP ' + i, 'A', 85 - i))
+const sp = Array.from({ length: 16 }, (_, i) => clube('sp' + i, 'SP ' + i, 'A', 85 - i))
 const { formato: fSP, jogos: jogosSP } = simulaEstadual(sp, 'SP', 1)
-confere('Paulistão A1: grupos + quartas/semi únicas + final ida/volta',
-  fSP.grupos && fSP.quartas === 'unica' && fSP.semi === 'unica' && fSP.final === 'ida_volta')
-confere('Paulistão A1 teve classificatória, quartas, semi e final jogo a jogo',
-  [1, 7, 8, 9, 10].every((r) => jogosSP.some((j) => j.rodada === r)))
+confere('Paulistão A1: 16 reais, tabela única 8 rodadas + quartas/semi únicas + final ida/volta',
+  fSP.tabelaUnica && fSP.rodadasClassificatoria === 8 && fSP.quartas === 'unica' &&
+  fSP.semi === 'unica' && fSP.final === 'ida_volta')
+confere('Paulistão A1: 8 jogos por clube na classificatória e quartas na rodada 9',
+  jogosSP.filter((j) => j.rodada <= 8).length === 64 &&
+  jogosSP.filter((j) => j.rodada === 9).length === 4 &&
+  [1, 8, 9, 10, 11, 12].every((r) => jogosSP.some((j) => j.rodada === r)))
 confere('Paulistão A1 coroa campeão (pênaltis na final empatada)',
   !!campeaoEstadual(jogosSP, fSP))
 confere('finalistas do estadual são 2', finalistasEstadual(jogosSP, fSP).length === 2)
 
-const spA2 = Array.from({ length: 8 }, (_, i) => clube('a2_' + i, 'A2 ' + i, 'B', 75 - i))
+const spA2 = Array.from({ length: 16 }, (_, i) => clube('a2_' + i, 'A2 ' + i, 'B', 75 - i))
 const { formato: fA2, jogos: jogosA2 } = simulaEstadual(spA2, 'SP', 2)
-confere('Paulistão A2: turno único + mata-mata ida/volta até a rodada 12',
-  !fA2.grupos && fA2.quartas === 'ida_volta' && jogosA2.some((j) => j.rodada === 12) &&
-  !!campeaoEstadual(jogosA2, fA2))
+confere('Paulistão A2: 16 reais, turno único 15 rodadas + mata-mata ida/volta até a 21',
+  !fA2.grupos && fA2.rodadasClassificatoria === 15 && fA2.quartas === 'ida_volta' &&
+  jogosA2.filter((j) => j.rodada <= 15).length === 120 &&
+  jogosA2.some((j) => j.rodada === 21) && !!campeaoEstadual(jogosA2, fA2))
 
-const rj = Array.from({ length: 8 }, (_, i) => clube('rj' + i, 'RJ ' + i, 'A', 84 - i))
+const rj = Array.from({ length: 12 }, (_, i) => clube('rj' + i, 'RJ ' + i, 'A', 84 - i))
 const { formato: fRJ, jogos: jogosRJ } = simulaEstadual(rj, 'RJ', 1)
 confere('Carioca: Taça Guanabara grupos cruzados, semi ida/volta, final única',
   fRJ.grupos && fRJ.semi === 'ida_volta' && fRJ.final === 'unica' && !!campeaoEstadual(jogosRJ, fRJ))
 
 for (const uf of ['MG', 'RS']) {
-  const clubes = Array.from({ length: 8 }, (_, i) => clube(uf + i, uf + ' ' + i, 'A', 83 - i))
+  const clubes = Array.from({ length: 12 }, (_, i) => clube(uf + i, uf + ' ' + i, 'A', 83 - i))
   const { formato, jogos } = simulaEstadual(clubes, uf, 1)
-  confere(`${uf}: grupos cruzados + mata-mata coroa campeão`,
+  confere(`${uf}: 12 reais, grupos cruzados + mata-mata coroa campeão`,
     formato.grupos && !!campeaoEstadual(jogos, formato))
 }
+const mg = Array.from({ length: 12 }, (_, i) => clube('mg' + i, 'MG ' + i, 'A', 83 - i))
+const { formato: fMG, jogos: jogosMG } = simulaEstadual(mg, 'MG', 1)
+confere('Mineiro: 3 grupos, 8 rodadas classificatórias, semi ida/volta e final única',
+  fMG.grupos3 && fMG.rodadasClassificatoria === 8 &&
+  jogosMG.filter((j) => j.rodada <= 8).length === 48 &&
+  jogosMG.filter((j) => j.rodada === 9).length === 2 &&
+  jogosMG.filter((j) => j.rodada === 11).length === 1)
 
 // Divisão pequena (4 clubes): cai direto na semifinal.
 const pequeno = Array.from({ length: 4 }, (_, i) => clube('pq' + i, 'PQ ' + i, 'SEM', 65 - i))
