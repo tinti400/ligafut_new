@@ -119,6 +119,7 @@ export type JogoManagerRow = {
   gols_visitante: number | null
   artilheiros?: { jogador_id: string; clube_id: string; nome: string; posicao: string; minuto: number }[] | null
   status: string
+  vencedor_penaltis_id?: string | null
 }
 
 export type RodadaManagerRow = {

@@ -223,10 +223,26 @@ export function tabelaManager(clubes: ClubeManager[], jogos: JogoManager[]): Lin
   }
   const linhas = [...mapa.values()]
   for (const l of linhas) l.saldo = l.gols_pro - l.gols_contra
+  // Desempate oficial do Brasileirão: pontos, vitórias, saldo, gols
+  // marcados e confronto direto (só entre dois empatados; cartões não
+  // são simulados, então o último critério vira ordem alfabética estável).
+  const confrontoDireto = (a: LinhaTabela, b: LinhaTabela) => {
+    let pa = 0; let pb = 0; let sa = 0
+    for (const j of jogos) {
+      if (j.gols_mandante == null || j.gols_visitante == null) continue
+      const ids = [j.mandante_id, j.visitante_id]
+      if (!ids.includes(a.clube_id) || !ids.includes(b.clube_id)) continue
+      const ga = j.mandante_id === a.clube_id ? j.gols_mandante : j.gols_visitante
+      const gb = j.mandante_id === b.clube_id ? j.gols_mandante : j.gols_visitante
+      if (ga > gb) pa += 3; else if (gb > ga) pb += 3; else { pa++; pb++ }
+      sa += ga - gb
+    }
+    return pb - pa || -sa
+  }
   return linhas.sort(
     (a, b) =>
       b.pontos - a.pontos || b.vitorias - a.vitorias || b.saldo - a.saldo ||
-      b.gols_pro - a.gols_pro || a.nome.localeCompare(b.nome)
+      b.gols_pro - a.gols_pro || confrontoDireto(a, b) || a.nome.localeCompare(b.nome)
   )
 }
 

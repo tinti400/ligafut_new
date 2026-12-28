@@ -1,0 +1,134 @@
+// Testes dos formatos reais: mata-mata estadual jogo a jogo, Copa do
+// Brasil por fases e Brasileirão pelo regulamento.
+// Rodar: node scripts/teste-manager-formatos.mjs
+import {
+  formatoEstadual, confrontosEstadual, campeaoEstadual, finalistasEstadual,
+  confrontosCopaBrasil, participantesCopa, zonaBrasileirao,
+  RODADAS_ESTADUAL,
+} from '../src/utils/managerFormatos.ts'
+import { tabelaManager } from '../src/utils/managerRegras.ts'
+
+let falhas = 0
+const confere = (nome, ok) => { console.log(`${ok ? '✅' : '❌'} ${nome}`); if (!ok) falhas++ }
+
+const clube = (id, nome, divisao, forca) => ({ id, nome, divisao, forca })
+
+// --- Estadual: Paulistão A1 com 8 clubes, jogo a jogo até o campeão ---
+function simulaEstadual(clubes, uf, nivel) {
+  const formato = formatoEstadual(uf, nivel)
+  const jogos = []
+  for (let rodada = 1; rodada <= RODADAS_ESTADUAL; rodada++) {
+    for (const conf of confrontosEstadual(clubes, jogos, formato, rodada)) {
+      // Mais forte vence por 1x0; final empatada pra testar pênaltis.
+      const empate = conf.final && conf.decisivo
+      const forcaDe = (id) => clubes.find((c) => c.id === id)?.forca || 0
+      const mandanteVence = forcaDe(conf.mandante_id) >= forcaDe(conf.visitante_id)
+      jogos.push({
+        competicao: 'estadual', rodada,
+        mandante_id: conf.mandante_id, visitante_id: conf.visitante_id,
+        gols_mandante: empate ? 1 : mandanteVence ? 1 : 0,
+        gols_visitante: empate ? 1 : mandanteVence ? 0 : 1,
+        vencedor_penaltis_id: empate ? conf.mandante_id : null,
+      })
+    }
+  }
+  return { formato, jogos }
+}
+
+const sp = Array.from({ length: 8 }, (_, i) => clube('sp' + i, 'SP ' + i, 'A', 85 - i))
+const { formato: fSP, jogos: jogosSP } = simulaEstadual(sp, 'SP', 1)
+confere('Paulistão A1: grupos + quartas/semi únicas + final ida/volta',
+  fSP.grupos && fSP.quartas === 'unica' && fSP.semi === 'unica' && fSP.final === 'ida_volta')
+confere('Paulistão A1 teve classificatória, quartas, semi e final jogo a jogo',
+  [1, 7, 8, 9, 10].every((r) => jogosSP.some((j) => j.rodada === r)))
+confere('Paulistão A1 coroa campeão (pênaltis na final empatada)',
+  !!campeaoEstadual(jogosSP, fSP))
+confere('finalistas do estadual são 2', finalistasEstadual(jogosSP, fSP).length === 2)
+
+const spA2 = Array.from({ length: 8 }, (_, i) => clube('a2_' + i, 'A2 ' + i, 'B', 75 - i))
+const { formato: fA2, jogos: jogosA2 } = simulaEstadual(spA2, 'SP', 2)
+confere('Paulistão A2: turno único + mata-mata ida/volta até a rodada 12',
+  !fA2.grupos && fA2.quartas === 'ida_volta' && jogosA2.some((j) => j.rodada === 12) &&
+  !!campeaoEstadual(jogosA2, fA2))
+
+const rj = Array.from({ length: 8 }, (_, i) => clube('rj' + i, 'RJ ' + i, 'A', 84 - i))
+const { formato: fRJ, jogos: jogosRJ } = simulaEstadual(rj, 'RJ', 1)
+confere('Carioca: Taça Guanabara grupos cruzados, semi ida/volta, final única',
+  fRJ.grupos && fRJ.semi === 'ida_volta' && fRJ.final === 'unica' && !!campeaoEstadual(jogosRJ, fRJ))
+
+for (const uf of ['MG', 'RS']) {
+  const clubes = Array.from({ length: 8 }, (_, i) => clube(uf + i, uf + ' ' + i, 'A', 83 - i))
+  const { formato, jogos } = simulaEstadual(clubes, uf, 1)
+  confere(`${uf}: grupos cruzados + mata-mata coroa campeão`,
+    formato.grupos && !!campeaoEstadual(jogos, formato))
+}
+
+// Divisão pequena (4 clubes): cai direto na semifinal.
+const pequeno = Array.from({ length: 4 }, (_, i) => clube('pq' + i, 'PQ ' + i, 'SEM', 65 - i))
+const { formato: fPq, jogos: jogosPq } = simulaEstadual(pequeno, 'SE', 1)
+confere('regional pequeno simplificado também coroa campeão',
+  !!campeaoEstadual(jogosPq, fPq))
+
+// --- Copa do Brasil: 100 clubes, fases até o campeão ---
+const universo = [
+  ...Array.from({ length: 20 }, (_, i) => clube('A' + i, 'A ' + i, 'A', 85 - i)),
+  ...Array.from({ length: 20 }, (_, i) => clube('B' + i, 'B ' + i, 'B', 75 - i)),
+  ...Array.from({ length: 20 }, (_, i) => clube('C' + i, 'C ' + i, 'C', 68 - i)),
+  ...Array.from({ length: 20 }, (_, i) => clube('D' + i, 'D ' + i, 'D', 62 - i)),
+  ...Array.from({ length: 20 }, (_, i) => clube('S' + i, 'S ' + i, 'SEM', 56 - i)),
+]
+const libertadores = universo.slice(0, 8).map((c) => c.id)
+const { diretos, iniciais, fora } = participantesCopa(universo, libertadores)
+confere('Copa: 12 diretos na 3ª fase, 80 nas fases iniciais, 8 fora',
+  diretos.length === 12 && iniciais.length === 80 && fora.length === 8)
+confere('Copa: classificados à Libertadores entram direto',
+  libertadores.every((id) => diretos.some((c) => c.id === id)))
+
+const jogosCopa = []
+for (const rodada of [2, 4, 8, 10, 14, 16, 20, 22, 26, 28, 32, 34]) {
+  for (const conf of confrontosCopaBrasil(universo, jogosCopa, rodada, libertadores)) {
+    jogosCopa.push({
+      competicao: 'Copa do Brasil', divisao: conf.fase, rodada,
+      mandante_id: conf.mandante_id, visitante_id: conf.visitante_id,
+      gols_mandante: 2, gols_visitante: 0, vencedor_penaltis_id: null,
+    })
+  }
+}
+const porFase = (fase) => jogosCopa.filter((j) => j.divisao === fase).length
+confere('Copa 1ª fase: 40 jogos únicos', porFase('copa-1a-fase') === 40)
+confere('Copa 2ª fase: 20 jogos únicos', porFase('copa-2a-fase') === 20)
+confere('Copa 3ª fase: 16 confrontos ida e volta',
+  porFase('copa-3a-fase-ida') === 16 && porFase('copa-3a-fase-volta') === 16)
+confere('Copa oitavas/quartas/semi/final ida e volta',
+  porFase('copa-oitavas-ida') === 8 && porFase('copa-quartas-ida') === 4 &&
+  porFase('copa-semifinal-ida') === 2 && porFase('copa-final-ida') === 1 &&
+  porFase('copa-final-volta') === 1)
+const finalCopa = jogosCopa.filter((j) => j.divisao === 'copa-final-volta')
+confere('Copa coroa campeão na final volta', finalCopa.length === 1)
+
+// --- Brasileirão: zonas e desempate oficial ---
+confere('Série A: G4 Libertadores, G6 pré, Sula, Z4 cai',
+  zonaBrasileirao(4, 20, 'A') === 'libertadores' &&
+  zonaBrasileirao(6, 20, 'A') === 'pre-libertadores' &&
+  zonaBrasileirao(12, 20, 'A') === 'sul-americana' &&
+  zonaBrasileirao(17, 20, 'A') === 'rebaixamento')
+confere('Série B: 4 sobem, 4 caem',
+  zonaBrasileirao(4, 20, 'B') === 'acesso' && zonaBrasileirao(20, 20, 'B') === 'rebaixamento')
+
+// Empate em pontos/vitórias/saldo/gols: confronto direto decide.
+const x = clube('x', 'Xis', 'A', 80); const y = clube('y', 'Ypsilon', 'A', 80)
+const z = clube('z', 'Zeta', 'A', 80)
+const jogosLiga = [
+  { mandante_id: 'x', visitante_id: 'y', gols_mandante: 2, gols_visitante: 1 },
+  { mandante_id: 'y', visitante_id: 'x', gols_mandante: 1, gols_visitante: 1 },
+  { mandante_id: 'x', visitante_id: 'z', gols_mandante: 0, gols_visitante: 1 },
+  { mandante_id: 'y', visitante_id: 'z', gols_mandante: 1, gols_visitante: 0 },
+]
+const tab = tabelaManager([x, y, z], jogosLiga)
+const posX = tab.findIndex((l) => l.clube_id === 'x')
+const posY = tab.findIndex((l) => l.clube_id === 'y')
+confere('desempate por confronto direto quando tudo empata',
+  tab[posX].pontos === tab[posY].pontos && posX < posY)
+
+console.log(falhas ? `\n${falhas} falha(s)` : '\nTodos os testes de formatos passaram')
+process.exit(falhas ? 1 : 0)

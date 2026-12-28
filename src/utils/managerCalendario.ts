@@ -124,7 +124,7 @@ export function movimentoRegional(nivel:number,qtdDivisoes:number,posicao:number
 
 /** Fases do ano, na ordem da vida real. */
 export const FASES_CALENDARIO = [
-  { id: 'estadual', nome: 'Estaduais', periodo: 'janeiro a março', rodadas: 7 },
+  { id: 'estadual', nome: 'Estaduais', periodo: 'janeiro a março', rodadas: 12 },
   { id: 'nacional', nome: 'Brasileiro, Copa do Brasil e continentais', periodo: 'abril a dezembro', rodadas: 38 },
 ] as const
 
@@ -147,13 +147,27 @@ const NOME_SERIE: Record<string, string> = {
  * força dos clubes da Série A como retrato da campanha passada:
  * 8 primeiros Libertadores, 6 seguintes Sul-Americana.
  */
-export function classificadosContinentais(clubes: ClubeCalendario[]) {
-  const serieA = clubes.filter((c) => c.divisao === 'A')
-    .sort((a, b) => b.forca - a.forca || a.nome.localeCompare(b.nome))
-  return {
-    libertadores: serieA.slice(0, 8).map((c) => c.id),
-    sulAmericana: serieA.slice(8, 14).map((c) => c.id),
+export function classificadosContinentais(
+  clubes: ClubeCalendario[],
+  opcoes: { ordemSerieA?: string[]; campeaoCopaId?: string | null } = {}
+) {
+  // Regulamento: G4 direto + 5º/6º na pré-Libertadores + campeão da Copa
+  // do Brasil; Sul-Americana pros seguintes. Sem tabela da temporada
+  // anterior, a força da Série A é o retrato da campanha passada.
+  const porId = new Map(clubes.map((c) => [c.id, c]))
+  const serieA = (opcoes.ordemSerieA?.length
+    ? opcoes.ordemSerieA.map((id) => porId.get(id)).filter(Boolean) as ClubeCalendario[]
+    : clubes.filter((c) => c.divisao === 'A')
+      .sort((a, b) => b.forca - a.forca || a.nome.localeCompare(b.nome)))
+  const libertadores: string[] = []
+  const empurrar = (id?: string | null) => {
+    if (id && porId.has(id) && !libertadores.includes(id) && libertadores.length < 8) libertadores.push(id)
   }
+  serieA.slice(0, 6).forEach((c) => empurrar(c.id)) // G4 + G6 (pré)
+  empurrar(opcoes.campeaoCopaId) // campeão da Copa do Brasil
+  serieA.forEach((c) => empurrar(c.id))
+  const sulAmericana = serieA.filter((c) => !libertadores.includes(c.id)).slice(0, 6).map((c) => c.id)
+  return { libertadores, sulAmericana }
 }
 
 /**
@@ -164,9 +178,10 @@ export function classificadosContinentais(clubes: ClubeCalendario[]) {
  */
 export function calendarioDoClube(
   clube: ClubeCalendario,
-  clubes: ClubeCalendario[]
+  clubes: ClubeCalendario[],
+  opcoes: { ordemSerieA?: string[]; campeaoCopaId?: string | null } = {}
 ): EntradaCalendario[] {
-  const { libertadores, sulAmericana } = classificadosContinentais(clubes)
+  const { libertadores, sulAmericana } = classificadosContinentais(clubes, opcoes)
   const entradas: EntradaCalendario[] = [{
     competicao: competicaoRegionalDoClube(clube, clubes),
     tipo: 'estadual',

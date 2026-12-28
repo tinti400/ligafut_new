@@ -34,6 +34,11 @@ import {
   escalacaoMaquina, gerarJornalRodada, type JogoJornal,
 } from '@/utils/managerRodadaSimultanea'
 import {
+  formatoEstadual, confrontosEstadual, confrontosCopaBrasil, faseEstadualDaRodada,
+  finalistasEstadual, regulamentoCopaBrasil, regulamentoBrasileirao, zonaBrasileirao,
+  RODADAS_CLASSIFICATORIA_ESTADUAL, RODADAS_ESTADUAL, FASES_COPA_BRASIL, NOME_FASE_COPA,
+} from '@/utils/managerFormatos'
+import {
   slotsDaFormacao, compativel, penalidadePosicao, overallEfetivo,
   validarEscalacao, forcaDaEscalacao, autoEscalar, escalacaoSalva, MAX_RESERVAS,
 } from '@/utils/managerEscalacao'
@@ -288,10 +293,11 @@ export default function ManagerPage() {
     nome: nomeComp, nivel: i + 1,
     tabela: tabelaManager(
       clubesUf.filter((c) => divisaoRegionalDoClube(c, clubes) === i + 1),
-      jogos.filter((j) => j.competicao === nomeComp || (i === 0 && j.competicao === ESTADUAL_POR_UF[ufCalendario]))),
+      jogos.filter((j) => j.rodada <= RODADAS_CLASSIFICATORIA_ESTADUAL &&
+        (j.competicao === nomeComp || (i === 0 && j.competicao === ESTADUAL_POR_UF[ufCalendario])))),
   }))
   const tabelaEstadualGeral = tabelaManager(clubes,
-    jogos.filter((j) => ehCompeticaoEstadual(j.competicao)))
+    jogos.filter((j) => ehCompeticaoEstadual(j.competicao) && j.rodada <= RODADAS_CLASSIFICATORIA_ESTADUAL))
   const classificadosSerieD = vagasSerieD(clubes, tabelaEstadualGeral)
   const clubesHumanos = clubes.filter((c) => c.dono_manager_id)
   const confirmadosIds = new Set(confirmacoes.map((c) => c.clube_id))
@@ -671,7 +677,7 @@ export default function ManagerPage() {
     const registrar = (
       competicao: string, divisaoJogo: string | null, rodadaJogo: number,
       mandante: ClubeManagerRow, visitante: ClubeManagerRow,
-      mataMata = false
+      opcoes: { decisivo?: boolean } = {}
     ) => {
       const elencoM = elencoEfetivoDe(mandante)
       const elencoV = elencoEfetivoDe(visitante)
@@ -679,10 +685,25 @@ export default function ManagerPage() {
         { ...escalacaoDe(mandante), forca: elencoM.length ? forcaDoElenco(elencoM) : mandante.forca },
         { ...escalacaoDe(visitante), forca: elencoV.length ? forcaDoElenco(elencoV) : visitante.forca }
       )
-      if (mataMata && placar.gols_mandante === placar.gols_visitante) {
-        // Pênaltis: força decide, sem empate em mata-mata.
-        if (mandante.forca >= visitante.forca) placar.gols_mandante++
-        else placar.gols_visitante++
+      // Mata-mata decisivo empatado no agregado: pênaltis, sem adulterar
+      // o placar — vencedor registrado à parte (regulamento: sem gol fora).
+      let vencedorPenaltisId: string | null = null
+      if (opcoes.decisivo) {
+        const ida = jogos
+          .filter((j) => j.competicao === competicao && j.rodada < rodadaJogo &&
+            ((j.mandante_id === mandante.id && j.visitante_id === visitante.id) ||
+             (j.mandante_id === visitante.id && j.visitante_id === mandante.id)))
+          .sort((a, b) => b.rodada - a.rodada)[0]
+        let aggM = placar.gols_mandante; let aggV = placar.gols_visitante
+        if (ida && ida.gols_mandante != null && ida.gols_visitante != null) {
+          if (ida.mandante_id === mandante.id) { aggM += ida.gols_mandante; aggV += ida.gols_visitante }
+          else { aggM += ida.gols_visitante; aggV += ida.gols_mandante }
+        }
+        if (aggM === aggV) {
+          vencedorPenaltisId =
+            mandante.forca + Math.random() * 8 >= visitante.forca + Math.random() * 8
+              ? mandante.id : visitante.id
+        }
       }
       const artilheiros = [
         ...sortearArtilheiros(elencoM, placar.gols_mandante),
@@ -700,6 +721,7 @@ export default function ManagerPage() {
         temporada: universo.temporada, rodada: rodadaJogo,
         mandante_id: mandante.id, visitante_id: visitante.id,
         gols_mandante: placar.gols_mandante, gols_visitante: placar.gols_visitante, artilheiros,
+        vencedor_penaltis_id: vencedorPenaltisId,
       })
       const resM = placar.gols_mandante > placar.gols_visitante ? 'vitoria' : placar.gols_mandante === placar.gols_visitante ? 'empate' : 'derrota'
       const resV = resM === 'vitoria' ? 'derrota' : resM === 'empate' ? 'empate' : 'vitoria'
@@ -711,7 +733,7 @@ export default function ManagerPage() {
           caixa: Number(anterior?.caixa ?? clube.caixa) + premiacaoJogo(clube.divisao, res),
         })
       }
-      return placar
+      return { ...placar, vencedor_penaltis_id: vencedorPenaltisId }
     }
 
     const mataMata = (competicao: string, rodadaJogo: number) => {
@@ -721,13 +743,15 @@ export default function ManagerPage() {
         .filter(Boolean) as ClubeManagerRow[]
       if (vivos.length < 2) return
       const ordenados = [...vivos].sort((a, b) => b.forca - a.forca)
-      for (let i = 0; i + 1 < ordenados.length; i += 2) {
+      for (let i = 0; i < Math.floor(ordenados.length / 2); i++) {
         const a = ordenados[i]
         const b = ordenados[ordenados.length - 1 - i]
         if (a.id === b.id) continue
-        const placar = registrar(competicao, null, rodadaJogo, a, b, true)
-        const perdedor = placar.gols_mandante > placar.gols_visitante ? b : a
-        const vencedor = perdedor.id === a.id ? b : a
+        const placar = registrar(competicao, null, rodadaJogo, a, b, { decisivo: true })
+        const vencedorId = placar.vencedor_penaltis_id ||
+          (placar.gols_mandante > placar.gols_visitante ? a.id : b.id)
+        const perdedor = vencedorId === a.id ? b : a
+        const vencedor = vencedorId === a.id ? a : b
         eliminados.push({ clube_id: perdedor.id, competicao })
         if (vivos.length === 2) campeoes.push({ clube_id: vencedor.id, competicao })
       }
@@ -741,15 +765,36 @@ export default function ManagerPage() {
         const chave = `${ufDoClube(c)}-${divisaoRegionalDoClube(c, clubes)}`
         porUf.set(chave, [...(porUf.get(chave) || []), c])
       }
+      // Mata-mata estadual jogo a jogo, no formato de cada federação:
+      // classificatória (grupos cruzados ou turno único) e depois
+      // quartas/semi/final com ida e volta onde o regulamento pede.
+      let faseRodada = ''
       for (const [chave, doGrupo] of porUf) {
-        const uf = chave.split('-')[0]
-        const ordenados = [...doGrupo].sort((a, b) => b.forca - a.forca)
-        for (const { mandante, visitante } of gerarRodada(ordenados, rodada)) {
-          registrar(competicaoRegionalDoClube(mandante, clubes), chave, rodada, mandante, visitante)
+        const [uf, nivelTxt] = chave.split('-')
+        const formato = formatoEstadual(uf, Number(nivelTxt))
+        faseRodada = faseEstadualDaRodada(formato, rodada)
+        const ordenados = [...doGrupo].sort((a, b) => b.forca - a.forca || a.nome.localeCompare(b.nome))
+        const nomeComp = competicaoRegionalDoClube(ordenados[0], clubes)
+        const previos = jogos.filter((j) => j.competicao === nomeComp)
+        for (const conf of confrontosEstadual(ordenados, previos, formato, rodada)) {
+          const mandante = clubes.find((c) => c.id === conf.mandante_id)!
+          const visitante = clubes.find((c) => c.id === conf.visitante_id)!
+          const placar = registrar(nomeComp, chave, rodada, mandante, visitante, { decisivo: conf.decisivo })
+          if (conf.final && conf.decisivo) {
+            const ida = previos.find((j) =>
+              (j.mandante_id === mandante.id && j.visitante_id === visitante.id) ||
+              (j.mandante_id === visitante.id && j.visitante_id === mandante.id))
+            let aggM = placar.gols_mandante; let aggV = placar.gols_visitante
+            if (ida && ida.gols_mandante != null && ida.gols_visitante != null) {
+              if (ida.mandante_id === mandante.id) { aggM += ida.gols_mandante; aggV += ida.gols_visitante }
+              else { aggM += ida.gols_visitante; aggV += ida.gols_mandante }
+            }
+            const campeaoId = placar.vencedor_penaltis_id || (aggM > aggV ? mandante.id : visitante.id)
+            campeoes.push({ clube_id: campeaoId, competicao: nomeComp })
+          }
         }
-        void uf
       }
-      const fimEstadual = rodada >= 7
+      const fimEstadual = rodada >= RODADAS_ESTADUAL
       if (!(await gravarSimulacao(novosJogos, atualizacoes, golsPorJogador, eliminados, campeoes))) {
         setOcupado(false); return null
       }
@@ -759,8 +804,8 @@ export default function ManagerPage() {
           : { rodada_fase: rodada }
       ).eq('id', universo.id)
       descricao = fimEstadual
-        ? `Estaduais encerrados (${novosJogos.length} jogos na rodada final). Agora começa o calendário nacional: Brasileiro, Copa do Brasil e continentais. Clube sem divisão para por aqui e espera a vaga na Série D pela campanha no regional.`
-        : `Rodada ${rodada} dos estaduais simulada: ${novosJogos.length} jogos em ${porUf.size} divisões regionais — Paulistão, Carioca, Mineiro e todos os regionais juntos, como em janeiro.`
+        ? `Estaduais encerrados com as finais (${novosJogos.length} jogos na rodada final). Agora começa o calendário nacional: Brasileiro, Copa do Brasil e continentais. Clube sem divisão para por aqui e espera a vaga na Série D pela campanha no regional.`
+        : `Rodada ${rodada} dos estaduais simulada (${faseRodada === 'classificatoria' ? 'fase classificatória' : 'mata-mata: ' + faseRodada}): ${novosJogos.length} jogos em ${porUf.size} divisões regionais — Paulistão, Carioca, Mineiro e todos os regionais juntos, como em janeiro.`
       setAba('calendario')
     } else {
       const rodada = universo.rodada_atual + 1
@@ -770,8 +815,33 @@ export default function ManagerPage() {
           registrar('liga', div, rodada, mandante, visitante)
         }
       }
-      // Copa e continentais no meio do ano, como na vida real.
-      if ([6, 12, 18, 24, 30, 36].includes(rodada)) mataMata('Copa do Brasil', rodada)
+      // Copa do Brasil pelo regulamento: 1ª/2ª fases em jogo único,
+      // 3ª fase em diante ida e volta, campeão com vaga na Libertadores.
+      const faseCopa = FASES_COPA_BRASIL[rodada]
+      if (faseCopa) {
+        const libertadoresIds = clubeCompeticoes
+          .filter((cc) => cc.competicao === 'Libertadores' && cc.status !== 'eliminado')
+          .map((cc) => cc.clube_id)
+        const previosCopa = jogos.filter((j) => j.competicao === 'Copa do Brasil')
+        for (const conf of confrontosCopaBrasil(clubes, previosCopa, rodada, libertadoresIds)) {
+          const mandante = clubes.find((c) => c.id === conf.mandante_id)!
+          const visitante = clubes.find((c) => c.id === conf.visitante_id)!
+          const placar = registrar('Copa do Brasil', conf.fase, rodada, mandante, visitante, { decisivo: conf.decisivo })
+          if (conf.decisivo) {
+            const ida = previosCopa.find((j) =>
+              (j.mandante_id === mandante.id && j.visitante_id === visitante.id) ||
+              (j.mandante_id === visitante.id && j.visitante_id === mandante.id))
+            let aggM = placar.gols_mandante; let aggV = placar.gols_visitante
+            if (ida && ida.gols_mandante != null && ida.gols_visitante != null && conf.fase.endsWith('-volta')) {
+              if (ida.mandante_id === mandante.id) { aggM += ida.gols_mandante; aggV += ida.gols_visitante }
+              else { aggM += ida.gols_visitante; aggV += ida.gols_mandante }
+            }
+            const vencedorId = placar.vencedor_penaltis_id || (aggM > aggV ? mandante.id : visitante.id)
+            eliminados.push({ clube_id: vencedorId === mandante.id ? visitante.id : mandante.id, competicao: 'Copa do Brasil' })
+            if (conf.final) campeoes.push({ clube_id: vencedorId, competicao: 'Copa do Brasil' })
+          }
+        }
+      }
       if ([8, 16, 24].includes(rodada)) mataMata('Libertadores', rodada)
       if ([8, 16, 24].includes(rodada)) mataMata('Sul-Americana', rodada)
       if (!(await gravarSimulacao(novosJogos, atualizacoes, golsPorJogador, eliminados, campeoes))) {
@@ -779,7 +849,7 @@ export default function ManagerPage() {
       }
       await supabaseManager.from('manager_universos')
         .update({ rodada_atual: rodada, rodada_fase: rodada }).eq('id', universo.id)
-      descricao = `Rodada ${rodada} do Brasileiro simulada (Séries A a D): ${novosJogos.length} jogos${eliminados.length ? `, incluindo mata-mata de copa/continental com ${eliminados.length} eliminados` : ''}.`
+      descricao = `Rodada ${rodada} do Brasileiro simulada (Séries A a D, pontos corridos): ${novosJogos.length} jogos${faseCopa ? `, incluindo ${NOME_FASE_COPA[faseCopa.fase]}` : ''}${eliminados.length ? `, com ${eliminados.length} eliminados no mata-mata` : ''}.`
       setAba('rodada')
     }
     setMsg(descricao)
@@ -841,7 +911,9 @@ export default function ManagerPage() {
     })
     // Vagas na Série D pelo estadual: melhores sem divisão, 1 por estado primeiro.
     for (const id of classificadosSerieD) nova[id] = 'D'
-    // Acesso/rebaixamento regional (2 sobem, 2 caem entre divisões vizinhas)
+    // Acesso/rebaixamento regional pelo regulamento: nas divisões de
+    // acesso quem sobe são os 2 finalistas do mata-mata; rebaixamento
+    // é pelos 2 piores da fase classificatória (2 caem, como no Paulistão).
     const novaRegional: Record<string, number> = {}
     for (const c of clubes) novaRegional[c.id] = divisaoRegionalDoClube(c, clubes)
     for (const uf of Object.keys(ESTADUAL_POR_UF)) {
@@ -849,13 +921,17 @@ export default function ManagerPage() {
       const qtd = qtdDivisoesRegionais(uf, doEstado.length)
       for (let nivel = 1; nivel <= qtd; nivel++) {
         const nomeComp = nomesDivisoesRegionais(uf, doEstado.length)[nivel - 1]
+        const jogosComp = jogos.filter((j) => j.competicao === nomeComp)
         const tab = tabelaManager(
           doEstado.filter((c) => divisaoRegionalDoClube(c, clubes) === nivel),
-          jogos.filter((j) => j.competicao === nomeComp))
+          jogosComp.filter((j) => j.rodada <= RODADAS_CLASSIFICATORIA_ESTADUAL))
+        const finalistas = nivel > 1 ? finalistasEstadual(jogosComp, formatoEstadual(uf, nivel)) : []
         tab.forEach((l, i) => {
-          const mov = movimentoRegional(nivel, qtd, i + 1, tab.length)
-          if (mov === 'acesso') novaRegional[l.clube_id] = nivel - 1
-          if (mov === 'rebaixamento') novaRegional[l.clube_id] = nivel + 1
+          if (finalistas.includes(l.clube_id)) novaRegional[l.clube_id] = nivel - 1
+          else if (nivel > 1 && !finalistas.length && i < 2) novaRegional[l.clube_id] = nivel - 1
+          if (movimentoRegional(nivel, qtd, i + 1, tab.length) === 'rebaixamento') {
+            novaRegional[l.clube_id] = nivel + 1
+          }
         })
       }
     }
@@ -872,8 +948,13 @@ export default function ManagerPage() {
     const novaTemporada = universo.temporada + 1
     await supabaseManager.from('manager_clube_competicoes')
       .delete().eq('universo_id', universo.id).eq('temporada', novaTemporada)
+    // Continental da nova temporada pelo regulamento: posição final na
+    // Série A (G4 + G6) e campeão da Copa do Brasil com vaga garantida.
+    const campeaoCopaId = clubeCompeticoes.find(
+      (cc) => cc.competicao === 'Copa do Brasil' && cc.status === 'campeao')?.clube_id || null
+    const ordemSerieA = (tabelas['A'] || []).map((l) => l.clube_id)
     const entradas = clubesNovaTemporada.flatMap((c) =>
-      calendarioDoClube(c, clubesNovaTemporada).map((e) => ({
+      calendarioDoClube(c, clubesNovaTemporada, { ordemSerieA, campeaoCopaId }).map((e) => ({
         universo_id: universo.id, clube_id: c.id, competicao: e.competicao,
         temporada: novaTemporada, status: e.status, criterio: e.criterio,
       }))
@@ -2361,6 +2442,16 @@ export default function ManagerPage() {
                       </div>
                     ))}
                   </div>}
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <div className="rounded-2xl bg-white/5 px-4 py-3 ring-1 ring-white/10">
+                  <p className="font-black">🏆 Copa do Brasil</p>
+                  <p className="mt-1 text-xs font-bold leading-relaxed text-white/55">{regulamentoCopaBrasil()}</p>
+                </div>
+                <div className="rounded-2xl bg-white/5 px-4 py-3 ring-1 ring-white/10">
+                  <p className="font-black">🇧🇷 Brasileirão</p>
+                  <p className="mt-1 text-xs font-bold leading-relaxed text-white/55">{regulamentoBrasileirao()}</p>
+                </div>
+              </div>
               <p className="mt-3 text-xs font-bold leading-relaxed text-white/50">
                 Acesso à Série D pelo critério da vida real: as 4 vagas vão pros clubes sem divisão com melhor
                 campanha no estadual, 1 vaga por estado antes de abrir a segunda do mesmo estado. Depois é
@@ -2380,7 +2471,12 @@ export default function ManagerPage() {
               <tbody>
                 {tabela.map((l, i) => {
                   const clube = clubes.find((c) => c.id === l.clube_id)
-                  const zona = divisao !== 'A' && i < 4 ? 'text-emerald-300' : divisao !== 'SEM' && i >= tabela.length - 4 ? 'text-red-300' : ''
+                  const zonaNome = zonaBrasileirao(i + 1, tabela.length, divisao)
+                  const zona = zonaNome === 'libertadores' ? 'text-emerald-300'
+                    : zonaNome === 'pre-libertadores' ? 'text-teal-300'
+                    : zonaNome === 'sul-americana' ? 'text-sky-300'
+                    : zonaNome === 'acesso' ? 'text-emerald-300'
+                    : zonaNome === 'rebaixamento' ? 'text-red-300' : ''
                   return (
                     <tr key={l.clube_id} className="border-t border-white/10">
                       <td className={`p-2 font-black ${zona}`}>{i + 1}</td>
@@ -2402,6 +2498,7 @@ export default function ManagerPage() {
                 })}
               </tbody>
             </table>
+            {divisao === 'A' && <p className="mt-3 text-xs font-bold leading-relaxed text-white/55">Zonas pelo regulamento: <span className="text-emerald-300">G4 Libertadores</span> · <span className="text-teal-300">5º–6º pré-Libertadores (G6)</span> · <span className="text-sky-300">7º–12º Sul-Americana</span> · <span className="text-red-300">4 últimos caem pra Série B</span>. Campeão da Copa do Brasil também garante vaga na Libertadores. Desempate: vitórias, saldo, gols, confronto direto.</p>}
             {divisao === 'SEM' && <p className="mt-3 text-sm font-bold text-white/55">Clube sem divisão nacional não joga liga: só o estadual do seu estado. Confere a tabela do regional e a zona da vaga pra Série D na aba Calendário.</p>}
             {ultimaRodada === 0 && divisao !== 'SEM' && <p className="mt-3 text-sm font-bold text-white/55">Brasileiro ainda não começou — primeiro os estaduais, de janeiro a março. O ADM simula na aba Calendário.</p>}
           </section>

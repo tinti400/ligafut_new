@@ -56,9 +56,9 @@ confere('4 vagas na Série D, sem clube de divisão nacional',
 confere('1 vaga por estado antes da segunda (PB só Treze na 1ª volta)',
   vagas.includes('treze') && vagas.includes('bangu') && vagas.includes('gama') && vagas.includes('santa'))
 
-confere('estadual roda 7 rodadas e vira nacional',
-  avancarCalendario('estadual', 6).fase === 'estadual' &&
-  avancarCalendario('estadual', 7).fase === 'nacional')
+confere('estadual roda 12 rodadas (classificatória + mata-mata) e vira nacional',
+  avancarCalendario('estadual', 11).fase === 'estadual' &&
+  avancarCalendario('estadual', 12).fase === 'nacional')
 
 confere('regional maior tem 3 divisões (SP A1/A2/A3)', nomesDivisoesRegionais('SP',19).join() === 'Paulistão A1,Paulistão A2,Paulistão A3')
 confere('regional pequeno tem 2 divisões', nomesDivisoesRegionais('SE',4).length === 2)
