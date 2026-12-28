@@ -1,0 +1,4723 @@
+{
+  "paises": [
+    {
+      "pais": "Equador",
+      "liga": "LigaPro",
+      "formato": "16 clubes. Fase inicial de 30 rodadas, todos contra todos em turno e returno. Os 6 primeiros disputam o hexagonal do título (10 rodadas): campeão e vice vão direto à fase de grupos da Libertadores e o 3º à fase prévia; 4º a 6º vão à Sul-Americana. Do 7º ao 10º, quadrangular que dá 1 vaga na Sul-Americana (a 4ª vaga da Libertadores é do campeão da Copa Ecuador). Do 11º ao 16º, hexagonal da permanência, com os 2 últimos rebaixados à Serie B.",
+      "vagas_libertadores": 4,
+      "vagas_sulamericana": 4,
+      "clubes": [
+        {
+          "clube": "LDU Quito",
+          "cores": [
+            "#FFFFFF",
+            "#003DA5"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/ldu-quito/kader/verein/9855/saison_id/2025/plus/1",
+          "jogadores": [
+            {
+              "nome": "Gonzalo Valle",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Alexis Villa",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Marcelo Weigandt",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Josué Cuero",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Richard Mina",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Luis Segovia",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Ricardo Adé",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Patrick Ortíz",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "José Carabalí",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Leonel Quiñónez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Ederson Castillo",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Juanse Rodríguez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Iván Zambrano",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jesús Pretell",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Gabriel Villamíl",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Fernando Cornejo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Lucas Rodríguez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Janner Corozo",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Paúl Durán",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Alexander Alvarado",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Yerlin Quiñónez",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Michael Estrada",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Deyverson",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Libertad FC",
+          "cores": [
+            "#F26522",
+            "#000000"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/libertad-fc/startseite/verein/87068/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "David Cabezas",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Ariel Bao",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Stick Castro",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Bryan Caicedo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Rodrigo Morínigo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Carlos Gruezo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Manuel Lucas",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jackson Rodríguez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Orlin Quiñónez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Yermán Quiñonez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Cristhian Valencia",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jostin Bravo",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Johan Estacio",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Enrique Caicedo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Gabriel Cortez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Edu Pineda",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Jawer Guisamano",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Vilington Branda",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Hancel Batalla",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Carlos Orejuela",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Cristhian Ramirez",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Antony Chére",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Dany Coronel",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Macará",
+          "cores": [
+            "#6CACE4",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/cd-macara/startseite/verein/17426/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Rodrigo Rodríguez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Darwin Cuero",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Denilson Bolaños",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Toño Espinoza",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Juan Espinoza",
+              "posicao": "LD"
+            },
+            {
+              "nome": "José Luis Marrufo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Santiago Etchebarne",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jairo Jiménez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Luis Ayala",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Marlon Medranda",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Jean Estacio",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "José Cazares",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Martín Tello",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Gastón Blanc",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Matías Miranda",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jordán Mohor",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Tommy Chamba",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Mateo Viera",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Agustín Campana",
+              "posicao": "PD"
+            },
+            {
+              "nome": "José Klinger",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Franco Posse",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Federico Paz",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Nestor Caicedo",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Guayaquil City FC",
+          "cores": [
+            "#00A9E0",
+            "#002D62"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/guayaquil-city-fc/startseite/verein/25569/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Gilmar Napa",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Rodrigo Perea",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Junior Ayoví",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Romario Caicedo",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Yardely Rodríguez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Joshué Quiñónez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Esnáider Cabezas",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Erick Ladines",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Roger Arias",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Jonathan Ordóñez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Santiago Laurino",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Kevin Sambonino",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Madison Julio",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Dixon Arroyo",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Andrew Draper",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Pablo González",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Miler Bolaños",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Edinson Mero",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Pablo Mancilla",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Janus Vivar",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Stalin Caicedo",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Anderson Naula",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Manu Palma",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Independiente del Valle",
+          "cores": [
+            "#001E50",
+            "#000000"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/independiente-del-valle/startseite/verein/19309/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Aldair Quintana",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Guido Villar",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Daykol Romero",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Jhon Espinoza",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Mateo Carabajal",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Viacava",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Andy Velasco",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Luis Zárate",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Layan Loor",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Gustavo Cortez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Jordy Alcívar",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jhegson Méndez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Youri Ochoa",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Hugo Quintana",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Patrik Mercado",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Hólger Quintero",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Júnior Sornoza",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Edwin Quintero",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Matías Perelló",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Emerson Pata",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Ronald Briones",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Djorkaeff Reasco",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Carlos González",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Aucas",
+          "cores": [
+            "#FFD100",
+            "#D22630"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/sd-aucas/startseite/verein/6362/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Hamilton Piedra",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Iván Chaves",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Alex Zova",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Luis Gustavino",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Santiago Morales",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Mateo Burdisso",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Ariel García",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Byron Carabalí",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Robiño Quiñónez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Andrés Mena",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Agostino Spina",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Michael Carcelén",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Thiago Serpa",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Stiven Tapiero",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Piero Guzmán",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Luis Arroyo",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Maverick Vera",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Diego Espinosa",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Brian Oyola",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Ayrton Preciado",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Alexander Bolaños",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Rafael Monti",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Cristhoper Zambrano",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Emelec",
+          "cores": [
+            "#003DA5",
+            "#B0B7BC"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/cs-emelec/startseite/verein/4561/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Eduardo Bores",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Pedro Ortiz",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Luis Gómez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Ibrain Cuero",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Orlando Herrera",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Estalin Segura",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Fernando León",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Stalin Valencia",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Aníbal Leguizamón",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Ignacio Guerrico",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Angelo Mina",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Sergio Quintero",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Víctor Griffith",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jefferson Valverde",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Gonzalo Nápoli",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Reixon Saya",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "José Francisco Cevallos Jr.",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Luis Fragozo",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Francisco Pizzini",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Teodoro Arce",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Ariel Mina",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Ronie Carrillo",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Luca Klimowicz",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Mushuc Runa",
+          "cores": [
+            "#009444",
+            "#D22630"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/mushuc-runa-sc/startseite/verein/25576/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Rodrigo Formento",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Adonnis Pabón",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Cristopher Angulo",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Kevin Peralta",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Ronny Biojó",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jeremy Cusme",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "José Flor",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Franklin Carabalí",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Miguel Perea",
+              "posicao": "LE"
+            },
+            {
+              "nome": "José Hernández",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Nicolás Davila",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Bryan Corozo",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Arnaldo Zambrano",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Lucas Lemos",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jackson González",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jhon Shulqui",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Freddy Mina",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Tomson Minda",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Renato Ibarra",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Jefferson Caicedo",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Elian Caicedo",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Renso Tufiño",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Nazareno Bazán",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Universidad Católica",
+          "cores": [
+            "#6CACE4",
+            "#003DA5"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/cd-universidad-catolica/startseite/verein/17584/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Johan Lara",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Lucas Cueva",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Gregori Anangonó",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Darwin Nazareno",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Luis Cangá",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "José Juan Manríquez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Marcos Sevillano",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Carlos Medina",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Eddy Mejía",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Eric Valencia",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Luis Moreno",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Rooney Troya",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jerónimo Cacciabue",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Emiliano Clavijo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Facundo Martínez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Andrés Rodríguez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Mauro Díaz",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Mauricio Alonso",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Jimmy Evans",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Jeysinio Chalá",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Azarías Londoño",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Byron Palacios",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "José Fajardo",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Técnico Universitario",
+          "cores": [
+            "#D22630",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/tecnico-universitario/startseite/verein/19104/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Santiago Razzeto",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Ayrton Morales",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Edwin Mesa",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Marco Carrasco",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Julián Anaya",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Luis Córdova",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Mauricio Cagua",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Stiwar Mena",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Carlos Cuero",
+              "posicao": "LE"
+            },
+            {
+              "nome": "José Caicedo",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Yorlin Arce",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jonathan Majao",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Adrian Cela",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Rafael Chila",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Matheo Castaño",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Johan Bocanegra",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Diego Armas",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Anthony Castillo",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Bryan Oña",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Luis Estupiñán",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Bagner Delgado",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Heuyín Guardia",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Wagner Caicedo",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Leones FC",
+          "cores": [
+            "#D22630",
+            "#000000"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/club-leones-del-norte/startseite/verein/70466/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Leonel Nazareno",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Jordán Congo",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Jordan Morán",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Ronaldo Arroyo",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Nicolás Monserrat",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Brian Kreiman",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Ariel Aguas",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Frixon Vargas",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Segundo Portocarrero",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Miguel Caicedo",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Maiky de la Cruz",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Tobías Coppo",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Charles Vélez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Patricio Madero",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Emiliano Griffa",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Elian Pepinos",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Martin Caramuto",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Darío Pazmiño",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Agustín Mansilla",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Cristhian Solano",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Juan Anangonó",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Thomas Amilivia",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Santiago Arrieta",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Delfín SC",
+          "cores": [
+            "#003DA5",
+            "#FFD100"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/delfin-sc/startseite/verein/19304/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Brian Heras",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "José Cárdenas",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Enzo Rubio",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Maikel Reyes",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Brayan Peña",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Anthony Bedoya",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Edilson Cabeza",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Ober Medina",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Darío Aimar",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Luis Castillo",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Kliver Moreno",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Luis Castro",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Gerónimo Heredia",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jonathan Morocho",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Emerson Espinoza",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Franco Perinciolo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jefferson Arce",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Thiago Ozaeta",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Erick Zúñiga",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Kevin Ushiña",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Franco Ayunta",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Eber Caicedo",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Leao Tenorio",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Barcelona SC",
+          "cores": [
+            "#FFD100",
+            "#000000"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/barcelona-sc-guayaquil/startseite/verein/3523/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "José Contreras",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "José Gabriel Cevallos",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Bryan Carabalí",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Byron Castillo",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Álex Rangel",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Gustavo Vallecilla",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Carlos Medina",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Javier Báez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jonathan Perlaza",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Aníbal Chalá",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Matías Lugo",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jefferson Intriago",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jhonny Quiñónez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jandry Gómez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Tomás Martínez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Johan García",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Damián Díaz",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Héctor Villalba",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Marcos Mejía",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Luis Cano",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Jefferson Wila",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Tomás Rodríguez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Darío Benedetto",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Deportivo Cuenca",
+          "cores": [
+            "#D22630",
+            "#000000"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/deportivo-cuenca/startseite/verein/8781/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Facundo Ferrero",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Ethan Minda",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Ignacio Mosquera",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Andrés López",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Santiago Postel",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Patricio Boolsen",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Gian Nardelli",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Eddie Guevara",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Yeltzin Erique",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Mateo Piedra",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Mateo Maccari",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Edison Vega",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "David Noboa",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jeremy Chacón",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Bryan García",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Paulo Uruchima",
+              "posicao": "MC"
+            },
+            {
+              "nome": "David González",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Jeremy Mejía",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Jorge Ordóñez",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Melvin Díaz",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Carlos Arboleda",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Matías Klimowicz",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Cristhian Benalcazar",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Manta FC",
+          "cores": [
+            "#6CACE4",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/manta-fc/startseite/verein/18099/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Felix Zambrano",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Wálter Chávez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Jeremy Mina",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Alexander Medina",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Octavio Moscarelli",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Dagner Quintero",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jefferson Nazareno",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Josué Chalá",
+              "posicao": "LE"
+            },
+            {
+              "nome": "José Monaga",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Glendys Mina",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Braian Ramírez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Mateo Ortiz",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Juan Nazareno",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Alejandro Rialpe",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Juan David Jiménez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jefferson Troya",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Maikel Valencia",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Robert Burbano",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Anderson Castillo",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Feyiseitan Asagidigbi",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Jostin Alman",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "José Angulo",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Jean Carlos Blanco",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Orense SC",
+          "cores": [
+            "#009444",
+            "#FFD100"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/orense-sc/startseite/verein/36020/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Rolando Silva",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Jordy Ortiz",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Steeven Quiñónez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Pedro Velasco",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Sixto Mina",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Stefano Callegari",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Alan Lorenzo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Óscar Quiñónez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Bryan Viñán",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Beder Caicedo",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Renny Jaramillo",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Erick Plúas",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Nixon Molina",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "David Quintero",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Cristhian Ortiz",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Gonzalo Rostagno",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Valentín Burgoa",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Ángel Mena",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Jhon Valencia",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Erick Zambrano",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Agustín Herrera",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Michael Bermúdez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Miguel Parrales",
+              "posicao": "ATA"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pais": "Bolívia",
+      "liga": "División Profesional",
+      "formato": "16 clubes em pontos corridos, 30 rodadas, todos contra todos em turno e returno; o líder é o campeão. Em paralelo, a Copa Bolivia (16 clubes, por séries) também reparte vagas: campeão e vice da liga e campeão da Copa vão à Libertadores (4ª vaga ao 3º da liga); vice da Copa e 4º, 5º e 6º da liga vão à Sul-Americana, com repasse quando há coincidência — em 2026 as vagas fecharam com os 4 primeiros da liga na Libertadores e do 5º ao 8º na Sul-Americana. O último é rebaixado direto e o penúltimo joga o rebaixamento indireto (playoff) contra o vice da Copa Simón Bolívar.",
+      "vagas_libertadores": 4,
+      "vagas_sulamericana": 4,
+      "clubes": [
+        {
+          "clube": "Bolívar",
+          "cores": [
+            "#6CACE4",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/bolivar-la-paz/startseite/verein/6878/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Juan José López",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Carlos Lampe",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Escleizon Freita",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Luis Paz",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Jesús Sagredo",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Xavier Arreaga",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Fernando Mena",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "José Sagredo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Leonardo Zabala",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Heiden Butrón",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Ervin Vaca",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Carlos Sejas",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Anderson Ayhuana",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Robson Matheus",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Leonel Justiniano",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Erwin Saavedra",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jhon Velásquez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Dairon Asprilla",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Damián Batallini",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Billy Arce",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Bruno Miranda",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Dorny Romero",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Martín Cauteruccio",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Blooming",
+          "cores": [
+            "#00A9E0",
+            "#003DA5"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/blooming-santa-cruz/startseite/verein/8056/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Braulio Uraezaña",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Gustavo Almada",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Juan Gonzales",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Mauricio Cabral",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Julio Vila",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Diago Giménez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "José María Carrasco",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Eduardo Álvarez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Eduardo Justiniano",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Denilson Duran",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Juan Mercado",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Danny Bejarano",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Moisés Villarroel",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Richard Spenhay",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Roberto Hinojoza",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Jeyson Chura",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Auli Oliveros",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Guilmar Centella",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Miguel Villarroel",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Percy Loza",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Gerardo Cuasace",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Cesar Menacho",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Bayron Garcés",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Oriente Petrolero",
+          "cores": [
+            "#009444",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/cd-oriente-petrolero/startseite/verein/6985/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Alejandro Torres",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Joel Bernal",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Marco Velasco",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Juvenal Rojas",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Fran López",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Mizael Monteiro",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jefferson Virreira",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Matias Aponte",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Dieguito Rodriguez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Manuel Bonilla",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Jorge Lovera",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Octavio Perdomo",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jamir Berdecio",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Julio Herrera",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Franz Gonzales",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Samuel Galindo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Omar Siles",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Máximo Mamani",
+              "posicao": "PD"
+            },
+            {
+              "nome": "José Flores",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Nahuel Roldán",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Leonardo Vaca",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Nabil Nacif",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Joffré Escobar",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Always Ready",
+          "cores": [
+            "#D22630",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/club-always-ready/startseite/verein/42208/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Alain Baroja",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Enzo Rodriguez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Carlitos Rodriguez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Damian Medina",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Kenyhiro Estrada",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Richet Gómez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Nicolás Villarroel",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Edisson Restrepo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Alex Rambal",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Santiago Cuestas",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Alvaro Quiroga",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "José Herrera",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Rai Lima",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Ramon",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Fernando Saucedo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jesús Maraude",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Dario Torrico",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Javier Uzeda",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Saúl Choquevillca",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Carmelo Algarañaz",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Juan Godoy",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Enrique Triverio",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Jose Ojeda",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "The Strongest",
+          "cores": [
+            "#FFD100",
+            "#000000"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/the-strongest-la-paz/startseite/verein/5570/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Rodrigo Banegas",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Diego Valdivia",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Widen Saucedo",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Dilan Saavedra",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Pablo Pedraza",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Yamil Portuncho",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Adrián Jusino",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Martín Chiatti",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Carlos Roca",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Kevin Romay",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Santiago Arce",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jovani Welch",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Víctor Cuellar",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Raúl Castro",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jaime Arrascaita",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Kevin Salvatierra",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Roy Ribertt",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Adrián Estacio",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Santiago Melgar",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Fabricio Quaglio",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Gabriel Sotomayor",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Carlos Ventura",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Darwin Lom",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Nacional Potosí",
+          "cores": [
+            "#D22630",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/ca-nacional-potosi/startseite/verein/23171/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Pedro Galindo",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Elder Arauz",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Kevin Bailaba",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Óscar Baldomar",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Luis Eduardo Demiquel",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Sebastián Álvarez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Rodrigo Ávila",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Nelson Amarilla",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Andres Torrico",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Juan Orellana",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Pedro Azogue",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Mirko Tomianovic",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jhojan Arce",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Diego Hoyos",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Luis Pavia",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Yesit Martinez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Juan Batista",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Schneider Peña",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Maicon Solís",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Alfredo García",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Carlos Abastoflor",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Willan Álvarez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Weslen Junior",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Guabirá",
+          "cores": [
+            "#D22630",
+            "#003DA5"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/club-deportivo-guabira/startseite/verein/17422/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Manuel Ferrel",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Gastón Gómez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Sergio Gil",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Joaquín Barro",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Andrés Moreno",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Milciades Portillo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Rafael Corrales",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jorge Flores",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Pablo Melgar",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Andrés Ruiz",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Nicolas Masskooni",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Thiago Chávez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Juan Parada",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Luciano Ursino",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Milton Maciel",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Rafinha",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Gustavo Peredo",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Denilso Fernandez",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Carlos Añez",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Makerlo Tellez",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Dener Da Silva",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Samuel Garzón",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Víctor Ábrego",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "ABB",
+          "cores": [
+            "#003DA5",
+            "#FFD100"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/club-a-b-b-/startseite/verein/93043/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Jairo Cuéllar",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Aldair Riascos",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Denilson Valda",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Carlos Jemio",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Fabio Zamora",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Zinedinne La Fuente",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Sebastián Reyes",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Augusto Seimandi",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Sebastián Claure",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Pablo Vaca",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Marco Salazar",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jhon Flores",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Adriel Guillermo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Andres Guillermo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Layonel Figueroa",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Alejandro Chumacero",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Rodderyck Perozo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Emanuel Paniagua",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Alejandro Camacho",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Gary Rea",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Esteban Condori",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Juan Fajardo",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "José Briceño",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "GV San José",
+          "cores": [
+            "#FFFFFF",
+            "#003DA5"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/gualberto-villarroel-san-jose/startseite/verein/132121/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "David Akologo",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Germán Arauz",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Jhoni Ramallo",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Gonzalo Vaca",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Andrés Landa",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Fernando Aguilar",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Joaquín Lencinas",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Guimer Justiniano",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Sebastian Villarroel",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Sebastián Valdez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Luis Serrano",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Carlos Ribera",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Rodrigo Orihuela",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Luis Vargas",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Matheus Moresche",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Walter Araujo",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Luis Zeballos",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Roler Ferrufino",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Juan Ignacio Goyeneche",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Alex Cáceres",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Albert Aramayo",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Ronaldo Monteiro",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Moisés Calero",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Real Potosí",
+          "cores": [
+            "#D22630",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/real-potosi/startseite/verein/966/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Christian Martínez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Daniel Sandy",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Williams Fernandez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Fran Supayabe",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Saúl Severiche",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Kevin Villegas",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Emerson Velasquez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Rioja",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Gonzalo Añasgo",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Cristian López",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Lucas Giménez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Imanol Cárdenas",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jairo Thomas",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Anderson Brito",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jose Alipaz",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Boris Condori",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Igor Soares",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Daniel Cuellar",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Luis Alí",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Jorge Rojas",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Vladimir Castellón",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Jeferson Rivas",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Stiven Plaza",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "San Antonio Bulo Bulo",
+          "cores": [
+            "#003DA5",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/san-antonio-bulo/startseite/verein/92979/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Luca Giossa",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Leonardo Guzmán",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Ronald Bustos",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Ramiro Ballivián",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Líder Yanarico",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "César Romero",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Wagner Vidal",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Huberth Sánchez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Francisco Rodríguez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Jaime Villamíl",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Andy Campos",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Cristhian Machado",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Kevin Merida",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Juan Magallanes",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Sergio Villamíl",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Saulo Guerra",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Adalid Terrazas",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Diego Mercado",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Alexi Medina",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Carlos Preciado",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Rafael Menacho",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Marcelo De Lima",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "João Pedro",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Universitario de Vinto",
+          "cores": [
+            "#D22630",
+            "#003DA5"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/universitario-de-vinto/startseite/verein/92977/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Bruno Poveda",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Jesús Careaga",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "José Pinto",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Esdras Mendoza",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Alvaro Cuestas",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Gustavo Visalla",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Brayan Calderón",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Julio Lazarte",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Agustín Jara",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Paolo Alcócer",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Daniel Camacho",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Diego Vargas",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Hernán Rodríguez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Marco Gomez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Didí Torrico",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Hugo Dorrego",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Yeferson Mamani",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Guilder Cuellar",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Joel Calicho",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Fabricio Vasquez",
+              "posicao": "PE"
+            },
+            {
+              "nome": "José Veizaga",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Felipe Pasadore",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Diego Saavedra",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Real Tomayapo",
+          "cores": [
+            "#009444",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/cd-real-tomayapo/startseite/verein/75558/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Carlos Adorno",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Luis Cárdenas",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Javier Guerra",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Kevin Mamani",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Ricardo Suárez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Gino Barbieri",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Robson dos Santos",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "David Robles",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Vladimir Galvez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Marvin Bejarano",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Josué Mamani",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Josue Castillo",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Denilzon Ramallo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Lisandro Montenegro",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jesús Velásquez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Juan Ribera",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Celin Padilla",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Mario Barbery",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Ronald Cuéllar",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Francisco Nouet",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Ramiro Eguez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Ruan Costa",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Alejandro Cervantes",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Independiente Petrolero",
+          "cores": [
+            "#D22630",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/club-independiente-petrolero/startseite/verein/30854/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Jhohan Gutiérrez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Jhunior Vera",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "David Morales",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Saúl Torres",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Lázaro Crescencio",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Leonardo Montenegro",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Roni Santos",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Rodrigo Zamora",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Luis Rodríguez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Daniel Aponte",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Daniel Rojas",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Kent Sánchez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Gustavo Mendoza",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Raúl Rocabado",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Gustavo Cristaldo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Alan Mercado",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Willie",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Thomaz",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Roberto Villavicencio",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Jefferson Carioca",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Deyvid Sejas",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Gean",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Gilbert Álvarez",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Aurora",
+          "cores": [
+            "#6CACE4",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/club-aurora/startseite/verein/12621/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Rubén Cordano",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Joel Terrazas",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Sebastian Altamirano",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Miguel Aguada",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Leandro Barro",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "René Barbosa",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Enrique Troncoso",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Julián Velázquez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Miyhel Ortiz",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Iván Vidaurre",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Iván Huayhuata",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Alfredo Amarilla",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Héctor Sánchez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Erwin Sánchez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Ariel Flores",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Adrian Pacheco",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Hárrison Mojica",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Henry Vaca",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Leonardo Viviani",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Alan Terrazas",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Rodrigo Ramallo",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Sergio Ferreira",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Michael Rangel",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Real Oruro",
+          "cores": [
+            "#D22630",
+            "#003DA5"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/real-oruro/startseite/verein/100047/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Israel Peña",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Alex Arancibia",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Daniel Castellón",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Carlos Chore",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Yhon Jairo Villegas",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Fabio Vargas",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Leandro Corulo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Reymar Balceras",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Rivaldo Méndez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Francisco Gatti",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Juan Pablo Gomez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Edwin Rivera",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Ademar Rivera",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Hernán Tifner",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Stefano Ardaya",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Alexis Bravo",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Bryan Puma",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Juan Montenegro",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Santos García",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Ángel Quiñónez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Yerco Vallejos",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Denis Pinto",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Jose Velez",
+              "posicao": "ATA"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pais": "Venezuela",
+      "liga": "Liga FUTVE",
+      "formato": "14 clubes em dois torneios curtos, Apertura e Clausura. Em cada um: fase regular de 13 rodadas (todos contra todos), os 8 primeiros vão a dois quadrangulares de 4 (ida e volta) e os vencedores fazem a final do torneio curto. Os campeões do Apertura e do Clausura disputam a Final Absoluta em ida e volta. A tabela acumulada soma as fases regulares (26 jogos): campeão e vice da liga mais os dois melhores da acumulada vão à Libertadores; vices dos torneios curtos e os dois seguintes da acumulada vão à Sul-Americana. O último da acumulada é rebaixado.",
+      "vagas_libertadores": 4,
+      "vagas_sulamericana": 4,
+      "clubes": [
+        {
+          "clube": "Deportivo Táchira",
+          "cores": [
+            "#FFD100",
+            "#000000"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/deportivo-tachira/startseite/verein/13297/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Edwin Vargas",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Alejandro Araque",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Delvin Alfonzo",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Franco Provenzano",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Guillermo Fratta",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Wilder Wilches",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Adrián Montañez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Pablo Camacho",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan David Sánchez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Lautaro Lusnig",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Agustín Pérez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Carlos Méndez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jeferson Caraballo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Carlos Calzadilla",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Carlos Sosa",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Brayan Palmezano",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Gustavo Lozano",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Heiderber Ramírez",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Luis Zuñiga",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Adalberto Peñaranda",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Álex Woiski",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Rodrigo Pollero",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Valentín Adamo",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Carabobo",
+          "cores": [
+            "#7A1E2B",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/carabobo-fc/startseite/verein/14682/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Miguel Silva",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Diego Gil",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Alexander González",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Marcel Guaramato",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Ezequiel Neira",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jean Fuentes",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jonathan Bilbao",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Abraham Bahachille",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Camilo Pérez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Franyer Oliveros",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Matías Núñez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Sebastián Mendoza",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Maurice Cova",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Edson Castillo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Angelo Lucena",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Dimas Meza",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Yohandry Orozco",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Joshuan Berríos",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Exon Arzú",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Darwin Machís",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Eric Ramírez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Loureins Martínez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Bryan Castillo",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Monagas",
+          "cores": [
+            "#003DA5",
+            "#D22630"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/monagas-sc/startseite/verein/14596/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Thomas Riveros",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Eduardo Lima",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Dioner Fuentes",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Barnavi Cassiani",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Marcos Maitán",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Alexis Rodas",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Kevin De la Hoz",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Yulwuis Pérez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Nicolás Henry",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Jesús Paz",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Felipe Jaramillo",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Andrés Romero",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Santiago Natera",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jean Colorado",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Henrry Díaz",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Saúl Asibe",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Luis González",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Cristian Ramírez",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Rafael Arace",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Édgar Carrión",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Dhylan Castillo",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Fernando Basante",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Antonio Romero",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Academia Puerto Cabello",
+          "cores": [
+            "#003DA5",
+            "#F26522"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/academia-puerto-cabello/startseite/verein/45193/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Joel Graterol",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Luis Romero",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Jefre Vargas",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Luis Casiani",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Roberto Rosales",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Jiovany Ramos",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Gerónimo Bortagaray",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Fabricio Baptista",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Geremías Meléndez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Heiber Linares",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Júnior Moreno",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Pablo Lima",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Gustavo González",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Musa Isah",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Daniel Saggiomo",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Jhon Marchán",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "José Hernández",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Robinson Flores",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Jean Franco Castillo",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Jayson Martínez",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Edwuin Pernía",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Diego Osorio",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Andrés Ponce",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Deportivo La Guaira",
+          "cores": [
+            "#F26522",
+            "#003DA5"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/deportivo-la-guaira/startseite/verein/26468/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Cristopher Varela",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Jorge Sánchez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Luis Casimiro Peña",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Nelson Hernández",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Carlos Rojas",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Carlos Rivero",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Guillermo Ortiz",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Tobías Quiroz",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Maike Villero",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Genderson Ascanio",
+              "posicao": "LE"
+            },
+            {
+              "nome": "José Correa",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Rommell Ibarra",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Cesar Da Silva",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Juan Perdomo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Carlos Faya",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Juan Castellano",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Miguel González",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Sebastián Zeballos",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Juan Herrera",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Jesús González",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Manuel Sulbarán",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Flabián Londoño",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "José Alí Meza",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Metropolitanos",
+          "cores": [
+            "#5B2C6F",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/metropolitanos-fc/startseite/verein/42918/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Alan Vázquez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Yhonathann Yustiz",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Daniel Rivillo",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Angel Jaimes",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Yolfran Caricote",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Andrés Ferro",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Francisco Manenti",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Leonardo Pérez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Isaac Ramírez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Ely Valderrey",
+              "posicao": "LE"
+            },
+            {
+              "nome": "David Zalzman",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "George Ayine",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Rafael Sangiovani",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Robert Garcés",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Rafael Acosta",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jailerth Navarro",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Jaiver Gímenez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Richard Figueroa",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Alexander Nieves",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Saimon Ramírez",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Jeizon Ramírez",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Kavier Ortiz",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Miku",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Universidad Central (UCV)",
+          "cores": [
+            "#003DA5",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/universidad-central-de-venezuela/startseite/verein/43146/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Diego Ochoa",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Giancarlo Schiavone",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Kendrys Silva",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Maicol Ruiz",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Jorge Hernández",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Gonzalo Mottes",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Williams Velásquez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Steven Pabón",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Daniel Carrillo",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Yohan Cumana",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Francisco Solé",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Alexander González",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Vicente Rodríguez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Samuel Sosa",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Williams Lugo",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Jose Lopez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Daniel De Sousa",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Yeiber Murillo",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Edwin Mosquera",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Junior Araujo",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Juan Camilo Zapata",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Juan Alegría",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Roberto Sarli",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Caracas",
+          "cores": [
+            "#D22630",
+            "#000000"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/caracas-fc/startseite/verein/531/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Frankarlos Benítez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Juan Vegas",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Eduardo Fereira",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Aytor Herrera",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Jesús Quintero",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Francisco La Mantia",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Luigi Pagano",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Nicolás Vaquer",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jesús Yendis",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Christian Larotonda",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Irving Gudiño",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Wilfred Correa",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Miguel Vegas",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Luis Maestre",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Daniel Padilla",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Ángel Figueroa",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Michael Covea",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Charly Vegas",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Rodhier Lezama",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Mauricio Márquez",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Juan Uribe",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Alejandro Villarreal",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Jeriel de Santis",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Portuguesa",
+          "cores": [
+            "#D22630",
+            "#000000"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/portuguesa-fc/startseite/verein/22918/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Juan Reyes",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Samuel Rodriguez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Keiver Zúñiga",
+              "posicao": "LD"
+            },
+            {
+              "nome": "César Urpín",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Luis Quero",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Germán Aguirre",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Moisés Acuña",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Néstor Trejo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Guillermo Benítez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Antony Trujillo",
+              "posicao": "LE"
+            },
+            {
+              "nome": "José Soto",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Lautaro Lovazzano",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Christopher Montaña",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Alejandro Yepez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Héber García",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Ridenson Morillo",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Johan Moreno",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Víctor Navas",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Albaro Polo",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Ovidio Lopez",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Wilfredo Peña",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Jonathan Cañete",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Joel Martínez",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Zamora",
+          "cores": [
+            "#000000",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/zamora-fc/startseite/verein/18018/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Kevin Armesto",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Luis Álvarez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Isai Valladares",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Néstor Jiménez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Juan Mosquera",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Anthony Matos",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Santiago Gómez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Junior Moreno",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Brayan Rodríguez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Yanniel Hernández",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Jean Madera",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Cristian Díaz",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Kevin Alexander Palacios",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Arles Flores",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Sergio Sulbarán",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Nicol Martinez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Erickson Gallardo",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Roberth Patiño",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Santos Torrealba",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Freddy Espinal",
+              "posicao": "PE"
+            },
+            {
+              "nome": "José Flores",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "José Sinisterra",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "José Sequera",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Rayo Zuliano",
+          "cores": [
+            "#FFD100",
+            "#003DA5"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/dvo-rayo-zuliano/startseite/verein/93338/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "José Camacaro",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Rafael Ramírez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Javier Marquez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Fernando Díaz",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Jaider Julio",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Samuel Orejuela",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Frank Chávez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Paolo Chacón",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Andrés Kinsler",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Jose Moran",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Jorge Luis Gómez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Deyson Copete",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jhan Velez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Joiser Arias",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Johao Martínez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Gilmar Martínez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Daniel Franco",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Cristian Romero",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Kelvin Pacheco",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Deiber Vásquez",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Lewuis Peña",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Cristian Maldonado",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "José Luis Ochoa",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Anzoátegui",
+          "cores": [
+            "#FFD100",
+            "#003DA5"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/academia-anzoategui-fc/startseite/verein/97642/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Wilbert Hernández",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Josué Agüero",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "José Lovera",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Pablo Bonilla",
+              "posicao": "LD"
+            },
+            {
+              "nome": "David Guevara",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Hermes Rodríguez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Andry Vera",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Didier Bueno",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Silgado",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Luis Villarroel",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Jhon James Pacheco",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Emerson Ruíz",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Leandro Fioravanti",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Carlos Cermeño",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Abrahan Moreno",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Edanyilber Navas",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Jesús Castellano",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Guillermo Marín",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Pedro Perez",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Aldry Contreras",
+              "posicao": "PE"
+            },
+            {
+              "nome": "José Caraballo",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Antony Velasco",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Frannaicel Sinza",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Estudiantes de Mérida",
+          "cores": [
+            "#D22630",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/estudiantes-de-merida/startseite/verein/14555/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Eddie Roberts",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Tito Rojas",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Héctor Acosta",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Geovan Montes",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Christopher Rodríguez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jean Fran Gutiérrez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Luis Caicedo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Michael Maldonado",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "José Montilla",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Wilken Ramírez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Cristhian Rivas",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jesús Lobo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Andrés Montero",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Ender Albarrán",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Ángelo Peña",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Darwin Matheus",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Cristian Caicedo",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Romeesh Ivey",
+              "posicao": "PE"
+            },
+            {
+              "nome": "César Magallán",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Yohandry Lacruz",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Ronaldo Chacón",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Jesús Hernández",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Jhon Moreno",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Trujillanos",
+          "cores": [
+            "#FFD100",
+            "#6B3A1F"
+          ],
+          "fonte_url": "https://www.transfermarkt.mx/trujillanos-fc/startseite/verein/17392/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Osnel García",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Víctor López",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Josué Vivas",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Jhonny González",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Manuel Granados",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Ezequiel Gnemmi",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Brayan Morales",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Darvis Rodríguez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Julio da Silva",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Mayker González",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Kevin González",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Leomar Mosquera",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Axel Abet",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Nicolás Femia",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Enderson Abreu",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Diego Nakache",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Jorge Echeverría",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "David Linarez",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Agustín Araujo",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Joantony Carmona",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Junior Paredes",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Franklin González",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "José Rivas Gamboa",
+              "posicao": "ATA"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
