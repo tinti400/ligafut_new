@@ -9,11 +9,12 @@ import CardJogador from '@/components/CardJogador'
 import CabecalhoClube from '@/components/CabecalhoClube'
 import EscudoClube from '@/components/EscudoClube'
 import { identidadeDoClube } from '@/utils/identidadeClube'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   supabaseManager, type Universo, type CompeticaoManager,
   type ClubeManagerRow, type JogoManagerRow, type ElencoManagerRow,
   type PropostaManagerRow, type DireitoManagerRow, type EventoManagerRow, type ClubeCompeticaoManagerRow,
+  type RodadaManagerRow, type ConfirmacaoManagerRow,
 } from '@/utils/managerClient'
 import { precoJustoVendedor, valorMercadoManager } from '@/utils/managerTransferencias'
 import {
@@ -25,6 +26,10 @@ import {
   moralPosJogo, premiacaoJogo, forcaDoElenco, sortearArtilheiros, DIVISOES, NOME_DIVISAO,
 } from '@/utils/managerRegras'
 import { lerSessaoManager, salvarSessaoManager, limparSessaoManager, ehAdminManager, type SessaoManager } from '@/utils/managerSessao'
+import {
+  estadoRodada, podeSimular, tempoRestanteMs, formatarTempoRestante,
+  escalacaoMaquina, gerarJornalRodada, type JogoJornal,
+} from '@/utils/managerRodadaSimultanea'
 
 const FORMACOES = ['4-4-2', '4-3-3', '3-5-2', '4-2-3-1', '5-3-2']
 const TATICAS: [string, string][] = [
@@ -59,6 +64,14 @@ export default function ManagerPage() {
   const [percentualProposta, setPercentualProposta] = useState(100)
   const [contraValores, setContraValores] = useState<Record<string, string>>({})
   const [contraPercentuais, setContraPercentuais] = useState<Record<string, number>>({})
+  const [rodadaSimultanea, setRodadaSimultanea] = useState<RodadaManagerRow | null>(null)
+  const [ultimaRodadaSimulada, setUltimaRodadaSimulada] = useState<RodadaManagerRow | null>(null)
+  const [confirmacoes, setConfirmacoes] = useState<ConfirmacaoManagerRow[]>([])
+  const [prazoHoras, setPrazoHoras] = useState('24')
+  const [prazoDataHora, setPrazoDataHora] = useState('')
+  const [autoAbrirProxima, setAutoAbrirProxima] = useState(true)
+  const [agoraTick, setAgoraTick] = useState(() => new Date())
+  const simulandoRef = useRef(false)
   const [janelaAbre, setJanelaAbre] = useState('')
   const [janelaFecha, setJanelaFecha] = useState('')
   const [msg, setMsg] = useState('')
@@ -110,12 +123,53 @@ export default function ManagerPage() {
       if (data.length < 1000) break
     }
     setDireitos(dirs)
+    const { data: rodadas } = await supabaseManager.from('manager_rodadas')
+      .select('*').eq('universo_id', u.id)
+      .order('created_at', { ascending: false }).limit(5)
+    const listaRodadas = (rodadas as RodadaManagerRow[]) || []
+    const aberta = listaRodadas.find((r) => r.status === 'aberta' || r.status === 'simulando') || null
+    setRodadaSimultanea(aberta)
+    setUltimaRodadaSimulada(listaRodadas.find((r) => r.status === 'simulada') || null)
+    if (aberta) {
+      const { data: confs } = await supabaseManager.from('manager_confirmacoes')
+        .select('*').eq('rodada_id', aberta.id)
+      setConfirmacoes((confs as ConfirmacaoManagerRow[]) || [])
+    } else {
+      setConfirmacoes([])
+    }
   }, [])
 
   useEffect(() => {
     setSessao(lerSessaoManager())
     carregar()
   }, [carregar])
+
+  // Relógio da rodada simultânea + polling leve (só estado da rodada).
+  useEffect(() => {
+    const relogio = setInterval(() => setAgoraTick(new Date()), 1000)
+    const poll = setInterval(async () => {
+      if (!universo) return
+      const { data: rodadas } = await supabaseManager.from('manager_rodadas')
+        .select('*').eq('universo_id', universo.id)
+        .order('created_at', { ascending: false }).limit(5)
+      const lista = (rodadas as RodadaManagerRow[]) || []
+      const aberta = lista.find((r) => r.status === 'aberta' || r.status === 'simulando') || null
+      setRodadaSimultanea((anterior) => {
+        if (anterior?.status === 'simulando' && !aberta) carregar()
+        return aberta
+      })
+      setUltimaRodadaSimulada(lista.find((r) => r.status === 'simulada') || null)
+      if (aberta) {
+        const { data: confs } = await supabaseManager.from('manager_confirmacoes')
+          .select('*').eq('rodada_id', aberta.id)
+        setConfirmacoes((confs as ConfirmacaoManagerRow[]) || [])
+      } else {
+        setConfirmacoes([])
+      }
+    }, 20000)
+    return () => { clearInterval(relogio); clearInterval(poll) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [universo?.id])
 
   const meuClube = useMemo(
     () => clubes.find((c) => sessao && c.dono_manager_id === sessao.manager_usuario_id) || null,
@@ -157,6 +211,10 @@ export default function ManagerPage() {
   const tabelaEstadualGeral = tabelaManager(clubes,
     jogos.filter((j) => Object.values(ESTADUAL_POR_UF).includes(j.competicao)))
   const classificadosSerieD = vagasSerieD(clubes, tabelaEstadualGeral)
+  const clubesHumanos = clubes.filter((c) => c.dono_manager_id)
+  const confirmadosIds = new Set(confirmacoes.map((c) => c.clube_id))
+  const estadoDaRodada = estadoRodada(rodadaSimultanea, confirmacoes.length, clubesHumanos.length, agoraTick)
+  const euConfirmei = !!(meuClube && confirmadosIds.has(meuClube.id))
 
 
   // Login do Manager: conta própria, separada da Master Liga.
@@ -257,12 +315,114 @@ export default function ManagerPage() {
     carregar()
   }
 
+  // Rodada simultânea: ADM abre com prazo, técnicos confirmam "pronto",
+  // todos prontos ou prazo vencido simula de uma vez pra todo mundo.
+  async function abrirRodadaSimultanea() {
+    if (!universo || !sessao || ocupado) return
+    const horas = Number(prazoHoras.replace(',', '.'))
+    if (!prazoDataHora && (!horas || horas <= 0)) {
+      setMsg('Informa o prazo da rodada em horas ou uma data/hora fixa.'); return
+    }
+    setOcupado(true)
+    const { data, error } = await supabaseManager.rpc('manager_abrir_rodada', {
+      p_universo: universo.id,
+      p_prazo_horas: horas || 24,
+      p_prazo_em: prazoDataHora ? new Date(prazoDataHora).toISOString() : null,
+      p_auto_abrir: autoAbrirProxima,
+      p_ator_manager_id: sessao.manager_usuario_id,
+    })
+    setMsg(error || !data?.ok
+      ? data?.erro === 'rodada_ja_aberta' ? 'Já tem uma rodada aberta aguardando confirmação.'
+        : data?.erro === 'prazo_passado' ? 'Esse prazo já passou — escolhe um horário futuro.'
+        : 'Não consegui abrir a rodada (só ADM do Manager).'
+      : `⏱️ Rodada ${data.rodada} (${data.fase === 'estadual' ? 'estaduais' : 'Brasileiro'}) aberta! Técnicos confirmam "pronto" até ${new Date(data.prazo_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}. Todos prontos ou prazo vencido, simula de uma vez.`)
+    setOcupado(false); carregar()
+  }
+
+  async function cancelarRodadaSimultanea() {
+    if (!rodadaSimultanea || !sessao || ocupado) return
+    if (!confirm('Cancelar a rodada aberta? As confirmações se perdem e o ADM pode abrir outra com novo prazo.')) return
+    setOcupado(true)
+    const { data, error } = await supabaseManager.rpc('manager_cancelar_rodada', {
+      p_rodada: rodadaSimultanea.id, p_ator_manager_id: sessao.manager_usuario_id,
+    })
+    setMsg(error || !data?.ok ? 'Não consegui cancelar a rodada.' : 'Rodada cancelada. Abre outra quando quiser.')
+    setOcupado(false); carregar()
+  }
+
+  async function confirmarPronto() {
+    if (!rodadaSimultanea || !meuClube || !sessao || ocupado) return
+    setOcupado(true)
+    const { data, error } = await supabaseManager.rpc('manager_confirmar_pronto', {
+      p_rodada: rodadaSimultanea.id, p_clube: meuClube.id,
+      p_formacao: meuClube.formacao, p_tatica: meuClube.tatica,
+      p_ator_manager_id: sessao.manager_usuario_id,
+    })
+    if (error || !data?.ok) {
+      setMsg(data?.erro === 'prazo_vencido'
+        ? 'Prazo vencido: a rodada vai simular com tua última escalação salva.'
+        : 'Não consegui confirmar — confere se a rodada ainda está aberta.')
+      setOcupado(false); carregar(); return
+    }
+    setMsg(data.pronta
+      ? '✅ Todos prontos! A rodada vai simular de uma vez pra todo mundo.'
+      : `✅ Pronto confirmado (${meuClube.formacao}, ${meuClube.tatica}). ${data.confirmados} de ${data.total_humanos} técnicos confirmaram.`)
+    setOcupado(false); carregar()
+  }
+
+  // Disparo da simulação simultânea: reivindica no banco (só um cliente
+  // simula), roda a rodada inteira e conclui com jornal + avanço automático.
+  const tentarSimularSimultanea = useCallback(async () => {
+    if (!rodadaSimultanea || !sessao || simulandoRef.current) return
+    if (!podeSimular(rodadaSimultanea, confirmacoes.length, clubesHumanos.length)) return
+    simulandoRef.current = true
+    try {
+      const { data, error } = await supabaseManager.rpc('manager_reivindicar_simulacao', {
+        p_rodada: rodadaSimultanea.id, p_ator_manager_id: sessao.manager_usuario_id,
+      })
+      if (error || !data?.ok) return // outro cliente já está simulando
+      const resultado = await simularRodada(confirmacoes)
+      if (!resultado) return
+      const jornal = gerarJornalRodada(
+        data.fase === 'estadual' ? 'Estaduais' : 'Brasileiro',
+        data.rodada, resultado.jogosJornal
+      )
+      const { data: fim } = await supabaseManager.rpc('manager_concluir_rodada', {
+        p_rodada: rodadaSimultanea.id, p_jornal: jornal,
+        p_ator_manager_id: sessao.manager_usuario_id,
+      })
+      setMsg(`${resultado.descricao} ${jornal}${fim?.proxima_rodada_id
+        ? ` ⏭️ Próxima rodada (${fim.proxima_rodada}) já aberta pra confirmação.`
+        : ''}`)
+      setAba('rodada')
+      carregar()
+    } finally {
+      simulandoRef.current = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rodadaSimultanea?.id, rodadaSimultanea?.status, confirmacoes.length, clubesHumanos.length, sessao?.manager_usuario_id, agoraTick])
+
+  useEffect(() => { tentarSimularSimultanea() }, [tentarSimularSimultanea])
+
+
   // Simulação segue o calendário real: estaduais primeiro (jan–mar),
   // depois Brasileiro A–D com Copa do Brasil e continentais no meio
   // do ano. Clube sem divisão só joga o regional.
-  async function simularRodada() {
-    if (!universo || !ehAdmin) return
+  async function simularRodada(
+    snapshotConfirmacoes: ConfirmacaoManagerRow[] = []
+  ): Promise<{ descricao: string; jogosJornal: JogoJornal[] } | null> {
+    if (!universo) return null
     setOcupado(true)
+    const jogosJornal: JogoJornal[] = []
+    // Escalação da rodada: humano que confirmou usa o snapshot; humano que
+    // não confirmou joga com a última salva; máquina escala sozinha.
+    const escalacaoDe = (clube: ClubeManagerRow) => {
+      const conf = snapshotConfirmacoes.find((c) => c.clube_id === clube.id)
+      if (conf) return { ...clube, formacao: conf.formacao, tatica: conf.tatica }
+      if (clube.dono_manager_id) return clube
+      const maq = escalacaoMaquina(clube.forca, clube.moral_elenco)
+      return { ...clube, formacao: maq.formacao, tatica: maq.tatica }
+    }
     const novosJogos: Record<string, unknown>[] = []
     const atualizacoes = new Map<string, Partial<ClubeManagerRow>>()
     const golsPorJogador = new Map<string, number>()
@@ -277,8 +437,8 @@ export default function ManagerPage() {
       const elencoM = elencoDoClube(mandante.id)
       const elencoV = elencoDoClube(visitante.id)
       const placar = simularJogo(
-        { ...mandante, forca: elencoM.length ? forcaDoElenco(elencoM) : mandante.forca },
-        { ...visitante, forca: elencoV.length ? forcaDoElenco(elencoV) : visitante.forca }
+        { ...escalacaoDe(mandante), forca: elencoM.length ? forcaDoElenco(elencoM) : mandante.forca },
+        { ...escalacaoDe(visitante), forca: elencoV.length ? forcaDoElenco(elencoV) : visitante.forca }
       )
       if (mataMata && placar.gols_mandante === placar.gols_visitante) {
         // Pênaltis: força decide, sem empate em mata-mata.
@@ -292,6 +452,10 @@ export default function ManagerPage() {
       for (const gol of artilheiros) {
         golsPorJogador.set(gol.jogador_id, (golsPorJogador.get(gol.jogador_id) || 0) + 1)
       }
+      jogosJornal.push({
+        competicao, mandante: mandante.nome, visitante: visitante.nome,
+        gols_mandante: placar.gols_mandante, gols_visitante: placar.gols_visitante,
+      })
       novosJogos.push({
         universo_id: universo.id, competicao, divisao: divisaoJogo,
         temporada: universo.temporada, rodada: rodadaJogo,
@@ -345,7 +509,9 @@ export default function ManagerPage() {
         }
       }
       const fimEstadual = rodada >= 7
-      await gravarSimulacao(novosJogos, atualizacoes, golsPorJogador, eliminados, campeoes)
+      if (!(await gravarSimulacao(novosJogos, atualizacoes, golsPorJogador, eliminados, campeoes))) {
+        setOcupado(false); return null
+      }
       await supabaseManager.from('manager_universos').update(
         fimEstadual
           ? { fase_atual: 'nacional', rodada_fase: 0 }
@@ -367,7 +533,9 @@ export default function ManagerPage() {
       if ([6, 12, 18, 24, 30, 36].includes(rodada)) mataMata('Copa do Brasil', rodada)
       if ([8, 16, 24].includes(rodada)) mataMata('Libertadores', rodada)
       if ([8, 16, 24].includes(rodada)) mataMata('Sul-Americana', rodada)
-      await gravarSimulacao(novosJogos, atualizacoes, golsPorJogador, eliminados, campeoes)
+      if (!(await gravarSimulacao(novosJogos, atualizacoes, golsPorJogador, eliminados, campeoes))) {
+        setOcupado(false); return null
+      }
       await supabaseManager.from('manager_universos')
         .update({ rodada_atual: rodada, rodada_fase: rodada }).eq('id', universo.id)
       descricao = `Rodada ${rodada} do Brasileiro simulada (Séries A a D): ${novosJogos.length} jogos${eliminados.length ? `, incluindo mata-mata de copa/continental com ${eliminados.length} eliminados` : ''}.`
@@ -376,6 +544,7 @@ export default function ManagerPage() {
     setMsg(descricao)
     setOcupado(false)
     carregar()
+    return { descricao, jogosJornal }
   }
 
   async function gravarSimulacao(
@@ -384,10 +553,10 @@ export default function ManagerPage() {
     golsPorJogador: Map<string, number>,
     eliminados: { clube_id: string; competicao: string }[],
     campeoes: { clube_id: string; competicao: string }[]
-  ) {
-    if (!universo) return
+  ): Promise<boolean> {
+    if (!universo) return false
     const { error } = await supabaseManager.from('manager_jogos').insert(novosJogos)
-    if (error) { setMsg('Erro ao gravar a rodada: ' + error.message); return }
+    if (error) { setMsg('Erro ao gravar a rodada: ' + error.message); return false }
     await Promise.all([...atualizacoes.entries()].map(([id, dados]) =>
       supabaseManager.from('manager_clubes').update(dados).eq('id', id)
     ))
@@ -406,6 +575,7 @@ export default function ManagerPage() {
         .eq('universo_id', universo.id).eq('clube_id', e.clube_id)
         .eq('competicao', e.competicao).eq('temporada', universo.temporada)
     ))
+    return true
   }
 
   async function encerrarTemporada() {
@@ -705,10 +875,28 @@ export default function ManagerPage() {
               <h2 className="text-xl font-black italic">👑 Administração do universo</h2>
               <p className="text-sm font-bold text-white/60">Calendário real: estaduais primeiro (jan–mar), depois Brasileiro A–D com Copa do Brasil e continentais no meio do ano. Clube sem divisão só joga o regional.</p>
             </div>
-            <button onClick={simularRodada} disabled={ocupado}
-              className="rounded-full bg-emerald-400 px-6 py-3 font-black text-black disabled:opacity-50">
-              {faseAtual === 'estadual' ? `▶️ Simular rodada ${rodadaFase + 1} dos estaduais` : `▶️ Simular rodada ${ultimaRodada + 1} do Brasileiro`}
-            </button>
+            {!rodadaSimultanea && (
+              <span className="flex flex-wrap items-end gap-2">
+                <label className="text-xs font-black uppercase tracking-widest text-white/55">
+                  Prazo (horas)
+                  <input value={prazoHoras} onChange={(e) => setPrazoHoras(e.target.value)} inputMode="decimal"
+                    className="mt-1 block w-24 rounded-xl bg-white/10 px-3 py-2.5 text-sm font-black ring-1 ring-white/20" />
+                </label>
+                <label className="text-xs font-black uppercase tracking-widest text-white/55">
+                  Ou data/hora fixa
+                  <input type="datetime-local" value={prazoDataHora} onChange={(e) => setPrazoDataHora(e.target.value)}
+                    className="mt-1 block rounded-xl bg-white/10 px-3 py-2.5 text-sm font-black ring-1 ring-white/20 [color-scheme:dark]" />
+                </label>
+                <label className="flex items-center gap-2 pb-3 text-sm font-bold text-white/70">
+                  <input type="checkbox" checked={autoAbrirProxima} onChange={(e) => setAutoAbrirProxima(e.target.checked)} />
+                  Avanço automático
+                </label>
+                <button onClick={abrirRodadaSimultanea} disabled={ocupado}
+                  className="rounded-full bg-emerald-400 px-6 py-3 font-black text-black disabled:opacity-50">
+                  ⏱️ Abrir rodada {faseAtual === 'estadual' ? `${rodadaFase + 1} dos estaduais` : `${ultimaRodada + 1} do Brasileiro`}
+                </button>
+              </span>
+            )}
             <button onClick={() => definirJanela(!janelaAberta)} disabled={ocupado}
               className="rounded-full bg-fuchsia-300 px-6 py-3 font-black text-black disabled:opacity-50">
               {janelaAberta ? '🪟 Fechar janela de transferências' : '🪟 Abrir janela de transferências'}
@@ -723,6 +911,61 @@ export default function ManagerPage() {
             </button>
           </section>
         )}
+
+
+        <section className="mt-6 rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-emerald-300/35">
+          <h2 className="text-xl font-black italic">⏱️ Rodada simultânea</h2>
+          {!rodadaSimultanea ? (
+            <p className="mt-2 text-sm font-bold leading-relaxed text-white/65">
+              Nenhuma rodada aberta. {ehAdmin
+                ? 'Abre a próxima rodada acima com prazo: cada técnico confirma "pronto" com formação e tática, e quando todos confirmarem — ou o prazo vencer — a rodada simula de uma vez pra todo mundo.'
+                : 'Quando o ADM abrir a rodada, você confirma "pronto" aqui e o resultado sai junto pra todo mundo.'}
+              {ultimaRodadaSimulada?.jornal && (
+                <span className="mt-3 block rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">{ultimaRodadaSimulada.jornal}</span>
+              )}
+            </p>
+          ) : (
+            <div className="mt-3 space-y-3">
+              <p className="text-sm font-bold leading-relaxed text-white/75">
+                Rodada {rodadaSimultanea.rodada} ({rodadaSimultanea.fase === 'estadual' ? 'estaduais' : 'Brasileiro'}) ·{' '}
+                {estadoDaRodada === 'aguardando' && <>aguardando confirmações — faltam <strong className="text-emerald-300">{formatarTempoRestante(tempoRestanteMs(rodadaSimultanea.prazo_em, agoraTick))}</strong> pro prazo ({new Date(rodadaSimultanea.prazo_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })})</>}
+                {estadoDaRodada === 'pronta' && <strong className="text-emerald-300">todos prontos — simulando de uma vez pra todo mundo…</strong>}
+                {estadoDaRodada === 'vencida' && <strong className="text-yellow-300">prazo vencido — simulando com a última escalação de quem não confirmou…</strong>}
+                {estadoDaRodada === 'simulando' && <strong className="text-emerald-300">simulando agora — resultado sai junto pra todo mundo…</strong>}
+                {' '}· {confirmacoes.length} de {clubesHumanos.length} técnicos confirmaram
+                {rodadaSimultanea.auto_abrir_proxima ? ' · avanço automático ligado' : ''}
+              </p>
+              {clubesHumanos.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {clubesHumanos.map((c) => (
+                    <span key={c.id}
+                      className={`rounded-full px-3 py-1.5 text-xs font-black ring-1 ${confirmadosIds.has(c.id) ? 'bg-emerald-400/20 text-emerald-200 ring-emerald-300/50' : 'bg-white/5 text-white/55 ring-white/15'}`}>
+                      {confirmadosIds.has(c.id) ? '✅' : '⏳'} {c.nome} ({c.dono_usuario || 'técnico'})
+                    </span>
+                  ))}
+                </div>
+              )}
+              <div className="flex flex-wrap gap-2">
+                {meuClube && estadoDaRodada === 'aguardando' && (
+                  <button onClick={confirmarPronto} disabled={ocupado}
+                    className="rounded-full bg-emerald-400 px-6 py-3 font-black text-black disabled:opacity-50">
+                    {euConfirmei ? `✅ Pronto confirmado — atualizar escalação (${meuClube.formacao} · ${meuClube.tatica})` : `✅ Estou pronto (${meuClube.formacao} · ${meuClube.tatica})`}
+                  </button>
+                )}
+                {ehAdmin && estadoDaRodada === 'aguardando' && (
+                  <button onClick={cancelarRodadaSimultanea} disabled={ocupado}
+                    className="rounded-full bg-white/10 px-5 py-3 text-sm font-black ring-1 ring-white/25 disabled:opacity-50">
+                    Cancelar rodada
+                  </button>
+                )}
+              </div>
+              <p className="text-xs font-bold text-white/50">
+                Quem não confirmar joga com a última formação/tática salva. Clube sem dono, a máquina escala sozinha.
+                Ninguém vê resultado antes: tabela, artilharia e jornal saem juntos.
+              </p>
+            </div>
+          )}
+        </section>
 
         <nav className="mt-6 flex flex-wrap gap-2">
           {([['calendario', '📅 Calendário'], ['tabela', '📊 Tabela'], ['rodada', '⚽ Última rodada'], ['clubes', '🏟️ Clubes'], ['elenco', '👥 Elenco real'], ['artilharia', '👟 Artilharia'], ['transferencias', '💸 Transferências'], ['universo', '🌎 Universo']] as const).map(([v, rotulo]) => (
@@ -889,6 +1132,12 @@ export default function ManagerPage() {
             {divisao === 'SEM' && <p className="mt-3 text-sm font-bold text-white/55">Clube sem divisão nacional não joga liga: só o estadual do seu estado. Confere a tabela do regional e a zona da vaga pra Série D na aba Calendário.</p>}
             {ultimaRodada === 0 && divisao !== 'SEM' && <p className="mt-3 text-sm font-bold text-white/55">Brasileiro ainda não começou — primeiro os estaduais, de janeiro a março. O ADM simula na aba Calendário.</p>}
           </section>
+        )}
+
+        {aba === 'rodada' && ultimaRodadaSimulada?.jornal && (
+          <p className="mt-4 rounded-[1.75rem] bg-black/45 p-5 text-sm font-bold leading-relaxed ring-1 ring-emerald-300/35">
+            {ultimaRodadaSimulada.jornal}
+          </p>
         )}
 
         {aba === 'rodada' && (
