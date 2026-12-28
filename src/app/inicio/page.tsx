@@ -6,10 +6,25 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import BotaoSair from '@/components/BotaoSair'
 
+// Capas dos jogos: foto pública da base do site (via proxy /api/foto),
+// arte própria ProLiga — nenhuma capa oficial da EA/Konami.
+const CAPAS = [
+  {
+    jogo: 'EA FC', nome: 'Mbappé', overall: 91, posicao: 'CA',
+    foto: '/api/foto?url=' + encodeURIComponent('https://cdn.sofifa.net/players/231/747/25_120.png'),
+    cor: 'from-emerald-400/70', anel: 'ring-emerald-300/70', selo: 'bg-emerald-400 text-emerald-950',
+  },
+  {
+    jogo: 'eFootball', nome: 'Neymar Jr', overall: 82, posicao: 'ATA',
+    foto: '/api/foto?url=' + encodeURIComponent('https://www.pesmaster.com/efootball-2022/graphics/players/40352_.png'),
+    cor: 'from-yellow-400/70', anel: 'ring-yellow-300/70', selo: 'bg-yellow-300 text-yellow-950',
+  },
+]
+
 const MODOS = [
   {
     href: '/sou-jogador', selo: '🏆 Modo clássico', titulo: 'Master Liga',
-    texto: 'EA FC e eFootball', arte: '/modo-master-liga.webp',
+    texto: 'EA FC e eFootball', arte: '/modo-master-liga.webp', capas: true,
     anel: 'ring-emerald-300/50 hover:ring-emerald-300 hover:shadow-[0_18px_60px_-12px_rgba(16,185,129,0.65)]',
     seloCor: 'bg-emerald-950/70 text-emerald-200 ring-emerald-300/40',
     botao: 'bg-emerald-500', veu: 'from-emerald-950/95 via-emerald-950/55',
@@ -106,7 +121,27 @@ export default function InicioPage() {
                   <h2 className="mt-3 text-4xl font-black italic leading-none drop-shadow-[0_4px_18px_rgba(0,0,0,0.8)] lg:text-[2.6rem]">
                     {m.titulo}
                   </h2>
-                  <p className="mt-2 max-w-[16rem] text-sm font-bold text-white/85 drop-shadow">{m.texto}</p>
+                  {'capas' in m && m.capas ? (
+                    <div className="mt-3 flex items-end gap-3">
+                      {CAPAS.map((c) => (
+                        <figure key={c.jogo} className="relative w-[6.2rem] shrink-0">
+                          <div className={`relative overflow-hidden rounded-t-[2.6rem] rounded-b-2xl bg-gradient-to-b ${c.cor} to-black/70 ring-2 ${c.anel} shadow-[0_14px_34px_rgba(0,0,0,0.6)]`}>
+                            <img src={c.foto} alt={c.nome}
+                              className="aspect-[4/5] w-full object-cover object-top transition duration-500 group-hover:scale-105" />
+                            <span className={`absolute left-1.5 top-1.5 rounded-lg px-1.5 py-0.5 text-sm font-black italic leading-none shadow ${c.selo}`}>
+                              {c.overall}
+                            </span>
+                            <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-2 pb-1.5 pt-5 text-center">
+                              <span className="block text-[10px] font-black uppercase tracking-widest text-white/75">{c.jogo}</span>
+                              <span className="block truncate text-xs font-black italic">{c.nome}</span>
+                            </figcaption>
+                          </div>
+                        </figure>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="mt-2 max-w-[16rem] text-sm font-bold text-white/85 drop-shadow">{m.texto}</p>
+                  )}
                   <span className="mt-4 inline-flex w-fit items-center gap-2 rounded-full bg-black/45 py-1 pl-4 pr-1 text-sm font-black ring-1 ring-white/30 backdrop-blur transition group-hover:bg-black/65">
                     Entrar
                     <span className={`grid h-8 w-8 place-items-center rounded-full text-base shadow-lg transition group-hover:translate-x-0.5 ${m.botao}`}>→</span>
