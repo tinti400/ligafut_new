@@ -13,6 +13,40 @@ export type Universo = {
   temporada: number
   rodada_atual: number
   status: string
+  janela_aberta?: boolean
+  janela_abre_em?: string | null
+  janela_fecha_em?: string | null
+}
+
+export type PropostaManagerRow = {
+  id: string
+  universo_id: string
+  jogador_id: string
+  clube_comprador_id: string
+  clube_vendedor_id: string
+  aguardando_clube_id: string
+  valor: number
+  percentual: number
+  status: string
+  origem: string
+  rodada_negociacao: number
+  motivo?: string | null
+  created_at: string
+}
+
+export type DireitoManagerRow = {
+  id: string
+  jogador_id: string
+  clube_id: string
+  percentual: number
+}
+
+export type EventoManagerRow = {
+  id: string
+  clube_id?: string | null
+  tipo: string
+  descricao: string
+  created_at: string
 }
 
 export type CompeticaoManager = {
@@ -38,6 +72,7 @@ export type ClubeManagerRow = {
   formacao: string
   tatica: string
   dono_usuario?: string | null
+  dono_manager_id?: string | null
   aberto_humano: boolean
 }
 

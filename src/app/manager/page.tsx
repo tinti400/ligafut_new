@@ -13,12 +13,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   supabaseManager, type Universo, type CompeticaoManager,
   type ClubeManagerRow, type JogoManagerRow, type ElencoManagerRow,
+  type PropostaManagerRow, type DireitoManagerRow, type EventoManagerRow,
 } from '@/utils/managerClient'
+import { precoJustoVendedor, valorMercadoManager } from '@/utils/managerTransferencias'
 import {
   simularJogo, gerarRodada, tabelaManager, acessoRebaixamento,
   moralPosJogo, premiacaoJogo, forcaDoElenco, sortearArtilheiros, DIVISOES, NOME_DIVISAO,
 } from '@/utils/managerRegras'
-import { lerSessao, type Sessao } from '@/utils/sessao'
+import { lerSessaoManager, salvarSessaoManager, limparSessaoManager, ehAdminManager, type SessaoManager } from '@/utils/managerSessao'
 
 const FORMACOES = ['4-4-2', '4-3-3', '3-5-2', '4-2-3-1', '5-3-2']
 const TATICAS: [string, string][] = [
@@ -27,7 +29,12 @@ const TATICAS: [string, string][] = [
 ]
 
 export default function ManagerPage() {
-  const [sessao, setSessao] = useState<Sessao | null>(null)
+  const [sessao, setSessao] = useState<SessaoManager | null>(null)
+  const [authUsuario, setAuthUsuario] = useState('')
+  const [authNome, setAuthNome] = useState('')
+  const [authSenha, setAuthSenha] = useState('')
+  const [authNovaSenha, setAuthNovaSenha] = useState('')
+  const [authCadastro, setAuthCadastro] = useState(false)
   const [universo, setUniverso] = useState<Universo | null>(null)
   const [competicoes, setCompeticoes] = useState<CompeticaoManager[]>([])
   const [clubes, setClubes] = useState<ClubeManagerRow[]>([])
@@ -35,8 +42,19 @@ export default function ManagerPage() {
   const [elencos, setElencos] = useState<ElencoManagerRow[]>([])
   const [clubeElencoId, setClubeElencoId] = useState<string>('')
   const [divisao, setDivisao] = useState<string>('A')
-  const [aba, setAba] = useState<'tabela' | 'rodada' | 'clubes' | 'elenco' | 'artilharia' | 'universo'>('tabela')
+  const [aba, setAba] = useState<'tabela' | 'rodada' | 'clubes' | 'elenco' | 'artilharia' | 'transferencias' | 'universo'>('tabela')
   const [busca, setBusca] = useState('')
+  const [propostas, setPropostas] = useState<PropostaManagerRow[]>([])
+  const [direitos, setDireitos] = useState<DireitoManagerRow[]>([])
+  const [eventos, setEventos] = useState<EventoManagerRow[]>([])
+  const [buscaJogador, setBuscaJogador] = useState('')
+  const [jogadorAlvoId, setJogadorAlvoId] = useState('')
+  const [valorProposta, setValorProposta] = useState('')
+  const [percentualProposta, setPercentualProposta] = useState(100)
+  const [contraValores, setContraValores] = useState<Record<string, string>>({})
+  const [contraPercentuais, setContraPercentuais] = useState<Record<string, number>>({})
+  const [janelaAbre, setJanelaAbre] = useState('')
+  const [janelaFecha, setJanelaFecha] = useState('')
   const [msg, setMsg] = useState('')
   const [ocupado, setOcupado] = useState(false)
 
@@ -65,15 +83,33 @@ export default function ManagerPage() {
       if (data.length < 1000) break
     }
     setElencos(todos)
+    const [{ data: props }, { data: evts }] = await Promise.all([
+      supabaseManager.from('manager_propostas').select('*').eq('universo_id', u.id)
+        .order('created_at', { ascending: false }).limit(200),
+      supabaseManager.from('manager_eventos').select('*').eq('universo_id', u.id)
+        .in('tipo', ['transferencia', 'proposta', 'janela'])
+        .order('created_at', { ascending: false }).limit(80),
+    ])
+    setPropostas((props as PropostaManagerRow[]) || [])
+    setEventos((evts as EventoManagerRow[]) || [])
+    const dirs: DireitoManagerRow[] = []
+    for (let de = 0; ; de += 1000) {
+      const { data } = await supabaseManager.from('manager_direitos')
+        .select('*').eq('universo_id', u.id).range(de, de + 999)
+      if (!data?.length) break
+      dirs.push(...(data as DireitoManagerRow[]))
+      if (data.length < 1000) break
+    }
+    setDireitos(dirs)
   }, [])
 
   useEffect(() => {
-    setSessao(lerSessao())
+    setSessao(lerSessaoManager())
     carregar()
   }, [carregar])
 
   const meuClube = useMemo(
-    () => clubes.find((c) => sessao && c.dono_usuario === sessao.usuario) || null,
+    () => clubes.find((c) => sessao && c.dono_manager_id === sessao.manager_usuario_id) || null,
     [clubes, sessao]
   )
   const clubesDivisao = useMemo(
@@ -100,16 +136,73 @@ export default function ManagerPage() {
   )
   const ultimaRodada = universo?.rodada_atual || 0
   const jogosUltima = jogos.filter((j) => j.competicao === 'liga' && j.rodada === ultimaRodada && j.divisao === divisao)
-  const ehAdmin = sessao?.administrador === true
+  const ehAdmin = ehAdminManager(sessao)
+
+
+  // Login do Manager: conta própria, separada da Master Liga.
+  async function entrarManager() {
+    if (ocupado) return
+    const u = authUsuario.trim().toLowerCase()
+    if (!u || !authSenha.trim()) { setMsg('Preenche usuário e senha do Manager.'); return }
+    if (authCadastro && !authNome.trim()) { setMsg('Preenche teu nome de técnico.'); return }
+    setOcupado(true)
+    try {
+      const { data, error } = authCadastro
+        ? await supabaseManager.rpc('cadastrar_manager', { p_usuario: u, p_nome: authNome.trim(), p_senha: authSenha.trim(), p_contato: null })
+        : await supabaseManager.rpc('autenticar_manager', { p_usuario: u, p_senha: authSenha.trim() })
+      if (error || !data?.ok) {
+        setMsg(data?.erro === 'usuario_existe'
+          ? 'Esse usuário Manager já existe. Entra com ele ou escolhe outro.'
+          : 'Usuário ou senha do Manager inválidos.')
+        return
+      }
+      const nova: SessaoManager = {
+        manager_usuario_id: data.manager_usuario_id, usuario: data.usuario,
+        nome: data.nome, papel_manager: data.papel_manager,
+        precisa_trocar_senha: data.precisa_trocar_senha === true,
+      }
+      salvarSessaoManager(nova)
+      setSessao(nova)
+      setAuthSenha('')
+      setMsg(nova.precisa_trocar_senha
+        ? 'Senha temporária do Manager: troca abaixo pra continuar.'
+        : `Bem-vindo ao Manager, ${nova.nome}! Login separado da Master Liga.`)
+      carregar()
+    } finally { setOcupado(false) }
+  }
+
+  async function trocarSenhaManager() {
+    if (!sessao || ocupado) return
+    if (authSenha.trim().length < 1 || authNovaSenha.trim().length < 6) {
+      setMsg('Senha nova do Manager precisa de pelo menos 6 caracteres.'); return
+    }
+    setOcupado(true)
+    try {
+      const { data, error } = await supabaseManager.rpc('trocar_senha_manager', {
+        p_usuario: sessao.usuario, p_senha_atual: authSenha.trim(), p_nova_senha: authNovaSenha.trim(),
+      })
+      if (error || !data?.ok) { setMsg('Não consegui trocar: confere a senha atual.'); return }
+      const nova = { ...sessao, precisa_trocar_senha: false }
+      salvarSessaoManager(nova); setSessao(nova)
+      setAuthSenha(''); setAuthNovaSenha('')
+      setMsg('Senha do Manager atualizada.')
+    } finally { setOcupado(false) }
+  }
+
+  function sairManager() {
+    limparSessaoManager()
+    setSessao(null)
+    setMsg('Você saiu do Manager. Teu login da Master Liga continua como estava.')
+  }
 
   async function assumir(clube: ClubeManagerRow) {
-    if (!sessao) { setMsg('Entra na tua conta pra assumir um clube.'); return }
+    if (!sessao) { setMsg('Entra na tua conta Manager pra assumir um clube — login do Manager é separado do login da Master Liga.'); return }
     if (meuClube) { setMsg(`Você já comanda o ${meuClube.nome}. Saia dele antes de assumir outro.`); return }
     setOcupado(true)
     const { data, error } = await supabaseManager
       .from('manager_clubes')
-      .update({ dono_usuario: sessao.usuario, assumido_em: new Date().toISOString() })
-      .eq('id', clube.id).is('dono_usuario', null).eq('aberto_humano', true)
+      .update({ dono_manager_id: sessao.manager_usuario_id, dono_usuario: sessao.usuario, assumido_em: new Date().toISOString() })
+      .eq('id', clube.id).is('dono_manager_id', null).eq('aberto_humano', true)
       .select()
     if (!error && data?.length) {
       await supabaseManager.from('manager_eventos').insert({
@@ -128,7 +221,7 @@ export default function ManagerPage() {
     if (!meuClube) return
     setOcupado(true)
     await supabaseManager.from('manager_clubes')
-      .update({ dono_usuario: null, assumido_em: null }).eq('id', meuClube.id)
+      .update({ dono_manager_id: null, dono_usuario: null, assumido_em: null }).eq('id', meuClube.id)
     await supabaseManager.from('manager_eventos').insert({
       universo_id: meuClube.universo_id, clube_id: meuClube.id, tipo: 'saiu',
       descricao: `${sessao?.nome} deixou o ${meuClube.nome}; simulação reassumiu`,
@@ -242,6 +335,116 @@ export default function ManagerPage() {
     carregar()
   }
 
+  const janelaAberta = !!universo?.janela_aberta &&
+    (!universo.janela_abre_em || new Date(universo.janela_abre_em) <= new Date()) &&
+    (!universo.janela_fecha_em || new Date(universo.janela_fecha_em) >= new Date())
+  const direitosDoJogador = useCallback(
+    (jogadorId: string) => direitos.filter((d) => d.jogador_id === jogadorId)
+      .sort((a, b) => b.percentual - a.percentual),
+    [direitos]
+  )
+  const semAcento = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  const alvos = useMemo(() => {
+    if (!meuClube || buscaJogador.trim().length < 2) return []
+    const q = semAcento(buscaJogador.trim())
+    return elencos
+      .filter((j) => j.clube_id !== meuClube.id &&
+        (semAcento(j.nome).includes(q) || semAcento(nomeClube(j.clube_id)).includes(q)))
+      .sort((a, b) => b.overall - a.overall).slice(0, 20)
+  }, [elencos, meuClube, buscaJogador, nomeClube])
+  const jogadorAlvo = elencos.find((j) => j.id === jogadorAlvoId) || null
+  const propostasDoMeuClube = meuClube
+    ? propostas.filter((pr) => pr.clube_comprador_id === meuClube.id || pr.clube_vendedor_id === meuClube.id)
+    : []
+
+  async function definirJanela(aberta: boolean) {
+    if (!universo || !sessao || ocupado) return
+    setOcupado(true)
+    const { data, error } = await supabaseManager.rpc('manager_definir_janela', {
+      p_universo: universo.id, p_aberta: aberta,
+      p_abre_em: janelaAbre ? new Date(janelaAbre).toISOString() : null,
+      p_fecha_em: janelaFecha ? new Date(janelaFecha).toISOString() : null,
+      p_ator_manager_id: sessao.manager_usuario_id,
+    })
+    setMsg(error || !data?.ok ? 'Não consegui mexer na janela (só ADM do Manager).'
+      : aberta ? '🪟 Janela de transferências aberta. Máquina e humano já podem negociar.'
+               : '🪟 Janela fechada. Ninguém negocia até o ADM abrir de novo.')
+    setOcupado(false); carregar()
+  }
+
+  async function rodarMercadoMaquina() {
+    if (!universo || ocupado) return
+    setOcupado(true)
+    const { data, error } = await supabaseManager.rpc('manager_rodar_mercado_maquina', {
+      p_universo: universo.id, p_max: 12,
+    })
+    if (error || !data?.ok) {
+      setMsg(data?.erro === 'janela_fechada' ? 'Janela fechada: abre a janela antes de rodar o mercado da máquina.'
+        : 'Erro ao rodar o mercado da máquina.')
+    } else {
+      const exemplos = (data.exemplos || []).slice(0, 3)
+        .map((e: { comprador: string; jogador: string; vendedor: string; valor: number; percentual: number }) =>
+          `${e.comprador} ← ${e.jogador} (${e.vendedor}) R$ ${e.valor} mi/${e.percentual}%`).join(' · ')
+      setMsg(`🤖 Mercado da máquina: ${data.transferencias} transferências, ${data.propostas_para_humano} propostas pra humano, ${data.recusadas} recusadas. ${exemplos}`)
+    }
+    setOcupado(false); carregar()
+  }
+
+  async function propor() {
+    if (!meuClube || !jogadorAlvo || !sessao || ocupado) return
+    const valor = Number(valorProposta.replace(',', '.'))
+    if (!valor || valor <= 0) { setMsg('Informa o valor da proposta em R$ mi.'); return }
+    setOcupado(true)
+    const { data, error } = await supabaseManager.rpc('manager_criar_proposta', {
+      p_jogador: jogadorAlvo.id, p_comprador: meuClube.id, p_valor: valor,
+      p_percentual: percentualProposta, p_ator_manager_id: sessao.manager_usuario_id,
+      p_origem: 'humano',
+    })
+    if (error || !data?.ok) {
+      setMsg(data?.erro === 'janela_fechada' ? 'Janela fechada: ninguém negocia agora.'
+        : data?.erro === 'caixa_insuficiente' ? 'Teu caixa não cobre essa proposta.'
+        : data?.erro === 'fatia_menor_que_socio' ? `Fatia menor ou igual à do sócio (${data.percentual_socio}%) é bloqueada — máximo 2 donos.`
+        : data?.erro === 'proposta_ja_pendente' ? 'Já tem proposta tua pendente por esse jogador.'
+        : 'Não consegui registrar a proposta.')
+    } else if (data.status === 'aceita') {
+      setMsg(`✅ ${nomeClube(data.vendedor === meuClube.nome ? '' : jogadorAlvo.clube_id)} aceitou: ${jogadorAlvo.nome} é do ${meuClube.nome} por R$ ${valor} mi (${percentualProposta}% dos direitos).`)
+    } else if (data.status === 'recusada') {
+      setMsg(`🚫 Proposta recusada pela máquina. Justo era R$ ${data.justo} mi por ${percentualProposta}%.`)
+    } else if (data.status === 'aguardando_humano') {
+      setMsg('📨 Proposta enviada. O técnico humano do outro clube responde na aba Transferências dele.')
+    } else {
+      setMsg('↩️ A máquina contrapropôs — confere nas tuas propostas abaixo e aceita, recusa ou contrapropõe de volta.')
+    }
+    setOcupado(false); carregar()
+  }
+
+  async function responder(proposta: PropostaManagerRow, acao: 'aceitar' | 'recusar' | 'contraproposta') {
+    if (!sessao || ocupado) return
+    const valor = Number((contraValores[proposta.id] || '').replace(',', '.'))
+    if (acao === 'contraproposta' && (!valor || valor <= 0)) {
+      setMsg('Informa o valor da contraproposta em R$ mi.'); return
+    }
+    setOcupado(true)
+    const { data, error } = await supabaseManager.rpc('manager_responder_proposta', {
+      p_proposta: proposta.id, p_acao: acao,
+      p_valor: acao === 'contraproposta' ? valor : null,
+      p_percentual: acao === 'contraproposta' ? (contraPercentuais[proposta.id] ?? proposta.percentual) : null,
+      p_ator_manager_id: sessao.manager_usuario_id,
+    })
+    if (error || !data?.ok) {
+      setMsg(data?.erro === 'janela_fechada' ? 'Janela fechada: ninguém negocia agora.'
+        : data?.erro === 'caixa_insuficiente' ? 'Caixa do comprador não cobre mais esse valor.'
+        : 'Não consegui responder essa proposta.')
+    } else if (data.status === 'aceita') {
+      setMsg(`✅ Transferência fechada: ${data.jogador} agora é do ${data.comprador} por R$ ${data.valor} mi (${data.percentual}% dos direitos).`)
+    } else if (data.status === 'recusada') {
+      setMsg('Proposta recusada e registrada no BID.')
+    } else {
+      setMsg('↩️ Contraproposta enviada — o outro lado responde, e se for máquina ela decide na hora.')
+    }
+    setOcupado(false); carregar()
+  }
+
   const clubesFiltrados = clubes.filter((c) =>
     c.nome.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
       .includes(busca.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''))
@@ -258,7 +461,7 @@ export default function ManagerPage() {
           </div>
           <div className="ml-auto text-right text-sm font-bold text-white/70">
             <p>Universo {universo?.nome || 'Brasil'} · Temporada {universo?.temporada || 2026}</p>
-            <p>Rodada {ultimaRodada} · {clubes.length} clubes · {elencos.filter((j) => j.origem_tipo === 'clube_real').length} de {elencos.length} jogadores do próprio clube · {clubes.filter((c) => c.dono_usuario).length} com técnico humano</p>
+            <p>Rodada {ultimaRodada} · {clubes.length} clubes · {elencos.filter((j) => j.origem_tipo === 'clube_real').length} de {elencos.length} jogadores do próprio clube · {clubes.filter((c) => c.dono_manager_id).length} com técnico humano</p>
           </div>
         </header>
 
@@ -269,6 +472,55 @@ export default function ManagerPage() {
         </p>
 
         {msg && <div className="mt-4 rounded-2xl bg-emerald-400/15 p-4 text-sm font-bold ring-1 ring-emerald-300/40">{msg}</div>}
+
+        
+        <section className="mt-6 rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-emerald-300/35">
+          <h2 className="text-xl font-black italic">🧠 Conta Manager</h2>
+          <p className="mt-1 text-sm font-bold text-white/60">
+            Login de time é diferente do login da liga: o Manager é um universo separado.
+            Assumir um clube aqui não usa nem mistura com teu clube da Master Liga EA FC/eFootball.
+          </p>
+          {!sessao ? (
+            <div className="mt-4 grid max-w-md gap-3">
+              <input value={authUsuario} onChange={(e) => setAuthUsuario(e.target.value)} placeholder="Usuário Manager"
+                className="rounded-xl bg-white/10 px-3 py-2.5 text-sm font-bold ring-1 ring-white/20 placeholder:text-white/40" />
+              {authCadastro && (
+                <input value={authNome} onChange={(e) => setAuthNome(e.target.value)} placeholder="Teu nome de técnico"
+                  className="rounded-xl bg-white/10 px-3 py-2.5 text-sm font-bold ring-1 ring-white/20 placeholder:text-white/40" />
+              )}
+              <input type="password" value={authSenha} onChange={(e) => setAuthSenha(e.target.value)} placeholder="Senha Manager"
+                className="rounded-xl bg-white/10 px-3 py-2.5 text-sm font-bold ring-1 ring-white/20 placeholder:text-white/40" />
+              <button onClick={entrarManager} disabled={ocupado}
+                className="rounded-full bg-emerald-400 py-3 text-sm font-black text-black disabled:opacity-50">
+                {authCadastro ? 'Criar conta Manager e entrar' : 'Entrar no Manager'}
+              </button>
+              <button onClick={() => setAuthCadastro(!authCadastro)} className="text-sm font-bold text-emerald-300">
+                {authCadastro ? 'Já tenho conta Manager' : 'Não tenho conta Manager — criar agora'}
+              </button>
+            </div>
+          ) : (
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <span className="rounded-full bg-emerald-400/20 px-4 py-2 text-sm font-black text-emerald-200 ring-1 ring-emerald-300/40">
+                {sessao.nome} (@{sessao.usuario}){ehAdmin ? ' · 👑 Admin Manager' : ''}
+              </span>
+              <button onClick={sairManager} className="rounded-full bg-white/10 px-4 py-2 text-sm font-black ring-1 ring-white/25">
+                Sair do Manager
+              </button>
+              {sessao.precisa_trocar_senha && (
+                <span className="grid w-full max-w-md gap-3">
+                  <input type="password" value={authSenha} onChange={(e) => setAuthSenha(e.target.value)} placeholder="Senha temporária"
+                    className="rounded-xl bg-white/10 px-3 py-2.5 text-sm font-bold ring-1 ring-white/20 placeholder:text-white/40" />
+                  <input type="password" value={authNovaSenha} onChange={(e) => setAuthNovaSenha(e.target.value)} placeholder="Nova senha Manager (mín. 6)"
+                    className="rounded-xl bg-white/10 px-3 py-2.5 text-sm font-bold ring-1 ring-white/20 placeholder:text-white/40" />
+                  <button onClick={trocarSenhaManager} disabled={ocupado}
+                    className="rounded-full bg-yellow-300 py-3 text-sm font-black text-black disabled:opacity-50">
+                    Trocar senha temporária
+                  </button>
+                </span>
+              )}
+            </div>
+          )}
+        </section>
 
         {meuClube && (
           <section className="mt-6">
@@ -315,6 +567,14 @@ export default function ManagerPage() {
               className="rounded-full bg-emerald-400 px-6 py-3 font-black text-black disabled:opacity-50">
               ▶️ Simular rodada {ultimaRodada + 1}
             </button>
+            <button onClick={() => definirJanela(!janelaAberta)} disabled={ocupado}
+              className="rounded-full bg-fuchsia-300 px-6 py-3 font-black text-black disabled:opacity-50">
+              {janelaAberta ? '🪟 Fechar janela de transferências' : '🪟 Abrir janela de transferências'}
+            </button>
+            <button onClick={rodarMercadoMaquina} disabled={ocupado || !janelaAberta}
+              className="rounded-full bg-white px-6 py-3 font-black text-black disabled:opacity-50">
+              🤖 Rodar mercado da máquina
+            </button>
             <button onClick={encerrarTemporada} disabled={ocupado}
               className="rounded-full bg-yellow-300 px-6 py-3 font-black text-black disabled:opacity-50">
               🏁 Encerrar temporada (acesso/rebaixamento)
@@ -323,7 +583,7 @@ export default function ManagerPage() {
         )}
 
         <nav className="mt-6 flex flex-wrap gap-2">
-          {([['tabela', '📊 Tabela'], ['rodada', '⚽ Última rodada'], ['clubes', '🏟️ Clubes'], ['elenco', '👥 Elenco real'], ['artilharia', '👟 Artilharia'], ['universo', '🌎 Universo']] as const).map(([v, rotulo]) => (
+          {([['tabela', '📊 Tabela'], ['rodada', '⚽ Última rodada'], ['clubes', '🏟️ Clubes'], ['elenco', '👥 Elenco real'], ['artilharia', '👟 Artilharia'], ['transferencias', '💸 Transferências'], ['universo', '🌎 Universo']] as const).map(([v, rotulo]) => (
             <button key={v} onClick={() => setAba(v)}
               className={`rounded-full px-5 py-2.5 font-black ring-1 ${aba === v ? 'bg-emerald-400 text-black ring-emerald-300' : 'bg-white/10 ring-white/20'}`}>
               {rotulo}
@@ -368,7 +628,7 @@ export default function ManagerPage() {
                       <td className="p-2">{l.pontos}</td><td className="p-2">{l.jogos}</td>
                       <td className="p-2">{l.vitorias}</td><td className="p-2">{l.empates}</td>
                       <td className="p-2">{l.derrotas}</td><td className="p-2">{l.saldo}</td>
-                      <td className="p-2 text-white/60">{clube?.dono_usuario ? `🧠 ${clube.dono_usuario}` : '🤖 Simulação'}</td>
+                      <td className="p-2 text-white/60">{clube?.dono_manager_id ? `🧠 ${clube.dono_usuario}` : '🤖 Simulação'}</td>
                     </tr>
                   )
                 })}
@@ -432,7 +692,7 @@ export default function ManagerPage() {
                     Força {c.forca} · Caixa R$ {Number(c.caixa).toFixed(0)} mi · Torcida {c.moral_torcida}
                   </p>
                   <p className="mt-1 text-sm font-bold text-white/60">
-                    {c.dono_usuario ? `🧠 Técnico: ${c.dono_usuario}` : '🤖 Comandado pela simulação'}
+                    {c.dono_manager_id ? `🧠 Técnico: ${c.dono_usuario}` : '🤖 Comandado pela simulação'}
                   </p>
                   <p className="mt-1 text-xs font-bold text-emerald-200/80">
                     👥 {elencoDoClube(c.id).length} jogadores · {elencoDoClube(c.id).filter((j) => j.origem_tipo === 'clube_real').length} do clube real
@@ -442,7 +702,7 @@ export default function ManagerPage() {
                       className="rounded-full bg-white/10 px-4 py-2 text-sm font-black ring-1 ring-white/25">
                       Ver elenco
                     </button>
-                    {!c.dono_usuario && c.aberto_humano && !meuClube && (
+                    {!c.dono_manager_id && c.aberto_humano && !meuClube && (
                       <button onClick={() => assumir(c)} disabled={ocupado}
                         className="rounded-full bg-emerald-400 px-4 py-2 text-sm font-black text-black disabled:opacity-50">
                         Assumir clube
@@ -466,7 +726,7 @@ export default function ManagerPage() {
         {aba === 'elenco' && clubeElenco && (
           <section className="mt-4">
             <CabecalhoClube pagina="Elenco" clubeNome={clubeElenco.nome}
-              tecnico={clubeElenco.dono_usuario || 'Simulação'} identidadeLocal
+              tecnico={clubeElenco.dono_manager_id ? clubeElenco.dono_usuario : 'Simulação'} identidadeLocal
               subtitulo={`${NOME_DIVISAO[clubeElenco.divisao]} · Força ${forcaDoElenco(elencoDoClube(clubeElenco.id))} (média dos titulares) · ${elencoDoClube(clubeElenco.id).filter((j) => j.origem_tipo === 'clube_real').length} jogadores do clube real · ${elencoDoClube(clubeElenco.id).filter((j) => j.origem_tipo === 'complemento_regional').length} complementos regionais da base. Complemento regional é jogador real sul-americano, com clube de origem na carta — nenhum nome inventado.`}>
               <select value={clubeElenco.id} onChange={(e) => setClubeElencoId(e.target.value)}
                 className="rounded-xl bg-[#0a2418] p-3 font-black ring-1 ring-white/20">
@@ -495,6 +755,9 @@ export default function ManagerPage() {
                           {j.titular ? '⭐ Titular' : 'Banco'} · {j.origem_tipo === 'clube_real' ? 'Clube real' : 'Complemento regional'}
                           {j.gols_temporada > 0 ? ` · ⚽ ${j.gols_temporada}` : ''}
                         </p>
+                        <p className="text-center text-[10px] font-black leading-tight text-fuchsia-200/90">
+                          Direitos: {direitosDoJogador(j.id).map((d) => `${nomeClube(d.clube_id)} ${d.percentual}%`).join(' · ') || `${clubeElenco.nome} 100%`}
+                        </p>
                       </div>
                     ))}
                 </div>
@@ -521,6 +784,168 @@ export default function ManagerPage() {
                     </div>
                   ))}
                 </div>}
+          </section>
+        )}
+
+        {aba === 'transferencias' && (
+          <section className="mt-4 space-y-4">
+            <div className={`rounded-[1.75rem] p-5 ring-1 ${janelaAberta ? 'bg-fuchsia-400/15 ring-fuchsia-300/50' : 'bg-black/45 ring-white/15'}`}>
+              <h2 className="text-2xl font-black italic">💸 Janela de transferências {janelaAberta ? '· 🟢 aberta' : '· 🔴 fechada'}</h2>
+              <p className="mt-2 text-sm font-bold leading-relaxed text-white/70">
+                {janelaAberta
+                  ? 'Clube máquina negocia entre si e contigo: aceita proposta justa, recusa baixa e contrapropõe a que está perto. Dá pra comprar percentual dos direitos — máximo 2 donos, nunca 3.'
+                  : 'Fora da janela ninguém negocia. O ADM do Manager abre a janela (com prazo, se quiser) na Administração do universo.'}
+                {universo?.janela_fecha_em && janelaAberta
+                  ? ` Fecha em ${new Date(universo.janela_fecha_em).toLocaleString('pt-BR')}.` : ''}
+              </p>
+              {ehAdmin && (
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <label className="text-xs font-black uppercase tracking-widest text-white/55">
+                    Abre em (opcional)
+                    <input type="datetime-local" value={janelaAbre} onChange={(e) => setJanelaAbre(e.target.value)}
+                      className="mt-1 w-full rounded-xl bg-[#0a2418] p-3 font-black text-white ring-1 ring-white/20" />
+                  </label>
+                  <label className="text-xs font-black uppercase tracking-widest text-white/55">
+                    Fecha em (opcional)
+                    <input type="datetime-local" value={janelaFecha} onChange={(e) => setJanelaFecha(e.target.value)}
+                      className="mt-1 w-full rounded-xl bg-[#0a2418] p-3 font-black text-white ring-1 ring-white/20" />
+                  </label>
+                </div>
+              )}
+            </div>
+
+            {meuClube ? (
+              <div className="rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-white/15">
+                <h3 className="text-xl font-black italic">📨 Propor por um jogador</h3>
+                <p className="mt-1 text-sm font-bold text-white/60">
+                  Teu caixa: R$ {Number(meuClube.caixa).toFixed(1)} mi. Busca por nome ou clube, escolhe valor e percentual dos direitos.
+                </p>
+                <input value={buscaJogador} onChange={(e) => setBuscaJogador(e.target.value)}
+                  placeholder="Buscar jogador ou clube (ex.: Pedro, Flamengo)…"
+                  className="mt-3 w-full rounded-2xl bg-white/10 p-4 font-bold ring-1 ring-white/20 placeholder:text-white/40" />
+                {alvos.length > 0 && (
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {alvos.map((j) => (
+                      <button key={j.id} onClick={() => {
+                          setJogadorAlvoId(j.id)
+                          const vendedor = clubes.find((c) => c.id === j.clube_id)
+                          if (vendedor) setValorProposta(String(precoJustoVendedor(j, vendedor, elencoDoClube(vendedor.id))))
+                        }}
+                        className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-left ring-1 ${jogadorAlvoId === j.id ? 'bg-fuchsia-400/25 ring-fuchsia-300' : 'bg-white/5 ring-white/10'}`}>
+                        <EscudoClube clube={nomeClube(j.clube_id)} className="h-10 w-10 shrink-0" />
+                        <span className="min-w-0">
+                          <span className="block truncate font-black">{j.nome} · {j.posicao} {j.overall}{j.titular ? ' ⭐' : ''}</span>
+                          <span className="block text-xs font-bold text-white/55">
+                            {nomeClube(j.clube_id)} · mercado R$ {valorMercadoManager(j.overall)} mi · direitos {direitosDoJogador(j.id).map((d) => `${nomeClube(d.clube_id)} ${d.percentual}%`).join(' · ')}
+                          </span>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {jogadorAlvo && (
+                  <div className="mt-4 grid gap-3 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10 sm:grid-cols-3">
+                    <p className="font-black sm:col-span-3">
+                      {jogadorAlvo.nome} ({jogadorAlvo.posicao} {jogadorAlvo.overall}) do {nomeClube(jogadorAlvo.clube_id)}
+                      <span className="block text-xs font-bold text-white/55">
+                        Preço justo estimado: R$ {precoJustoVendedor(jogadorAlvo, clubes.find((c) => c.id === jogadorAlvo.clube_id)!, elencoDoClube(jogadorAlvo.clube_id))} mi por 100%.
+                        Abaixo de 80% do justo a máquina recusa; perto, ela contrapropõe.
+                      </span>
+                    </p>
+                    <label className="text-xs font-black uppercase tracking-widest text-white/55">
+                      Valor (R$ mi)
+                      <input value={valorProposta} onChange={(e) => setValorProposta(e.target.value)} inputMode="decimal"
+                        className="mt-1 w-full rounded-xl bg-[#0a2418] p-3 text-base font-black text-white ring-1 ring-white/20" />
+                    </label>
+                    <label className="text-xs font-black uppercase tracking-widest text-white/55">
+                      Percentual dos direitos
+                      <select value={percentualProposta} onChange={(e) => setPercentualProposta(Number(e.target.value))}
+                        className="mt-1 w-full rounded-xl bg-[#0a2418] p-3 text-base font-black text-white ring-1 ring-white/20">
+                        {[50, 60, 70, 80, 90, 100].map((pct) => <option key={pct} value={pct}>{pct}%</option>)}
+                      </select>
+                    </label>
+                    <button onClick={propor} disabled={ocupado || !janelaAberta}
+                      className="self-end rounded-full bg-fuchsia-300 px-6 py-3 font-black text-black disabled:opacity-50">
+                      Enviar proposta
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-white/15">
+                <p className="text-sm font-bold text-white/70">
+                  Assume um clube na aba Clubes (com tua conta Manager) pra propor, receber proposta da máquina e contrapropor.
+                </p>
+              </div>
+            )}
+
+            {meuClube && (
+              <div className="rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-white/15">
+                <h3 className="text-xl font-black italic">🤝 Tuas propostas</h3>
+                {propostasDoMeuClube.length === 0
+                  ? <p className="mt-2 text-sm font-bold text-white/55">Nenhuma proposta ainda. Com a janela aberta, a máquina também te manda proposta pelo teu jogador.</p>
+                  : <div className="mt-3 grid gap-2">
+                      {propostasDoMeuClube.map((pr) => {
+                        const jog = elencos.find((j) => j.id === pr.jogador_id)
+                        const minhaVez = pr.status === 'pendente' && pr.aguardando_clube_id === meuClube.id
+                        return (
+                          <div key={pr.id} className="rounded-2xl bg-white/5 px-4 py-3 ring-1 ring-white/10">
+                            <p className="font-black">
+                              {nomeClube(pr.clube_comprador_id)} → {jog?.nome || 'Jogador'} ({jog?.posicao} {jog?.overall}) do {nomeClube(pr.clube_vendedor_id)}
+                              <span className="ml-2 rounded-full bg-fuchsia-400/25 px-2.5 py-1 text-xs font-black text-fuchsia-100">
+                                R$ {Number(pr.valor).toFixed(1)} mi · {pr.percentual}%
+                              </span>
+                              <span className="ml-2 rounded-full bg-white/10 px-2.5 py-1 text-xs font-black text-white/70">
+                                {pr.status === 'pendente' ? (minhaVez ? '⏳ Tua vez de responder' : '⏳ Aguardando outro clube')
+                                  : pr.status === 'aceita' ? '✅ Aceita' : pr.status === 'recusada' ? '🚫 Recusada'
+                                  : pr.status === 'contraproposta' ? '↩️ Contraproposta feita' : pr.status}
+                              </span>
+                            </p>
+                            {pr.motivo && <p className="mt-1 text-xs font-bold text-white/55">{pr.motivo}</p>}
+                            {minhaVez && (
+                              <div className="mt-3 flex flex-wrap items-end gap-2">
+                                <button onClick={() => responder(pr, 'aceitar')} disabled={ocupado || !janelaAberta}
+                                  className="rounded-full bg-emerald-400 px-5 py-2.5 font-black text-black disabled:opacity-50">✅ Aceitar</button>
+                                <button onClick={() => responder(pr, 'recusar')} disabled={ocupado || !janelaAberta}
+                                  className="rounded-full bg-white/10 px-5 py-2.5 font-black ring-1 ring-white/25 disabled:opacity-50">🚫 Recusar</button>
+                                <label className="text-xs font-black uppercase tracking-widest text-white/55">
+                                  Contraproposta (R$ mi)
+                                  <input value={contraValores[pr.id] || ''} inputMode="decimal"
+                                    onChange={(e) => setContraValores({ ...contraValores, [pr.id]: e.target.value })}
+                                    className="mt-1 block w-32 rounded-xl bg-[#0a2418] p-2.5 font-black text-white ring-1 ring-white/20" />
+                                </label>
+                                <label className="text-xs font-black uppercase tracking-widest text-white/55">
+                                  Percentual
+                                  <select value={contraPercentuais[pr.id] ?? pr.percentual}
+                                    onChange={(e) => setContraPercentuais({ ...contraPercentuais, [pr.id]: Number(e.target.value) })}
+                                    className="mt-1 block rounded-xl bg-[#0a2418] p-2.5 font-black text-white ring-1 ring-white/20">
+                                    {[50, 60, 70, 80, 90, 100].map((pct) => <option key={pct} value={pct}>{pct}%</option>)}
+                                  </select>
+                                </label>
+                                <button onClick={() => responder(pr, 'contraproposta')} disabled={ocupado || !janelaAberta}
+                                  className="rounded-full bg-fuchsia-300 px-5 py-2.5 font-black text-black disabled:opacity-50">↩️ Contrapropor</button>
+                              </div>
+                            )}
+                          </div>
+                        )
+                      })}
+                    </div>}
+              </div>
+            )}
+
+            <div className="rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-white/15">
+              <h3 className="text-xl font-black italic">📋 BID do Manager</h3>
+              {eventos.length === 0
+                ? <p className="mt-2 text-sm font-bold text-white/55">Nenhuma movimentação registrada ainda.</p>
+                : <div className="mt-3 grid gap-2">
+                    {eventos.map((ev) => (
+                      <p key={ev.id} className="rounded-2xl bg-white/5 px-4 py-3 text-sm font-bold ring-1 ring-white/10">
+                        {ev.descricao}
+                        <span className="block text-xs font-bold text-white/45">{new Date(ev.created_at).toLocaleString('pt-BR')}</span>
+                      </p>
+                    ))}
+                  </div>}
+            </div>
           </section>
         )}
 
