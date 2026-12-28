@@ -75,17 +75,24 @@ export default function LoginPage() {
     return null
   }
 
-  // Depois de autenticar: com clube cai no painel dele; sem clube vai pra
-  // vitrine solicitar acesso; em mais de uma liga, escolhe o clube.
+  // Depois de autenticar: com clube cai direto no painel dele; sem clube
+  // vai pra vitrine solicitar acesso; em mais de uma liga, escolhe o clube.
+  // returnTo genérico de modo (/sou-jogador, /vitrine, /inicio) NÃO desvia
+  // quem já tem clube — era isso que jogava o técnico do Flamengo na lista
+  // de ligas em vez da página do clube dele. returnTo específico
+  // (/torneios, /minhas-ligas...) continua valendo.
   const concluirLogin = (auth: AuthUsuario) => {
     const clubes = auth.clubes || []
     const retorno = destinoRetorno()
-    if (clubes.length > 1 && !retorno) {
+    const retornoGenerico =
+      !retorno || ['/', '/inicio', '/sou-jogador', '/vitrine'].includes(retorno)
+    if (clubes.length > 1 && retornoGenerico) {
       setAuthPendente(auth)
       setTela('escolher-clube')
       return
     }
     salvarSessao(montarSessao(auth))
+    if (clubes.length && retornoGenerico) return router.push('/')
     if (retorno) return router.push(retorno)
     router.push(clubes.length ? '/' : '/vitrine')
   }
