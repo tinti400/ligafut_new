@@ -13,7 +13,8 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import { createClient } from '@/lib/supabaseLiga'
 import { lerSessao } from '@/utils/sessao'
-import { lemaDoClube } from '@/utils/identidadeClube'
+import { lemaDoClube, identidadeDoClube } from '@/utils/identidadeClube'
+import EscudoClube from '@/components/EscudoClube'
 import { UniformesClube, coresDoClube } from '@/components/CamisaClube'
 
 const supabase = createClient(
@@ -35,6 +36,7 @@ export default function CabecalhoClube({
   tecnico,
   logoUrl,
   mostrarUniformes = true,
+  identidadeLocal = false,
   className = '',
   children,
 }: {
@@ -47,6 +49,8 @@ export default function CabecalhoClube({
   tecnico?: string | null
   logoUrl?: string | null
   mostrarUniformes?: boolean
+  /** Manager: identidade vem do nome do clube, sem buscar na Master Liga. */
+  identidadeLocal?: boolean
   className?: string
   /** Ações/KPIs da página, à direita do cabeçalho. */
   children?: ReactNode
@@ -72,6 +76,7 @@ export default function CabecalhoClube({
       setNeutro(false)
     }
 
+    if (identidadeLocal) return
     if (!idAlvo) {
       // Administrador sem clube (ou sem login): versão neutra da liga.
       if (!nomeConhecido) setNeutro(true)
@@ -105,6 +110,7 @@ export default function CabecalhoClube({
   }, [timeId, clubeNome])
 
   const tema = clube?.nome ? coresDoClube(clube.nome) : null
+  const logoEfetivo = clube?.logo || (clube?.nome ? identidadeDoClube(clube.nome).escudo : null)
   const corP = tema?.primaria || '#10b981'
   const corS = tema?.secundaria || '#facc15'
   const comClube = !!clube?.nome && !neutro
@@ -147,9 +153,14 @@ export default function CabecalhoClube({
             <span className="w-1/5" style={{ background: corS }} />
           </div>
           {/* Emblema em marca d'água */}
-          {clube.logo && (
+          {!logoEfetivo && clube?.nome && (
+            <div aria-hidden className="pointer-events-none absolute -right-10 top-1/2 -translate-y-1/2 rotate-6 opacity-[0.13] [mask-image:radial-gradient(circle,black_55%,transparent_78%)] sm:-right-2">
+              <EscudoClube clube={clube.nome} marcaDagua className="h-[280px] w-[250px] sm:h-[340px] sm:w-[305px]" />
+            </div>
+          )}
+          {logoEfetivo && (
             <img
-              src={clube.logo}
+              src={logoEfetivo}
               alt=""
               aria-hidden
               referrerPolicy="no-referrer"
@@ -186,27 +197,10 @@ export default function CabecalhoClube({
           <div className="min-w-0 flex-1">
             {comClube ? (
               <div className="flex items-center gap-4 sm:gap-5">
-                {clube.logo ? (
-                  <div className="relative shrink-0">
-                    <span aria-hidden className="absolute inset-0 rounded-full blur-2xl" style={{ background: `${corP}59` }} />
-                    <img
-                      src={clube.logo}
-                      alt={clube.nome}
-                      referrerPolicy="no-referrer"
-                      onError={(e) => {
-                        ;(e.currentTarget as HTMLImageElement).style.display = 'none'
-                      }}
-                      className="relative h-16 w-16 object-contain drop-shadow-[0_14px_28px_rgba(0,0,0,0.7)] sm:h-20 sm:w-20"
-                    />
-                  </div>
-                ) : (
-                  <div
-                    className="grid h-16 w-16 shrink-0 place-items-center rounded-3xl text-lg font-black text-white ring-1 ring-white/15 sm:h-20 sm:w-20"
-                    style={{ background: `linear-gradient(140deg, ${corP}66, rgba(0,0,0,0.45))` }}
-                  >
-                    {clube.nome.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
-                  </div>
-                )}
+                <div className="relative shrink-0">
+                  <span aria-hidden className="absolute inset-0 rounded-full blur-2xl" style={{ background: `${corP}59` }} />
+                  <EscudoClube clube={clube.nome} className="relative h-16 w-16 sm:h-20 sm:w-20" />
+                </div>
                 <div className="min-w-0">
                   <p className="text-[11px] font-black uppercase tracking-[0.28em]" style={{ color: corS }}>
                     {pagina}
