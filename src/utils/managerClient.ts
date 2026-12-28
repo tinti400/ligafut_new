@@ -20,6 +20,8 @@ export type Universo = {
   rodada_fase?: number | null
   criado_por_manager?: string | null
   descricao?: string | null
+  data_inicio?: string | null
+  data_atual?: string | null
 }
 
 export type PropostaManagerRow = {
