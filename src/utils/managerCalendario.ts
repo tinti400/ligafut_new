@@ -10,6 +10,7 @@ export type ClubeCalendario = {
   divisao: string
   forca: number
   uf?: string | null
+  divisao_regional?: number | null
 }
 
 /** UF real de cada clube do universo Brasil. */
@@ -61,6 +62,66 @@ export function estadualDoClube(clube: ClubeCalendario): string {
   return ESTADUAL_POR_UF[ufDoClube(clube)] || 'Estadual'
 }
 
+
+/** Regionais maiores: 3 divisões de acesso. Pequenos: 2 onde há clubes. */
+export const UF_REGIONAL_MAIOR = new Set(['SP','RJ','MG','RS','PR','SC','BA','CE','PE','GO','PA'])
+export const DIVISOES_REGIONAIS: Record<string,string[]> = {
+  SP:['Paulistão A1','Paulistão A2','Paulistão A3'],
+  RJ:['Carioca Série A','Carioca Série A2','Carioca Série B1'],
+  MG:['Mineiro Módulo I','Mineiro Módulo II','Mineiro Módulo III'],
+  RS:['Gauchão Série A','Gauchão Série A2','Gauchão Série B'],
+  PR:['Paranaense 1ª Divisão','Paranaense 2ª Divisão','Paranaense 3ª Divisão'],
+  SC:['Catarinense Série A','Catarinense Série B','Catarinense Série C'],
+  BA:['Baiano Série A','Baiano Série B','Baiano Série C'],
+  CE:['Cearense Série A','Cearense Série B','Cearense Série C'],
+  PE:['Pernambucano Série A1','Pernambucano Série A2','Pernambucano Série A3'],
+  GO:['Goiano 1ª Divisão','Goiano Divisão de Acesso','Goiano 3ª Divisão'],
+  PA:['Paraense Série A','Paraense Série B','Paraense Série C'],
+}
+export function qtdDivisoesRegionais(uf:string,totalClubes:number){
+  if(totalClubes<4) return 1
+  return UF_REGIONAL_MAIOR.has(uf)?3:2
+}
+export function nomesDivisoesRegionais(uf:string,totalClubes:number){
+  const q=qtdDivisoesRegionais(uf,totalClubes)
+  const base=DIVISOES_REGIONAIS[uf]||[`${ESTADUAL_POR_UF[uf]||'Estadual'} Série A`,`${ESTADUAL_POR_UF[uf]||'Estadual'} Série B`,`${ESTADUAL_POR_UF[uf]||'Estadual'} Série C`]
+  return base.slice(0,q)
+}
+/** Divisão regional persistida; sem ela, distribui por força no estado. */
+export function divisaoRegionalDoClube(clube:ClubeCalendario,clubes:ClubeCalendario[]){
+  const uf=ufDoClube(clube); const doEstado=clubes.filter(c=>ufDoClube(c)===uf)
+  const q=qtdDivisoesRegionais(uf,doEstado.length)
+  if(clube.divisao_regional && clube.divisao_regional>=1) return Math.min(clube.divisao_regional,q)
+  const ordenados=[...doEstado].sort((a,b)=>b.forca-a.forca||a.nome.localeCompare(b.nome))
+  const pos=ordenados.findIndex(c=>c.id===clube.id)
+  return Math.min(q, Math.floor(Math.max(0,pos)*q/Math.max(1,ordenados.length))+1)
+}
+export function competicaoRegionalDoClube(clube:ClubeCalendario,clubes:ClubeCalendario[]){
+  const uf=ufDoClube(clube); const total=clubes.filter(c=>ufDoClube(c)===uf).length
+  return nomesDivisoesRegionais(uf,total)[divisaoRegionalDoClube(clube,clubes)-1]
+}
+export function ehCompeticaoEstadual(competicao:string){
+  return Object.values(ESTADUAL_POR_UF).some(n=>competicao===n||competicao.startsWith(n+' ')||competicao.startsWith(n.replace('Paulistão','Paulistão')))
+    || Object.values(DIVISOES_REGIONAIS).flat().includes(competicao)
+}
+/** Regulamento resumido fiel ao desenho real de cada regional. */
+export function regulamentoRegional(uf:string,totalClubes:number){
+  const divisoes=nomesDivisoesRegionais(uf,totalClubes)
+  const especifico:Record<string,string>={
+    SP:'A1: grupos e mata-mata, 2 últimos caem pra A2. A2/A3: turno único, 8 melhores no mata-mata, 2 finalistas sobem e 2 últimos caem.',
+    RJ:'Série A (Taça Guanabara): grupos cruzados, quartas dentro do grupo, semifinal ida e volta e final única; últimos disputam permanência e caem pra A2. A2/B1: acesso dos finalistas/melhores campanhas.',
+    MG:'Módulo I: grupos, quartas/semifinal/final e rebaixamento ao Módulo II. Módulo II/III: fase classificatória e mata-mata, com acesso dos melhores.',
+    RS:'Série A: grupos cruzados, quartas em jogo único, semifinal/final ida e volta e quadrangular do rebaixamento pra A2. A2/B: acesso dos melhores.',
+  }
+  return `${divisoes.join(' · ')}. ${especifico[uf]||'Fase classificatória e mata-mata; melhores campanhas sobem de divisão e piores caem, conforme o regulamento federativo.'} Desempate: vitórias, saldo, gols marcados.`
+}
+/** Acesso/rebaixamento regional: 2 sobem / 2 caem entre divisões vizinhas. */
+export function movimentoRegional(nivel:number,qtdDivisoes:number,posicao:number,total:number){
+  if(nivel>1 && posicao<=2) return 'acesso'
+  if(nivel<qtdDivisoes && posicao>total-2) return 'rebaixamento'
+  return null
+}
+
 /** Fases do ano, na ordem da vida real. */
 export const FASES_CALENDARIO = [
   { id: 'estadual', nome: 'Estaduais', periodo: 'janeiro a março', rodadas: 7 },
@@ -107,10 +168,10 @@ export function calendarioDoClube(
 ): EntradaCalendario[] {
   const { libertadores, sulAmericana } = classificadosContinentais(clubes)
   const entradas: EntradaCalendario[] = [{
-    competicao: estadualDoClube(clube),
+    competicao: competicaoRegionalDoClube(clube, clubes),
     tipo: 'estadual',
     periodo: 'janeiro a março',
-    criterio: `Clube de ${ufDoClube(clube)} disputa o estadual do seu estado`,
+    criterio: `${regulamentoRegional(ufDoClube(clube), clubes.filter((c) => ufDoClube(c) === ufDoClube(clube)).length)}`,
     status: 'classificado',
   }]
   if (libertadores.includes(clube.id)) {
