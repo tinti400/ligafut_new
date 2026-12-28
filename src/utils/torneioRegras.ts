@@ -1,4 +1,4 @@
-// Regras puras do torneio individual FIFANIACOS.
+// Regras puras de tabela/mata-mata dos torneios.
 // Sem acesso a banco/rede: tudo aqui é função determinística sobre os
 // inscritos e jogos recebidos (exceto codigoInscricao, que sorteia).
 //
