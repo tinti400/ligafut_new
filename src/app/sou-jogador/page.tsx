@@ -83,6 +83,9 @@ export default function SouJogadorPage() {
     if (!s) return
     const clubes = s.clubes || []
     setMeusClubes(clubes)
+    // Quem já tem clube abre direto em "Ligas que participo" (painel do
+    // clube a um toque), não no carrossel de ligas abertas.
+    if (clubes.length) setAba('participo')
     const baseDoClube = clubes.find((c) => c.base)?.base
     if (baseDoClube) setJogo(baseDoClube)
     if (!s.usuario) return
