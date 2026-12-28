@@ -1,0 +1,626 @@
+{
+ "audax italiano": [
+  "#009444",
+  "#FFFFFF"
+ ],
+ "cobresal": [
+  "#F26522",
+  "#FFFFFF"
+ ],
+ "colo-colo": [
+  "#FFFFFF",
+  "#000000"
+ ],
+ "coquimbo unido": [
+  "#FFD200",
+  "#000000"
+ ],
+ "deportes concepción": [
+  "#6A1B9A",
+  "#FFFFFF"
+ ],
+ "deportes la serena": [
+  "#D22630",
+  "#FFFFFF"
+ ],
+ "deportes limache": [
+  "#E30613",
+  "#FFFFFF"
+ ],
+ "everton": [
+  "#FFD200",
+  "#003DA5"
+ ],
+ "huachipato": [
+  "#003DA5",
+  "#000000"
+ ],
+ "o'higgins": [
+  "#7EC8E3",
+  "#FFFFFF"
+ ],
+ "palestino": [
+  "#D22630",
+  "#009444"
+ ],
+ "universidad católica": [
+  "#6CACE4",
+  "#003DA5"
+ ],
+ "universidad de chile": [
+  "#001F5B",
+  "#FFFFFF"
+ ],
+ "universidad de concepción": [
+  "#FFD200",
+  "#003DA5"
+ ],
+ "unión la calera": [
+  "#D22630",
+  "#FFFFFF"
+ ],
+ "ñublense": [
+  "#D22630",
+  "#FFFFFF"
+ ],
+ "alianza": [
+  "#003DA5",
+  "#FFFFFF"
+ ],
+ "américa de cali": [
+  "#D22630",
+  "#FFFFFF"
+ ],
+ "atlético bucaramanga": [
+  "#FFD200",
+  "#009444"
+ ],
+ "atlético nacional": [
+  "#009444",
+  "#FFFFFF"
+ ],
+ "boyacá chicó": [
+  "#00843D",
+  "#000000"
+ ],
+ "cúcuta deportivo": [
+  "#E30613",
+  "#000000"
+ ],
+ "deportes tolima": [
+  "#7A1F3D",
+  "#FFD200"
+ ],
+ "deportivo cali": [
+  "#007A33",
+  "#FFFFFF"
+ ],
+ "deportivo pasto": [
+  "#004B8D",
+  "#E30613"
+ ],
+ "deportivo pereira": [
+  "#FFD200",
+  "#E30613"
+ ],
+ "fortaleza": [
+  "#0057A8",
+  "#FFFFFF"
+ ],
+ "independiente medellín": [
+  "#E30613",
+  "#002D62"
+ ],
+ "internacional de bogotá": [
+  "#000000",
+  "#C9A227"
+ ],
+ "jaguares": [
+  "#0099D8",
+  "#FFFFFF"
+ ],
+ "junior": [
+  "#E30613",
+  "#FFFFFF"
+ ],
+ "llaneros": [
+  "#000000",
+  "#FFFFFF"
+ ],
+ "millonarios": [
+  "#004B8D",
+  "#FFFFFF"
+ ],
+ "once caldas": [
+  "#FFFFFF",
+  "#007A33"
+ ],
+ "santa fe": [
+  "#E30613",
+  "#FFFFFF"
+ ],
+ "águilas doradas": [
+  "#FFD200",
+  "#000000"
+ ],
+ "adt": [
+  "#6EC6E8",
+  "#FFFFFF"
+ ],
+ "alianza atlético": [
+  "#0099D8",
+  "#FFFFFF"
+ ],
+ "alianza lima": [
+  "#002D62",
+  "#FFFFFF"
+ ],
+ "atlético grau": [
+  "#E30613",
+  "#FFD200"
+ ],
+ "cajamarca": [
+  "#004B8D",
+  "#C9A227"
+ ],
+ "cienciano": [
+  "#C8102E",
+  "#FFFFFF"
+ ],
+ "comerciantes unidos": [
+  "#6C2EB9",
+  "#FFFFFF"
+ ],
+ "cusco": [
+  "#C9A227",
+  "#000000"
+ ],
+ "deportivo garcilaso": [
+  "#6EC6E8",
+  "#FFFFFF"
+ ],
+ "deportivo moquegua": [
+  "#007A33",
+  "#FFD200"
+ ],
+ "juan pablo ii college": [
+  "#FFD200",
+  "#FFFFFF"
+ ],
+ "los chankas": [
+  "#E30613",
+  "#FFD200"
+ ],
+ "melgar": [
+  "#C8102E",
+  "#000000"
+ ],
+ "sport boys": [
+  "#F4A6C0",
+  "#000000"
+ ],
+ "sport huancayo": [
+  "#E30613",
+  "#FFD200"
+ ],
+ "sporting cristal": [
+  "#6EC6E8",
+  "#FFFFFF"
+ ],
+ "utc": [
+  "#FFF3D6",
+  "#004B8D"
+ ],
+ "universitario": [
+  "#FFF3D6",
+  "#7A1F3D"
+ ],
+ "ldu quito": [
+  "#FFFFFF",
+  "#003DA5"
+ ],
+ "libertad fc": [
+  "#F26522",
+  "#000000"
+ ],
+ "macará": [
+  "#6CACE4",
+  "#FFFFFF"
+ ],
+ "guayaquil city fc": [
+  "#00A9E0",
+  "#002D62"
+ ],
+ "independiente del valle": [
+  "#001E50",
+  "#000000"
+ ],
+ "aucas": [
+  "#FFD100",
+  "#D22630"
+ ],
+ "emelec": [
+  "#003DA5",
+  "#B0B7BC"
+ ],
+ "mushuc runa": [
+  "#009444",
+  "#D22630"
+ ],
+ "técnico universitario": [
+  "#D22630",
+  "#FFFFFF"
+ ],
+ "leones fc": [
+  "#D22630",
+  "#000000"
+ ],
+ "delfín sc": [
+  "#003DA5",
+  "#FFD100"
+ ],
+ "barcelona sc": [
+  "#FFD100",
+  "#000000"
+ ],
+ "deportivo cuenca": [
+  "#D22630",
+  "#000000"
+ ],
+ "manta fc": [
+  "#6CACE4",
+  "#FFFFFF"
+ ],
+ "orense sc": [
+  "#009444",
+  "#FFD100"
+ ],
+ "bolívar": [
+  "#6CACE4",
+  "#FFFFFF"
+ ],
+ "blooming": [
+  "#00A9E0",
+  "#003DA5"
+ ],
+ "oriente petrolero": [
+  "#009444",
+  "#FFFFFF"
+ ],
+ "always ready": [
+  "#D22630",
+  "#FFFFFF"
+ ],
+ "the strongest": [
+  "#FFD100",
+  "#000000"
+ ],
+ "nacional potosí": [
+  "#D22630",
+  "#FFFFFF"
+ ],
+ "guabirá": [
+  "#D22630",
+  "#003DA5"
+ ],
+ "abb": [
+  "#003DA5",
+  "#FFD100"
+ ],
+ "gv san josé": [
+  "#FFFFFF",
+  "#003DA5"
+ ],
+ "real potosí": [
+  "#D22630",
+  "#FFFFFF"
+ ],
+ "san antonio bulo bulo": [
+  "#003DA5",
+  "#FFFFFF"
+ ],
+ "universitario de vinto": [
+  "#D22630",
+  "#003DA5"
+ ],
+ "real tomayapo": [
+  "#009444",
+  "#FFFFFF"
+ ],
+ "independiente petrolero": [
+  "#D22630",
+  "#FFFFFF"
+ ],
+ "aurora": [
+  "#6CACE4",
+  "#FFFFFF"
+ ],
+ "real oruro": [
+  "#D22630",
+  "#003DA5"
+ ],
+ "deportivo táchira": [
+  "#FFD100",
+  "#000000"
+ ],
+ "carabobo": [
+  "#7A1E2B",
+  "#FFFFFF"
+ ],
+ "monagas": [
+  "#003DA5",
+  "#D22630"
+ ],
+ "academia puerto cabello": [
+  "#003DA5",
+  "#F26522"
+ ],
+ "deportivo la guaira": [
+  "#F26522",
+  "#003DA5"
+ ],
+ "metropolitanos": [
+  "#5B2C6F",
+  "#FFFFFF"
+ ],
+ "universidad central (ucv)": [
+  "#003DA5",
+  "#FFFFFF"
+ ],
+ "caracas": [
+  "#D22630",
+  "#000000"
+ ],
+ "portuguesa": [
+  "#D22630",
+  "#000000"
+ ],
+ "zamora": [
+  "#000000",
+  "#FFFFFF"
+ ],
+ "rayo zuliano": [
+  "#FFD100",
+  "#003DA5"
+ ],
+ "anzoátegui": [
+  "#FFD100",
+  "#003DA5"
+ ],
+ "estudiantes de mérida": [
+  "#D22630",
+  "#FFFFFF"
+ ],
+ "trujillanos": [
+  "#FFD100",
+  "#6B3A1F"
+ ],
+ "aldosivi": [
+  "#009444",
+  "#FFD100"
+ ],
+ "argentinos juniors": [
+  "#E30613",
+  "#FFFFFF"
+ ],
+ "atlético tucumán": [
+  "#7EC8E3",
+  "#FFFFFF"
+ ],
+ "banfield": [
+  "#009444",
+  "#FFFFFF"
+ ],
+ "barracas central": [
+  "#E30613",
+  "#FFFFFF"
+ ],
+ "belgrano": [
+  "#7EC8E3",
+  "#000000"
+ ],
+ "boca juniors": [
+  "#003DA5",
+  "#FFD100"
+ ],
+ "central córdoba": [
+  "#FFFFFF",
+  "#000000"
+ ],
+ "defensa y justicia": [
+  "#009444",
+  "#FFD100"
+ ],
+ "deportivo riestra": [
+  "#FFFFFF",
+  "#000000"
+ ],
+ "estudiantes la plata": [
+  "#E30613",
+  "#FFFFFF"
+ ],
+ "estudiantes río cuarto": [
+  "#7EC8E3",
+  "#FFFFFF"
+ ],
+ "gimnasia la plata": [
+  "#FFFFFF",
+  "#003DA5"
+ ],
+ "gimnasia mendoza": [
+  "#FFFFFF",
+  "#000000"
+ ],
+ "huracán": [
+  "#FFFFFF",
+  "#E30613"
+ ],
+ "independiente": [
+  "#E30613",
+  "#FFFFFF"
+ ],
+ "independiente rivadavia": [
+  "#003DA5",
+  "#FFFFFF"
+ ],
+ "instituto": [
+  "#E30613",
+  "#FFFFFF"
+ ],
+ "lanús": [
+  "#7A1F2B",
+  "#FFFFFF"
+ ],
+ "newell's old boys": [
+  "#E30613",
+  "#000000"
+ ],
+ "platense": [
+  "#6B3A2A",
+  "#FFFFFF"
+ ],
+ "racing club": [
+  "#7EC8E3",
+  "#FFFFFF"
+ ],
+ "river plate": [
+  "#FFFFFF",
+  "#E30613"
+ ],
+ "rosario central": [
+  "#FFD100",
+  "#003DA5"
+ ],
+ "san lorenzo": [
+  "#003DA5",
+  "#E30613"
+ ],
+ "sarmiento": [
+  "#009444",
+  "#FFFFFF"
+ ],
+ "talleres": [
+  "#003DA5",
+  "#FFFFFF"
+ ],
+ "tigre": [
+  "#003DA5",
+  "#E30613"
+ ],
+ "unión": [
+  "#E30613",
+  "#FFFFFF"
+ ],
+ "vélez sarsfield": [
+  "#003DA5",
+  "#FFFFFF"
+ ],
+ "albion": [
+  "#003DA5",
+  "#E30613"
+ ],
+ "boston river": [
+  "#E30613",
+  "#009444"
+ ],
+ "central español": [
+  "#E30613",
+  "#003DA5"
+ ],
+ "cerro": [
+  "#7EC8E3",
+  "#FFFFFF"
+ ],
+ "cerro largo": [
+  "#003DA5",
+  "#FFFFFF"
+ ],
+ "danubio": [
+  "#FFFFFF",
+  "#000000"
+ ],
+ "defensor sporting": [
+  "#6A1B9A",
+  "#FFFFFF"
+ ],
+ "deportivo maldonado": [
+  "#009444",
+  "#E30613"
+ ],
+ "juventud": [
+  "#003DA5",
+  "#FFFFFF"
+ ],
+ "liverpool": [
+  "#000000",
+  "#003DA5"
+ ],
+ "montevideo city torque": [
+  "#7EC8E3",
+  "#FFFFFF"
+ ],
+ "montevideo wanderers": [
+  "#FFFFFF",
+  "#000000"
+ ],
+ "nacional": [
+  "#FFFFFF",
+  "#E30613"
+ ],
+ "peñarol": [
+  "#FFD100",
+  "#000000"
+ ],
+ "progreso": [
+  "#FFD100",
+  "#E30613"
+ ],
+ "racing montevideo": [
+  "#7EC8E3",
+  "#FFFFFF"
+ ],
+ "2 de mayo": [
+  "#7EC8E3",
+  "#FFFFFF"
+ ],
+ "cerro porteño": [
+  "#003DA5",
+  "#E30613"
+ ],
+ "guaraní": [
+  "#FFD100",
+  "#000000"
+ ],
+ "libertad": [
+  "#000000",
+  "#FFFFFF"
+ ],
+ "olimpia": [
+  "#FFFFFF",
+  "#000000"
+ ],
+ "recoleta": [
+  "#FFD100",
+  "#000000"
+ ],
+ "rubio ñu": [
+  "#FFFFFF",
+  "#009444"
+ ],
+ "sportivo ameliano": [
+  "#7EC8E3",
+  "#FFFFFF"
+ ],
+ "sportivo luqueño": [
+  "#FFD100",
+  "#003DA5"
+ ],
+ "sportivo san lorenzo": [
+  "#E30613",
+  "#FFFFFF"
+ ],
+ "sportivo trinidense": [
+  "#FFD100",
+  "#003DA5"
+ ]
+}
