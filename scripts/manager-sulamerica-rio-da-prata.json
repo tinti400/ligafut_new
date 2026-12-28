@@ -1,0 +1,5947 @@
+{
+  "paises": [
+    {
+      "pais": "Argentina",
+      "liga": "Liga Profesional",
+      "formato": "30 clubes em dois torneios curtos (Apertura e Clausura). Em cada um, duas zonas de 15 clubes; fase regular de 16 datas (14 jogos contra clubes da própria zona, 1 interzonal de clássicos e 1 interzonal por sorteio). Os 8 primeiros de cada zona avançam aos playoffs em jogo único, com final em estádio neutro. No Clausura invertem-se os mandos da fase regular do Apertura. Há ainda o título de Campeón de Liga para o maior pontuador da tabela anual. Dois clubes são rebaixados (promedio/tabela anual).",
+      "vagas_libertadores": 6,
+      "vagas_sulamericana": 6,
+      "clubes": [
+        {
+          "clube": "Aldosivi",
+          "cores": [
+            "#009444",
+            "#FFD100"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/aldosivi/",
+          "jogadores": [
+            {
+              "nome": "Ignacio Chicco",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Lucas Acosta",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Leonardo Sigali",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Federico Laurelli",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Rodrigo González",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Elías López",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Néstor Breitenbruch",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Joaquín Pombo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Braian Cufré",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Santiago Moya",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Nicolás Linares",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Lucas Castro",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Martín García",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Francisco Perruzzi",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Alan Sosa",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Nico Gaitán",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Natanael Guzmán",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Andrés Chávez",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Agustín Palavecino",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Tomás Fernández",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Nicolás Cordero",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Bautista Dadín",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Matías Godoy",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Argentinos Juniors",
+          "cores": [
+            "#E30613",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/argentinos-juniors/",
+          "jogadores": [
+            {
+              "nome": "Agustín Mangiaut",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Brayan Cortés",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Luciano Sánchez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Kevin Coronel",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Érik Godoy",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Santino Gianini",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Francisco Álvarez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Sebastián Prieto",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Franco Vázquez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Franco Paredes",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Facundo Carrizo",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Facundo Gutiérrez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Hernán López Muñoz",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Nicolás Oroz",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Federico Mancuello",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Gabriel Florentín",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Joaquín Gho",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Diego Porcel",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Emiliano Viveros",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Matías Giménez",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Gastón Verón",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Tomás Molina",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Alan Alcaraz",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Atlético Tucumán",
+          "cores": [
+            "#7EC8E3",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/atletico-tucuman/",
+          "jogadores": [
+            {
+              "nome": "Luis Ingolotti",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Patricio Albornoz",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Ramiro Paunero",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Gastón Suso",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Maximiliano Villa",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Moisés Brandán",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Leonel Di Plácido",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Ramiro González",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Gianluca Ferrari",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Juan Infante",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Ezequiel Ham",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Facundo Pimienta",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Renzo Tesuri",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Leonel Vega",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Nicolás Laméndola",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Ramiro Ruiz Rodríguez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Gabriel Compagnucci",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Martín Benítez",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Martín Ortega",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Alexis Canelo",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Leandro Díaz",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Rodrigo Granillo",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Gabriel Abeldaño",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Banfield",
+          "cores": [
+            "#009444",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/banfield/",
+          "jogadores": [
+            {
+              "nome": "Gino Santilli",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Joaquín Molina",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Juan Luis Alfaro",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Nehuén Paz",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Nicolás Meriano",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Brandon Oviedo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Lautaro Cano",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Iribarren",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Marcos López",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Ignacio Abraham",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Lautaro Ríos",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Federico Medina",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Lautaro Gómez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Santiago Esquivel",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Tomás Adoryán",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Lucas Palavecino",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Favio Álvarez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Lautaro Villegas",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Lisandro Piñero",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Federico Anselmo",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Alexander Machado",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Adrián Balboa",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Matías Hernández",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Barracas Central",
+          "cores": [
+            "#E30613",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/barracas-central/",
+          "jogadores": [
+            {
+              "nome": "Juan Espínola",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Marcelo Miño",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Nicolás Capraro",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Kevin Jappert",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Damián Martínez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Rafael Barrios",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Yonatthan Rak",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Nicolás Demartini",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Rodrigo Insúa",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Elías Pereyra",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Dardo Miloc",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Manuel Duarte",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Tomás Porra",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Iván Guaraz",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Carlos Arce",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Iván Tapia",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Enzo Taborda",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Juan Barbieri",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Lucas Gamba",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Norberto Briasco",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Gonzalo Morales",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Jhonatan Candia",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Wilfredo Rivera",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Belgrano",
+          "cores": [
+            "#7EC8E3",
+            "#000000"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/belgrano/",
+          "jogadores": [
+            {
+              "nome": "Manuel Vicentini",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Thiago Cardozo",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Matías Daniele",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Alexis Maldonado",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Federico Ricca",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Adrián Spörle",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Leonardo Morales",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Lisandro López",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Agustín Falcón",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Álvaro Ocampo",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Alcides Benítez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Santiago Longo",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Emiliano Rigoni",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Lucas Zelarayán",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Adrián Sánchez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Gonzalo Zelarayán",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Juan Velázquez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Franco Vázquez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Ramiro Hernandes",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Lucas Passerini",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Agustín Melano",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Nicolás Fernández",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Lautaro Gutiérrez",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Boca Juniors",
+          "cores": [
+            "#003DA5",
+            "#FFD100"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/ca-boca-juniors/kader/verein/189",
+          "jogadores": [
+            {
+              "nome": "Álvaro Montero",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Leandro Brey",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Leandro Lozano",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Dylan Gorosito",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Lautaro Di Lollo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Ayrton Costa",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Marco Pellegrino",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Nicolás Figal",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Lautaro Blanco",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Malcom Braida",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Milton Delgado",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Leandro Paredes",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Santiago Ascacíbar",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Williams Alarcón",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Tomás Belmonte",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Tomás Aranda",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Carlos Palacios",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Leonel Flores",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Ángel Romero",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Sebastián Villa",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Alan Velasco",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Miguel Merentiel",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Adam Bareiro",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Central Córdoba",
+          "cores": [
+            "#FFFFFF",
+            "#000000"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/central-cordoba-sde/",
+          "jogadores": [
+            {
+              "nome": "Alan Aguerre",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Máximo Alvarez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Alejandro Maciel",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Yuri Casermeiro",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Leonardo Marchi",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "José Gómez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Fernando Martínez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Darío Cáceres",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Facundo Mansilla",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Felipe Aguilar",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Tiago Cravero",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Lucas González",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Fernando Juárez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Horacio Tijanovich",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Matías Vera",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Marco Iacobellis",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Juan Cardozo",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Diego Barrera",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Leonardo Sequeira",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Ezequiel Naya",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Lucas Varaldo",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Michael Santos",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Joaquín Flores",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Defensa y Justicia",
+          "cores": [
+            "#009444",
+            "#FFD100"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/defensa-y-justicia/",
+          "jogadores": [
+            {
+              "nome": "Matías Borgogno",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Lautaro Amadé",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Samuel Lucero",
+              "posicao": "LD"
+            },
+            {
+              "nome": "David Martínez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Fernando Román",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Ayrton Portillo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Valentín Loza",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Demián Domínguez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Ezequiel Burdín",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Damián Fernández",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Julián López",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Maximiliano Porcel",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "César Pérez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Santiago Sosa",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Mateo Aguiar",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Aarón Molinas",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Jeremías Lucco",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Leandro Fernández",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Juan Gutiérrez",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Agustín Hausch",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Tiziano Perrotta",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "David Barbona",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Facundo Altamira",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Deportivo Riestra",
+          "cores": [
+            "#FFFFFF",
+            "#000000"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/deportivo-riestra/",
+          "jogadores": [
+            {
+              "nome": "Ignacio Arce",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Iván López",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Carlos Quintana",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Ignacio Gariglio",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Eric Tovo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Pedro Ramírez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Rodrigo Gallo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Randazzo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Yeison Murillo",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Nicolás Sansotre",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Milton Céliz",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Thiago Lauro",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Braian Sánchez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Nicolás Watson",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jonatan Goitía",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Pablo Monje",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Mauro Smarra",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Antony Alonso",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Tomás González",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Alexander Díaz",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Nicolás Benegas",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Ángel Almada",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Agustín Graneros",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Estudiantes La Plata",
+          "cores": [
+            "#E30613",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/estudiantes/",
+          "jogadores": [
+            {
+              "nome": "Fabricio Iacovich",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Rodrigo Borzone",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Santiago Núñez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Santiago Arzamendia",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Marcos Rojo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Leandro González Pírez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Eric Meza",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Ramiro Funes Mori",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Gastón Benedetti",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Tomás Palacios",
+              "posicao": "LE"
+            },
+            {
+              "nome": "José Sosa",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Baltasar Rodríguez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Gabriel Neves",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Alexis Castro",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Miguel Monsalve",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Ezequiel Piovi",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Jalil Elías",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Guido Carrillo",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Adolfo Gaich",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Joaquín Tobio Burgos",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Tiago Palacios",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Edwuin Cetré",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Lucas Alario",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Estudiantes Río Cuarto",
+          "cores": [
+            "#7EC8E3",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/aa-estudiantes-rio-cuarto-/kader/verein/14602/saison_id/2025",
+          "jogadores": [
+            {
+              "nome": "Lucas Bruera",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Lautaro Herrera",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Gonzalo González",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Matías Ruiz Díaz",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Agustín Quiroga",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Antonini",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Matías Valenti",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Gonzalo Maffini",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Sergio Ojeda",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Fernando Rodríguez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Facundo Cobos",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Siro Rosané",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Alejandro Cabrera",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Nicolás Talpone",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Gabriel Alanís",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Tomás González",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Francesco Lo Celso",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Martín Garnerone",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Juan Chala",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Mauro Valiente",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Ibrahim Hesar",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Mateo Bajamich",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Lucas González",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Gimnasia La Plata",
+          "cores": [
+            "#FFFFFF",
+            "#003DA5"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/jumplist/kader/verein/1106",
+          "jogadores": [
+            {
+              "nome": "Nelson Insfrán",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Harlen Castillo",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Alexis Steimbach",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Bautista Barros Schelotto",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Enzo Martínez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Renzo Giampaoli",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Cortazzo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Germán Conti",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Pedro Silva Torrejón",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Matías Melluso",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Nicolás Barros Schelotto",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Ignacio Miramón",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Mateo Seoane",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Augusto Max",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Nacho Fernández",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Juan Pérez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Leandro Mamut",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Manuel Panaro",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Maximiliano Zalazar",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Jeremías Merlo",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Lucas Janson",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Marcelo Torres",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Agustín Auzmendi",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Gimnasia Mendoza",
+          "cores": [
+            "#FFFFFF",
+            "#000000"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/gimnasia-y-esgrima/",
+          "jogadores": [
+            {
+              "nome": "César Rigamonti",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Lautaro Petruchi",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Diego Mondino",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Germán Guiffrey",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Matías Recalde",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Imanol González",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Franco",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Luciano Paredes",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Ezequiel Muñoz",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Franco Saavedra",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Nahuel Barboza",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Fermín Antonini",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Matías Vargas",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Tomás Ortiz",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Tomás O'Connor",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Julián Ceballos",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Esteban Fernández",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Luciano Cingolani",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Ignacio Sabatini",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Santiago Rodríguez",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Nicolás Romano",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Ulises Sánchez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Facundo Lencioni",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Huracán",
+          "cores": [
+            "#FFFFFF",
+            "#E30613"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/huracan/",
+          "jogadores": [
+            {
+              "nome": "Hernán Galíndez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Nazareno Durán",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Lucas Blondel",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Leandro Lescano",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Lucas Carrizo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Fabio Pereyra",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Hugo Nervo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "César Ibáñez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Federico Vera",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Daniel Zabala",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Rodrigo Fernández Cedrés",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Facundo Waller",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Leonardo Gil",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Thaiel Peralta",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Emmanuel Ojeda",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Óscar Romero",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Lautaro Mora",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Óscar Cortés",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Bruno Barticciotto",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Juan Bisanz",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Jordy Caicedo",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Ignacio Pussetto",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Tomás Uribe",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Independiente",
+          "cores": [
+            "#E30613",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/independiente/",
+          "jogadores": [
+            {
+              "nome": "Joaquín Blázquez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Santiago Mele",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Franco Calderón",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Juan Fedorco",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Jonathan De Irastorza",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Nahuel Banegas",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Facundo Zabala",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Miguel Arrayago",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Santiago Arias",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Leonardo Godoy",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Luciano Cabral",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Josías Palais",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Lautaro Millán",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Iván Marcone",
+              "posicao": "MC"
+            },
+            {
+              "nome": "David Martínez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Mateo Pérez Curci",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Ignacio Malcorra",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Chimy Ávila",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Imanol Machuca",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Maximiliano Meza",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Santiago Montiel",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Iván Morales",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Matías Abaldo",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Independiente Rivadavia",
+          "cores": [
+            "#003DA5",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/independiente-rivadavia/",
+          "jogadores": [
+            {
+              "nome": "Ramiro Macagno",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Nicolás Bolcato",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Leonard Costa",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Luciano Gómez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Juan Elordi",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Alejo Osella",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Alex Vigo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Iván Villalba",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Santiago Cena",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Ezequiel Bonifacio",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Tomás Bottari",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Luis Díaz",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Leonel Bucca",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Gonzalo Ríos",
+              "posicao": "MC"
+            },
+            {
+              "nome": "José Florentín",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Matías Fernández",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Diego Crego",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Victorio Ramis",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Alessandro Riep",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Maximiliano Salas",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Álex Arce",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Rodrigo Atencio",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Fabrizio Sartori",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Instituto",
+          "cores": [
+            "#E30613",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/instituto/",
+          "jogadores": [
+            {
+              "nome": "Marcos Ledesma",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Emanuel Sittaro",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Hernán de la Fuente",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Andrés Meli",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Diego Sosa",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Agustín Massaccesi",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Leonel Mosevich",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Agustín Bravo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Fernando Alarcón",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Jonatan Galván",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Franco Moyano",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Matías Gallardo",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Alex Luna",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Wilder Viera",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jeremías Lázaro",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Juan Ignacio Méndez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Gustavo Abregú",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Nicolás Guerra",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Matías Tissera",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Facundo Suárez",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Jonás Acevedo",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Matias Fonseca",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Jhon Córdoba",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Lanús",
+          "cores": [
+            "#7A1F2B",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/lanus/",
+          "jogadores": [
+            {
+              "nome": "Franco Petroli",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Nahuel Losada",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Luciano Romero",
+              "posicao": "LD"
+            },
+            {
+              "nome": "José Canale",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Nicolás Morgantini",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Sasha Marcich",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Alexis González",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Octavio Ontivero",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Gonzalo Pérez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Carlos Izquierdoz",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Felipe Peña Biafore",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Matías Sepúlveda",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Franco Watson",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Raúl Loaiza",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Agustín Medina",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Marcelino Moreno",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Facundo Sánchez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Eduardo Salvio",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Thomás De Martis",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Yoshan Valois",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Jeremías Chavero",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Allan Wlk",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Lucas Besozzi",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Newell's Old Boys",
+          "cores": [
+            "#E30613",
+            "#000000"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/newell-s-old-boys/",
+          "jogadores": [
+            {
+              "nome": "Gabriel Arias",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Josué Reinatti",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Martín Luciano",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Oscar Salomón",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Alejo Montero",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Lautaro Giannetti",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Nicolás Goitea",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Bruno Cabrera",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Lucas Carrizo",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Franco Escobar",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Luca Regiardo",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jerónimo Gómez Mattar",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "David Sotelo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Alan Soñora",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Facundo Guch",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Valentino Acuña",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Rodrigo Herrera",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Walter Mazzantti",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Walter Núñez",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Mateo García",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Matías Cóccaro",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Santiago Solari",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Juan Ignacio Ramírez",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Platense",
+          "cores": [
+            "#6B3A2A",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/platense/",
+          "jogadores": [
+            {
+              "nome": "Brian Bustos",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Nicolás Sumavil",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Tomás Silva",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Juan Ignacio Saborido",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Agustín Lagos",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Ignacio Vázquez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Víctor Cuesta",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Mateo Mendía",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Eugenio Raggio",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Santiago Quirós",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Iván Gómez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Leonardo Heredia",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Franco Zapiola",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Felipe Bussio",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Martín Barrios",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Maximiliano Amarfil",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Pablo Ferreira",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Guido Mainero",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Bautista Merlini",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Nicolás López",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Tomás Nasif",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Gastón Togni",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Héctor Bobadilla",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Racing Club",
+          "cores": [
+            "#7EC8E3",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/racing/",
+          "jogadores": [
+            {
+              "nome": "Francisco Gómez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Facundo Cambeses",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Matías Pérez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Juan Barinaga",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Marco Di Césare",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Marcos Rojo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Alfonso Espino",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Nazareno Colombo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Ezequiel Cannavo",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Ignacio Rodríguez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Matías Kranevitter",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Ulises Ortegoza",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Alan Forneris",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Matías Zaracho",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Gastón Lodico",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Matko Miljević",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Adrián Fernández",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Duván Vergara",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Elías Torres",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Tomás Conechny",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Adrián Martínez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Valentín Carboni",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Lautaro Díaz",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "River Plate",
+          "cores": [
+            "#FFFFFF",
+            "#E30613"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/river-plate/",
+          "jogadores": [
+            {
+              "nome": "Ezequiel Centurión",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Santiago Beltrán",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Tobías Ramírez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Giovanni González",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Francisco Ortega",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Lautaro Rivero",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Marcos Acuña",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Gonzalo Montiel",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Carlos Portillo",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Lucas Martínez Quarta",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Aníbal Moreno",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Juan Cruz Meza",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Mauro Arambarri",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Thiago Almada",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Lautaro Pereyra",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Santiago Espíndola",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Fausto Vera",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Tomás Galván",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Sebastián Driussi",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Agustín Ruberto",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Lucas Beltrán",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Ángel Correa",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Rafael Santos Borré",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Rosario Central",
+          "cores": [
+            "#FFD100",
+            "#003DA5"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/rosario-central/",
+          "jogadores": [
+            {
+              "nome": "Axel Werner",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Conan Ledesma",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Sebastián Zaracho",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Gastón Ávila",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Agustín Sández",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Cruz Komar",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Facundo Mallo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Emanuel Coronel",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Ulises Ciccioli",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Juan Giménez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Franco Ibarra",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Federico Navarro",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Santiago Segovia",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Pol Fernández",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Alan Rodríguez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Vicente Pizarro",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Jáminton Campaz",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Tomás Badaloni",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Franco Cervi",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Enzo Copetti",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Marco Ruben",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Ángel Di María",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Julián Fernández",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "San Lorenzo",
+          "cores": [
+            "#003DA5",
+            "#E30613"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/san-lorenzo/",
+          "jogadores": [
+            {
+              "nome": "Mateo Clemente",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Facundo Altamirano",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Danilo Arboleda",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Emiliano Amor",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Teo Rodríguez Pagano",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Guzmán Corujo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Gastón Hernández",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Ezequiel Herrera",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Mathías De Ritis",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Nahuel Arias",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Ignacio Perruzzi",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Mauricio Cardillo",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Manuel Insaurralde",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Juan Rattalino",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Nicolás Tripichio",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Facundo Gulli",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Gonzalo Abrego",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Ezequiel Cerutti",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Diego Herazo",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Matías Reali",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Alexis Cuello",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Agustín Ladstatter",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Gustavo Del Prete",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Sarmiento",
+          "cores": [
+            "#009444",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/sarmiento/",
+          "jogadores": [
+            {
+              "nome": "Iván Arboleda",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Thyago Ayala",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Juan Manuel Insaurralde",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Jeremías Vallejos",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Lucas Suárez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Gastón Arturia",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Ulises Giménez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Gabriel Díaz",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Manuel Cabrera",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Thiago Santamaría",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Manuel García",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Osmar Giménez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Santiago Salle",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Cristian Zabala",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Julián Mavilla",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Mauricio Martínez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Elián Giménez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Pablo Magnín",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Gastón González",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Jhon Rentería",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Diego Churín",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Julián Contrera",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Jonathan Herrera",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Talleres",
+          "cores": [
+            "#003DA5",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/talleres/",
+          "jogadores": [
+            {
+              "nome": "Santino Barbi",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Ezequiel Unsain",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Timoteo Chamorro",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Valentín Fascendini",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Alexandro Maidana",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Román Riquelme",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Augusto Schott",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Thiago Baroni",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Matías Catalán",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Gabriel Báez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Matías Galarza",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Matías Gómez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Federico Fattori",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Juan Sforza",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Mateo Cáceres",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Giovanni Baroni",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Bruno Trey",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Diego Valoyes",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Emiliano Chiavassa",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Valentín Depietri",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Agustín Álvarez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Ignacio Alastra",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Rick",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Tigre",
+          "cores": [
+            "#003DA5",
+            "#E30613"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/tigre/",
+          "jogadores": [
+            {
+              "nome": "Felipe Zenobio",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Lautaro Morales",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Joaquín Laso",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Ángelo Marchese",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Nahuel Banegas",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Martín Garay",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Guillermo Soto",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Gonzalo Requena",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Valentín Moreno",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Alan Barrionuevo",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Bruno Leyes",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Nicolás Dubersarsky",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Simón Rivero",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Tiago Serrago",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Sebastián Medina",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Santiago González",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jabes Saralegui",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Ian Subiabre",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Manuel Fernández",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Mauro Méndez",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Santiago López",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Alfio Oviedo",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Ignacio Russo",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Unión",
+          "cores": [
+            "#E30613",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/union/",
+          "jogadores": [
+            {
+              "nome": "Matías Mansilla",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Federico Gomes Gerth",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Maizon Rodríguez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Bruno Pittón",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Claudio Corvalán",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Mateo Del Blanco",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Valentín Fascendini",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Nicolás Paz",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Emiliano Álvarez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Juan Pablo Ludueña",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Lucas Menossi",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Augusto Solari",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Nicolás Palavecino",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Brahian Cuello",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Enzo Roldán",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Julián Palacios",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Mauro Pittón",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Franco Fragapane",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Cristian Tarragona",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Tomás González",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Agustín Colazo",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Marcelo Estigarribia",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Diego Díaz",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Vélez Sarsfield",
+          "cores": [
+            "#003DA5",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/velez-sarsfield/",
+          "jogadores": [
+            {
+              "nome": "Tomás Marchiori",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Facundo Sanguinetti",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Franco Villalba",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Emanuel Mammana",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Simón Escobar",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Elías Gómez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Lisandro Magallán",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Leo Cristaldo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Thiago Silvero",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Joaquín García",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Jano Gordon",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Claudio Baeza",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Matías Arias",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Lucas Robertone",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Rodrigo Aliendro",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Luca Feler",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Manuel Lanzini",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Dilan Godoy",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Thiago Aguirre",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Simón Prima",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Álex Verón",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Juan Cruz Policella",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Ronaldo Martínez",
+              "posicao": "ATA"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pais": "Uruguai",
+      "liga": "Primera División (Liga AUF Uruguaya)",
+      "formato": "16 clubes em três torneios curtos: Apertura e Clausura em turno único, todos contra todos (15 datas cada), e Torneo Intermedio com dois grupos de 8 definidos pelo Apertura e final entre os vencedores dos grupos. Os três torneios somam pontos na Tabla Anual (37 jogos por clube). O campeão sai de semifinal entre os campeões do Apertura e do Clausura, com o vencedor enfrentando o líder da Tabla Anual na final (se um clube dominar as vias, pode ser campeão direto). Três rebaixamentos por promedios das últimas duas temporadas.",
+      "vagas_libertadores": 4,
+      "vagas_sulamericana": 4,
+      "clubes": [
+        {
+          "clube": "Albion",
+          "cores": [
+            "#003DA5",
+            "#E30613"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/albion/",
+          "jogadores": [
+            {
+              "nome": "Sebastián Jaume",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Pedro Ramallo",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Francisco Couture",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Ezequiel Burdín",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Pablo Lacoste",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Matías de los Santos",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Andrés Romero",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Agustín Pereira",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "José Álvarez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Federico Puente",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Francisco Ginella",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Carlos Airala",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Tomás Moschión",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Octavio Perdomo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Pablo Alcoba",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Leonardo Pais",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Román Gutiérrez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Álvaro López",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Agustín Vera",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Mateo Alcoba",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Hernán Toledo",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Lucas Rodríguez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Briam Acosta",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Boston River",
+          "cores": [
+            "#E30613",
+            "#009444"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/boston-river/",
+          "jogadores": [
+            {
+              "nome": "Bruno Antúnez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Juan González",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Kevin Sotto",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Rafael Haller",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Marco Mancebo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Lautaro Vázquez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Agustín Granja",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Mateo Rivero",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Ignacio Fernandez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Fredy Martínez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Francisco Barrios",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Federico Dafonte",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Andrés Romero",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Gastón Ramírez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Leandro Suhr",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Agustín Amado",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Facundo Muñoa",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Facundo Rodríguez",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Felipe Avenatti",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Alexander González",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Francisco Bonfiglio",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Facundo Saldaña",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Franco Pérez",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Central Español",
+          "cores": [
+            "#E30613",
+            "#003DA5"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/central-espanol/",
+          "jogadores": [
+            {
+              "nome": "Emiliano Márquez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Rodolfo",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Ignacio Rodríguez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Alejandro Villoldo",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Juan Ignacio Dupont",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Logan Ponce",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Mateo Cantera",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Ernesto Aramburú",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Mateo Urrutia",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Luciano Fernández",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Marcos Montiel",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Isaac Méndez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Juber Pereira",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Fernando Camarda",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Facundo Yocco",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Franco Muñoz",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Lucas Wasilewsky",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Raúl Tarragona",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Diego Vera",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Mariano Aguilera",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Rodrigo Muniz",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Matías Kusmanis",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Ignacio Gonella",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Cerro",
+          "cores": [
+            "#7EC8E3",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/cerro/",
+          "jogadores": [
+            {
+              "nome": "Yonatan Irrazábal",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Fabrizio Correa",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Ariel Lima",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Gianni Rodríguez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Mateo Argüello",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Guasone",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Facundo Butti",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Martìn Farías",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Francisco Bregante",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Damián Suárez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Alejo Macelli",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Emiliano Sosa",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Agustín Miranda",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Brian Quinteros",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jairo Amaro",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Brahian Alemán",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Rodrigo Mederos",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Alejandro Severo",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Nahuel Sena",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Emiliano Rodríguez",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Bruno Morales",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Alan Zamurio",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Axel Méndez",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Cerro Largo",
+          "cores": [
+            "#003DA5",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/cerro-largo/",
+          "jogadores": [
+            {
+              "nome": "Juan Moreno",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Pedro González",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Gabriel Chocobar",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Lucas Correa",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Alexis Piegas",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Mateo Monserrat",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Matías Fracchia",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Julián Pou",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Fernando Souza",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Santiago Franca",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Santiago Marcel",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Nicolás Bertocchi",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Mario García",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Sebastián Assis",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Emiliano Jourdan",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Axel Pandiani",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Bruno Hernández",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Gustavo Viera",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Alexander Hernández",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Maximiliano Añasco",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Tiziano Correa",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Borys Barone",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Diego Daguerre",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Danubio",
+          "cores": [
+            "#FFFFFF",
+            "#000000"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/danubio/",
+          "jogadores": [
+            {
+              "nome": "Mauro Goicoechea",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Kevin Martínez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Emiliano Velázquez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Camilo Mayada",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Joaquín Pereyra",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Leandro Sosa",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Martín Jourdan",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Facundo Balatti",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Mateo Rinaldi",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Tomás Cavanagh",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Juan Millán",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Iván Rossi",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Sebastián Rodríguez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Emiliano Figueroa",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Alexander Velázquez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Mateo Peralta",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Axel Montaña",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Enzo Cabrera",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Diego Píriz",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Maicol Ferreira",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Ivo Costantino",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Nicolas Azambuja",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Enrique Femia",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Defensor Sporting",
+          "cores": [
+            "#6A1B9A",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/defensor-sporting/",
+          "jogadores": [
+            {
+              "nome": "Lucas Machado",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Kevin Dawson",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Daniel Martínez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Axel Frugone",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Guillermo de los Santos",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Francisco Sorondo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Valentín Rodríguez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Marco Saravia",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Geanfranco Rodríguez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Mateo Caballero",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Germán Barrios",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Lucas de los Santos",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Mauricio Amaro",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Xavier Biscayzacú",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Juan Manuel Jorge",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Nicolás Wunsch",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Erico Cuello",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Brian Lozano",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Brian Montenegro",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Lucas Agazzi",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Alexander Machado",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Alan Torterolo",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Lautaro Navarro",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Deportivo Maldonado",
+          "cores": [
+            "#009444",
+            "#E30613"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/deportivo-maldonado/",
+          "jogadores": [
+            {
+              "nome": "Adriano Freitas",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Diego Segovia",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Hernán Menosse",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Franco Marino",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Juan Martín Ginzo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Ramos",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Hernán Petryk",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Joaquín Fernández",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Facundo Tealde",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Nicolás Fuica",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Lucas Núñez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Bruno Centeno",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Gonzalo Larrazábal",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Sebastián González",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Sebastián Tormo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Maximiliano González",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Matías Espíndola",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Elías de León",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Renato César",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Guillermo López",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Maximiliano Noble",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Christian Tabó",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Emiliano Mozzone",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Juventud",
+          "cores": [
+            "#003DA5",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/juventud/",
+          "jogadores": [
+            {
+              "nome": "Sebastián Sosa",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Nicolás Rossi",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Patricio Pernicone",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Agustín Pérez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Axel Prado",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "David Morosini",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Renzo Rabino",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Emmanuel Mas",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Martín Cáceres",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Mauricio Rodríguez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Mateo Izaguirre",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Rodrigo Chagas",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Leonel Roldan",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Facundo Pérez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Gonzalo Gómez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Emanuel Cecchini",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Iván Rodríguez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Agustín Alaníz",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Alejo Cruz",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Bruno Larregui",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Marcelo Pérez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Pablo Lago",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Renzo Sánchez",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Liverpool",
+          "cores": [
+            "#000000",
+            "#003DA5"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/liverpool-fc-montevideo/kader/verein/10663",
+          "jogadores": [
+            {
+              "nome": "Mathías Bernatene",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Martín Campaña",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Facundo Perdomo",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Rafael Haller",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Santiago Strasorier",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Enzo Castillo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Santiago Laquidaín",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Diego Romero",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Kevin Lewis",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Agustín Cayetano",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Santiago Milano",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Nicolás Garayalde",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Ezequiel Olivera",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Joaquín Pintos",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Matías Mir",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Lucas Acosta",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Thiago Brizuela",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Diego Zabala",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Ramiro Degregorio",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Federico Martínez",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Renzo Machado",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Facundo Barceló",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Rubén Bentancourt",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Montevideo City Torque",
+          "cores": [
+            "#7EC8E3",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/montevideo-city-torque/",
+          "jogadores": [
+            {
+              "nome": "Franco Torgnascioli",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Gastón Rodríguez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Franco Romero",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Nahuel Leivas",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Facundo Silvera",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Kevin Silva",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Franco Pizzichillo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Ezequiel Busquets",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Gary Kagelmacher",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Valentino Würth",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Eduardo Agüero",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Pablo Siles",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Sebastián Cáceres",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Ramiro Lecchini",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Lucas Duré",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Gonzalo Montes",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Luka Andrade",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Diogo Guzmán",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Nahuel da Silva",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Andrés Muñoz",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Salomón Rodríguez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Ignacio Molina",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Facundo Martínez",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Montevideo Wanderers",
+          "cores": [
+            "#FFFFFF",
+            "#000000"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/montevideo-wanderers/",
+          "jogadores": [
+            {
+              "nome": "Gerónimo Govea",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Agustín Buffa",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Paulo Lima",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Mateo Acosta",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Guillermo Borthagaray",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Fabricio Formiliano",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Darlin Mencia",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Lisandro Bajú",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Leandro Zazpe",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Alan García",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Nicolás Queiróz",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Gonzalo Freitas",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Sergi Oriol",
+              "posicao": "MC"
+            },
+            {
+              "nome": "José Alberti",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Renzo Sánchez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jonás Luna",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Jonathan Urretaviscaya",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Rodrigo Rivero",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Santiago Guzmán",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Luciano Cosentino",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Santiago Ormeño",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Roque Ricca",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Joaquín Zeballos",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Nacional",
+          "cores": [
+            "#FFFFFF",
+            "#003DA5"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/club-nacional/kader/verein/866",
+          "jogadores": [
+            {
+              "nome": "Luis Mejía",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Alexis Martín Arias",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Gastón Martirena",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Emiliano Ancheta",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Tomás Viera",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Francisco Calvo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Agustín Rogel",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Luciano Rodríguez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Camilo Cándido",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Benjamín Núñez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Juan Ignacio García",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Bruno Zuculini",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Luciano Boggio",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Santiago Silva",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Agustín Dos Santos",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Lucas Rodríguez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Rubén Botta",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Tomás Verón Lupi",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Nahuel Gelos",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Alejandro Martínez",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Rodrigo Martínez",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Maxi Gómez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Maximiliano Silvera",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Peñarol",
+          "cores": [
+            "#FFD100",
+            "#000000"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/penarol/",
+          "jogadores": [
+            {
+              "nome": "Sebastián Britos",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Washington Aguerre",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Germán Pezzella",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Facundo Álvez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Franco Romero",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Maximiliano Olivera",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Thiago Espinosa",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Nahuel Herrera",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Lucas Ferreira",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Ignacio Alegre",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Eric Remedi",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Julio Daguer",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Nicolás Fernández",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Eduardo Darias",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Tomás Olase",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Leonardo Fernández",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Germán Barbas",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Javier Cabrera",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Gonzalo Gelini",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Leonel Jaime",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Facundo Batista",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Matías Arezo",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Jonathan Rodríguez",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Progreso",
+          "cores": [
+            "#FFD100",
+            "#E30613"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/progreso/",
+          "jogadores": [
+            {
+              "nome": "Andrés Mehring",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Agustín Requena",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Sebastián Cardozo",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Facundo Kidd",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Marcos Paolini",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Hernán Carroso",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Mauro Martín",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Deivis Santo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Federico Andueza",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Gianfranco Trasante",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Agustín Pinheiro",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Gonzalo Silva",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Fabricio Fernández",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Ignacio Lemmo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Agustin Paz",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Adrián Colombino",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Santiago Viera",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Gary Silva",
+              "posicao": "PD"
+            },
+            {
+              "nome": "José Vanetta",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Facundo de León",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Nahuel López",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Joaquín Solleiro",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Juan Rivero",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Racing Montevideo",
+          "cores": [
+            "#7EC8E3",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/racing-club-de-montevideo/kader/verein/14758",
+          "jogadores": [
+            {
+              "nome": "Federico Varese",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Facundo Machado",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Guillermo Cotugno",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Facundo González",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Felipe Álvarez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Ramiro Brazionis",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Facundo Parada",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Elías Bentancor",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Diego Cheuquepal",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Martín Ferreira",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Juan Pablo Bosca",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Agustín De la Cuesta",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Lucca Loprete",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "José Varela",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Yury Oyarzo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Samuel Gallo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Álex Vázquez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Rodrigo Gadea",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Franco Suárez",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Esteban Da Silva",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Sebastián da Silva",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Tomás Habib",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Iván Manzur",
+              "posicao": "ATA"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "pais": "Paraguai",
+      "liga": "Primera División (División de Honor / Copa de Primera)",
+      "formato": "12 clubes em dois torneios (Apertura e Clausura), cada um com 22 datas em turno e returno, todos contra todos. O campeão de cada torneio é o primeiro colocado da tabela, sem playoffs nem final entre Apertura e Clausura. Dois rebaixamentos pelo promedio de pontos das últimas três temporadas.",
+      "vagas_libertadores": 4,
+      "vagas_sulamericana": 4,
+      "clubes": [
+        {
+          "clube": "2 de Mayo",
+          "cores": [
+            "#7EC8E3",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/2-de-mayo/",
+          "jogadores": [
+            {
+              "nome": "Nicolás Rossi",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Miguel Urquiza",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Rodrigo Gómez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "César Castro",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Alexis Villalba",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "César Ramírez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Pedro Sosa",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Juan Camilo Saiz",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Alberto Espínola",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Tobías Sanabria",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Óscar Romero",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Ángel Aguilera",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Marcos Gómez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Ángel Aguayo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Henry Riquelme",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Ulises Coronel",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Alexis Fariña",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Fernando Cáceres",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Pedro Delvalle",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Alan Gómez",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Jorge Sanguina",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Alfredo Machado",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Fredy Silvero",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Cerro Porteño",
+          "cores": [
+            "#003DA5",
+            "#E30613"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/cerro-porteno/",
+          "jogadores": [
+            {
+              "nome": "Manuel Roffo",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Gatito Fernández",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Fabricio Domínguez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Guillermo Benítez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Abel Luciatti",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Lucas Merolla",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Lucas Quintana",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Iván Ramírez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Alexis Cañete",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Blas Riveros",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Jorge Morel",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Robert Piris Da Motta",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Cristhian Paredes",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Agustín Almendra",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Carlos Franco",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Ariel Gamarra",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Gastón Giménez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Derlis Rodríguez",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Pablo Vegetti",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Juan Iturbe",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Cecilio Domínguez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Gabriel Aguayo",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Sergio Araujo",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Guaraní",
+          "cores": [
+            "#FFD100",
+            "#000000"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/guarani/",
+          "jogadores": [
+            {
+              "nome": "Antonino Martínez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Aldo Pérez",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Imanol Segovia",
+              "posicao": "LD"
+            },
+            {
+              "nome": "René Rodríguez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Alcides Barbotte",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Paul Riveros",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Thiago Servín",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Miguel Jacquet",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Armando Méndez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Ángel Ibarra",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Patricio Tanda",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Giovanni Gómez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Matías López",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Carlos Arrúa",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Diego Fernández",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Ricardo Quiñónez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Jesús Llano",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Jorge Recalde",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Thiago Romero",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Juan Manuel García",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Maximiliano Añasco",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Víctor Céspedes",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Nelson Romero",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Libertad",
+          "cores": [
+            "#000000",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://en.wikipedia.org/wiki/Template:Club_Libertad_squad",
+          "jogadores": [
+            {
+              "nome": "Ángel González",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Rodrigo Morínigo",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Alan Benítez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Matías Espinoza",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Robert Rojas",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Gilberto Flores",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Nicolás Freire",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Estiven Villalba",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Néstor Giménez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Thiago Fernández",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Agustín Manzur",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Amín Molinas",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Federico Carrizo",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Lucas Sanabria",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Christian Martínez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Joaquín Bogarín",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Ariel Gauto",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Gustavo Aguilar",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Iván Franco",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Elvio Vera",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Lorenzo Melgarejo",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Alexis Fretes",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Hugo Fernández",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Nacional",
+          "cores": [
+            "#FFFFFF",
+            "#E30613"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/club-nacional-asuncion/kader/verein/7098",
+          "jogadores": [
+            {
+              "nome": "Santiago Rojas",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Gerardo Ortiz",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Juan Feliú",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Carlos Espinola",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Mauro Coronel",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Rodrigo Melgarejo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Thomás Gutiérrez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Gastón Benítez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Sebastián Vargas",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Rodolfo Argüello",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Roberto Ramírez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Jordan Santacruz",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Fabrizio Jara",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Leandro Meza",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Ángel Cardozo Lucena",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Silvio Torales",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Mauricio Cabrera",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Alejandro Samudio",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Orlando Gaona Lugo",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Josué Colmán",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Richard Prieto",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Hugo Adrián Benítez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Roque Santa Cruz",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Olimpia",
+          "cores": [
+            "#FFFFFF",
+            "#000000"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/olimpia/",
+          "jogadores": [
+            {
+              "nome": "Gastón Olveira",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Sebastián Lentinelly",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Bryan Bentaberry",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Juan Vera",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Tim Payne",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "César Olmedo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Esteban Matus",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Alan Rodríguez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Gustavo Vargas",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Raúl Cáceres",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Juan Fernando Alfaro",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Sebastián Quintana",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Richard Ortiz",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Javier Domínguez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Rubén Lezcano",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Alex Franco",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Richard Sánchez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Fernando Cardozo",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Rodney Redes",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Derlis González",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Gabriel Ávalos",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Sebastián Ferreira",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Tiago Caballero",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Recoleta",
+          "cores": [
+            "#FFD100",
+            "#000000"
+          ],
+          "fonte_url": "https://scoreplus.app/team/deportivo-recoleta/1900010476",
+          "jogadores": [
+            {
+              "nome": "Nelson Ferreira",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Óscar Toledo",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Facundo Echeguren",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Claudio Figueredo",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Luis Cardozo",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Nicolás Marotta",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Pedro Ríos",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Lucas Monzón",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Marcos Pereira",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Juan Núñez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "José Espínola",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Héctor López",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Fernando Galeano",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Carlos Vera",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Marcelo Cañete",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Alejandro Silva",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Juan Franco",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Richart Ortiz",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Aldo González",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Wilfrido Báez",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Kevin Parzajuk",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Paul Charpentier",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Brahian Ferreira",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Rubio Ñu",
+          "cores": [
+            "#FFFFFF",
+            "#009444"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/rubio-nu/",
+          "jogadores": [
+            {
+              "nome": "Tomás Canteros",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Carlos Servín",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Rodi Ferreira",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Víctor Cabañas",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Javier Vallejos",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Pedro Álvarez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Mariano Ramos",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Lucas Gómez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jorge González",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Maximiliano Garrone",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Rodrigo Rojas",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Marcelo Acosta",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "William Mendieta",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Cristian Núñez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Tobías Leiva",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Mauricio Roldán",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Alan Ledesma",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Elías Alfonso",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Sergio Fretes",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Kevin Paredes",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Rodrigo Ruiz Díaz",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Aaron Páez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Estiven Pérez",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Sportivo Ameliano",
+          "cores": [
+            "#7EC8E3",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/sportivo-ameliano/",
+          "jogadores": [
+            {
+              "nome": "Junior Balbuena",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Edilson Salinas",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Luciano Suárez",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Ronald Peralta",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Francisco Báez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Hugo Benítez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Abel Paredes",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Andrea Falabella",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Pablo Aranda",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Fabián Franco",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Jonathan Benítez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Valentín Larralde",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Estivel Moreira",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Walter Rodríguez",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Luis Ayala",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Raúl Cabral",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Marcelo Camargo",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Fredy Vera",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Richard Torales",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Édgar Páez",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Cristhian Ocampos",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Carlos Favero",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Luis Ortíz",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Sportivo Luqueño",
+          "cores": [
+            "#FFD100",
+            "#003DA5"
+          ],
+          "fonte_url": "https://leaguesmap.com/team/sportivo-luqueno/",
+          "jogadores": [
+            {
+              "nome": "Nicolás Campisi",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Francisco Mongelos",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Miguel Barreto",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Facundo Wiechniak",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Angel Brizuela",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Jonathan Díaz",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Alexis Cantero",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Matías Riveros",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Mathías Suárez",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Axel Balbuena",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Aldo Maiz",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Fernando Bobadilla",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Giovanni Bogado",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Sebastián Maldonado",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Santiago Ocampos",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Fernando Benitez",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Samuel Beltrán",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Kevin Pereira",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Iván Maggi",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Óscar Ruiz",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Walter González",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Marcelo Pérez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Marcelo Ojeda",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Sportivo San Lorenzo",
+          "cores": [
+            "#E30613",
+            "#FFFFFF"
+          ],
+          "fonte_url": "https://en.wikipedia.org/wiki/Club_Sportivo_San_Lorenzo",
+          "jogadores": [
+            {
+              "nome": "Federico Cristóforo",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Luis Franco",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Leandro Esteche",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Luis Cáceres",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Alexis Doldán",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Isaias Fretes",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Daniel Meza",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Maximiliano García",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Teodoro Paredes",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Matías Agüero",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Héctor Villamayor",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Ángel Benítez",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Iván Torres",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Bruno Piñatares",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Bruno Machuca",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Juan Salcedo",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Hugo González",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Santiago Salcedo",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Marcelo Ferreira",
+              "posicao": "PD"
+            },
+            {
+              "nome": "José Barrios",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Rodrigo Amarilla",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Alex Álvarez",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Cristian Colmán",
+              "posicao": "ATA"
+            }
+          ]
+        },
+        {
+          "clube": "Sportivo Trinidense",
+          "cores": [
+            "#FFD100",
+            "#003DA5"
+          ],
+          "fonte_url": "https://www.transfermarkt.co.uk/verein/startseite/verein/17427/sort/name",
+          "jogadores": [
+            {
+              "nome": "Matías Dufour",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Víctor Samudio",
+              "posicao": "GOL"
+            },
+            {
+              "nome": "Axel Cañete",
+              "posicao": "LD"
+            },
+            {
+              "nome": "Armando Ruiz Díaz",
+              "posicao": "LD"
+            },
+            {
+              "nome": "César Benítez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Maximiliano Centurión",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Agustín Da Silveira",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Bruno Valdez",
+              "posicao": "ZAG"
+            },
+            {
+              "nome": "Diego Melgarejo",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Sergio Mendoza",
+              "posicao": "LE"
+            },
+            {
+              "nome": "Ariel Gauto",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Gustavo Viera",
+              "posicao": "VOL"
+            },
+            {
+              "nome": "Fabrizio Baruja",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Jorge Marcelino",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Luis de la Cruz",
+              "posicao": "MC"
+            },
+            {
+              "nome": "Luis Abreu",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Ronald Cornet",
+              "posicao": "MEI"
+            },
+            {
+              "nome": "Nicolás Maná",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Tomás Rayer",
+              "posicao": "PD"
+            },
+            {
+              "nome": "Ronaldo Báez",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Alan Cano",
+              "posicao": "PE"
+            },
+            {
+              "nome": "Néstor Camacho",
+              "posicao": "ATA"
+            },
+            {
+              "nome": "Oscar Giménez",
+              "posicao": "ATA"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
