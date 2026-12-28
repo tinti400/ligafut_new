@@ -18,7 +18,11 @@ import {
 } from '@/utils/managerClient'
 import { precoJustoVendedor, valorMercadoManager } from '@/utils/managerTransferencias'
 import {
-  calendarioDoClube, estadualDoClube, ufDoClube, vagasSerieD,
+  LIGAS_SUL_AMERICA, ligaDoPais, ehClubeSulAmericano, zonaLigaSulAmerica,
+  classificadosContinentaisSulAmerica, RODADAS_CONTINENTAL,
+} from '@/utils/managerSulAmerica'
+import {
+  calendarioDoClube, classificadosContinentais, estadualDoClube, ufDoClube, vagasSerieD,
   FASES_CALENDARIO, ESTADUAL_POR_UF, competicaoRegionalDoClube,
   divisaoRegionalDoClube, nomesDivisoesRegionais, regulamentoRegional,
   ehCompeticaoEstadual, movimentoRegional, qtdDivisoesRegionais,
@@ -252,13 +256,18 @@ export default function ManagerPage() {
     () => clubes.find((c) => sessao && c.dono_manager_id === sessao.manager_usuario_id) || null,
     [clubes, sessao]
   )
+  const ligaEstrangeira = LIGAS_SUL_AMERICA.find((l) => l.competicao === divisao) || null
   const clubesDivisao = useMemo(
-    () => clubes.filter((c) => c.divisao === divisao),
-    [clubes, divisao]
+    () => ligaEstrangeira
+      ? clubes.filter((c) => c.pais === ligaEstrangeira.pais)
+      : clubes.filter((c) => c.divisao === divisao),
+    [clubes, divisao, ligaEstrangeira]
   )
   const tabela = useMemo(
-    () => tabelaManager(clubesDivisao, jogos.filter((j) => j.competicao === 'liga' && j.divisao === divisao)),
-    [clubesDivisao, jogos, divisao]
+    () => tabelaManager(clubesDivisao, jogos.filter((j) => ligaEstrangeira
+      ? j.competicao === divisao
+      : j.competicao === 'liga' && j.divisao === divisao)),
+    [clubesDivisao, jogos, divisao, ligaEstrangeira]
   )
   const nomeClube = useCallback(
     (id: string) => clubes.find((c) => c.id === id)?.nome || '—',
@@ -275,7 +284,10 @@ export default function ManagerPage() {
     [elencos]
   )
   const ultimaRodada = universo?.rodada_atual || 0
-  const jogosUltima = jogos.filter((j) => j.competicao === 'liga' && j.rodada === ultimaRodada && j.divisao === divisao)
+  const jogosUltima = ligaEstrangeira
+    ? jogos.filter((j) => j.competicao === divisao).sort((a, b) => b.rodada - a.rodada)
+        .filter((j, _, arr) => j.rodada === arr[0]?.rodada)
+    : jogos.filter((j) => j.competicao === 'liga' && j.rodada === ultimaRodada && j.divisao === divisao)
   const ehAdmin = ehAdminManager(sessao)
   // ADM global (inclui criador universal) ou ADM desta liga (criador dela).
   const ehAdminLiga = ehAdmin || (!!sessao && universo?.criado_por_manager === sessao.manager_usuario_id)
@@ -758,11 +770,58 @@ export default function ManagerPage() {
       }
     }
 
+    // Ligas sul-americanas correm o ano inteiro (fev–dez): rodada global
+    // 1–21 nos estaduais brasileiros, 22–59 no nacional, com ritmo 2/3
+    // pra caber no formato de cada país. Playoff dos 8 melhores onde o
+    // regulamento pede (Argentina, Uruguai, Colômbia, Peru, Venezuela).
+    const simularLigasSulAmerica = (rodadaGlobal: number) => {
+      for (const liga of LIGAS_SUL_AMERICA) {
+        const doPais = clubes.filter((c) => c.pais === liga.pais)
+        if (doPais.length < 2) continue
+        const total = liga.rodadasLiga + liga.rodadasPlayoff
+        const rodadaLiga = Math.floor((rodadaGlobal - 1) * 2 / 3) + 1
+        const anterior = Math.floor((rodadaGlobal - 2) * 2 / 3) + 1
+        if (rodadaGlobal > 1 && rodadaLiga === anterior) continue
+        if (rodadaLiga > total) continue
+        if (rodadaLiga <= liga.rodadasLiga) {
+          const ordenados = [...doPais].sort((a, b) => b.forca - a.forca || a.nome.localeCompare(b.nome))
+          for (const { mandante, visitante } of gerarRodada(ordenados, rodadaLiga)) {
+            registrar(liga.competicao, liga.pais, rodadaLiga, mandante, visitante)
+          }
+        } else {
+          const tab = tabelaManager(doPais, jogos.filter((j) => j.competicao === liga.competicao))
+          const etapa = rodadaLiga - liga.rodadasLiga // 1 quartas, 2 semi, 3 final
+          const qtd = etapa === 1 ? 8 : etapa === 2 ? 4 : 2
+          let vivos = tab.slice(0, 8).map((l) => clubes.find((c) => c.id === l.clube_id)!).filter(Boolean)
+          if (etapa > 1) {
+            const previos = jogos.filter((j) => j.competicao === liga.competicao && j.rodada === rodadaLiga - 1)
+            vivos = previos.map((j) => {
+              const vencedorId = j.vencedor_penaltis_id ||
+                ((j.gols_mandante || 0) > (j.gols_visitante || 0) ? j.mandante_id : j.visitante_id)
+              return clubes.find((c) => c.id === vencedorId)!
+            }).filter(Boolean)
+          }
+          const ordenados = [...vivos].sort((a, b) => b.forca - a.forca).slice(0, qtd)
+          for (let i = 0; i < Math.floor(ordenados.length / 2); i++) {
+            const a = ordenados[i]; const b = ordenados[ordenados.length - 1 - i]
+            if (a.id === b.id) continue
+            const placar = registrar(liga.competicao, liga.pais, rodadaLiga, a, b, { decisivo: true })
+            if (etapa === liga.rodadasPlayoff) {
+              const vencedorId = placar.vencedor_penaltis_id ||
+                (placar.gols_mandante > placar.gols_visitante ? a.id : b.id)
+              campeoes.push({ clube_id: vencedorId, competicao: liga.competicao })
+            }
+          }
+        }
+      }
+    }
+
     let descricao = ''
     if (faseAtual === 'estadual') {
       const rodada = rodadaFase + 1
+      simularLigasSulAmerica(rodada)
       const porUf = new Map<string, ClubeManagerRow[]>()
-      for (const c of clubes) {
+      for (const c of clubes.filter((c) => !ehClubeSulAmericano(c))) {
         const chave = `${ufDoClube(c)}-${divisaoRegionalDoClube(c, clubes)}`
         porUf.set(chave, [...(porUf.get(chave) || []), c])
       }
@@ -810,6 +869,7 @@ export default function ManagerPage() {
       setAba('calendario')
     } else {
       const rodada = universo.rodada_atual + 1
+      simularLigasSulAmerica(21 + rodada)
       for (const div of ['A', 'B', 'C', 'D']) {
         const daDivisao = clubes.filter((c) => c.divisao === div)
         for (const { mandante, visitante } of gerarRodada(daDivisao, rodada)) {
@@ -843,8 +903,8 @@ export default function ManagerPage() {
           }
         }
       }
-      if ([8, 16, 24].includes(rodada)) mataMata('Libertadores', rodada)
-      if ([8, 16, 24].includes(rodada)) mataMata('Sul-Americana', rodada)
+      if (RODADAS_CONTINENTAL.includes(rodada)) mataMata('Libertadores', rodada)
+      if (RODADAS_CONTINENTAL.includes(rodada)) mataMata('Sul-Americana', rodada)
       if (!(await gravarSimulacao(novosJogos, atualizacoes, golsPorJogador, eliminados, campeoes))) {
         setOcupado(false); return null
       }
@@ -954,12 +1014,36 @@ export default function ManagerPage() {
     const campeaoCopaId = clubeCompeticoes.find(
       (cc) => cc.competicao === 'Copa do Brasil' && cc.status === 'campeao')?.clube_id || null
     const ordemSerieA = (tabelas['A'] || []).map((l) => l.clube_id)
+    const ordemPorPais: Record<string, string[]> = {}
+    for (const liga of LIGAS_SUL_AMERICA) {
+      const doPais = clubes.filter((c) => c.pais === liga.pais)
+      ordemPorPais[liga.pais] = tabelaManager(doPais,
+        jogos.filter((j) => j.competicao === liga.competicao)).map((l) => l.clube_id)
+    }
+    const brasilCont = classificadosContinentais(clubesNovaTemporada, { ordemSerieA, campeaoCopaId })
+    const continental = classificadosContinentaisSulAmerica(clubesNovaTemporada, {
+      ordemPorPais,
+      brasilLibertadores: brasilCont.libertadores,
+      brasilSulAmericana: brasilCont.sulAmericana,
+    })
     const entradas = clubesNovaTemporada.flatMap((c) =>
-      calendarioDoClube(c, clubesNovaTemporada, { ordemSerieA, campeaoCopaId }).map((e) => ({
-        universo_id: universo.id, clube_id: c.id, competicao: e.competicao,
-        temporada: novaTemporada, status: e.status, criterio: e.criterio,
-      }))
+      calendarioDoClube(c, clubesNovaTemporada, { ordemSerieA, campeaoCopaId, ordemPorPais })
+        .filter((e) => e.competicao !== 'Libertadores' && e.competicao !== 'Sul-Americana')
+        .map((e) => ({
+          universo_id: universo.id, clube_id: c.id, competicao: e.competicao,
+          temporada: novaTemporada, status: e.status, criterio: e.criterio,
+        }))
     )
+    for (const id of continental.libertadores) entradas.push({
+      universo_id: universo.id, clube_id: id, competicao: 'Libertadores',
+      temporada: novaTemporada, status: 'classificado',
+      criterio: 'Cota real CONMEBOL do país pela campanha na liga nacional',
+    })
+    for (const id of continental.sulAmericana) entradas.push({
+      universo_id: universo.id, clube_id: id, competicao: 'Sul-Americana',
+      temporada: novaTemporada, status: 'classificado',
+      criterio: 'Cota real CONMEBOL do país pela campanha na liga nacional',
+    })
     for (let i = 0; i < entradas.length; i += 200) {
       await supabaseManager.from('manager_clube_competicoes').insert(entradas.slice(i, i + 200))
     }
@@ -1113,7 +1197,7 @@ export default function ManagerPage() {
               <select value={clube.id} onChange={(e) => { const alvo = clubes.find((c) => c.id === e.target.value); if (naPaginaDoClube && alvo) abrirClube(alvo, 'elenco'); else setClubeElencoId(e.target.value) }}
                 className="rounded-xl bg-[#0a2418] p-3 font-black ring-1 ring-white/20">
                 {[...clubes].sort((a, b) => a.nome.localeCompare(b.nome)).map((c) => (
-                  <option key={c.id} value={c.id}>{c.nome} ({c.divisao === 'SEM' ? 'Sem divisão' : `Série ${c.divisao}`})</option>
+                  <option key={c.id} value={c.id}>{c.nome} ({c.divisao === 'EXT' ? `🌎 ${c.pais}` : c.divisao === 'SEM' ? 'Sem divisão' : `Série ${c.divisao}`})</option>
                 ))}
               </select>
             </CabecalhoClube>
@@ -2332,6 +2416,12 @@ export default function ManagerPage() {
                 {d === 'SEM' ? 'Sem divisão' : `Série ${d}`}
               </button>
             ))}
+            {LIGAS_SUL_AMERICA.map((l) => (
+              <button key={l.pais} onClick={() => setDivisao(l.competicao)}
+                className={`rounded-full px-4 py-2 text-sm font-black ring-1 ${divisao === l.competicao ? 'bg-amber-300 text-black ring-amber-300' : 'bg-amber-300/10 ring-amber-300/40'}`}>
+                🌎 {l.pais}
+              </button>
+            ))}
           </div>
         )}
 
@@ -2464,7 +2554,7 @@ export default function ManagerPage() {
 
         {aba === 'tabela' && (
           <section className="mt-4 overflow-x-auto rounded-[1.75rem] bg-black/45 p-4 ring-1 ring-white/15">
-            <h2 className="mb-3 text-2xl font-black italic">{NOME_DIVISAO[divisao]}</h2>
+            <h2 className="mb-3 text-2xl font-black italic">{ligaEstrangeira ? ligaEstrangeira.competicao : NOME_DIVISAO[divisao]}</h2>
             <table className="w-full min-w-[560px] text-sm font-bold">
               <thead className="text-left text-white/50">
                 <tr><th className="p-2">#</th><th className="p-2">Clube</th><th className="p-2">P</th><th className="p-2">J</th><th className="p-2">V</th><th className="p-2">E</th><th className="p-2">D</th><th className="p-2">SG</th><th className="p-2">Técnico</th></tr>
@@ -2472,10 +2562,10 @@ export default function ManagerPage() {
               <tbody>
                 {tabela.map((l, i) => {
                   const clube = clubes.find((c) => c.id === l.clube_id)
-                  const zonaNome = zonaBrasileirao(i + 1, tabela.length, divisao)
+                  const zonaNome = ligaEstrangeira ? zonaLigaSulAmerica(ligaEstrangeira, i + 1, tabela.length) : zonaBrasileirao(i + 1, tabela.length, divisao)
                   const zona = zonaNome === 'libertadores' ? 'text-emerald-300'
                     : zonaNome === 'pre-libertadores' ? 'text-teal-300'
-                    : zonaNome === 'sul-americana' ? 'text-sky-300'
+                    : zonaNome === 'sul-americana' || zonaNome === 'sulamericana' ? 'text-sky-300'
                     : zonaNome === 'acesso' ? 'text-emerald-300'
                     : zonaNome === 'rebaixamento' ? 'text-red-300' : ''
                   return (
@@ -2500,6 +2590,7 @@ export default function ManagerPage() {
               </tbody>
             </table>
             {divisao === 'A' && <p className="mt-3 text-xs font-bold leading-relaxed text-white/55">Zonas pelo regulamento: <span className="text-emerald-300">G4 Libertadores</span> · <span className="text-teal-300">5º–6º pré-Libertadores (G6)</span> · <span className="text-sky-300">7º–12º Sul-Americana</span> · <span className="text-red-300">4 últimos caem pra Série B</span>. Campeão da Copa do Brasil também garante vaga na Libertadores. Desempate: vitórias, saldo, gols, confronto direto.</p>}
+            {ligaEstrangeira && <p className="mt-3 text-xs font-bold leading-relaxed text-white/55">{ligaEstrangeira.formato} {ligaEstrangeira.criterioContinental} Zonas: <span className="text-emerald-300">Libertadores</span> · <span className="text-sky-300">Sul-Americana</span> · <span className="text-red-300">rebaixamento ({ligaEstrangeira.rebaixados})</span>.</p>}
             {divisao === 'SEM' && <p className="mt-3 text-sm font-bold text-white/55">Clube sem divisão nacional não joga liga: só o estadual do seu estado. Confere a tabela do regional e a zona da vaga pra Série D na aba Calendário.</p>}
             {ultimaRodada === 0 && divisao !== 'SEM' && <p className="mt-3 text-sm font-bold text-white/55">Brasileiro ainda não começou — primeiro os estaduais, de janeiro a março. O ADM simula na aba Calendário.</p>}
           </section>
@@ -2513,7 +2604,7 @@ export default function ManagerPage() {
 
         {aba === 'rodada' && (
           <section className="mt-4 rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-white/15">
-            <h2 className="text-2xl font-black italic">{NOME_DIVISAO[divisao]} · Rodada {ultimaRodada}</h2>
+            <h2 className="text-2xl font-black italic">{ligaEstrangeira ? ligaEstrangeira.competicao : NOME_DIVISAO[divisao]}{ligaEstrangeira ? '' : ` · Rodada ${ultimaRodada}`}</h2>
             {jogosUltima.length === 0
               ? <p className="mt-3 text-sm font-bold text-white/55">Nenhum jogo simulado ainda nesta divisão.</p>
               : <div className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -2558,7 +2649,7 @@ export default function ManagerPage() {
                       </div>
                     </div>
                     <span className="shrink-0 rounded-full bg-emerald-400/20 px-2.5 py-1 text-xs font-black text-emerald-200 ring-1 ring-emerald-300/40">
-                      {c.divisao === 'SEM' ? 'Sem divisão' : `Série ${c.divisao}`}
+                      {c.divisao === 'EXT' ? `🌎 ${c.pais}` : c.divisao === 'SEM' ? 'Sem divisão' : `Série ${c.divisao}`}
                     </span>
                   </div>
                   <p className="mt-2 text-sm font-bold text-white/60">
