@@ -81,6 +81,7 @@ export type ClubeManagerRow = {
   dono_manager_id?: string | null
   aberto_humano: boolean
   uf?: string | null
+  divisao_regional?: number | null
 }
 
 export type ElencoManagerRow = {
