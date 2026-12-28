@@ -15,6 +15,7 @@ export type AuthUsuario = {
   usuario_id?: number
   usuario?: string
   nome?: string
+  nome_exibicao?: string
   administrador?: boolean
   clubes?: ClubeDoUsuario[]
   precisa_trocar_senha?: boolean
@@ -28,6 +29,7 @@ export type Sessao = {
   usuario_id?: number
   usuario: string
   nome: string
+  nome_exibicao: string
   email: string
   administrador: boolean
   isAdmin: boolean
@@ -49,6 +51,7 @@ export function montarSessao(auth: AuthUsuario, clubeAtivo?: ClubeDoUsuario | nu
     usuario_id: auth.usuario_id,
     usuario: (auth.usuario || '').toLowerCase(),
     nome: auth.nome || auth.usuario || '',
+    nome_exibicao: auth.nome_exibicao || (auth.nome || auth.usuario || '').split(' ')[0],
     email: (auth.usuario || '').toLowerCase(),
     administrador: admin,
     isAdmin: admin,
@@ -109,6 +112,7 @@ export function lerSessao(): Sessao | null {
       usuario_id: ud.usuario_id,
       usuario: (ud.usuario || ud.email || ud.nome || '').toLowerCase(),
       nome: ud.nome || ud.usuario || '',
+      nome_exibicao: ud.nome_exibicao || (ud.nome || ud.usuario || '').split(' ')[0],
       email: (ud.email || ud.usuario || '').toLowerCase(),
       administrador: ud.administrador === true || ud.isAdmin === true,
       isAdmin: ud.administrador === true || ud.isAdmin === true,
