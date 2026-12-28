@@ -10,6 +10,7 @@ export type SessaoManager = {
   nome_exibicao?: string
   papel_manager: 'tecnico' | 'admin_manager'
   precisa_trocar_senha?: boolean
+  quer_adm_liga?: boolean
 }
 
 const CHAVE = 'proliga_manager_sessao'
@@ -31,6 +32,7 @@ export function lerSessaoManager(): SessaoManager | null {
       nome_exibicao: s.nome_exibicao || (s.nome || s.usuario || '').split(' ')[0],
       papel_manager: s.papel_manager === 'admin_manager' ? 'admin_manager' : 'tecnico',
       precisa_trocar_senha: s.precisa_trocar_senha === true,
+      quer_adm_liga: s.quer_adm_liga === true,
     }
   } catch {
     return null

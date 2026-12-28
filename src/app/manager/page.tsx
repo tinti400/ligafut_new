@@ -26,6 +26,7 @@ import {
   moralPosJogo, premiacaoJogo, forcaDoElenco, sortearArtilheiros, DIVISOES, NOME_DIVISAO,
 } from '@/utils/managerRegras'
 import { lerSessaoManager, salvarSessaoManager, limparSessaoManager, ehAdminManager, type SessaoManager } from '@/utils/managerSessao'
+import { resumirLigas, separarLigas, rotuloPapelManager, type ClubeLigaResumo } from '@/utils/managerLigas'
 import {
   estadoRodada, podeSimular, tempoRestanteMs, formatarTempoRestante,
   escalacaoMaquina, gerarJornalRodada, type JogoJornal,
@@ -51,6 +52,12 @@ export default function ManagerPage() {
   const [authSenha, setAuthSenha] = useState('')
   const [authNovaSenha, setAuthNovaSenha] = useState('')
   const [authCadastro, setAuthCadastro] = useState(false)
+  const [authQuerAdm, setAuthQuerAdm] = useState(false)
+  const [modoAdmCriador, setModoAdmCriador] = useState(false)
+  const [ligas, setLigas] = useState<Universo[]>([])
+  const [clubesResumo, setClubesResumo] = useState<ClubeLigaResumo[]>([])
+  const [telaLigas, setTelaLigas] = useState(true)
+  const [nomeNovaLiga, setNomeNovaLiga] = useState('')
   const [universo, setUniverso] = useState<Universo | null>(null)
   const [competicoes, setCompeticoes] = useState<CompeticaoManager[]>([])
   const [clubes, setClubes] = useState<ClubeManagerRow[]>([])
@@ -91,9 +98,22 @@ export default function ManagerPage() {
   const [msg, setMsg] = useState('')
   const [ocupado, setOcupado] = useState(false)
 
-  const carregar = useCallback(async () => {
+  const carregarLigas = useCallback(async () => {
+    const [{ data: universos }, { data: resumo }] = await Promise.all([
+      supabaseManager.from('manager_universos').select('*').order('created_at'),
+      supabaseManager.from('manager_clubes')
+        .select('id, universo_id, nome, divisao, dono_manager_id, aberto_humano'),
+    ])
+    setLigas((universos as Universo[]) || [])
+    setClubesResumo((resumo as ClubeLigaResumo[]) || [])
+    return (universos as Universo[]) || []
+  }, [])
+
+  const carregar = useCallback(async (universoId?: string) => {
+    const alvo = universoId || universo?.id
+    if (!alvo) return
     const { data: universos } = await supabaseManager
-      .from('manager_universos').select('*').eq('nome', 'Brasil').limit(1)
+      .from('manager_universos').select('*').eq('id', alvo).limit(1)
     const u = (universos?.[0] as Universo) || null
     setUniverso(u)
     if (!u) return
@@ -151,7 +171,7 @@ export default function ManagerPage() {
     } else {
       setConfirmacoes([])
     }
-  }, [])
+  }, [universo?.id])
 
   useEffect(() => {
     const salva = lerSessaoManager()
@@ -175,8 +195,22 @@ export default function ManagerPage() {
       }
     }
     // Sem sessao Manager nao despeja o universo: a tela e so login/cadastro.
-    // O ?clube= acima fica guardado e abre direto depois do login.
-    if (salva) carregar()
+    // Pos-login vai pra escolha da liga (nao direto pra uma liga); o
+    // ?clube= abre a liga daquele clube e o ?liga= abre aquela liga.
+    if (salva) {
+      carregarLigas()
+      const ligaParam = params.get('liga')
+      if (clubeParam) {
+        supabaseManager.from('manager_clubes').select('universo_id')
+          .eq('id', clubeParam).limit(1)
+          .then(({ data }) => {
+            const uid = (data?.[0] as { universo_id?: string } | undefined)?.universo_id
+            if (uid) { setTelaLigas(false); carregar(uid) }
+          })
+      } else if (ligaParam) {
+        setTelaLigas(false); carregar(ligaParam)
+      }
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [carregar])
 
@@ -236,6 +270,11 @@ export default function ManagerPage() {
   const ultimaRodada = universo?.rodada_atual || 0
   const jogosUltima = jogos.filter((j) => j.competicao === 'liga' && j.rodada === ultimaRodada && j.divisao === divisao)
   const ehAdmin = ehAdminManager(sessao)
+  // ADM global (inclui criador universal) ou ADM desta liga (criador dela).
+  const ehAdminLiga = ehAdmin || (!!sessao && universo?.criado_por_manager === sessao.manager_usuario_id)
+  const ligasResumidas = resumirLigas(ligas, clubesResumo, sessao?.manager_usuario_id)
+  const { minhas: minhasLigas, outras: outrasLigas } = separarLigas(ligasResumidas)
+  const podeCriarLiga = ehAdmin || !!sessao?.quer_adm_liga
   const faseAtual = universo?.fase_atual || 'estadual'
   const rodadaFase = universo?.rodada_fase || 0
   const faseInfo = FASES_CALENDARIO.find((f) => f.id === faseAtual) || FASES_CALENDARIO[0]
@@ -293,12 +332,17 @@ export default function ManagerPage() {
         ? await supabaseManager.rpc('cadastrar_manager', {
             p_usuario: u, p_nome: authNome.trim(), p_senha: authSenha.trim(), p_contato: null,
             p_nome_exibicao: authNomeExibicao.trim() || authNome.trim().split(' ')[0],
+            p_quer_adm: authQuerAdm,
           })
         : await supabaseManager.rpc('autenticar_manager', { p_usuario: u, p_senha: authSenha.trim() })
       if (error || !data?.ok) {
         setMsg(data?.erro === 'usuario_existe'
           ? 'Esse usuário Manager já existe. Entra com ele ou escolhe outro.'
-          : 'Usuário ou senha do Manager inválidos.')
+          : data?.erro === 'adm_universal'
+            ? 'O usuário adm é o criador universal da plataforma: entra com ele na opção ADM criador, sem cadastrar.'
+            : modoAdmCriador
+              ? 'Login universal não conferiu. Usa a senha atual do adm da plataforma.'
+              : 'Usuário ou senha do Manager inválidos.')
         return
       }
       const exibicao = String(data.nome_exibicao || '').trim()
@@ -307,6 +351,7 @@ export default function ManagerPage() {
         manager_usuario_id: data.manager_usuario_id, usuario: data.usuario,
         nome: data.nome, nome_exibicao: exibicao, papel_manager: data.papel_manager,
         precisa_trocar_senha: data.precisa_trocar_senha === true,
+        quer_adm_liga: data.quer_adm_liga === true,
       } as SessaoManager & { nome_exibicao: string }
       salvarSessaoManager(nova)
       setSessao(nova)
@@ -314,8 +359,9 @@ export default function ManagerPage() {
       setAuthSenha('')
       setMsg(nova.precisa_trocar_senha
         ? 'Senha temporária do Manager: troca abaixo pra continuar.'
-        : `Bem-vindo, ${exibicao}!`)
-      carregar()
+        : `Bem-vindo, ${exibicao}! Você entrou como ${rotuloPapelManager(nova.papel_manager)}. Escolhe a liga pra jogar.`)
+      setTelaLigas(true)
+      carregarLigas()
     } finally { setOcupado(false) }
   }
 
@@ -337,16 +383,44 @@ export default function ManagerPage() {
     } finally { setOcupado(false) }
   }
 
+  function selecionarLiga(ligaId: string) {
+    setTelaLigas(false)
+    setAba('calendario')
+    carregar(ligaId)
+  }
+
+  async function criarLiga() {
+    if (!sessao || ocupado) return
+    if (nomeNovaLiga.trim().length < 3) { setMsg('Dá um nome pra tua liga (mín. 3 letras).'); return }
+    setOcupado(true)
+    const { data, error } = await supabaseManager.rpc('manager_criar_liga', {
+      p_nome: nomeNovaLiga.trim(), p_ator: sessao.manager_usuario_id,
+    })
+    setOcupado(false)
+    if (error || !data?.ok) {
+      setMsg(data?.erro === 'liga_existe' ? 'Já existe uma liga com esse nome.'
+        : data?.erro === 'sem_permissao' ? 'Só ADM do Manager ou quem escolheu ser ADM no cadastro cria liga.'
+        : 'Não consegui criar a liga agora.')
+      return
+    }
+    setNomeNovaLiga('')
+    setMsg(`Liga ${data.nome} criada, com os 100 clubes reais e calendário real. Você é o ADM dela.`)
+    await carregarLigas()
+    selecionarLiga(data.universo_id)
+  }
+
   function sairManager() {
     limparSessaoManager()
     setSessao(null)
+    setTelaLigas(true)
+    setUniverso(null)
     setNomeExibicao('')
     setMsg('Você saiu do Manager. Teu login da Master Liga continua como estava.')
   }
 
   async function assumir(clube: ClubeManagerRow) {
     if (!sessao) { setMsg('Entra na tua conta Manager pra assumir um clube — login do Manager é separado do login da Master Liga.'); return }
-    if (meuClube) { setMsg(`Você já comanda o ${meuClube.nome}. Saia dele antes de assumir outro.`); return }
+    if (meuClube) { setMsg(`Nesta liga você já comanda o ${meuClube.nome} (um clube por liga). Em outra liga pode assumir outro time.`); return }
     setOcupado(true)
     const { data, error } = await supabaseManager
       .from('manager_clubes')
@@ -363,7 +437,7 @@ export default function ManagerPage() {
       setMsg('Esse clube acabou de ser assumido por outro técnico ou está fechado pelo ADM.')
     }
     setOcupado(false)
-    carregar()
+    carregar(); carregarLigas()
   }
 
   async function sairDoClube() {
@@ -737,7 +811,7 @@ export default function ManagerPage() {
   }
 
   async function encerrarTemporada() {
-    if (!universo || !ehAdmin) return
+    if (!universo || !ehAdminLiga) return
     if (!confirm('Encerrar a temporada? Brasileiro: 4 sobem e 4 caem entre A–D. Série D: os 4 piores caem pra sem divisão, e as vagas vêm dos melhores sem divisão no estadual (critério federativo).')) return
     setOcupado(true)
     const tabelas: Record<string, ReturnType<typeof tabelaManager>> = {}
@@ -794,13 +868,13 @@ export default function ManagerPage() {
   }
 
   async function alternarCompeticao(comp: CompeticaoManager) {
-    if (!ehAdmin) return
+    if (!ehAdminLiga) return
     await supabaseManager.from('manager_competicoes').update({ ativa: !comp.ativa }).eq('id', comp.id)
     carregar()
   }
 
   async function alternarAberto(clube: ClubeManagerRow) {
-    if (!ehAdmin) return
+    if (!ehAdminLiga) return
     await supabaseManager.from('manager_clubes').update({ aberto_humano: !clube.aberto_humano }).eq('id', clube.id)
     carregar()
   }
@@ -1779,6 +1853,13 @@ export default function ManagerPage() {
                 ))}
               </div>
 
+              {!authCadastro && (
+                <button type="button"
+                  onClick={() => { setModoAdmCriador(!modoAdmCriador); setAuthUsuario(modoAdmCriador ? '' : 'adm'); setMsg('') }}
+                  className={`mt-4 w-full rounded-xl px-4 py-3 text-sm font-black ring-1 transition ${modoAdmCriador ? 'bg-yellow-300 text-black ring-yellow-200' : 'bg-yellow-300/10 text-yellow-200 ring-yellow-300/40 hover:bg-yellow-300/20'}`}>
+                  👑 {modoAdmCriador ? 'Entrando como ADM criador (login universal adm)' : 'Sou o ADM criador — entrar com o login universal'}
+                </button>
+              )}
               <div className="mt-5 grid gap-3">
                 <label className="grid gap-1.5">
                   <span className="text-[11px] font-black uppercase tracking-[0.2em] text-white/50">Usuário Manager</span>
@@ -1803,6 +1884,17 @@ export default function ManagerPage() {
                     </label>
                   </>
                 )}
+                {authCadastro && (
+                  <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-yellow-300/[0.08] px-4 py-3 ring-1 ring-yellow-300/30">
+                    <input type="checkbox" checked={authQuerAdm}
+                      onChange={(e) => setAuthQuerAdm(e.target.checked)}
+                      className="mt-1 h-4 w-4 accent-yellow-300" />
+                    <span className="text-sm font-bold leading-snug">
+                      👑 Quero ser ADM da minha própria liga
+                      <span className="block text-xs font-bold text-white/50">Você cria teu universo, abre a rodada e administra — e continua podendo jogar como técnico nas outras ligas.</span>
+                    </span>
+                  </label>
+                )}
                 <label className="grid gap-1.5">
                   <span className="text-[11px] font-black uppercase tracking-[0.2em] text-white/50">Senha Manager</span>
                   <input type="password" value={authSenha} onChange={(e) => setAuthSenha(e.target.value)}
@@ -1817,7 +1909,7 @@ export default function ManagerPage() {
 
               <button type="submit" disabled={ocupado}
                 className="mt-5 w-full rounded-full bg-emerald-400 py-3.5 text-base font-black text-black shadow-lg shadow-emerald-400/25 transition hover:bg-emerald-300 disabled:opacity-50">
-                {ocupado ? 'Um instante…' : authCadastro ? 'Criar conta e assumir um clube' : 'Entrar no Manager'}
+                {ocupado ? 'Um instante…' : authCadastro ? 'Criar conta e escolher a liga' : modoAdmCriador ? '👑 Entrar como ADM criador' : 'Entrar no Manager'}
               </button>
               <p className="mt-4 text-center text-xs font-bold leading-relaxed text-white/45">
                 Universo separado: esta conta não é a da Master Liga nem a dos Torneios.
@@ -1836,6 +1928,98 @@ export default function ManagerPage() {
     )
   }
 
+  // ---- Pós-login: escolher a liga (Minhas ligas + outras existentes) ----
+  if (telaLigas) {
+    const cardLiga = (liga: (typeof ligasResumidas)[number]) => (
+      <article key={liga.id} className="rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-white/15">
+        <div className="flex flex-wrap items-start gap-3">
+          <div className="min-w-0">
+            <h3 className="text-xl font-black italic">{liga.nome}</h3>
+            <p className="mt-1 text-sm font-bold text-white/55">
+              Temporada {liga.temporada} · {liga.fase_atual === 'nacional' ? 'Brasileiro' : 'Estaduais'} ·
+              rodada {liga.fase_atual === 'nacional' ? liga.rodada_atual : (liga.rodada_fase || 0)} ·
+              {' '}{liga.tecnicos} técnico{liga.tecnicos === 1 ? '' : 's'} · {liga.vagas} clube{liga.vagas === 1 ? '' : 's'} livre{liga.vagas === 1 ? '' : 's'}
+            </p>
+            {liga.meuClube
+              ? <p className="mt-2 text-sm font-black text-emerald-300">🏠 Teu clube: {liga.meuClube.nome} ({NOME_DIVISAO[liga.meuClube.divisao] || liga.meuClube.divisao})</p>
+              : <p className="mt-2 text-sm font-bold text-white/50">Você ainda não tem clube nesta liga — entra e assume um time no meio da temporada.</p>}
+            {liga.criado_por_manager === sessao.manager_usuario_id && (
+              <p className="mt-1 text-xs font-black text-yellow-200">👑 Você é o ADM desta liga</p>
+            )}
+          </div>
+          <button onClick={() => selecionarLiga(liga.id)}
+            className="ml-auto rounded-full bg-emerald-400 px-5 py-2.5 text-sm font-black text-black transition hover:bg-emerald-300">
+            {liga.meuClube ? 'Continuar nesta liga →' : 'Entrar nesta liga →'}
+          </button>
+        </div>
+      </article>
+    )
+    return (
+      <main className="min-h-screen bg-[#04140d] text-white">
+        <div className="mx-auto w-full max-w-4xl px-4 pb-16 pt-5 sm:px-6">
+          <header className="flex flex-wrap items-center gap-x-4 gap-y-3">
+            <Link href="/inicio" className="rounded-full bg-white/10 px-4 py-2 text-sm font-black ring-1 ring-white/20">← Início</Link>
+            <div className="min-w-0">
+              <h1 className="text-2xl font-black italic leading-none tracking-tight sm:text-3xl">
+                ProLiga <span className="text-emerald-300">Manager</span>
+              </h1>
+              <p className="mt-1 text-xs font-bold text-white/55">Escolhe a liga pra jogar — pode participar de várias, um clube em cada uma.</p>
+            </div>
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+              <span className="text-sm font-black">
+                Bem-vindo, <span className="text-emerald-300">{nomeBoasVindas}</span>!
+                <span className="ml-2 text-xs font-bold text-white/50">@{sessao.usuario}</span>
+                <span className={`ml-2 rounded-full px-2.5 py-1 text-[11px] font-black ring-1 ${ehAdmin ? 'bg-yellow-300 text-black ring-yellow-200' : 'bg-white/10 text-white/70 ring-white/25'}`}>
+                  {rotuloPapelManager(sessao.papel_manager)}{!ehAdmin && sessao.quer_adm_liga ? ' · ADM da própria liga' : ''}
+                </span>
+              </span>
+              <button onClick={sairManager}
+                className="rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-black ring-1 ring-white/25 transition hover:bg-white/20">
+                Sair
+              </button>
+            </div>
+          </header>
+
+          {msg && <div className="mt-4 rounded-2xl bg-emerald-400/15 p-4 text-sm font-bold ring-1 ring-emerald-300/40">{msg}</div>}
+
+          <section className="mt-8">
+            <h2 className="text-lg font-black uppercase italic tracking-wide">🏠 Minhas ligas</h2>
+            {minhasLigas.length === 0
+              ? <p className="mt-3 rounded-2xl bg-black/40 p-4 text-sm font-bold text-white/55 ring-1 ring-white/10">Você ainda não comanda clube em nenhuma liga. Entra numa liga abaixo e assume um time.</p>
+              : <div className="mt-3 grid gap-3">{minhasLigas.map(cardLiga)}</div>}
+          </section>
+
+          <section className="mt-8">
+            <h2 className="text-lg font-black uppercase italic tracking-wide">🌎 Outras ligas existentes</h2>
+            {outrasLigas.length === 0
+              ? <p className="mt-3 rounded-2xl bg-black/40 p-4 text-sm font-bold text-white/55 ring-1 ring-white/10">Nenhuma outra liga por enquanto.</p>
+              : <div className="mt-3 grid gap-3">{outrasLigas.map(cardLiga)}</div>}
+          </section>
+
+          {podeCriarLiga ? (
+            <section className="mt-8 rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-yellow-300/45">
+              <h2 className="text-lg font-black italic">👑 Criar minha liga</h2>
+              <p className="mt-1 text-sm font-bold text-white/60">Nasce com os 100 clubes reais, elencos completos e calendário real (estaduais primeiro). Você administra a rodada, a janela e os clubes abertos.</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <input value={nomeNovaLiga} onChange={(e) => setNomeNovaLiga(e.target.value)}
+                  placeholder="Nome da liga — ex.: Liga dos Amigos"
+                  className="min-w-56 flex-1 rounded-xl bg-white/10 px-4 py-3 text-sm font-bold ring-1 ring-white/20 placeholder:text-white/40" />
+                <button onClick={criarLiga} disabled={ocupado}
+                  className="rounded-full bg-yellow-300 px-5 py-3 text-sm font-black text-black disabled:opacity-50">
+                  Criar liga
+                </button>
+              </div>
+            </section>
+          ) : (
+            <p className="mt-8 text-center text-xs font-bold text-white/45">
+              Quer administrar tua própria liga? No cadastro do Manager marca “Quero ser ADM da minha própria liga”.
+            </p>
+          )}
+        </div>
+      </main>
+    )
+  }
+
   return (
     <main className="min-h-screen bg-[#04140d] text-white">
       <div className="mx-auto w-full max-w-6xl px-4 pb-16 pt-5 sm:px-6">
@@ -1846,14 +2030,21 @@ export default function ManagerPage() {
               ProLiga <span className="text-emerald-300">Manager</span>
             </h1>
             <p className="mt-1 text-xs font-bold text-white/55">
-              Temporada {universo?.temporada || 2026} · {faseInfo.nome} · rodada {faseAtual === 'estadual' ? rodadaFase : ultimaRodada}
+              Liga {universo?.nome || '—'} · Temporada {universo?.temporada || 2026} · {faseInfo.nome} · rodada {faseAtual === 'estadual' ? rodadaFase : ultimaRodada}
             </p>
           </div>
           <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
             <span className="text-sm font-black">
               Bem-vindo, <span className="text-emerald-300">{nomeBoasVindas}</span>!
-              <span className="ml-2 text-xs font-bold text-white/50">@{sessao.usuario}{ehAdmin ? ' · 👑 Admin Manager' : ''}</span>
+              <span className="ml-2 text-xs font-bold text-white/50">@{sessao.usuario}</span>
+              <span className={`ml-2 rounded-full px-2.5 py-1 text-[11px] font-black ring-1 ${ehAdmin ? 'bg-yellow-300 text-black ring-yellow-200' : ehAdminLiga ? 'bg-yellow-300/20 text-yellow-200 ring-yellow-300/50' : 'bg-white/10 text-white/70 ring-white/25'}`}>
+                {ehAdmin ? '👑 ADM do Manager' : ehAdminLiga ? '👑 ADM desta liga' : '🎩 Técnico'}
+              </span>
             </span>
+            <button onClick={() => { setTelaLigas(true); carregarLigas() }}
+              className="rounded-full bg-emerald-400 px-3.5 py-1.5 text-xs font-black text-black transition hover:bg-emerald-300">
+              🔀 Minhas ligas
+            </button>
             <button onClick={sairManager}
               className="rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-black ring-1 ring-white/25 transition hover:bg-white/20">
               Sair
@@ -1902,7 +2093,7 @@ export default function ManagerPage() {
           </section>
         )}
 
-        {ehAdmin && (
+        {ehAdminLiga && (
           <section className="mt-6 flex flex-wrap gap-3 rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-yellow-300/45">
             <div className="w-full">
               <h2 className="text-xl font-black italic">👑 Administração do universo</h2>
@@ -1950,7 +2141,7 @@ export default function ManagerPage() {
           <h2 className="text-xl font-black italic">⏱️ Rodada simultânea</h2>
           {!rodadaSimultanea ? (
             <p className="mt-2 text-sm font-bold leading-relaxed text-white/65">
-              Nenhuma rodada aberta. {ehAdmin
+              Nenhuma rodada aberta. {ehAdminLiga
                 ? 'Abre a próxima rodada acima com prazo: cada técnico confirma "pronto" com formação e tática, e quando todos confirmarem — ou o prazo vencer — a rodada simula de uma vez pra todo mundo.'
                 : 'Quando o ADM abrir a rodada, você confirma "pronto" aqui e o resultado sai junto pra todo mundo.'}
               {ultimaRodadaSimulada?.jornal && (
@@ -1991,7 +2182,7 @@ export default function ManagerPage() {
                     {euConfirmei ? `✅ Pronto confirmado — atualizar escalação (${meuClube.formacao} · ${meuClube.tatica})` : `✅ Estou pronto (${meuClube.formacao} · ${meuClube.tatica})`}
                   </button>
                 )}
-                {ehAdmin && estadoDaRodada === 'aguardando' && (
+                {ehAdminLiga && estadoDaRodada === 'aguardando' && (
                   <button onClick={cancelarRodadaSimultanea} disabled={ocupado}
                     className="rounded-full bg-white/10 px-5 py-3 text-sm font-black ring-1 ring-white/25 disabled:opacity-50">
                     Cancelar rodada
@@ -2271,7 +2462,7 @@ export default function ManagerPage() {
                       </button>
                     )}
                     {!c.aberto_humano && <span className="rounded-full bg-white/10 px-3 py-2 text-xs font-black text-white/60">Fechado pelo ADM</span>}
-                    {ehAdmin && (
+                    {ehAdminLiga && (
                       <button onClick={() => alternarAberto(c)}
                         className="rounded-full bg-white/10 px-3 py-2 text-xs font-black ring-1 ring-white/20">
                         {c.aberto_humano ? 'Fechar pra humanos' : 'Abrir pra humanos'}
@@ -2320,7 +2511,7 @@ export default function ManagerPage() {
                 {universo?.janela_fecha_em && janelaAberta
                   ? ` Fecha em ${new Date(universo.janela_fecha_em).toLocaleString('pt-BR')}.` : ''}
               </p>
-              {ehAdmin && (
+              {ehAdminLiga && (
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   <label className="text-xs font-black uppercase tracking-widest text-white/55">
                     Abre em (opcional)
@@ -2486,7 +2677,7 @@ export default function ManagerPage() {
                     <p className="truncate font-black">{comp.nome}</p>
                     <p className="text-xs font-bold text-white/50">{comp.pais} · {comp.tipo}</p>
                   </div>
-                  {ehAdmin && (
+                  {ehAdminLiga && (
                     <button onClick={() => alternarCompeticao(comp)}
                       className="ml-auto shrink-0 rounded-full bg-white/10 px-3 py-1.5 text-xs font-black ring-1 ring-white/20">
                       {comp.ativa ? 'Desligar' : 'Ligar'}
@@ -2497,7 +2688,7 @@ export default function ManagerPage() {
             </div>
           </section>
         )}
-        {!ehAdmin && (
+        {!ehAdminLiga && !podeCriarLiga && (
           <footer className="mt-14 border-t border-white/10 pt-5 text-center">
             <Link href="/administrador" className="text-xs font-black text-white/40 transition hover:text-white">
               Quero virar ADM e criar minhas ligas →
