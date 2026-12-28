@@ -1,0 +1,1948 @@
+{
+  "clubes": [
+    {
+      "clube": "ABC",
+      "fonte_url": "https://pt.wikipedia.org/wiki/Predefini%C3%A7%C3%A3o:Elenco_atual_do_ABC_Futebol_Clube",
+      "jogadores": [
+        {
+          "nome": "Matheus Alves",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Kelyson",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Wallace",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Darlan Santos",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Edson",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Fabão",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Wellington Carvalho",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Pedro Costa",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Rian",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Dudu Mandai",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Maurício",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Geílson",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Jonathan",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Matheus Santos",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Cauãzinho",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Mateus Bernardo",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Brunão",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Igor Bahia",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "João Guilherme",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Márcio Maranhão",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Rodrigo Alves",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Rikelmi",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Wallyson",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Anápolis",
+      "fonte_url": "https://www.transfermarkt.co.uk/anapolis-fc/kader/verein/17568",
+      "jogadores": [
+        {
+          "nome": "Ravel Pelegrini",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Samuel Deuner",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Victor Hugo",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Márcio Defendi",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Carlos Abreu",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Rafael Costa",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Helder",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Igor Souza",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Danilo",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Leonan",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Marcos Marciliel",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Rubinho",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Giva Santos",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Samuel",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Lucas Mila",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Gharib",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "João Borim",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Patrick",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Cássio Gabriel",
+          "posicao": "MEI"
+        },
+        {
+          "nome": "Gabriel Batista",
+          "posicao": "MEI"
+        },
+        {
+          "nome": "Gustavo Henrique",
+          "posicao": "PE"
+        },
+        {
+          "nome": "Fernando Viana",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Kauã Caveirão",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Botafogo-PB",
+      "fonte_url": "https://www.transfermarkt.co.uk/botafogo-futebol-clube-pb-/startseite/verein/17964",
+      "jogadores": [
+        {
+          "nome": "Luiz Daniel",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Max Walef",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Saimon",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Igor Morais",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Yan Souto",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Júlio Vaz",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "PK",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Bull",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Diego Tavares",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Diogo Mateus",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Thallyson",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Caio Garcia",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Lucas Cândido",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Jhonata Varela",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Ed Carlos",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Nenê",
+          "posicao": "MEI"
+        },
+        {
+          "nome": "Giovanni",
+          "posicao": "MEI"
+        },
+        {
+          "nome": "Riquelmo",
+          "posicao": "MEI"
+        },
+        {
+          "nome": "Felipe Azevedo",
+          "posicao": "PE"
+        },
+        {
+          "nome": "Dudu Hatamoto",
+          "posicao": "PE"
+        },
+        {
+          "nome": "Mosquito",
+          "posicao": "PE"
+        },
+        {
+          "nome": "Breiner Camilo",
+          "posicao": "PD"
+        },
+        {
+          "nome": "Rodolfo",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Brusque",
+      "fonte_url": "https://en.wikipedia.org/wiki/Brusque_Futebol_Clube",
+      "jogadores": [
+        {
+          "nome": "Matheus Nogueira",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Paulo Gianezini",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Jeferson",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "João Maistro",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Cipriano",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Raimar",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Ryan Santos",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Rafael Milhorim",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Davi Gabriel",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Italo Lucas",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Bernardo Lemes",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Gazão",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Jonatan Lucca",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Ariel Palácio",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Pedro Medeiros",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Alex Paulino",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Rafa Fonseca",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Marlyson",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "João Pedro",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Petterson Novaes",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Renan Henrique",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Adrianinho",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Álvaro",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Caxias",
+      "fonte_url": "https://www.apwin.com/br/equipe/sociedade-esportiva-e-recreativa-caxias-do-sul/",
+      "jogadores": [
+        {
+          "nome": "Gustavo Busatto",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Marcelo Dal Soler",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Felipe Albuquerque",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Windson",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Gabriel Moraes",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Vitor Gabriel",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Ianson",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Maurício da Silva",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Joilson",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Roberto",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Grígor",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Marcelo Freitas",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Matheus Nunes",
+          "posicao": "MC"
+        },
+        {
+          "nome": "João Lucas",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Matheus Anjos",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Breno Santos",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Ravanelli",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Felipe Rangel",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Jhonatan Ribeiro",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Salatiel",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Gaspar",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Vitor Feijão",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Calyson",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Confiança",
+      "fonte_url": "https://en.wikipedia.org/wiki/Associa%C3%A7%C3%A3o_Desportiva_Confian%C3%A7a",
+      "jogadores": [
+        {
+          "nome": "Matheus Emiliano",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Cadu",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Ícaro",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Eduardo Moura",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Renilson",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Marcelo",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Weriton",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Alisson",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Kelvyn",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Valdir",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Guilherme Nunes",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Madison",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Moisés",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Fabrício Oya",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Gabriel Zeca",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Lorran",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Paulo Henrique",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Welder",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Maikon Aquino",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Luiz Thiago",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Danielzinho",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Iago",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Sassá",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "CSA",
+      "fonte_url": "https://www.sofascore.com/pt/football/team/csa/2010",
+      "jogadores": [
+        {
+          "nome": "Arthur Silveira",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Ailton Santos",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Marcos Ytalo",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Rayan",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Kaike",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Caio César Hila",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Ramon Batista",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Félix Jorge",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Marlon Lopes",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Mikael Santos",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Camacho",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Kayllan Paz",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Fabrício Bigode",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Ronaldo Mendes",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Victor Eduardo",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Moreira",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Matheus Souza",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Samuel dos Reis Pinto",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Dudu Figueiredo",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Figueirense",
+      "fonte_url": "https://www.transfermarkt.co.uk/figeirensefc/kader/verein/4064",
+      "jogadores": [
+        {
+          "nome": "Fabrício",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Igo Gabriel",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Jhonnathan",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Anderson Conceição",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Roger Fellipo",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Jhonathan Reis",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Felipe Santiago",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Wesley Costa",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Arthur Henrique",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Vitor Ricardo",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Renan Areias",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Breno",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Flávio",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Raynan",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Rafinha Potiguar",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Jorginho",
+          "posicao": "MEI"
+        },
+        {
+          "nome": "Dudu Sampaio",
+          "posicao": "MEI"
+        },
+        {
+          "nome": "Pablo",
+          "posicao": "PE"
+        },
+        {
+          "nome": "Arthur Martins",
+          "posicao": "PE"
+        },
+        {
+          "nome": "Silvinho",
+          "posicao": "PD"
+        },
+        {
+          "nome": "Hyuri",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "João Marcos",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Maiky",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Floresta",
+      "fonte_url": "https://www.sofascore.com/pt/football/team/floresta/274286",
+      "jogadores": [
+        {
+          "nome": "Dheimison",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Tiepo",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Marco Antônio",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Zulu",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Valdo",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "João Victor",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Islan",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Caique",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Eliandro Carvalho",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Afonso",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Matheusinho",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Jhony Douglas",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Garraty",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Cedric",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Nonato",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Guilherme Borges",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Rafael Marcos",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Rafinha",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Matheus Lima",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Gustavinho",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Diogo Mourão de Lima",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "João Celeri",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Thailor",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Guarani",
+      "fonte_url": "https://www.sofascore.com/pt/football/team/guarani/1972",
+      "jogadores": [
+        {
+          "nome": "Caíque França",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Mateus Claus",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Maurício Antônio",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Jonathan Costa",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Rafael Donato",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Rian Pacheco",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Yan Henrique",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Ynaiã",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Raphael",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Renan Castro",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Guilherme Cachoeira",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Willian Farias",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Diego Torres",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Isaque",
+          "posicao": "MC"
+        },
+        {
+          "nome": "João Paulo",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Nathan Melo",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Igor Pereira",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Fabrício Dias",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Everton",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Lucca",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Samuel Vanderlei",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Kewen",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Leonardo Porfirio",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Itabaiana",
+      "fonte_url": "https://www.365scores.com/pt-br/football/team/itabaiana-9206/squad",
+      "jogadores": [
+        {
+          "nome": "Jefferson",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Geaze",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Ligger",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Tito",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Caio Felipe",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Betão",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Isaque Silva",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Gustavo Fagundes",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Manoel",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Lucão",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Lucas Bessa",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Renatinho",
+          "posicao": "MEI"
+        },
+        {
+          "nome": "Dione",
+          "posicao": "MEI"
+        },
+        {
+          "nome": "Ricardo Cerqueira",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Gustavo Crecci",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Cleiton",
+          "posicao": "MEI"
+        },
+        {
+          "nome": "Victor Luis",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Romário Baldé",
+          "posicao": "PE"
+        },
+        {
+          "nome": "Leílson",
+          "posicao": "PE"
+        },
+        {
+          "nome": "Tarcísio",
+          "posicao": "PE"
+        },
+        {
+          "nome": "Everton Kanela",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Pedro Igor",
+          "posicao": "PD"
+        },
+        {
+          "nome": "Elimar",
+          "posicao": "PD"
+        }
+      ]
+    },
+    {
+      "clube": "Ituano",
+      "fonte_url": "https://ituanofc.com/noticias/galo-preparado-para-o-desafio-do-acesso",
+      "jogadores": [
+        {
+          "nome": "Saulo",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Wesley",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Carlão",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Matheus Mancini",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Leo Coltro",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Leandro Sergipe",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Thassio",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Dal Pian",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Tiaguinho",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Lucas Dias",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Guilherme Xavier",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Felipe Muranga",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Fernando Canesin",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Leo Souza",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Lipe Gadol",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Lucas Stefanello",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Marthã",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Alason Carioca",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Bruno Alves",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Bruno Mezenga",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Gabriel Razera",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Neto Berola",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Osman",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Londrina",
+      "fonte_url": "https://www.transfermarkt.co.uk/londrina-ec/kadernaechstesaison/verein/1693/saison_id/2026",
+      "jogadores": [
+        {
+          "nome": "Mauricio Kozlinski",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Luan Ribeiro",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Heron",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Gabriel Lacerda",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Guilherme Ferreira",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Kevyn",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Maurício Mucuri",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Kauê Leonardo",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Weverton",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Nino Paraíba",
+          "posicao": "LD"
+        },
+        {
+          "nome": "João Tavares",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Chumbinho",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Tarik",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Geovane Meurer",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Lucas Marques",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Juninho",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Thalis",
+          "posicao": "MEI"
+        },
+        {
+          "nome": "Iago Teles",
+          "posicao": "PE"
+        },
+        {
+          "nome": "Herbert",
+          "posicao": "PE"
+        },
+        {
+          "nome": "Vitinho Mota",
+          "posicao": "PD"
+        },
+        {
+          "nome": "William Pottker",
+          "posicao": "PD"
+        },
+        {
+          "nome": "Pablo Dyego",
+          "posicao": "PD"
+        },
+        {
+          "nome": "Gilberto",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Maringá",
+      "fonte_url": "https://www.transfermarkt.co.uk/maringa-fc/kader/verein/33003",
+      "jogadores": [
+        {
+          "nome": "Neto",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Romário",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Jesiel",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Ronald Carvalho",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Cauã Tavares",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Gabriel Santos",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Felipe",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Keven",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Thiago Rosa",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Gabriel Souza",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Kelvi Gomes",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Paulinho",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Lucas Bonifácio",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Buga",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Adeílson Maranhão",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Iago Santana",
+          "posicao": "MEI"
+        },
+        {
+          "nome": "Bruno Cheron",
+          "posicao": "MEI"
+        },
+        {
+          "nome": "Julio Rodrigues",
+          "posicao": "PE"
+        },
+        {
+          "nome": "Edison Negueba",
+          "posicao": "PE"
+        },
+        {
+          "nome": "Guilherme Pira",
+          "posicao": "PE"
+        },
+        {
+          "nome": "Ronald Barcellos",
+          "posicao": "PD"
+        },
+        {
+          "nome": "Giovane Gomez",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Caíque Calito",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Náutico",
+      "fonte_url": "https://en.wikipedia.org/wiki/2026_Clube_N%C3%A1utico_Capibaribe_season",
+      "jogadores": [
+        {
+          "nome": "Muriel",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Gastón Guruceaga",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Arnaldo",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Ryan Carlos",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Índio",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Matheus Ribeiro",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Igor Fernandes",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Mateus Silva",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Wanderson",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Reginaldo",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Auremir",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Wenderson",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Jean Carlos",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Léo Oliveira",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Felipe Redaelli",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Patricio Núñez",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Luiz Felipe",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Vinícius",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Paulo Sérgio",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Victor Andrade",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Kauã Maranhão",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Benjamín Borasi",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Júnior Todinho",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Ponte Preta",
+      "fonte_url": "https://www.fotmob.com/pt-BR/teams/8630/overview/ponte-preta",
+      "jogadores": [
+        {
+          "nome": "Vinicius Ferrari",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Guilherme Viana",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Lucas Cunha",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Sergio Palacios",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Diego Leão",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Gustavo Almeida",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Kevyson",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Gabriel Caran",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Kawann",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Felipe Di Mauro",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "André Lima",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Rodrigo Souza",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Gustavo Teles",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Élvis",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Diogo Mora",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Caio Vinícius",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Gabriel Cicala",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Brandão",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Vítor Ribeiro",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "David da Hora",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Jonathan Cafú",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Thevyn",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "João Damião",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Retrô",
+      "fonte_url": "https://www.transfermarkt.co.uk/retro-fc-brasil/kader/verein/76156",
+      "jogadores": [
+        {
+          "nome": "Darley",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Paulo Ricardo",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Dankler",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Denílson",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Rayan Ribeiro",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "João Rafael",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Guilherme Marques",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Lucas Sampaio",
+          "posicao": "LE"
+        },
+        {
+          "nome": "David Junio",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Israel",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Kadi",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Danillo",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Kevin Rivas",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Gustavo Oliveira",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Murilo",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Luiz Henrique",
+          "posicao": "MEI"
+        },
+        {
+          "nome": "Jhonn Jhonn",
+          "posicao": "MEI"
+        },
+        {
+          "nome": "Diego Guerra",
+          "posicao": "MEI"
+        },
+        {
+          "nome": "Fernandinho",
+          "posicao": "PE"
+        },
+        {
+          "nome": "Douglas",
+          "posicao": "PE"
+        },
+        {
+          "nome": "Jean Uba",
+          "posicao": "PD"
+        },
+        {
+          "nome": "Abner",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Bruno Marques",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "São Bernardo",
+      "fonte_url": "https://www.saobernardofc.com/elenco.php",
+      "jogadores": [
+        {
+          "nome": "Alex Alves",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Júnior Oliveira",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Rodrigo Ferreira",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Hugo Sanches",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Mário Sérgio",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Hélder Maciel",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Matheus Salustiano",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Augusto",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Jemerson",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Luizão",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Foguinho",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Hyoran",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Felipe Rodrigues",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Marcão",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Rodrigo Andrade",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Romisson",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Lucas Fernandes",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Pedro Vitor",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Pedrinho",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Echaporã",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Lucas Rian",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Felipe Garcia",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Daniel Amorim",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Tombense",
+      "fonte_url": "https://www.transfermarkt.co.uk/tombense-futebol-clube-mg-/kader/verein/3234/saison_id/2025",
+      "jogadores": [
+        {
+          "nome": "Matheus Aurélio",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Davi Schneider",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Pedro Gaviolle",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Wesley Marth",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Breno Roma",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Diego Leandro",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "João Mandovani",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Kauan Diego",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Júlio Henrique",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Dyego",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Wanderson Barros",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "João Vitor",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Pedro Oliveira",
+          "posicao": "MEI"
+        },
+        {
+          "nome": "Jefferson Renan",
+          "posicao": "MEI"
+        },
+        {
+          "nome": "David Braw",
+          "posicao": "MEI"
+        },
+        {
+          "nome": "Peterson",
+          "posicao": "MEI"
+        },
+        {
+          "nome": "Vitinho",
+          "posicao": "MEI"
+        },
+        {
+          "nome": "Juan Rocha",
+          "posicao": "PE"
+        },
+        {
+          "nome": "Kleiton Pego",
+          "posicao": "PD"
+        },
+        {
+          "nome": "Júlio César",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Rubens",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Getulio",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Cássio",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Ypiranga",
+      "fonte_url": "https://portaldogremista.com.br/gauchao-2026-ypiranga-anuncia-reforco-para-disputa-do-estadual/",
+      "jogadores": [
+        {
+          "nome": "Zé Carlos",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Eduardo Araújo",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Walce",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Willian Gomes",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Reinaldo Dutra",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Eduardo Grechi",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Zé Adilson",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Nicolas Schulz",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Dudu Dall Agnol",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Marlone",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Lucas Ramos",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Estêvão",
+          "posicao": "MC"
+        },
+        {
+          "nome": "João Branco",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Igor Silva",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Gabriel Terra",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Dionísio",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Kauan",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Renan Gorne",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Felipe Ferreira",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Gustavo Simões",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Marcelinho",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Pedro Lucas",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Fogaça",
+          "posicao": "ATA"
+        }
+      ]
+    }
+  ]
+}

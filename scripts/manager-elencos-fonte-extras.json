@@ -1,0 +1,286 @@
+{
+  "clubes": [
+    {
+      "clube": "Cuiabá",
+      "fonte_url": "https://globalsportsarchive.com/en/soccer/match/2025-09-09/cuiaba-ec-vs-cr-brasil/3651486",
+      "jogadores": [
+        {
+          "nome": "Alan Empereur",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Nino Paraíba",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Denilson",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Carlos Alberto",
+          "posicao": "PE"
+        },
+        {
+          "nome": "Alisson Safira",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Athletico-PR",
+      "fonte_url": "https://pt.wikipedia.org/wiki/Predefini%C3%A7%C3%A3o:Elenco_Club_Athletico_Paranaense",
+      "jogadores": [
+        {
+          "nome": "Mycael",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Santos",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Matheus Soares",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Gilberto Junior",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Gastón Benavídez",
+          "posicao": "LD"
+        },
+        {
+          "nome": "Léo",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Arthur Dias",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Carlos Terán",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Aguirre",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Lucas Esquivel",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Claudinho",
+          "posicao": "LE"
+        },
+        {
+          "nome": "Felipinho",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Luiz Gustavo",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Jadson",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "Juan Portilla",
+          "posicao": "VOL"
+        },
+        {
+          "nome": "João Cruz",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Alejandro García",
+          "posicao": "MC"
+        },
+        {
+          "nome": "Bruno Zapelli",
+          "posicao": "MEI"
+        },
+        {
+          "nome": "Chiqueti",
+          "posicao": "MEI"
+        },
+        {
+          "nome": "Stiven Mendoza",
+          "posicao": "PE"
+        },
+        {
+          "nome": "Leozinho",
+          "posicao": "PD"
+        },
+        {
+          "nome": "Kevin Viveros",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Isaac",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Renan Peixoto",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Bruninho",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "CSA",
+      "fonte_url": "https://kooratlive.com/en/team/csa-11701/",
+      "jogadores": [
+        {
+          "nome": "Wellerson",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Lucão",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Buba",
+          "posicao": "ATA"
+        },
+        {
+          "nome": "Lucas Silva",
+          "posicao": "PE"
+        },
+        {
+          "nome": "Luquinhas",
+          "posicao": "PD"
+        },
+        {
+          "nome": "Venícius Cascais",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Mixto",
+      "fonte_url": "https://www.transfermarkt.co.uk/mixto-esporte-clube-mt-/startseite/verein/11900/sort/trikotNumber.desc",
+      "jogadores": [
+        {
+          "nome": "Romércio",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Gustavo Xuxa",
+          "posicao": "MEI"
+        },
+        {
+          "nome": "Jenison",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Ferroviário",
+      "fonte_url": "https://globalsportsarchive.com/en/soccer/match/2025-03-27/ferroviario-ac-vs-sousa-ec/3620044",
+      "jogadores": [
+        {
+          "nome": "Matheus Cavichioli",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Jeffão",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Janeudo",
+          "posicao": "MEI"
+        },
+        {
+          "nome": "Allanzinho",
+          "posicao": "PE"
+        },
+        {
+          "nome": "Ciel",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Bangu",
+      "fonte_url": "https://www.transfermarkt.co.uk/bangu-ac/startseite/verein/4745",
+      "jogadores": [
+        {
+          "nome": "Gabriel Barboza",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Dudu",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Elenilson",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "PV",
+          "posicao": "LE"
+        }
+      ]
+    },
+    {
+      "clube": "Nacional-AM",
+      "fonte_url": "https://almaghrebsport.com/en/team/nacional-am-9102/",
+      "jogadores": [
+        {
+          "nome": "Caio",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Michel Custódio",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Rafa Marcos",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Pouso Alegre",
+      "fonte_url": "https://www.fotmob.com/el/teams/1221708/overview/pouso-alegre",
+      "jogadores": [
+        {
+          "nome": "Felipe",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Lucas Peres",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Adiel",
+          "posicao": "ATA"
+        }
+      ]
+    },
+    {
+      "clube": "Moto Club",
+      "fonte_url": "https://www.fotmob.com/fa/teams/197778/overview/moto-club",
+      "jogadores": [
+        {
+          "nome": "Marcus Barrosso",
+          "posicao": "GOL"
+        },
+        {
+          "nome": "Victor Souza",
+          "posicao": "ZAG"
+        },
+        {
+          "nome": "Manoel Reis",
+          "posicao": "ATA"
+        }
+      ]
+    }
+  ]
+}
