@@ -190,7 +190,7 @@ export default function CardJogador({
             src={imagem}
             alt={jogador.nome}
             referrerPolicy="no-referrer"
-            className="h-full w-full object-cover object-top drop-shadow-[0_10px_18px_rgba(0,0,0,0.55)]"
+            className="h-full w-full object-cover object-[center_18%] drop-shadow-[0_10px_18px_rgba(0,0,0,0.55)]"
             loading="lazy"
             onError={(e) => {
               const img = e.currentTarget

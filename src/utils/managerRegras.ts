@@ -24,6 +24,8 @@ export type JogadorManager = {
   posicao: string
   overall: number
   titular?: boolean | null
+  reserva?: boolean | null
+  posicao_escalacao?: string | null
 }
 
 export type GolManager = {
@@ -34,14 +36,27 @@ export type GolManager = {
   minuto: number
 }
 
-/** Força do clube = média de overall dos 11 titulares do elenco real. */
+/**
+ * Força do clube = média do overall efetivo dos 11 titulares escolhidos
+ * pelo técnico (improvisar fora da posição custa: mesmo setor -1,
+ * setor vizinho -3 — mesma regra de managerEscalacao).
+ */
 export function forcaDoElenco(elenco: JogadorManager[]): number {
   const titulares = elenco.filter((j) => j.titular)
   const base = titulares.length >= 11
     ? titulares
     : [...elenco].sort((a, b) => b.overall - a.overall).slice(0, 11)
   if (!base.length) return 65
-  return Math.round(base.reduce((s, j) => s + Number(j.overall), 0) / base.length)
+  const setor: Record<string, string> = {
+    GOL: 'GOL', LD: 'DEF', ZAG: 'DEF', LE: 'DEF',
+    VOL: 'MEI', MC: 'MEI', MEI: 'MEI', PE: 'ATA', PD: 'ATA', ATA: 'ATA',
+  }
+  const efetivo = (j: JogadorManager) => {
+    const slot = j.posicao_escalacao
+    if (!slot || slot === j.posicao) return Number(j.overall)
+    return Number(j.overall) - (setor[slot] === setor[j.posicao] ? 1 : 3)
+  }
+  return Math.round(base.reduce((s, j) => s + efetivo(j), 0) / base.length)
 }
 
 const PESO_GOL: Record<string, number> = {
@@ -62,7 +77,8 @@ export function sortearArtilheiros(
   const pesos = elenco.map((j) =>
     (PESO_GOL[j.posicao] ?? 2) *
     Math.max(0.2, (Number(j.overall) - 60) / 15) *
-    (j.titular ? 1 : 0.25)
+    // Titular escolhido decide; reserva entra no 2º tempo; fora do banco, quase nada.
+    (j.titular ? 1 : j.reserva ? 0.25 : 0.05)
   )
   const total = pesos.reduce((s, p) => s + p, 0)
   const marcados: GolManager[] = []
