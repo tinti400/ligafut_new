@@ -38,7 +38,11 @@ import {
   moralPosJogo, premiacaoJogo, forcaDoElenco, sortearArtilheiros, DIVISOES, NOME_DIVISAO,
 } from '@/utils/managerRegras'
 import { lerSessaoManager, salvarSessaoManager, limparSessaoManager, ehAdminManager, type SessaoManager } from '@/utils/managerSessao'
-import { resumirLigas, separarLigas, rotuloPapelManager, type ClubeLigaResumo } from '@/utils/managerLigas'
+import {
+  resumirLigas, separarLigas, rotuloPapelManager, filtrarClubesEscolha,
+  paisesDosClubes, paisDoClubeEscolha, DATA_INICIO_MANAGER_BR,
+  type ClubeLigaResumo, type ClubeEscolha,
+} from '@/utils/managerLigas'
 import {
   estadoRodada, podeSimular, tempoRestanteMs, formatarTempoRestante,
   escalacaoMaquina, gerarJornalRodada, type JogoJornal,
@@ -83,6 +87,14 @@ export default function ManagerPage() {
   const [clubesResumo, setClubesResumo] = useState<ClubeLigaResumo[]>([])
   const [telaLigas, setTelaLigas] = useState(true)
   const [nomeNovaLiga, setNomeNovaLiga] = useState('')
+  // Criar liga: página de escolha do clube que o técnico vai representar.
+  const [telaEscolherClube, setTelaEscolherClube] = useState(false)
+  const [clubesModelo, setClubesModelo] = useState<ClubeEscolha[]>([])
+  const [carregandoClubesModelo, setCarregandoClubesModelo] = useState(false)
+  const [buscaClubeNovaLiga, setBuscaClubeNovaLiga] = useState('')
+  const [paisClubeNovaLiga, setPaisClubeNovaLiga] = useState('Brasil')
+  const [clubeEscolhido, setClubeEscolhido] = useState<ClubeEscolha | null>(null)
+  const [feedbackCriarLiga, setFeedbackCriarLiga] = useState('')
   const [universo, setUniverso] = useState<Universo | null>(null)
   const [competicoes, setCompeticoes] = useState<CompeticaoManager[]>([])
   const [clubes, setClubes] = useState<ClubeManagerRow[]>([])
@@ -478,24 +490,74 @@ export default function ManagerPage() {
     carregar(ligaId)
   }
 
-  async function criarLiga() {
+  // Apertar "criar liga" abre a página de escolha do time (Bruno,
+  // 2026-12-28): busca nos clubes do universo modelo, escolhe o clube
+  // que vai representar e confirma pra startar em 01/01/2026.
+  async function abrirEscolhaClube() {
     if (!sessao || ocupado) return
-    if (nomeNovaLiga.trim().length < 3) { setMsg('Dá um nome pra tua liga (mín. 3 letras).'); return }
-    setOcupado(true)
-    const { data, error } = await supabaseManager.rpc('manager_criar_liga', {
-      p_nome: nomeNovaLiga.trim(), p_ator: sessao.manager_usuario_id,
-    })
-    setOcupado(false)
-    if (error || !data?.ok) {
-      setMsg(data?.erro === 'liga_existe' ? 'Já existe uma liga com esse nome.'
-        : data?.erro === 'sem_permissao' ? 'Só ADM do Manager ou quem escolheu ser ADM no cadastro cria liga.'
-        : 'Não consegui criar a liga agora.')
+    setFeedbackCriarLiga('')
+    setClubeEscolhido(null)
+    setTelaEscolherClube(true)
+    window.scrollTo({ top: 0 })
+    if (clubesModelo.length) return
+    setCarregandoClubesModelo(true)
+    try {
+      const lista = ligas.length ? ligas : await carregarLigas()
+      const modelo = lista.find((l) => l.nome === 'Brasil') || lista[0]
+      if (!modelo) { setFeedbackCriarLiga('Não achei o universo modelo pra listar os clubes. Tenta de novo.'); return }
+      const paginas = await Promise.all([0, 1000, 2000, 3000].map((de) =>
+        supabaseManager.from('manager_clubes')
+          .select('id, nome, divisao, forca, caixa, pais, liga_pais, uf, divisao_regional')
+          .eq('universo_id', modelo.id)
+          .order('forca', { ascending: false }).range(de, de + 999)))
+      const todos = paginas.flatMap((p) => (p.data as ClubeEscolha[]) || [])
+      if (!todos.length) { setFeedbackCriarLiga('Não consegui carregar os clubes. Confere a conexão e tenta de novo.'); return }
+      setClubesModelo(todos)
+    } catch {
+      setFeedbackCriarLiga('Não consegui carregar os clubes. Confere a conexão e tenta de novo.')
+    } finally { setCarregandoClubesModelo(false) }
+  }
+
+  async function criarLigaComClube() {
+    if (!sessao || ocupado) return
+    if (nomeNovaLiga.trim().length < 3) {
+      setFeedbackCriarLiga('Dá um nome pra tua liga (mín. 3 letras) no campo aqui em cima.')
+      window.scrollTo({ top: 0, behavior: 'smooth' })
       return
     }
-    setNomeNovaLiga('')
-    setMsg(`Liga ${data.nome} criada, com os 100 clubes reais e calendário real. Você é o ADM dela.`)
-    await carregarLigas()
-    selecionarLiga(data.universo_id)
+    if (!clubeEscolhido) {
+      setFeedbackCriarLiga('Escolhe o time que você quer representar na lista abaixo.')
+      return
+    }
+    setOcupado(true)
+    setFeedbackCriarLiga(`Criando a liga ${nomeNovaLiga.trim()} e montando o universo inteiro pro ${clubeEscolhido.nome}… pode levar uns 15 segundos, não fecha a tela.`)
+    try {
+      const { data, error } = await supabaseManager.rpc('manager_criar_liga_com_clube', {
+        p_nome: nomeNovaLiga.trim(), p_ator: sessao.manager_usuario_id,
+        p_clube_modelo_id: clubeEscolhido.id,
+      })
+      if (error || !data?.ok) {
+        setFeedbackCriarLiga(data?.erro === 'liga_existe' ? 'Já existe uma liga com esse nome. Escolhe outro nome aqui em cima.'
+          : data?.erro === 'nome_curto' ? 'Dá um nome pra tua liga (mín. 3 letras).'
+          : data?.erro === 'clube_invalido' ? 'Esse clube não foi encontrado no universo modelo. Escolhe outro time.'
+          : 'Não consegui criar a liga agora. Tenta de novo em instantes.')
+        return
+      }
+      setNomeNovaLiga('')
+      setTelaEscolherClube(false)
+      setFeedbackCriarLiga('')
+      setMsg(`Liga ${data.nome} criada! Você comanda o ${data.clube_nome} e o calendário startou em ${DATA_INICIO_MANAGER_BR}, com as competições dele nas datas reais. Você é o ADM da liga.`)
+      await carregarLigas()
+      setTelaLigas(false)
+      setClubePaginaId(data.clube_id)
+      setClubeElencoId(data.clube_id)
+      setSecaoClube('calendario')
+      setAba('clube')
+      window.history.replaceState(null, '', `/manager?clube=${data.clube_id}&secao=calendario`)
+      carregar(data.universo_id)
+    } catch {
+      setFeedbackCriarLiga('Não consegui criar a liga agora. Confere a conexão e tenta de novo.')
+    } finally { setOcupado(false) }
   }
 
   function sairManager() {
@@ -2443,6 +2505,131 @@ export default function ManagerPage() {
     )
   }
 
+  // ---- Criar liga: escolher o time que vai representar ----
+  // Confirmar cria o universo, assume o clube e starta o calendário
+  // em 01/01/2026 com as competições daquele clube (Bruno, 2026-12-28).
+  if (telaEscolherClube) {
+    const paises = paisesDosClubes(clubesModelo)
+    const resultados = filtrarClubesEscolha(clubesModelo, buscaClubeNovaLiga, paisClubeNovaLiga)
+    const calendarioEscolhido = clubeEscolhido
+      ? calendarioDoClube(clubeEscolhido, clubesModelo, { temporada: 2026 })
+      : []
+    const rotuloDivisao = (c: ClubeEscolha) =>
+      c.liga_pais || NOME_DIVISAO[c.divisao] || c.divisao
+    return (
+      <main className="relative min-h-screen overflow-hidden bg-[#03120b] text-white"><div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse 90% 50% at 50% -10%, rgba(250,204,21,0.18), transparent 60%), linear-gradient(180deg,#04140d,#020c07)' }} /><div className="relative mx-auto w-full max-w-4xl px-4 pb-40 pt-5 sm:px-6">
+        <header className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <button onClick={() => { setTelaEscolherClube(false); setFeedbackCriarLiga('') }} disabled={ocupado}
+            className="rounded-full bg-white/10 px-4 py-2 text-sm font-black ring-1 ring-white/20 disabled:opacity-50">← Voltar</button>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-black italic leading-none tracking-tight sm:text-3xl">
+              Escolhe teu <span className="text-yellow-300">time</span>
+            </h1>
+            <p className="mt-1 text-xs font-bold text-white/55">
+              Você vai representar esse clube e o calendário starta em <b className="text-white">{DATA_INICIO_MANAGER_BR}</b>, com as competições dele nas datas reais.
+            </p>
+          </div>
+        </header>
+
+        <section className="mt-6 rounded-[1.75rem] bg-black/50 p-5 ring-1 ring-yellow-300/40">
+          <label className="text-xs font-black uppercase tracking-wide text-white/60" htmlFor="nome-nova-liga">Nome da tua liga</label>
+          <input id="nome-nova-liga" value={nomeNovaLiga} onChange={(e) => setNomeNovaLiga(e.target.value)}
+            placeholder="Ex.: Liga dos Amigos" disabled={ocupado}
+            className="mt-2 w-full rounded-xl bg-white/10 px-4 py-3 text-base font-bold ring-1 ring-white/20 placeholder:text-white/40 disabled:opacity-50" />
+          {feedbackCriarLiga && (
+            <div role="status" className="mt-3 rounded-2xl bg-yellow-300/15 p-4 text-sm font-bold ring-1 ring-yellow-300/50">{feedbackCriarLiga}</div>
+          )}
+        </section>
+
+        <section className="mt-6">
+          <div className="flex flex-wrap gap-2">
+            <input value={buscaClubeNovaLiga} onChange={(e) => setBuscaClubeNovaLiga(e.target.value)}
+              placeholder="🔎 Buscar por time, país ou liga — ex.: Palmeiras, premier, argentina"
+              className="min-w-56 flex-1 rounded-xl bg-white/10 px-4 py-3 text-sm font-bold ring-1 ring-white/20 placeholder:text-white/40" />
+            <select value={paisClubeNovaLiga} onChange={(e) => setPaisClubeNovaLiga(e.target.value)}
+              aria-label="Filtrar por país"
+              className="rounded-xl bg-[#0a2417] px-4 py-3 text-sm font-black ring-1 ring-white/20">
+              <option value="">🌎 Todos os países</option>
+              {paises.map((p) => <option key={p} value={p}>{p}</option>)}
+            </select>
+          </div>
+          <p className="mt-2 text-xs font-bold text-white/50">
+            {carregandoClubesModelo
+              ? 'Carregando os clubes do universo…'
+              : `${clubesModelo.length.toLocaleString('pt-BR')} clubes no universo · mostrando ${resultados.length} mais fortes do filtro`}
+          </p>
+          {!carregandoClubesModelo && resultados.length === 0 && (
+            <p className="mt-3 rounded-2xl bg-black/40 p-4 text-sm font-bold text-white/60 ring-1 ring-white/10">
+              Nenhum clube com esse filtro. Apaga a busca ou troca o país.
+            </p>
+          )}
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {resultados.map((c) => {
+              const id = identidadeDoClube(c.nome)
+              const escolhido = clubeEscolhido?.id === c.id
+              return (
+                <button key={c.id} onClick={() => { setClubeEscolhido(c); setFeedbackCriarLiga('') }}
+                  aria-pressed={escolhido} disabled={ocupado}
+                  className={`flex items-center gap-3 rounded-2xl p-3 text-left ring-2 transition disabled:opacity-50 ${escolhido ? 'bg-yellow-300/20 ring-yellow-300' : 'bg-black/45 ring-white/10 hover:ring-emerald-300/50'}`}
+                  style={{ borderLeft: `6px solid ${id.primaria}` }}>
+                  <EscudoClube clube={c.nome} className="h-12 w-12 shrink-0" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-base font-black italic">{c.nome}</span>
+                    <span className="block truncate text-xs font-bold text-white/60">
+                      {paisDoClubeEscolha(c)} · {rotuloDivisao(c)}{c.uf ? ` · ${c.uf}` : ''}
+                    </span>
+                    <span className="block text-xs font-bold text-white/50">
+                      Força {Math.round(Number(c.forca))} · caixa R$ {Math.round(Number(c.caixa || 0)).toLocaleString('pt-BR')} mi
+                    </span>
+                  </span>
+                  {escolhido && <span className="shrink-0 rounded-full bg-yellow-300 px-2.5 py-1 text-[11px] font-black text-black">MEU TIME ✓</span>}
+                </button>
+              )
+            })}
+          </div>
+        </section>
+
+        {clubeEscolhido && (
+          <section className="mt-6 rounded-[1.75rem] bg-gradient-to-br from-emerald-400/15 to-black/55 p-5 ring-1 ring-emerald-300/40">
+            <div className="flex items-center gap-3">
+              <EscudoClube clube={clubeEscolhido.nome} className="h-14 w-14 shrink-0" />
+              <div>
+                <h2 className="text-xl font-black italic">{clubeEscolhido.nome}</h2>
+                <p className="text-xs font-bold text-white/60">
+                  {paisDoClubeEscolha(clubeEscolhido)} · {rotuloDivisao(clubeEscolhido)} · força {Math.round(Number(clubeEscolhido.forca))}
+                </p>
+              </div>
+            </div>
+            <h3 className="mt-4 text-sm font-black uppercase italic tracking-wide">📅 Calendário a partir de {DATA_INICIO_MANAGER_BR}</h3>
+            <ul className="mt-2 grid gap-2">
+              {calendarioEscolhido.map((e) => (
+                <li key={e.competicao} className="rounded-xl bg-black/40 p-3 ring-1 ring-white/10">
+                  <span className="text-sm font-black">{e.competicao}</span>
+                  <span className="ml-2 text-xs font-bold text-emerald-300">{e.periodo}</span>
+                  <span className="block text-xs font-bold leading-relaxed text-white/55">{e.criterio}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <div className="fixed inset-x-0 bottom-0 z-10 bg-[#020c07]/95 px-4 py-3 backdrop-blur">
+          <div className="mx-auto flex w-full max-w-4xl flex-wrap items-center gap-3">
+            <p className="min-w-40 flex-1 text-sm font-black">
+              {clubeEscolhido
+                ? <>Teu time: <span className="text-yellow-300">{clubeEscolhido.nome}</span> · start {DATA_INICIO_MANAGER_BR}</>
+                : 'Escolhe um time na lista pra liberar o start.'}
+            </p>
+            <button onClick={criarLigaComClube} disabled={ocupado || !clubeEscolhido}
+              className="rounded-full bg-yellow-300 px-6 py-3.5 text-base font-black text-black transition hover:bg-yellow-200 disabled:opacity-40">
+              {ocupado ? 'Criando teu universo…' : clubeEscolhido ? `▶ Startar em ${DATA_INICIO_MANAGER_BR} com o ${clubeEscolhido.nome}` : '▶ Startar temporada'}
+            </button>
+          </div>
+        </div>
+      </div></main>
+    )
+  }
+
   // ---- Pós-login: escolher a liga (Minhas ligas + outras existentes) ----
   if (telaLigas) {
     const cardLiga = (liga: (typeof ligasResumidas)[number]) => (
@@ -2513,16 +2700,19 @@ export default function ManagerPage() {
           {podeCriarLiga && (
             <section className="mt-8 overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-yellow-300/20 via-black/55 to-emerald-400/10 p-5 shadow-2xl shadow-black/50 ring-1 ring-yellow-300/45">
               <h2 className="text-xl font-black italic">👑 Criar minha liga</h2>
-              <p className="mt-1 text-sm font-bold leading-relaxed text-white/70">Todo usuário pode criar a própria liga — pra jogar <b className="text-white">com amigos</b> ou <b className="text-white">sozinho contra a máquina</b>. Nasce com os 100 clubes reais, elencos completos, regionais com divisões de acesso e calendário real. Você é o ADM dela.</p>
+              <p className="mt-1 text-sm font-bold leading-relaxed text-white/70">Todo usuário pode criar a própria liga — pra jogar <b className="text-white">com amigos</b> ou <b className="text-white">sozinho contra a máquina</b>. Você escolhe o time que vai representar e o calendário starta em <b className="text-white">{DATA_INICIO_MANAGER_BR}</b>, com o universo mundial inteiro e as competições do teu clube nas datas reais. Você é o ADM dela.</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <input value={nomeNovaLiga} onChange={(e) => setNomeNovaLiga(e.target.value)}
                   placeholder="Nome da liga — ex.: Liga dos Amigos"
                   className="min-w-56 flex-1 rounded-xl bg-white/10 px-4 py-3 text-sm font-bold ring-1 ring-white/20 placeholder:text-white/40" />
-                <button onClick={criarLiga} disabled={ocupado}
-                  className="rounded-full bg-yellow-300 px-5 py-3 text-sm font-black text-black disabled:opacity-50">
-                  Criar liga
+                <button onClick={abrirEscolhaClube} disabled={ocupado}
+                  className="rounded-full bg-yellow-300 px-5 py-3 text-sm font-black text-black transition hover:bg-yellow-200 disabled:opacity-50">
+                  Criar liga → escolher meu time
                 </button>
               </div>
+              {feedbackCriarLiga && (
+                <div role="status" className="mt-3 rounded-2xl bg-yellow-300/15 p-4 text-sm font-bold ring-1 ring-yellow-300/50">{feedbackCriarLiga}</div>
+              )}
             </section>
           )}
         </div>
@@ -2596,7 +2786,7 @@ export default function ManagerPage() {
               ProLiga <span className="text-emerald-300">Manager</span>
             </h1>
             <p className="mt-1 text-xs font-bold text-white/55">
-              Liga {universo?.nome || '—'} · Temporada {universo?.temporada || 2026} · {faseInfo.nome} · rodada {faseAtual === 'estadual' ? rodadaFase : ultimaRodada}
+              Liga {universo?.nome || '—'} · Temporada {universo?.temporada || 2026} · 📅 {(universo?.data_atual || '2026-01-01').split('-').reverse().join('/')} · {faseInfo.nome} · rodada {faseAtual === 'estadual' ? rodadaFase : ultimaRodada}
             </p>
           </div>
           <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
