@@ -64,6 +64,7 @@ export type CompeticaoManager = {
   ordem: number
   periodo?: string | null
   criterio?: string | null
+  fase_entrada?: string | null
 }
 
 export type ClubeManagerRow = {
@@ -159,4 +160,5 @@ export type ClubeCompeticaoManagerRow = {
   temporada: number
   status: string
   criterio?: string | null
+  fase_entrada?: string | null
 }

@@ -1,4 +1,5 @@
 import { ligaDoPais } from './managerSulAmerica'
+import { classificadoContinental2026, NOME_FASE_ENTRADA } from './managerContinental'
 
 // ProLiga Manager — calendário real do futebol brasileiro.
 // A temporada começa pelos estaduais (jan–mar), depois Brasileiro,
@@ -449,7 +450,7 @@ export function calendarioDoClube(
   clube: ClubeCalendario,
   clubes: ClubeCalendario[],
   opcoes: { ordemSerieA?: string[]; campeaoCopaId?: string | null;
-    ordemPorPais?: Record<string, string[]> } = {}
+    ordemPorPais?: Record<string, string[]>; temporada?: number } = {}
 ): EntradaCalendario[] {
   // Clube sul-americano: liga do país com o formato dele + continental
   // pelas cotas reais da CONMEBOL.
@@ -461,7 +462,13 @@ export function calendarioDoClube(
       criterio: liga ? `${liga.formato} ${liga.criterioContinental}` : 'Liga nacional do país',
       status: 'classificado',
     }]
-    if (liga) {
+    const real2026 = opcoes.temporada === 2026 ? classificadoContinental2026(clube) : null
+    if (real2026) {
+      entradas.push({ competicao: real2026.competicao, tipo: 'continental',
+        periodo: 'fevereiro a novembro',
+        criterio: `${real2026.vaga} · entra na ${NOME_FASE_ENTRADA[real2026.faseEntrada]} · ${real2026.criterio} (classificado real de 2026)`,
+        status: 'classificado' })
+    } else if (liga) {
       const doPais = clubes.filter((c) => c.pais === clube.pais)
       const porId = new Map(doPais.map((c) => [c.id, c]))
       const ordem = (opcoes.ordemPorPais?.[clube.pais]?.length
@@ -486,7 +493,15 @@ export function calendarioDoClube(
     criterio: `${regulamentoRegional(ufDoClube(clube), clubes.filter((c) => ufDoClube(c) === ufDoClube(clube)).length)}`,
     status: 'classificado',
   }]
-  if (libertadores.includes(clube.id)) {
+  const real2026 = opcoes.temporada === 2026 ? classificadoContinental2026(clube) : null
+  if (real2026) {
+    entradas.push({
+      competicao: real2026.competicao, tipo: 'continental',
+      periodo: 'fevereiro a novembro',
+      criterio: `${real2026.vaga} · entra na ${NOME_FASE_ENTRADA[real2026.faseEntrada]} · ${real2026.criterio} (classificado real de 2026)`,
+      status: 'classificado',
+    })
+  } else if (libertadores.includes(clube.id)) {
     entradas.push({
       competicao: 'Libertadores', tipo: 'continental',
       periodo: 'abril a novembro',
