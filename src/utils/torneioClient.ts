@@ -1,5 +1,5 @@
-// Área de Torneios (FIFANIACOS) — tipos e helpers compartilhados.
-// Competição individual, separada da Master Liga: nada de clube/mercado.
+// Torneios rápidos ProLiga — tipos e helpers compartilhados.
+// Clubes já prontos sorteados pros participantes, separados da Master Liga.
 import { createClient } from '@/lib/supabaseLiga'
 import { lerSessao, type Sessao } from '@/utils/sessao'
 
@@ -23,6 +23,10 @@ export type Torneio = {
   fase: string
   status: string
   criado_por?: string | null
+  formato?: string | null
+  jogo?: string | null
+  liga_nome?: string | null
+  clubes_liga?: { nome: string; jogadores: number; overall: number }[] | null
   created_at: string
 }
 
@@ -38,6 +42,7 @@ export type Inscricao = {
   pote?: number | null
   bloco?: number | null
   grupo?: string | null
+  clube_sorteado?: string | null
   created_at: string
 }
 
@@ -71,16 +76,25 @@ export const NOME_MODO: Record<string, string> = {
 
 export const NOME_FASE: Record<string, string> = {
   inscricoes: 'Inscrições abertas',
-  nivelamento: 'Fase 1 · Nivelamento',
-  grupos: 'Fase 2 · Blocos e grupos',
-  mata_mata: 'Fase 3 · Mata-mata',
+  sorteio: 'Sorteio dos clubes',
+  pontos_corridos: 'Pontos corridos',
+  grupos: 'Fase de grupos',
+  dezesseis_avos: '16-avos de final',
+  oitavas: 'Oitavas de final',
+  quartas: 'Quartas de final',
+  semifinal: 'Semifinal',
+  final: 'Final',
   encerrado: 'Encerrado',
+}
+
+export const NOME_JOGO: Record<string, string> = {
+  efootball: 'eFootball',
+  eafc: 'EA FC',
 }
 
 export function ehAdminTorneio(sessao: Sessao | null): boolean {
   if (!sessao) return false
-  // adm master enxerga tudo; ADM FIFANIACOS só a área de torneios.
-  return sessao.administrador === true || sessao.papel_torneio === 'admin_fifaniacos'
+  return sessao.administrador === true || sessao.papel_torneio === 'admin_torneio'
 }
 
 export function sessaoAtual(): Sessao | null {
