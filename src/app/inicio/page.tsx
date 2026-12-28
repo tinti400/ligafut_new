@@ -40,14 +40,22 @@ const MODOS = [
 export default function InicioPage() {
   const [logado, setLogado] = useState(false)
   const [temClube, setTemClube] = useState(false)
+  const [nomeExibicao, setNomeExibicao] = useState('')
 
   useEffect(() => {
     try {
       const ud = JSON.parse(localStorage.getItem('userData') || localStorage.getItem('user') || 'null')
       setLogado(!!ud)
       setTemClube(!!(ud?.time_id || ud?.id_time || ud?.clubes?.length))
+      setNomeExibicao(ud?.nome_exibicao || (ud?.nome || '').split(' ')[0] || '')
     } catch {}
   }, [])
+
+  // Clicou num modo, login antes: Master Liga e Torneios passam pelo
+  // login da liga (com retorno); Manager é universo separado e abre
+  // direto na tela de login própria dele.
+  const destinoModo = (href: string) =>
+    logado || href === '/manager' ? href : `/login?returnTo=${encodeURIComponent(href)}`
 
   return (
     <main className="relative min-h-svh overflow-hidden bg-[#030812] text-white antialiased">
@@ -101,7 +109,11 @@ export default function InicioPage() {
             </span>
           </h1>
           <p className="mt-4 text-base font-semibold text-white/85 drop-shadow sm:text-lg">
-            Gestão no site, <strong className="font-black text-yellow-300">resenha no grupo</strong>.
+            {logado && nomeExibicao ? (
+              <>Bem-vindo, <strong className="font-black text-yellow-300">{nomeExibicao}</strong>! Gestão no site, resenha no grupo.</>
+            ) : (
+              <>Gestão no site, <strong className="font-black text-yellow-300">resenha no grupo</strong>.</>
+            )}
           </p>
 
           {logado && temClube && (
@@ -113,7 +125,7 @@ export default function InicioPage() {
 
           <div className="mt-8 grid gap-4 sm:mt-10 lg:grid-cols-3">
             {MODOS.map((m) => (
-              <Link key={m.href} href={m.href} aria-label={`Entrar em ${m.titulo}`}
+              <Link key={m.href} href={destinoModo(m.href)} aria-label={`Entrar em ${m.titulo}`}
                 className={`group relative block overflow-hidden rounded-3xl ring-1 transition duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 active:scale-[0.99] ${m.anel} ${m.sombra}`}>
                 <img src={m.arte} alt=""
                   className={`absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.06] ${m.artePos}`} />
@@ -154,14 +166,10 @@ export default function InicioPage() {
             ))}
           </div>
 
-          <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+          <div className="mt-6 flex items-center justify-center gap-4">
             <Link href={logado ? '/minhas-ligas' : '/administrador'}
-              className="w-full rounded-full bg-black/45 px-7 py-3.5 text-center text-base font-black text-yellow-200 ring-1 ring-yellow-300/70 backdrop-blur transition hover:bg-yellow-300 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 sm:w-auto">
-              {logado ? 'Minhas ligas (ADM)' : 'Sou Administrador'}
-            </Link>
-            <Link href="/vitrine"
-              className="text-sm font-bold text-white/70 underline-offset-4 transition hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 sm:hidden">
-              Ver ligas com vaga
+              className="rounded-full bg-black/35 px-4 py-2 text-xs font-black text-yellow-200/90 ring-1 ring-yellow-300/40 backdrop-blur transition hover:bg-yellow-300 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300">
+              {logado ? 'Minhas ligas (ADM)' : 'Quero virar ADM e criar minhas ligas'}
             </Link>
           </div>
         </section>
