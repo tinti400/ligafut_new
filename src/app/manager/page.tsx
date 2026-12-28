@@ -43,8 +43,11 @@ const TATICAS: [string, string][] = [
 
 export default function ManagerPage() {
   const [sessao, setSessao] = useState<SessaoManager | null>(null)
+  const [sessaoCarregada, setSessaoCarregada] = useState(false)
+  const [nomeExibicao, setNomeExibicao] = useState('')
   const [authUsuario, setAuthUsuario] = useState('')
   const [authNome, setAuthNome] = useState('')
+  const [authNomeExibicao, setAuthNomeExibicao] = useState('')
   const [authSenha, setAuthSenha] = useState('')
   const [authNovaSenha, setAuthNovaSenha] = useState('')
   const [authCadastro, setAuthCadastro] = useState(false)
@@ -151,7 +154,15 @@ export default function ManagerPage() {
   }, [])
 
   useEffect(() => {
-    setSessao(lerSessaoManager())
+    const salva = lerSessaoManager()
+    setSessao(salva)
+    // nome_exibicao mora na mesma chave da sessao Manager; lerSessaoManager
+    // ainda nao o devolve no tipo, entao lemos o campo direto daqui.
+    try {
+      const bruto = JSON.parse(localStorage.getItem('proliga_manager_sessao') || 'null')
+      if (bruto?.nome_exibicao) setNomeExibicao(String(bruto.nome_exibicao))
+    } catch { /* sem nome de exibicao salvo: cai pro primeiro nome */ }
+    setSessaoCarregada(true)
     const params = new URLSearchParams(window.location.search)
     const clubeParam = params.get('clube')
     const secaoParam = params.get('secao')
@@ -163,7 +174,9 @@ export default function ManagerPage() {
         setSecaoClube(secaoParam as typeof secaoClube)
       }
     }
-    carregar()
+    // Sem sessao Manager nao despeja o universo: a tela e so login/cadastro.
+    // O ?clube= acima fica guardado e abre direto depois do login.
+    if (salva) carregar()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [carregar])
 
@@ -277,7 +290,10 @@ export default function ManagerPage() {
     setOcupado(true)
     try {
       const { data, error } = authCadastro
-        ? await supabaseManager.rpc('cadastrar_manager', { p_usuario: u, p_nome: authNome.trim(), p_senha: authSenha.trim(), p_contato: null })
+        ? await supabaseManager.rpc('cadastrar_manager', {
+            p_usuario: u, p_nome: authNome.trim(), p_senha: authSenha.trim(), p_contato: null,
+            p_nome_exibicao: authNomeExibicao.trim() || authNome.trim().split(' ')[0],
+          })
         : await supabaseManager.rpc('autenticar_manager', { p_usuario: u, p_senha: authSenha.trim() })
       if (error || !data?.ok) {
         setMsg(data?.erro === 'usuario_existe'
@@ -285,17 +301,20 @@ export default function ManagerPage() {
           : 'Usuário ou senha do Manager inválidos.')
         return
       }
-      const nova: SessaoManager = {
+      const exibicao = String(data.nome_exibicao || '').trim()
+        || String(data.nome || '').trim().split(' ')[0] || data.usuario
+      const nova = {
         manager_usuario_id: data.manager_usuario_id, usuario: data.usuario,
-        nome: data.nome, papel_manager: data.papel_manager,
+        nome: data.nome, nome_exibicao: exibicao, papel_manager: data.papel_manager,
         precisa_trocar_senha: data.precisa_trocar_senha === true,
-      }
+      } as SessaoManager & { nome_exibicao: string }
       salvarSessaoManager(nova)
       setSessao(nova)
+      setNomeExibicao(exibicao)
       setAuthSenha('')
       setMsg(nova.precisa_trocar_senha
         ? 'Senha temporária do Manager: troca abaixo pra continuar.'
-        : `Bem-vindo ao Manager, ${nova.nome}! Login separado da Master Liga.`)
+        : `Bem-vindo, ${exibicao}!`)
       carregar()
     } finally { setOcupado(false) }
   }
@@ -311,7 +330,7 @@ export default function ManagerPage() {
         p_usuario: sessao.usuario, p_senha_atual: authSenha.trim(), p_nova_senha: authNovaSenha.trim(),
       })
       if (error || !data?.ok) { setMsg('Não consegui trocar: confere a senha atual.'); return }
-      const nova = { ...sessao, precisa_trocar_senha: false }
+      const nova = { ...sessao, nome_exibicao: nomeExibicao, precisa_trocar_senha: false } as SessaoManager & { nome_exibicao: string }
       salvarSessaoManager(nova); setSessao(nova)
       setAuthSenha(''); setAuthNovaSenha('')
       setMsg('Senha do Manager atualizada.')
@@ -321,6 +340,7 @@ export default function ManagerPage() {
   function sairManager() {
     limparSessaoManager()
     setSessao(null)
+    setNomeExibicao('')
     setMsg('Você saiu do Manager. Teu login da Master Liga continua como estava.')
   }
 
@@ -1715,77 +1735,149 @@ export default function ManagerPage() {
     )
   }
 
+  const nomeBoasVindas = nomeExibicao || sessao?.nome?.trim().split(' ')[0] || sessao?.usuario || ''
+
+  // ---- Porta de entrada: sem sessão Manager, só login/cadastro ----
+  // Nada de tabela, clubes ou universo antes de logar. O ?clube= da URL
+  // já está guardado no estado e abre direto depois do login.
+  if (!sessaoCarregada || !sessao) {
+    return (
+      <main className="relative min-h-screen overflow-hidden bg-[#03120b] text-white">
+        <div aria-hidden className="pointer-events-none absolute inset-0"
+          style={{ background: 'radial-gradient(ellipse 90% 55% at 50% -10%, rgba(52,211,153,0.28), transparent 60%), radial-gradient(ellipse 70% 50% at 50% 115%, rgba(16,185,129,0.16), transparent 60%), linear-gradient(180deg,#04140d 0%,#03120b 55%,#020c07 100%)' }} />
+        <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.06]" />
+        <div aria-hidden className="pointer-events-none absolute left-0 right-0 top-1/2 h-px bg-white/[0.06]" />
+        <div className="relative mx-auto flex min-h-screen w-full max-w-md flex-col px-5 pb-8 pt-6">
+          <div className="flex items-center justify-between">
+            <Link href="/inicio" className="text-sm font-black text-white/60 transition hover:text-white">← Início</Link>
+            <span className="text-[10px] font-black uppercase tracking-[0.35em] text-emerald-300/80">Modo simulação</span>
+          </div>
+
+          <div className="mt-14 text-center sm:mt-20">
+            <p className="text-5xl" aria-hidden>🧠</p>
+            <h1 className="mt-3 text-5xl font-black italic leading-none tracking-tight">
+              ProLiga <span className="text-emerald-300">Manager</span>
+            </h1>
+            <p className="mx-auto mt-3 max-w-xs text-sm font-bold leading-relaxed text-white/60">
+              O Brasfoot da ProLiga: assuma um clube, monte os 11 e decida a rodada na tática.
+            </p>
+          </div>
+
+          {!sessaoCarregada ? (
+            <p className="mt-12 text-center text-sm font-black uppercase tracking-[0.25em] text-white/45">Carregando…</p>
+          ) : (
+            <form
+              onSubmit={(e) => { e.preventDefault(); entrarManager() }}
+              className="mt-10 rounded-3xl bg-black/55 p-6 shadow-2xl shadow-black/60 ring-1 ring-white/12 backdrop-blur"
+            >
+              <div className="grid grid-cols-2 gap-1 rounded-full bg-white/[0.07] p-1 ring-1 ring-white/10">
+                {([[false, 'Entrar'], [true, 'Criar conta']] as const).map(([v, rotulo]) => (
+                  <button key={rotulo} type="button" onClick={() => { setAuthCadastro(v); setMsg('') }}
+                    className={`rounded-full py-2.5 text-sm font-black transition ${authCadastro === v ? 'bg-emerald-400 text-black' : 'text-white/60 hover:text-white'}`}>
+                    {rotulo}
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-5 grid gap-3">
+                <label className="grid gap-1.5">
+                  <span className="text-[11px] font-black uppercase tracking-[0.2em] text-white/50">Usuário Manager</span>
+                  <input value={authUsuario} onChange={(e) => setAuthUsuario(e.target.value)}
+                    placeholder="teu usuário de técnico" autoComplete="username" autoCapitalize="none"
+                    className="rounded-xl bg-white/[0.08] px-4 py-3 font-bold ring-1 ring-white/15 outline-none transition placeholder:text-white/35 focus:bg-white/[0.12] focus:ring-emerald-300/60" />
+                </label>
+                {authCadastro && (
+                  <>
+                    <label className="grid gap-1.5">
+                      <span className="text-[11px] font-black uppercase tracking-[0.2em] text-white/50">Teu nome de técnico</span>
+                      <input value={authNome} onChange={(e) => setAuthNome(e.target.value)}
+                        placeholder="nome completo" autoComplete="name"
+                        className="rounded-xl bg-white/[0.08] px-4 py-3 font-bold ring-1 ring-white/15 outline-none transition placeholder:text-white/35 focus:bg-white/[0.12] focus:ring-emerald-300/60" />
+                    </label>
+                    <label className="grid gap-1.5">
+                      <span className="text-[11px] font-black uppercase tracking-[0.2em] text-emerald-300/90">Como quer ser chamado?</span>
+                      <input value={authNomeExibicao} onChange={(e) => setAuthNomeExibicao(e.target.value)}
+                        placeholder="ex.: Professor, Brunão, Mister…"
+                        className="rounded-xl bg-emerald-400/[0.08] px-4 py-3 font-bold ring-1 ring-emerald-300/30 outline-none transition placeholder:text-white/35 focus:bg-emerald-400/[0.14] focus:ring-emerald-300/70" />
+                      <span className="text-xs font-bold text-white/45">É assim que o Manager vai te receber: “Bem-vindo, {authNomeExibicao.trim() || '…'}!”</span>
+                    </label>
+                  </>
+                )}
+                <label className="grid gap-1.5">
+                  <span className="text-[11px] font-black uppercase tracking-[0.2em] text-white/50">Senha Manager</span>
+                  <input type="password" value={authSenha} onChange={(e) => setAuthSenha(e.target.value)}
+                    placeholder="••••••••" autoComplete={authCadastro ? 'new-password' : 'current-password'}
+                    className="rounded-xl bg-white/[0.08] px-4 py-3 font-bold ring-1 ring-white/15 outline-none transition placeholder:text-white/35 focus:bg-white/[0.12] focus:ring-emerald-300/60" />
+                </label>
+              </div>
+
+              {msg && (
+                <p className="mt-4 rounded-xl bg-emerald-400/15 px-4 py-3 text-sm font-bold leading-relaxed ring-1 ring-emerald-300/35">{msg}</p>
+              )}
+
+              <button type="submit" disabled={ocupado}
+                className="mt-5 w-full rounded-full bg-emerald-400 py-3.5 text-base font-black text-black shadow-lg shadow-emerald-400/25 transition hover:bg-emerald-300 disabled:opacity-50">
+                {ocupado ? 'Um instante…' : authCadastro ? 'Criar conta e assumir um clube' : 'Entrar no Manager'}
+              </button>
+              <p className="mt-4 text-center text-xs font-bold leading-relaxed text-white/45">
+                Universo separado: esta conta não é a da Master Liga nem a dos Torneios.
+              </p>
+            </form>
+          )}
+
+          <footer className="mt-auto pt-10 text-center">
+            <Link href="/administrador"
+              className="inline-block rounded-full px-4 py-2 text-xs font-black text-white/45 ring-1 ring-white/12 transition hover:text-white hover:ring-white/30">
+              Quero virar ADM e criar minhas ligas →
+            </Link>
+          </footer>
+        </div>
+      </main>
+    )
+  }
+
   return (
     <main className="min-h-screen bg-[#04140d] text-white">
       <div className="mx-auto w-full max-w-6xl px-4 pb-16 pt-5 sm:px-6">
-        <header className="flex flex-wrap items-center gap-3">
+        <header className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <Link href="/inicio" className="rounded-full bg-white/10 px-4 py-2 text-sm font-black ring-1 ring-white/20">← Início</Link>
-          <div>
-            <p className="text-[11px] font-black uppercase tracking-[0.3em] text-emerald-300">Modo simulação · sem console</p>
-            <h1 className="text-4xl font-black italic tracking-tight">ProLiga <span className="text-emerald-300">Manager</span></h1>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-black italic leading-none tracking-tight sm:text-3xl">
+              ProLiga <span className="text-emerald-300">Manager</span>
+            </h1>
+            <p className="mt-1 text-xs font-bold text-white/55">
+              Temporada {universo?.temporada || 2026} · {faseInfo.nome} · rodada {faseAtual === 'estadual' ? rodadaFase : ultimaRodada}
+            </p>
           </div>
-          <div className="ml-auto text-right text-sm font-bold text-white/70">
-            <p>Universo {universo?.nome || 'Brasil'} · Temporada {universo?.temporada || 2026}</p>
-            <p>{faseInfo.nome} ({faseInfo.periodo}) · Rodada {faseAtual === 'estadual' ? rodadaFase : ultimaRodada} · {clubes.length} clubes · {elencos.filter((j) => j.origem_tipo === 'clube_real').length} de {elencos.length} jogadores do próprio clube · {elencos.filter((j) => j.imagem_url).length} com foto · {clubes.filter((c) => c.dono_manager_id).length} com técnico humano</p>
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+            <span className="text-sm font-black">
+              Bem-vindo, <span className="text-emerald-300">{nomeBoasVindas}</span>!
+              <span className="ml-2 text-xs font-bold text-white/50">@{sessao.usuario}{ehAdmin ? ' · 👑 Admin Manager' : ''}</span>
+            </span>
+            <button onClick={sairManager}
+              className="rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-black ring-1 ring-white/25 transition hover:bg-white/20">
+              Sair
+            </button>
           </div>
         </header>
 
-        <p className="mt-4 max-w-3xl text-sm font-bold leading-relaxed text-white/70">
-          Gerenciamento puro: formação, tática, elenco real e moral decidem a rodada. Força do clube é a média dos 11 titulares.
-          Clube sem dono é comandado pela simulação — e você pode assumir um time
-          <strong className="text-emerald-300"> no meio da temporada</strong>, herdando posição, caixa e moral.
-        </p>
-
         {msg && <div className="mt-4 rounded-2xl bg-emerald-400/15 p-4 text-sm font-bold ring-1 ring-emerald-300/40">{msg}</div>}
 
-        
-        <section className="mt-6 rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-emerald-300/35">
-          <h2 className="text-xl font-black italic">🧠 Conta Manager</h2>
-          <p className="mt-1 text-sm font-bold text-white/60">
-            Login de time é diferente do login da liga: o Manager é um universo separado.
-            Assumir um clube aqui não usa nem mistura com teu clube da Master Liga EA FC/eFootball.
-          </p>
-          {!sessao ? (
-            <div className="mt-4 grid max-w-md gap-3">
-              <input value={authUsuario} onChange={(e) => setAuthUsuario(e.target.value)} placeholder="Usuário Manager"
+        {sessao.precisa_trocar_senha && (
+          <section className="mt-4 rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-yellow-300/45">
+            <h2 className="text-lg font-black italic">🔑 Troca a senha temporária</h2>
+            <div className="mt-3 grid max-w-md gap-3">
+              <input type="password" value={authSenha} onChange={(e) => setAuthSenha(e.target.value)} placeholder="Senha temporária"
                 className="rounded-xl bg-white/10 px-3 py-2.5 text-sm font-bold ring-1 ring-white/20 placeholder:text-white/40" />
-              {authCadastro && (
-                <input value={authNome} onChange={(e) => setAuthNome(e.target.value)} placeholder="Teu nome de técnico"
-                  className="rounded-xl bg-white/10 px-3 py-2.5 text-sm font-bold ring-1 ring-white/20 placeholder:text-white/40" />
-              )}
-              <input type="password" value={authSenha} onChange={(e) => setAuthSenha(e.target.value)} placeholder="Senha Manager"
+              <input type="password" value={authNovaSenha} onChange={(e) => setAuthNovaSenha(e.target.value)} placeholder="Nova senha Manager (mín. 6)"
                 className="rounded-xl bg-white/10 px-3 py-2.5 text-sm font-bold ring-1 ring-white/20 placeholder:text-white/40" />
-              <button onClick={entrarManager} disabled={ocupado}
-                className="rounded-full bg-emerald-400 py-3 text-sm font-black text-black disabled:opacity-50">
-                {authCadastro ? 'Criar conta Manager e entrar' : 'Entrar no Manager'}
-              </button>
-              <button onClick={() => setAuthCadastro(!authCadastro)} className="text-sm font-bold text-emerald-300">
-                {authCadastro ? 'Já tenho conta Manager' : 'Não tenho conta Manager — criar agora'}
+              <button onClick={trocarSenhaManager} disabled={ocupado}
+                className="rounded-full bg-yellow-300 py-3 text-sm font-black text-black disabled:opacity-50">
+                Trocar senha temporária
               </button>
             </div>
-          ) : (
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <span className="rounded-full bg-emerald-400/20 px-4 py-2 text-sm font-black text-emerald-200 ring-1 ring-emerald-300/40">
-                {sessao.nome} (@{sessao.usuario}){ehAdmin ? ' · 👑 Admin Manager' : ''}
-              </span>
-              <button onClick={sairManager} className="rounded-full bg-white/10 px-4 py-2 text-sm font-black ring-1 ring-white/25">
-                Sair do Manager
-              </button>
-              {sessao.precisa_trocar_senha && (
-                <span className="grid w-full max-w-md gap-3">
-                  <input type="password" value={authSenha} onChange={(e) => setAuthSenha(e.target.value)} placeholder="Senha temporária"
-                    className="rounded-xl bg-white/10 px-3 py-2.5 text-sm font-bold ring-1 ring-white/20 placeholder:text-white/40" />
-                  <input type="password" value={authNovaSenha} onChange={(e) => setAuthNovaSenha(e.target.value)} placeholder="Nova senha Manager (mín. 6)"
-                    className="rounded-xl bg-white/10 px-3 py-2.5 text-sm font-bold ring-1 ring-white/20 placeholder:text-white/40" />
-                  <button onClick={trocarSenhaManager} disabled={ocupado}
-                    className="rounded-full bg-yellow-300 py-3 text-sm font-black text-black disabled:opacity-50">
-                    Trocar senha temporária
-                  </button>
-                </span>
-              )}
-            </div>
-          )}
-        </section>
+          </section>
+        )}
 
         {meuClube && (
           <section className="mt-6">
@@ -1807,22 +1899,6 @@ export default function ManagerPage() {
               </button>
               </div>
             </CabecalhoClube>
-            <div className="mt-4 grid gap-3 rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-white/15 sm:grid-cols-2">
-              <label className="text-xs font-black uppercase tracking-widest text-white/55">
-                Formação
-                <select value={meuClube.formacao} onChange={(e) => salvarTatica('formacao', e.target.value)}
-                  className="mt-1 w-full rounded-xl bg-[#0a2418] p-3 text-base font-black text-white ring-1 ring-white/20">
-                  {FORMACOES.map((f) => <option key={f} value={f}>{f}</option>)}
-                </select>
-              </label>
-              <label className="text-xs font-black uppercase tracking-widest text-white/55">
-                Tática
-                <select value={meuClube.tatica} onChange={(e) => salvarTatica('tatica', e.target.value)}
-                  className="mt-1 w-full rounded-xl bg-[#0a2418] p-3 text-base font-black text-white ring-1 ring-white/20">
-                  {TATICAS.map(([v, rotulo]) => <option key={v} value={v}>{rotulo}</option>)}
-                </select>
-              </label>
-            </div>
           </section>
         )}
 
@@ -2421,6 +2497,11 @@ export default function ManagerPage() {
             </div>
           </section>
         )}
+        <footer className="mt-14 border-t border-white/10 pt-5 text-center">
+          <Link href="/administrador" className="text-xs font-black text-white/40 transition hover:text-white">
+            Quero virar ADM e criar minhas ligas →
+          </Link>
+        </footer>
       </div>
     </main>
   )
