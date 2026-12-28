@@ -13,9 +13,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   supabaseManager, type Universo, type CompeticaoManager,
   type ClubeManagerRow, type JogoManagerRow, type ElencoManagerRow,
-  type PropostaManagerRow, type DireitoManagerRow, type EventoManagerRow,
+  type PropostaManagerRow, type DireitoManagerRow, type EventoManagerRow, type ClubeCompeticaoManagerRow,
 } from '@/utils/managerClient'
 import { precoJustoVendedor, valorMercadoManager } from '@/utils/managerTransferencias'
+import {
+  calendarioDoClube, estadualDoClube, ufDoClube, vagasSerieD,
+  FASES_CALENDARIO, ESTADUAL_POR_UF,
+} from '@/utils/managerCalendario'
 import {
   simularJogo, gerarRodada, tabelaManager, acessoRebaixamento,
   moralPosJogo, premiacaoJogo, forcaDoElenco, sortearArtilheiros, DIVISOES, NOME_DIVISAO,
@@ -42,11 +46,13 @@ export default function ManagerPage() {
   const [elencos, setElencos] = useState<ElencoManagerRow[]>([])
   const [clubeElencoId, setClubeElencoId] = useState<string>('')
   const [divisao, setDivisao] = useState<string>('A')
-  const [aba, setAba] = useState<'tabela' | 'rodada' | 'clubes' | 'elenco' | 'artilharia' | 'transferencias' | 'universo'>('tabela')
+  const [aba, setAba] = useState<'calendario' | 'tabela' | 'rodada' | 'clubes' | 'elenco' | 'artilharia' | 'transferencias' | 'universo'>('calendario')
   const [busca, setBusca] = useState('')
   const [propostas, setPropostas] = useState<PropostaManagerRow[]>([])
   const [direitos, setDireitos] = useState<DireitoManagerRow[]>([])
   const [eventos, setEventos] = useState<EventoManagerRow[]>([])
+  const [clubeCompeticoes, setClubeCompeticoes] = useState<ClubeCompeticaoManagerRow[]>([])
+  const [ufCalendario, setUfCalendario] = useState<string>('SP')
   const [buscaJogador, setBuscaJogador] = useState('')
   const [jogadorAlvoId, setJogadorAlvoId] = useState('')
   const [valorProposta, setValorProposta] = useState('')
@@ -91,6 +97,9 @@ export default function ManagerPage() {
         .order('created_at', { ascending: false }).limit(80),
     ])
     setPropostas((props as PropostaManagerRow[]) || [])
+    const { data: ccs } = await supabaseManager.from('manager_clube_competicoes')
+      .select('*').eq('universo_id', u.id).eq('temporada', u.temporada)
+    setClubeCompeticoes((ccs as ClubeCompeticaoManagerRow[]) || [])
     setEventos((evts as EventoManagerRow[]) || [])
     const dirs: DireitoManagerRow[] = []
     for (let de = 0; ; de += 1000) {
@@ -137,6 +146,17 @@ export default function ManagerPage() {
   const ultimaRodada = universo?.rodada_atual || 0
   const jogosUltima = jogos.filter((j) => j.competicao === 'liga' && j.rodada === ultimaRodada && j.divisao === divisao)
   const ehAdmin = ehAdminManager(sessao)
+  const faseAtual = universo?.fase_atual || 'estadual'
+  const rodadaFase = universo?.rodada_fase || 0
+  const faseInfo = FASES_CALENDARIO.find((f) => f.id === faseAtual) || FASES_CALENDARIO[0]
+  const clubeCalendario = clubes.find((c) => c.id === clubeElencoId) || meuClube || clubes.find((c) => c.nome === 'Palmeiras') || clubes[0] || null
+  const calendarioMeuClube = clubeCalendario ? calendarioDoClube(clubeCalendario, clubes) : []
+  const clubesUf = clubes.filter((c) => ufDoClube(c) === ufCalendario)
+  const tabelaEstadualUf = tabelaManager(clubesUf,
+    jogos.filter((j) => j.competicao === ESTADUAL_POR_UF[ufCalendario]))
+  const tabelaEstadualGeral = tabelaManager(clubes,
+    jogos.filter((j) => Object.values(ESTADUAL_POR_UF).includes(j.competicao)))
+  const classificadosSerieD = vagasSerieD(clubes, tabelaEstadualGeral)
 
 
   // Login do Manager: conta própria, separada da Master Liga.
@@ -237,48 +257,137 @@ export default function ManagerPage() {
     carregar()
   }
 
+  // Simulação segue o calendário real: estaduais primeiro (jan–mar),
+  // depois Brasileiro A–D com Copa do Brasil e continentais no meio
+  // do ano. Clube sem divisão só joga o regional.
   async function simularRodada() {
     if (!universo || !ehAdmin) return
     setOcupado(true)
-    const rodada = universo.rodada_atual + 1
     const novosJogos: Record<string, unknown>[] = []
     const atualizacoes = new Map<string, Partial<ClubeManagerRow>>()
     const golsPorJogador = new Map<string, number>()
-    for (const div of DIVISOES) {
-      const daDivisao = clubes.filter((c) => c.divisao === div)
-      for (const { mandante, visitante } of gerarRodada(daDivisao, rodada)) {
-        const elencoM = elencoDoClube(mandante.id)
-        const elencoV = elencoDoClube(visitante.id)
-        const placar = simularJogo(
-          { ...mandante, forca: elencoM.length ? forcaDoElenco(elencoM) : mandante.forca },
-          { ...visitante, forca: elencoV.length ? forcaDoElenco(elencoV) : visitante.forca }
-        )
-        const artilheiros = [
-          ...sortearArtilheiros(elencoM, placar.gols_mandante),
-          ...sortearArtilheiros(elencoV, placar.gols_visitante),
-        ].sort((a, b) => a.minuto - b.minuto)
-        for (const gol of artilheiros) {
-          golsPorJogador.set(gol.jogador_id, (golsPorJogador.get(gol.jogador_id) || 0) + 1)
-        }
-        novosJogos.push({
-          universo_id: universo.id, competicao: 'liga', divisao: div,
-          temporada: universo.temporada, rodada,
-          mandante_id: mandante.id, visitante_id: visitante.id,
-          gols_mandante: placar.gols_mandante, gols_visitante: placar.gols_visitante, artilheiros,
+    const eliminados: { clube_id: string; competicao: string }[] = []
+    const campeoes: { clube_id: string; competicao: string }[] = []
+
+    const registrar = (
+      competicao: string, divisaoJogo: string | null, rodadaJogo: number,
+      mandante: ClubeManagerRow, visitante: ClubeManagerRow,
+      mataMata = false
+    ) => {
+      const elencoM = elencoDoClube(mandante.id)
+      const elencoV = elencoDoClube(visitante.id)
+      const placar = simularJogo(
+        { ...mandante, forca: elencoM.length ? forcaDoElenco(elencoM) : mandante.forca },
+        { ...visitante, forca: elencoV.length ? forcaDoElenco(elencoV) : visitante.forca }
+      )
+      if (mataMata && placar.gols_mandante === placar.gols_visitante) {
+        // Pênaltis: força decide, sem empate em mata-mata.
+        if (mandante.forca >= visitante.forca) placar.gols_mandante++
+        else placar.gols_visitante++
+      }
+      const artilheiros = [
+        ...sortearArtilheiros(elencoM, placar.gols_mandante),
+        ...sortearArtilheiros(elencoV, placar.gols_visitante),
+      ].sort((a, b) => a.minuto - b.minuto)
+      for (const gol of artilheiros) {
+        golsPorJogador.set(gol.jogador_id, (golsPorJogador.get(gol.jogador_id) || 0) + 1)
+      }
+      novosJogos.push({
+        universo_id: universo.id, competicao, divisao: divisaoJogo,
+        temporada: universo.temporada, rodada: rodadaJogo,
+        mandante_id: mandante.id, visitante_id: visitante.id,
+        gols_mandante: placar.gols_mandante, gols_visitante: placar.gols_visitante, artilheiros,
+      })
+      const resM = placar.gols_mandante > placar.gols_visitante ? 'vitoria' : placar.gols_mandante === placar.gols_visitante ? 'empate' : 'derrota'
+      const resV = resM === 'vitoria' ? 'derrota' : resM === 'empate' ? 'empate' : 'vitoria'
+      for (const [clube, res] of [[mandante, resM], [visitante, resV]] as const) {
+        const anterior = atualizacoes.get(clube.id)
+        atualizacoes.set(clube.id, {
+          moral_torcida: moralPosJogo(anterior?.moral_torcida ?? clube.moral_torcida, res),
+          moral_elenco: moralPosJogo(anterior?.moral_elenco ?? clube.moral_elenco, res),
+          caixa: Number(anterior?.caixa ?? clube.caixa) + premiacaoJogo(clube.divisao, res),
         })
-        const resM = placar.gols_mandante > placar.gols_visitante ? 'vitoria' : placar.gols_mandante === placar.gols_visitante ? 'empate' : 'derrota'
-        const resV = resM === 'vitoria' ? 'derrota' : resM === 'empate' ? 'empate' : 'vitoria'
-        for (const [clube, res] of [[mandante, resM], [visitante, resV]] as const) {
-          atualizacoes.set(clube.id, {
-            moral_torcida: moralPosJogo(clube.moral_torcida, res),
-            moral_elenco: moralPosJogo(clube.moral_elenco, res),
-            caixa: Number(clube.caixa) + premiacaoJogo(div, res),
-          })
-        }
+      }
+      return placar
+    }
+
+    const mataMata = (competicao: string, rodadaJogo: number) => {
+      const vivos = clubeCompeticoes
+        .filter((cc) => cc.competicao === competicao && cc.status === 'classificado')
+        .map((cc) => clubes.find((c) => c.id === cc.clube_id))
+        .filter(Boolean) as ClubeManagerRow[]
+      if (vivos.length < 2) return
+      const ordenados = [...vivos].sort((a, b) => b.forca - a.forca)
+      for (let i = 0; i + 1 < ordenados.length; i += 2) {
+        const a = ordenados[i]
+        const b = ordenados[ordenados.length - 1 - i]
+        if (a.id === b.id) continue
+        const placar = registrar(competicao, null, rodadaJogo, a, b, true)
+        const perdedor = placar.gols_mandante > placar.gols_visitante ? b : a
+        const vencedor = perdedor.id === a.id ? b : a
+        eliminados.push({ clube_id: perdedor.id, competicao })
+        if (vivos.length === 2) campeoes.push({ clube_id: vencedor.id, competicao })
       }
     }
+
+    let descricao = ''
+    if (faseAtual === 'estadual') {
+      const rodada = rodadaFase + 1
+      const porUf = new Map<string, ClubeManagerRow[]>()
+      for (const c of clubes) {
+        const uf = ufDoClube(c)
+        porUf.set(uf, [...(porUf.get(uf) || []), c])
+      }
+      for (const [uf, doEstado] of porUf) {
+        const ordenados = [...doEstado].sort((a, b) => b.forca - a.forca)
+        for (const { mandante, visitante } of gerarRodada(ordenados, rodada)) {
+          registrar(ESTADUAL_POR_UF[uf] || 'Estadual', uf, rodada, mandante, visitante)
+        }
+      }
+      const fimEstadual = rodada >= 7
+      await gravarSimulacao(novosJogos, atualizacoes, golsPorJogador, eliminados, campeoes)
+      await supabaseManager.from('manager_universos').update(
+        fimEstadual
+          ? { fase_atual: 'nacional', rodada_fase: 0 }
+          : { rodada_fase: rodada }
+      ).eq('id', universo.id)
+      descricao = fimEstadual
+        ? `Estaduais encerrados (${novosJogos.length} jogos na rodada final). Agora começa o calendário nacional: Brasileiro, Copa do Brasil e continentais. Clube sem divisão para por aqui e espera a vaga na Série D pela campanha no regional.`
+        : `Rodada ${rodada} dos estaduais simulada: ${novosJogos.length} jogos em ${porUf.size} estados — Paulistão, Carioca, Mineiro e todos os regionais juntos, como em janeiro.`
+      setAba('calendario')
+    } else {
+      const rodada = universo.rodada_atual + 1
+      for (const div of ['A', 'B', 'C', 'D']) {
+        const daDivisao = clubes.filter((c) => c.divisao === div)
+        for (const { mandante, visitante } of gerarRodada(daDivisao, rodada)) {
+          registrar('liga', div, rodada, mandante, visitante)
+        }
+      }
+      // Copa e continentais no meio do ano, como na vida real.
+      if ([6, 12, 18, 24, 30, 36].includes(rodada)) mataMata('Copa do Brasil', rodada)
+      if ([8, 16, 24].includes(rodada)) mataMata('Libertadores', rodada)
+      if ([8, 16, 24].includes(rodada)) mataMata('Sul-Americana', rodada)
+      await gravarSimulacao(novosJogos, atualizacoes, golsPorJogador, eliminados, campeoes)
+      await supabaseManager.from('manager_universos')
+        .update({ rodada_atual: rodada, rodada_fase: rodada }).eq('id', universo.id)
+      descricao = `Rodada ${rodada} do Brasileiro simulada (Séries A a D): ${novosJogos.length} jogos${eliminados.length ? `, incluindo mata-mata de copa/continental com ${eliminados.length} eliminados` : ''}.`
+      setAba('rodada')
+    }
+    setMsg(descricao)
+    setOcupado(false)
+    carregar()
+  }
+
+  async function gravarSimulacao(
+    novosJogos: Record<string, unknown>[],
+    atualizacoes: Map<string, Partial<ClubeManagerRow>>,
+    golsPorJogador: Map<string, number>,
+    eliminados: { clube_id: string; competicao: string }[],
+    campeoes: { clube_id: string; competicao: string }[]
+  ) {
+    if (!universo) return
     const { error } = await supabaseManager.from('manager_jogos').insert(novosJogos)
-    if (error) { setMsg('Erro ao gravar a rodada: ' + error.message); setOcupado(false); return }
+    if (error) { setMsg('Erro ao gravar a rodada: ' + error.message); return }
     await Promise.all([...atualizacoes.entries()].map(([id, dados]) =>
       supabaseManager.from('manager_clubes').update(dados).eq('id', id)
     ))
@@ -287,38 +396,71 @@ export default function ManagerPage() {
       return supabaseManager.from('manager_elencos')
         .update({ gols_temporada: (atual?.gols_temporada || 0) + gols }).eq('id', jogadorId)
     }))
-    await supabaseManager.from('manager_universos').update({ rodada_atual: rodada }).eq('id', universo.id)
-    setMsg(`Rodada ${rodada} simulada em todas as divisões: ${novosJogos.length} jogos.`)
-    setAba('rodada')
-    setOcupado(false)
-    carregar()
+    await Promise.all(eliminados.map((e) =>
+      supabaseManager.from('manager_clube_competicoes').update({ status: 'eliminado' })
+        .eq('universo_id', universo.id).eq('clube_id', e.clube_id)
+        .eq('competicao', e.competicao).eq('temporada', universo.temporada)
+    ))
+    await Promise.all(campeoes.map((e) =>
+      supabaseManager.from('manager_clube_competicoes').update({ status: 'campeao' })
+        .eq('universo_id', universo.id).eq('clube_id', e.clube_id)
+        .eq('competicao', e.competicao).eq('temporada', universo.temporada)
+    ))
   }
 
   async function encerrarTemporada() {
     if (!universo || !ehAdmin) return
-    if (!confirm('Encerrar a temporada com acesso e rebaixamento (4 sobem, 4 caem)?')) return
+    if (!confirm('Encerrar a temporada? Brasileiro: 4 sobem e 4 caem entre A–D. Série D: os 4 piores caem pra sem divisão, e as vagas vêm dos melhores sem divisão no estadual (critério federativo).')) return
     setOcupado(true)
     const tabelas: Record<string, ReturnType<typeof tabelaManager>> = {}
-    for (const div of DIVISOES) {
+    for (const div of ['A', 'B', 'C', 'D']) {
       tabelas[div] = tabelaManager(
         clubes.filter((c) => c.divisao === div),
         jogos.filter((j) => j.competicao === 'liga' && j.divisao === div)
       )
     }
-    const nova = acessoRebaixamento(tabelas)
+    // Acesso/rebaixamento nacional só entre A–D; SEM não tem liga.
+    const nova: Record<string, string> = {}
+    for (const c of clubes) nova[c.id] = c.divisao
+    const ordem = ['A', 'B', 'C', 'D']
+    ordem.forEach((div, i) => {
+      const tabela = tabelas[div]
+      if (i > 0) for (const l of tabela.slice(0, 4)) nova[l.clube_id] = ordem[i - 1]
+      for (const l of tabela.slice(-4)) nova[l.clube_id] = i < 3 ? ordem[i + 1] : 'SEM'
+    })
+    // Vagas na Série D pelo estadual: melhores sem divisão, 1 por estado primeiro.
+    for (const id of classificadosSerieD) nova[id] = 'D'
+    const clubesNovaTemporada = clubes.map((c) => ({ ...c, divisao: nova[c.id] || c.divisao }))
     await Promise.all(clubes.map((c) =>
       supabaseManager.from('manager_clubes').update({
         divisao: nova[c.id] || c.divisao, moral_torcida: 50, moral_elenco: 50,
       }).eq('id', c.id)
     ))
+    await supabaseManager.from('manager_elencos')
+      .update({ gols_temporada: 0 }).eq('universo_id', universo.id)
+    // Calendário da nova temporada, clube a clube, pelos critérios reais.
+    const novaTemporada = universo.temporada + 1
+    await supabaseManager.from('manager_clube_competicoes')
+      .delete().eq('universo_id', universo.id).eq('temporada', novaTemporada)
+    const entradas = clubesNovaTemporada.flatMap((c) =>
+      calendarioDoClube(c, clubesNovaTemporada).map((e) => ({
+        universo_id: universo.id, clube_id: c.id, competicao: e.competicao,
+        temporada: novaTemporada, status: e.status, criterio: e.criterio,
+      }))
+    )
+    for (let i = 0; i < entradas.length; i += 200) {
+      await supabaseManager.from('manager_clube_competicoes').insert(entradas.slice(i, i + 200))
+    }
     await supabaseManager.from('manager_universos').update({
-      temporada: universo.temporada + 1, rodada_atual: 0,
+      temporada: novaTemporada, rodada_atual: 0,
+      fase_atual: 'estadual', rodada_fase: 0,
     }).eq('id', universo.id)
     await supabaseManager.from('manager_eventos').insert({
       universo_id: universo.id, tipo: 'temporada',
-      descricao: `Temporada ${universo.temporada} encerrada com acesso e rebaixamento`,
+      descricao: `Temporada ${universo.temporada} encerrada: acesso/rebaixamento nacional e vagas da Série D pelo estadual (${classificadosSerieD.map((id) => nomeClube(id)).join(', ') || 'nenhuma'})`,
     })
-    setMsg(`Temporada ${universo.temporada} encerrada. Acesso e rebaixamento aplicados, ${universo.temporada + 1} começa do zero.`)
+    setMsg(`Temporada ${universo.temporada} encerrada. ${novaTemporada} começa pelos estaduais, como na vida real. Vagas na Série D pelo regional: ${classificadosSerieD.map((id) => nomeClube(id)).join(', ') || 'nenhuma — estadual não foi jogado'}.`)
+    setAba('calendario')
     setOcupado(false)
     carregar()
   }
@@ -461,7 +603,7 @@ export default function ManagerPage() {
           </div>
           <div className="ml-auto text-right text-sm font-bold text-white/70">
             <p>Universo {universo?.nome || 'Brasil'} · Temporada {universo?.temporada || 2026}</p>
-            <p>Rodada {ultimaRodada} · {clubes.length} clubes · {elencos.filter((j) => j.origem_tipo === 'clube_real').length} de {elencos.length} jogadores do próprio clube · {elencos.filter((j) => j.imagem_url).length} com foto · {clubes.filter((c) => c.dono_manager_id).length} com técnico humano</p>
+            <p>{faseInfo.nome} ({faseInfo.periodo}) · Rodada {faseAtual === 'estadual' ? rodadaFase : ultimaRodada} · {clubes.length} clubes · {elencos.filter((j) => j.origem_tipo === 'clube_real').length} de {elencos.length} jogadores do próprio clube · {elencos.filter((j) => j.imagem_url).length} com foto · {clubes.filter((c) => c.dono_manager_id).length} com técnico humano</p>
           </div>
         </header>
 
@@ -561,11 +703,11 @@ export default function ManagerPage() {
           <section className="mt-6 flex flex-wrap gap-3 rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-yellow-300/45">
             <div className="w-full">
               <h2 className="text-xl font-black italic">👑 Administração do universo</h2>
-              <p className="text-sm font-bold text-white/60">Simular roda todas as divisões de uma vez, online e offline.</p>
+              <p className="text-sm font-bold text-white/60">Calendário real: estaduais primeiro (jan–mar), depois Brasileiro A–D com Copa do Brasil e continentais no meio do ano. Clube sem divisão só joga o regional.</p>
             </div>
             <button onClick={simularRodada} disabled={ocupado}
               className="rounded-full bg-emerald-400 px-6 py-3 font-black text-black disabled:opacity-50">
-              ▶️ Simular rodada {ultimaRodada + 1}
+              {faseAtual === 'estadual' ? `▶️ Simular rodada ${rodadaFase + 1} dos estaduais` : `▶️ Simular rodada ${ultimaRodada + 1} do Brasileiro`}
             </button>
             <button onClick={() => definirJanela(!janelaAberta)} disabled={ocupado}
               className="rounded-full bg-fuchsia-300 px-6 py-3 font-black text-black disabled:opacity-50">
@@ -583,7 +725,7 @@ export default function ManagerPage() {
         )}
 
         <nav className="mt-6 flex flex-wrap gap-2">
-          {([['tabela', '📊 Tabela'], ['rodada', '⚽ Última rodada'], ['clubes', '🏟️ Clubes'], ['elenco', '👥 Elenco real'], ['artilharia', '👟 Artilharia'], ['transferencias', '💸 Transferências'], ['universo', '🌎 Universo']] as const).map(([v, rotulo]) => (
+          {([['calendario', '📅 Calendário'], ['tabela', '📊 Tabela'], ['rodada', '⚽ Última rodada'], ['clubes', '🏟️ Clubes'], ['elenco', '👥 Elenco real'], ['artilharia', '👟 Artilharia'], ['transferencias', '💸 Transferências'], ['universo', '🌎 Universo']] as const).map(([v, rotulo]) => (
             <button key={v} onClick={() => setAba(v)}
               className={`rounded-full px-5 py-2.5 font-black ring-1 ${aba === v ? 'bg-emerald-400 text-black ring-emerald-300' : 'bg-white/10 ring-white/20'}`}>
               {rotulo}
@@ -600,6 +742,116 @@ export default function ManagerPage() {
               </button>
             ))}
           </div>
+        )}
+
+
+        {aba === 'calendario' && (
+          <section className="mt-4 space-y-4">
+            <div className="rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-emerald-300/35">
+              <h2 className="text-2xl font-black italic">📅 Calendário real da temporada {universo?.temporada}</h2>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {FASES_CALENDARIO.map((f) => (
+                  <div key={f.id} className={`rounded-2xl px-4 py-3 ring-1 ${faseAtual === f.id ? 'bg-emerald-400/20 ring-emerald-300/60' : 'bg-white/5 ring-white/10'}`}>
+                    <p className="font-black">{faseAtual === f.id ? '▶️ ' : ''}{f.nome}</p>
+                    <p className="text-xs font-bold text-white/60">{f.periodo} · {f.rodadas} rodadas{faseAtual === f.id ? ` · estamos na rodada ${faseAtual === 'estadual' ? rodadaFase : ultimaRodada}` : ''}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-3 text-sm font-bold leading-relaxed text-white/65">
+                Como na vida real: o ano abre com os estaduais — Palmeiras no Paulistão, Flamengo no Carioca,
+                Grêmio no Gaúcho. Depois o Brasileiro corre junto com Copa do Brasil, Libertadores e Sul-Americana.
+                Clube sem divisão nacional joga só o regional e busca a Série D pela campanha no estadual.
+              </p>
+            </div>
+
+            {clubeCalendario && (
+              <div className="rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-white/15">
+                <div className="flex flex-wrap items-center gap-3">
+                  <EscudoClube clube={clubeCalendario.nome} className="h-12 w-12" />
+                  <div>
+                    <h3 className="text-xl font-black italic">
+                      {meuClube ? 'Calendário do meu clube' : 'Exemplo de calendário'}: {clubeCalendario.nome}
+                    </h3>
+                    <p className="text-xs font-bold text-white/55">
+                      {clubeCalendario.divisao === 'SEM' ? 'Sem divisão nacional — só o regional' : NOME_DIVISAO[clubeCalendario.divisao]} · {ufDoClube(clubeCalendario)}
+                    </p>
+                  </div>
+                  <select value={clubeCalendario.id}
+                    onChange={(e) => { setClubeElencoId(e.target.value) }}
+                    className="ml-auto rounded-xl bg-[#0a2418] p-3 font-black ring-1 ring-white/20">
+                    {[...clubes].sort((a, b) => a.nome.localeCompare(b.nome)).map((c) => (
+                      <option key={c.id} value={c.id}>{c.nome}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="mt-4 grid gap-2">
+                  {calendarioMeuClube.map((e, i) => {
+                    const registro = clubeCompeticoes.find(
+                      (cc) => cc.clube_id === clubeCalendario.id && cc.competicao === e.competicao)
+                    const status = registro?.status || e.status
+                    return (
+                      <div key={e.competicao} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/5 px-4 py-3 ring-1 ring-white/10">
+                        <span className="text-lg font-black text-emerald-300">{i + 1}</span>
+                        <div className="min-w-0">
+                          <p className="font-black">{e.competicao}</p>
+                          <p className="text-xs font-bold text-white/55">{e.periodo} · {e.criterio}</p>
+                        </div>
+                        <span className={`ml-auto rounded-full px-3 py-1 text-xs font-black ${status === 'classificado' ? 'bg-emerald-400/25 text-emerald-100' : status === 'campeao' ? 'bg-yellow-300 text-black' : status === 'eliminado' ? 'bg-red-400/25 text-red-100' : 'bg-white/10 text-white/70'}`}>
+                          {status === 'classificado' ? '✅ Classificado' : status === 'campeao' ? '🏆 Campeão' : status === 'eliminado' ? 'Eliminado' : '⏳ A definir no estadual'}
+                        </span>
+                      </div>
+                    )
+                  })}
+                </div>
+                {!meuClube && (
+                  <p className="mt-3 text-xs font-bold text-white/50">
+                    Assume um clube na aba Clubes e esse calendário vira o do teu time. Troca o clube no seletor pra ver qualquer um dos 100.
+                  </p>
+                )}
+              </div>
+            )}
+
+            <div className="rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-white/15">
+              <div className="flex flex-wrap items-center gap-3">
+                <h3 className="text-xl font-black italic">🏆 {ESTADUAL_POR_UF[ufCalendario]} · tabela do regional</h3>
+                <select value={ufCalendario} onChange={(e) => setUfCalendario(e.target.value)}
+                  className="ml-auto rounded-xl bg-[#0a2418] p-3 font-black ring-1 ring-white/20">
+                  {Object.entries(ESTADUAL_POR_UF).map(([uf, nome]) => (
+                    <option key={uf} value={uf}>{nome} ({uf})</option>
+                  ))}
+                </select>
+              </div>
+              {clubesUf.length < 2
+                ? <p className="mt-3 text-sm font-bold text-white/55">
+                    Só {clubesUf[0]?.nome || 'um clube'} deste estado está no universo — sem adversário regional,
+                    ele espera a vaga nacional pelo critério federativo.
+                  </p>
+                : <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                    {tabelaEstadualUf.map((l, i) => {
+                      const clube = clubes.find((c) => c.id === l.clube_id)
+                      const vagaD = classificadosSerieD.includes(l.clube_id)
+                      return (
+                        <div key={l.clube_id} className="flex items-center gap-3 rounded-2xl bg-white/5 px-4 py-2.5 ring-1 ring-white/10">
+                          <span className="font-black text-emerald-300">{i + 1}º</span>
+                          <EscudoClube clube={l.nome} className="h-8 w-8 shrink-0" />
+                          <span className="min-w-0 truncate font-black">{l.nome}
+                            <span className="block text-[11px] font-bold text-white/50">
+                              {clube?.divisao === 'SEM' ? 'Sem divisão nacional' : NOME_DIVISAO[clube?.divisao || '']}
+                              {vagaD ? ' · ⬆️ na zona da vaga pra Série D' : ''}
+                            </span>
+                          </span>
+                          <span className="ml-auto font-black">{l.pontos} pts</span>
+                        </div>
+                      )
+                    })}
+                  </div>}
+              <p className="mt-3 text-xs font-bold leading-relaxed text-white/50">
+                Acesso à Série D pelo critério da vida real: as 4 vagas vão pros clubes sem divisão com melhor
+                campanha no estadual, 1 vaga por estado antes de abrir a segunda do mesmo estado. Depois é
+                D→C→B→A em campo, 4 sobem e 4 caem. Vaga continental vem da posição no Brasileirão.
+              </p>
+            </div>
+          </section>
         )}
 
         {aba === 'tabela' && (
@@ -634,7 +886,8 @@ export default function ManagerPage() {
                 })}
               </tbody>
             </table>
-            {ultimaRodada === 0 && <p className="mt-3 text-sm font-bold text-white/55">Temporada ainda não começou — o ADM simula a rodada 1 e o universo anda.</p>}
+            {divisao === 'SEM' && <p className="mt-3 text-sm font-bold text-white/55">Clube sem divisão nacional não joga liga: só o estadual do seu estado. Confere a tabela do regional e a zona da vaga pra Série D na aba Calendário.</p>}
+            {ultimaRodada === 0 && divisao !== 'SEM' && <p className="mt-3 text-sm font-bold text-white/55">Brasileiro ainda não começou — primeiro os estaduais, de janeiro a março. O ADM simula na aba Calendário.</p>}
           </section>
         )}
 

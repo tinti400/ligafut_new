@@ -16,6 +16,8 @@ export type Universo = {
   janela_aberta?: boolean
   janela_abre_em?: string | null
   janela_fecha_em?: string | null
+  fase_atual?: string | null
+  rodada_fase?: number | null
 }
 
 export type PropostaManagerRow = {
@@ -58,6 +60,8 @@ export type CompeticaoManager = {
   divisao?: string | null
   ativa: boolean
   ordem: number
+  periodo?: string | null
+  criterio?: string | null
 }
 
 export type ClubeManagerRow = {
@@ -74,6 +78,7 @@ export type ClubeManagerRow = {
   dono_usuario?: string | null
   dono_manager_id?: string | null
   aberto_humano: boolean
+  uf?: string | null
 }
 
 export type ElencoManagerRow = {
@@ -109,4 +114,14 @@ export type JogoManagerRow = {
   gols_visitante: number | null
   artilheiros?: { jogador_id: string; clube_id: string; nome: string; posicao: string; minuto: number }[] | null
   status: string
+}
+
+export type ClubeCompeticaoManagerRow = {
+  id: string
+  universo_id: string
+  clube_id: string
+  competicao: string
+  temporada: number
+  status: string
+  criterio?: string | null
 }
