@@ -19,6 +19,7 @@ import {
   vencedorJogoUnico, embaralhar, type FormatoTorneio, type JogoGerado,
 } from '@/utils/torneioRapidoRegras'
 import catalogo from '@/utils/catalogoLigasTorneio.json'
+import EscudoClube from '@/components/EscudoClube'
 
 type LigaCatalogo = { nome: string; clubes: { nome: string; jogadores: number; overall: number }[] }
 const CATALOGO = catalogo as unknown as Record<string, LigaCatalogo[]>
@@ -96,6 +97,11 @@ export default function AdminTorneiosPage() {
   const recusadas = inscricoes.filter((i) => i.status === 'recusada')
   const woPendentes = jogos.filter((j) => j.wo_manifestacao_por && !j.wo_decisao)
   const jogosSemPlacar = jogos.filter((j) => j.gols_mandante == null && j.status !== 'wo')
+  const clubePorId = useMemo(() => {
+    const mapa = new Map<string, string | null>()
+    inscricoes.forEach((i) => mapa.set(i.id, i.clube_sorteado || null))
+    return mapa
+  }, [inscricoes])
   const nomePorId = useMemo(() => {
     const mapa = new Map<string, string>()
     inscricoes.forEach((i) => mapa.set(i.id, i.clube_sorteado ? `${i.clube_sorteado} (${i.nome || i.usuario})` : (i.nome || i.usuario)))
@@ -243,7 +249,7 @@ export default function AdminTorneiosPage() {
     setOcupado(true)
     try {
       const { error } = await supabase.from('torneio_jogos')
-        .update({ gols_mandante: m, gols_visitante: v, wo_vencedor_id: wo, status: 'finalizado' })
+        .update({ gols_mandante: m, gols_visitante: v, wo_vencedor_id: wo, status: 'jogado' })
         .eq('id', jogo.id)
       if (error) return toast.error('Erro ao lançar placar.')
       toast.success('Placar lançado!')
@@ -736,10 +742,13 @@ export default function AdminTorneiosPage() {
                   ) : (
                     <div className="mt-2 grid gap-2 sm:grid-cols-2">
                       {confirmadas.map((i) => (
-                        <div key={i.id} className="rounded-3xl bg-white/[0.04] p-4 text-sm font-bold ring-1 ring-white/10">
+                        <div key={i.id} className="flex items-center gap-3 rounded-3xl bg-white/[0.04] p-4 text-sm font-bold ring-1 ring-white/10">
+                          {i.clube_sorteado && <EscudoClube clube={i.clube_sorteado} className="h-10 w-10 shrink-0" />}
+                          <span className="min-w-0">
                           {i.clube_sorteado
-                            ? <><span className="font-black text-fuchsia-200">🛡️ {i.clube_sorteado}</span><span className="text-white/60"> · {i.nome || i.usuario}</span></>
+                            ? <><span className="font-black text-fuchsia-200">{i.clube_sorteado}</span><span className="text-white/60"> · {i.nome || i.usuario}</span></>
                             : <span className="font-black">{i.nome || i.usuario}</span>}
+                          </span>
                           {i.grupo && <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-black uppercase">Grupo {i.grupo}</span>}
                         </div>
                       ))}
@@ -812,9 +821,11 @@ export default function AdminTorneiosPage() {
                                   {j.status === 'wo' ? '🚫 W.O. julgado' : finalizado ? '✅ finalizado' : '🕐 agendado'}
                                 </span>
                               </p>
-                              <p className="mt-1.5 font-black leading-snug">
+                              <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-black leading-snug">
+                                <EscudoClube clube={clubePorId.get(j.mandante_id)} className="h-8 w-8 shrink-0" />
                                 {nomePorId.get(j.mandante_id) || '?'}
-                                <span className="mx-1.5 text-white/40">×</span>
+                                <span className="text-white/40">×</span>
+                                <EscudoClube clube={clubePorId.get(j.visitante_id)} className="h-8 w-8 shrink-0" />
                                 {nomePorId.get(j.visitante_id) || '?'}
                               </p>
 
@@ -905,7 +916,7 @@ export default function AdminTorneiosPage() {
                         {tabela.map((l, idx) => (
                           <tr key={l.id} className="border-t border-white/10">
                             <td className="py-2 pr-2 tabular-nums text-white/50">{idx + 1}</td>
-                            <td className="py-2 pr-2">{l.nome}{l.grupo ? <span className="text-white/45"> · {l.grupo}</span> : ''}</td>
+                            <td className="py-2 pr-2"><span className="flex items-center gap-2"><EscudoClube clube={clubePorId.get(l.id)} className="h-7 w-7 shrink-0" />{l.nome}{l.grupo ? <span className="text-white/45"> · {l.grupo}</span> : ''}</span></td>
                             <td className="py-2 pr-2 font-black tabular-nums">{l.pts}</td>
                             <td className="py-2 pr-2 tabular-nums">{l.j}</td><td className="py-2 pr-2 tabular-nums">{l.v}</td>
                             <td className="py-2 pr-2 tabular-nums">{l.e}</td><td className="py-2 pr-2 tabular-nums">{l.d}</td>
