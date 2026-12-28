@@ -247,3 +247,63 @@ export function escalacaoSalva(
         .slice(0, MAX_RESERVAS).map((j) => j.id)
   return { formacao, titulares, reservas }
 }
+
+/** Substituição planejada pelo técnico: sai titular, entra reserva. */
+export type SubstituicaoPlanejada = {
+  sai_id: string
+  entra_id: string
+  minuto: number
+}
+
+export const MAX_SUBSTITUICOES = 5
+export const MINUTOS_SUBSTITUICAO = [30, 45, 55, 60, 65, 70, 75, 80, 85]
+
+/**
+ * Valida as substituições planejadas contra a escalação escolhida:
+ * até 5, quem sai é titular, quem entra está no banco, ninguém entra
+ * ou sai duas vezes e o minuto fica entre 1 e 90.
+ */
+export function validarSubstituicoes(
+  elenco: JogadorEscalavel[],
+  escolha: EscalacaoEscolhida,
+  substituicoes: SubstituicaoPlanejada[]
+): ResultadoValidacao {
+  const erros: string[] = []
+  const porId = new Map(elenco.map((j) => [j.id, j]))
+  if (substituicoes.length > MAX_SUBSTITUICOES) {
+    erros.push(`No máximo ${MAX_SUBSTITUICOES} substituições por jogo.`)
+  }
+  const sairam = new Set<string>()
+  const entraram = new Set<string>()
+  for (const sub of substituicoes) {
+    const sai = porId.get(sub.sai_id)
+    const entra = porId.get(sub.entra_id)
+    if (!sai || !entra) { erros.push('Substituição com jogador fora do elenco.'); continue }
+    if (!escolha.titulares.includes(sub.sai_id)) {
+      erros.push(`${sai.nome} não está entre os titulares pra sair.`)
+    }
+    if (!escolha.reservas.includes(sub.entra_id)) {
+      erros.push(`${entra.nome} precisa estar no banco pra entrar.`)
+    }
+    if (sairam.has(sub.sai_id)) erros.push(`${sai.nome} sai duas vezes.`)
+    if (entraram.has(sub.entra_id)) erros.push(`${entra.nome} entra duas vezes.`)
+    sairam.add(sub.sai_id); entraram.add(sub.entra_id)
+    if (!Number.isFinite(sub.minuto) || sub.minuto < 1 || sub.minuto > 90) {
+      erros.push(`Minuto da substituição de ${entra.nome} tem que ser entre 1 e 90.`)
+    }
+  }
+  return { ok: erros.length === 0, erros }
+}
+
+/** Descarta substituições que a escalação atual não sustenta mais. */
+export function filtrarSubstituicoesValidas(
+  elenco: JogadorEscalavel[],
+  escolha: EscalacaoEscolhida,
+  substituicoes: SubstituicaoPlanejada[]
+): SubstituicaoPlanejada[] {
+  const validas: SubstituicaoPlanejada[] = []
+  for (const sub of substituicoes) {
+    if (validarSubstituicoes(elenco, escolha, [...validas, sub]).ok) validas.push(sub)
+  }
+  return validas
+}
