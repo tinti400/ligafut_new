@@ -540,7 +540,8 @@ export default function ManagerPage() {
         setFeedbackCriarLiga(data?.erro === 'liga_existe' ? 'Já existe uma liga com esse nome. Escolhe outro nome aqui em cima.'
           : data?.erro === 'nome_curto' ? 'Dá um nome pra tua liga (mín. 3 letras).'
           : data?.erro === 'clube_invalido' ? 'Esse clube não foi encontrado no universo modelo. Escolhe outro time.'
-          : 'Não consegui criar a liga agora. Tenta de novo em instantes.')
+          : error?.code === '57014' ? 'A criação demorou demais e o servidor cancelou. Aperta Startar de novo.'
+          : `Não consegui criar a liga agora${error?.message ? ` (${error.message})` : ''}. Tenta de novo em instantes.`)
         return
       }
       setNomeNovaLiga('')
@@ -2616,7 +2617,9 @@ export default function ManagerPage() {
         <div className="fixed inset-x-0 bottom-0 z-10 bg-[#020c07]/95 px-4 py-3 backdrop-blur">
           <div className="mx-auto flex w-full max-w-4xl flex-wrap items-center gap-3">
             <p className="min-w-40 flex-1 text-sm font-black">
-              {clubeEscolhido
+              {feedbackCriarLiga
+                ? <span role="status" className="text-yellow-200">{feedbackCriarLiga}</span>
+                : clubeEscolhido
                 ? <>Teu time: <span className="text-yellow-300">{clubeEscolhido.nome}</span> · start {DATA_INICIO_MANAGER_BR}</>
                 : 'Escolhe um time na lista pra liberar o start.'}
             </p>
