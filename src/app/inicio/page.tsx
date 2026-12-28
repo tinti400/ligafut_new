@@ -68,7 +68,7 @@ export default function InicioPage() {
         {/* Hero */}
         <section className="flex min-h-[560px] flex-col justify-center py-14 sm:min-h-[620px]">
           <p className="inline-flex w-fit items-center gap-2 rounded-full bg-emerald-400/15 px-3.5 py-1.5 text-[11px] font-black uppercase tracking-[0.25em] text-emerald-200 ring-1 ring-emerald-300/40 backdrop-blur">
-            ⚽ EA FC · eFootball · Master Liga
+            ⚽ EA FC · eFootball · Master Liga · Torneios
           </p>
           <h1 className="mt-5 max-w-3xl text-[3.4rem] font-black italic leading-[0.92] tracking-tight drop-shadow-[0_6px_30px_rgba(0,0,0,0.75)] sm:text-8xl">
             Sua Master
@@ -91,7 +91,7 @@ export default function InicioPage() {
             </div>
           )}
 
-          <div className="mt-8 grid max-w-3xl gap-3 sm:grid-cols-2">
+          <div className="mt-8 grid max-w-5xl gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <Link
               href={logado ? '/minhas-ligas' : '/administrador'}
               className="group relative overflow-hidden rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-yellow-300/45 backdrop-blur-md transition hover:-translate-y-1 hover:bg-black/60 hover:ring-yellow-300/80"
@@ -125,6 +125,24 @@ export default function InicioPage() {
                   </p>
                   <span className="mt-3 inline-block rounded-full bg-emerald-400 px-4 py-2 text-sm font-black text-black transition group-hover:brightness-110">
                     {logado ? 'Minhas ligas e vagas →' : 'Ver ligas do meu jogo →'}
+                  </span>
+                </div>
+              </div>
+            </Link>
+            <Link
+              href="/torneios"
+              className="group relative overflow-hidden rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-violet-300/45 backdrop-blur-md transition hover:-translate-y-1 hover:bg-black/60 hover:ring-violet-300/80"
+            >
+              <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-400 to-fuchsia-400" />
+              <div className="flex items-start gap-4">
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-violet-400 text-3xl shadow-[0_10px_30px_rgba(139,92,246,0.45)]">🏟️</span>
+                <div>
+                  <h2 className="text-2xl font-black italic leading-none">Torneios</h2>
+                  <p className="mt-2 text-sm font-bold leading-relaxed text-white/70">
+                    Competição individual FIFANIACOS: nivelamento, blocos e mata-mata.
+                  </p>
+                  <span className="mt-3 inline-block rounded-full bg-violet-400 px-4 py-2 text-sm font-black text-black transition group-hover:brightness-110">
+                    Ver torneios →
                   </span>
                 </div>
               </div>
