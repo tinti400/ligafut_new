@@ -9,7 +9,7 @@ import { createClient } from '@/lib/supabaseLiga'
 import toast from 'react-hot-toast'
 import ImagemComFallback from '@/components/ImagemComFallback'
 
-import CardJogador from '@/components/CardJogador'
+import { clubeRealComLiga } from '@/utils/ligaClubeReal'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -29,6 +29,8 @@ type Jogador = {
   nacionalidade?: string | null
   imagem_url?: string | null
   foto?: string | null
+  time_origem?: string | null
+  nome_time?: string | null
   jogos?: number | null
   pace?: number | null
   shooting?: number | null
@@ -832,7 +834,7 @@ export default function NegociacoesPage() {
             ) : elencoAdversario.length === 0 ? (
               <EmptyState title="Este time não possui jogadores cadastrados." />
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 place-items-center">
+              <div className="grid grid-cols-1 gap-2.5 xl:grid-cols-2">
                 {elencoAdversario.map((jogador) => {
                   const sel = jogadorSelecionadoId === jogador.id
                   const tp = (tipoProposta[jogador.id] || 'dinheiro') as TipoProposta
@@ -861,71 +863,50 @@ export default function NegociacoesPage() {
                     setPercentualDesejado((prev) => ({ ...prev, [jogador.id]: prev[jogador.id] ?? '100' }))
                   }
 
+                  const clubeLiga = clubeRealComLiga(jogador.time_origem) || jogador.nome_time || times.find((t) => t.id === jogador.id_time)?.nome || ''
                   return (
-                    <div key={jogador.id} className="w-full flex flex-col items-center">
-                      <div
-                        className={`relative rounded-[28px] transition duration-300 ${
-                          sel
-                            ? 'scale-[1.03] ring-2 ring-emerald-400/70 shadow-[0_0_35px_rgba(16,185,129,.32)]'
-                            : 'hover:scale-[1.02] hover:shadow-[0_0_28px_rgba(255,255,255,.10)]'
-                        }`}
-                      >
-                        {temPendentes && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              excluirTodasDoJogador(jogador.id)
-                            }}
-                            className="absolute -right-2 -top-2 z-30 rounded-full border border-yellow-300/30 bg-yellow-400 px-3 py-1 text-[10px] font-black uppercase tracking-wide text-black shadow-2xl shadow-yellow-400/20"
-                            title="Cancelar propostas pendentes deste jogador"
-                          >
-                            {qtdPendentes} pendente(s)
-                          </button>
-                        )}
-
-                        <CardJogador
-                          modo="elenco"
-                          jogador={{
-                            id: jogador.id,
-                            nome: jogador.nome,
-                            overall: jogador.overall ?? 0,
-                            posicao: jogador.posicao,
-                            nacionalidade: jogador.nacionalidade ?? undefined,
-                            imagem_url: jogador.imagem_url ?? jogador.foto ?? undefined,
-                            foto: jogador.foto ?? undefined,
-                            valor: jogador.valor ?? 0,
-                            salario: jogador.salario ?? 0,
-                            pace: jogador.pace ?? jogador.pac ?? jogador.ritmo ?? null,
-                            shooting: jogador.shooting ?? jogador.sho ?? jogador.finalizacao ?? null,
-                            passing: jogador.passing ?? jogador.pas ?? jogador.passe ?? null,
-                            dribbling: jogador.dribbling ?? jogador.dri ?? jogador.drible ?? null,
-                            defending: jogador.defending ?? jogador.def ?? jogador.defesa ?? null,
-                            physical: jogador.physical ?? jogador.phy ?? jogador.fisico ?? null,
-                            pac: jogador.pac ?? jogador.pace ?? jogador.ritmo ?? null,
-                            sho: jogador.sho ?? jogador.shooting ?? jogador.finalizacao ?? null,
-                            pas: jogador.pas ?? jogador.passing ?? jogador.passe ?? null,
-                            dri: jogador.dri ?? jogador.dribbling ?? jogador.drible ?? null,
-                            def: jogador.def ?? jogador.defending ?? jogador.defesa ?? null,
-                            phy: jogador.phy ?? jogador.physical ?? jogador.fisico ?? null,
-                          }}
+                    <div key={jogador.id} className="w-full">
+                      <div className={`flex items-center gap-3 rounded-2xl border p-2.5 transition ${sel ? 'border-emerald-400/70 bg-emerald-400/10 shadow-[0_0_24px_rgba(16,185,129,.25)]' : 'border-white/10 bg-black/30 hover:bg-white/[0.06]'}`}>
+                        <ImagemComFallback
+                          src={proxyFoto(jogador.imagem_url ?? jogador.foto)}
+                          alt={jogador.nome}
+                          width={56}
+                          height={72}
+                          className="h-[72px] w-14 shrink-0 rounded-xl object-cover object-[center_18%] ring-1 ring-white/15"
                         />
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-[15px] font-black leading-tight text-white">{jogador.nome}</div>
+                          <div className="mt-0.5 text-xs font-bold text-white/70">
+                            <span className="text-yellow-300">{jogador.overall ?? '--'}</span> {jogador.posicao}
+                            {clubeLiga ? <span className="font-semibold text-white/50"> • {clubeLiga}</span> : null}
+                          </div>
+                          <div className="mt-0.5 truncate text-xs font-black text-emerald-300">
+                            {formatBRL(jogador.valor)}
+                            <span className="ml-2 font-bold text-amber-200/90">📄 Multa: {formatBRL(multaRescisoria(jogador.valor, jogador.overall))}</span>
+                          </div>
+                          {temPendentes && (
+                            <button type="button" onClick={() => excluirTodasDoJogador(jogador.id)}
+                              className="mt-1 rounded-full bg-yellow-400 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-black"
+                              title="Cancelar propostas pendentes deste jogador">
+                              {qtdPendentes} pendente(s)
+                            </button>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={alternarPainelProposta}
+                          className={`shrink-0 rounded-xl px-3 py-2.5 text-[11px] font-black uppercase tracking-wide transition ${
+                            sel
+                              ? 'bg-emerald-400 text-black shadow-lg shadow-emerald-400/20'
+                              : 'bg-emerald-500 text-black hover:bg-emerald-400'
+                          }`}
+                        >
+                          {sel ? 'Fechar' : 'Fazer proposta'}
+                        </button>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={alternarPainelProposta}
-                        className={`mt-3 rounded-2xl px-4 py-2 text-xs font-black uppercase tracking-[0.12em] transition ${
-                          sel
-                            ? 'bg-emerald-400 text-black shadow-lg shadow-emerald-400/20'
-                            : 'border border-white/10 bg-white/[0.06] text-white hover:bg-white/10'
-                        }`}
-                      >
-                        {sel ? 'Fechar painel' : 'Fazer proposta'}
-                      </button>
-
                       {sel && (
-                        <div className="mt-4 w-full max-w-[320px] rounded-3xl border border-white/10 bg-white/[0.055] shadow-2xl shadow-black/30 backdrop-blur-xl p-4">
+                        <div className="mt-2.5 w-full rounded-3xl border border-white/10 bg-white/[0.055] shadow-2xl shadow-black/30 backdrop-blur-xl p-4">
                           {temPendentes && (
                             <div className="mb-3 rounded-2xl border border-amber-600/30 bg-amber-500/10 px-3 py-2 text-amber-200">
                               <div className="text-[12px] font-semibold">
