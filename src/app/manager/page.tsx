@@ -7,6 +7,8 @@
 import Link from 'next/link'
 import CardJogador from '@/components/CardJogador'
 import CabecalhoClube from '@/components/CabecalhoClube'
+import RodadaAoVivoManager, { type GrupoExibicaoAoVivo } from '@/components/RodadaAoVivoManager'
+import { gruposDoUsuario, type JogoAoVivo } from '@/utils/managerRodadaAoVivo'
 import EscudoClube from '@/components/EscudoClube'
 import { identidadeDoClube } from '@/utils/identidadeClube'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -118,6 +120,12 @@ export default function ManagerPage() {
   const simulandoRef = useRef(false)
   const [janelaAbre, setJanelaAbre] = useState('')
   const [janelaFecha, setJanelaFecha] = useState('')
+  const [aoVivo, setAoVivo] = useState<{
+    titulo: string; jogos: JogoAoVivo[]; jornal: string | null
+    modo: 'ao_vivo' | 'replay'; inicio: string | null
+  } | null>(null)
+  const [tecnicosOnline, setTecnicosOnline] = useState(1)
+  const rodadaSimuladaVista = useRef<string | null>(null)
   const [msg, setMsg] = useState('')
   const [ocupado, setOcupado] = useState(false)
 
@@ -274,6 +282,22 @@ export default function ManagerPage() {
     return () => { clearInterval(relogio); clearInterval(poll) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [universo?.id])
+
+  // Presença na liga: heartbeat de 30s; a contagem trava o "pular"
+  // da rodada ao vivo quando há 2+ técnicos online (regra do Bruno).
+  useEffect(() => {
+    if (!sessao || !universo || telaLigas) return
+    let vivo = true
+    const bater = async () => {
+      const { data } = await supabaseManager.rpc('manager_registrar_presenca', {
+        p_universo: universo.id, p_ator_manager_id: sessao.manager_usuario_id,
+      })
+      if (vivo && data?.ok) setTecnicosOnline(Math.max(1, Number(data.online) || 1))
+    }
+    bater()
+    const timer = setInterval(bater, 30000)
+    return () => { vivo = false; clearInterval(timer) }
+  }, [sessao?.manager_usuario_id, universo?.id, telaLigas])
 
   const meuClube = useMemo(
     () => clubes.find((c) => sessao && c.dono_manager_id === sessao.manager_usuario_id) || null,
@@ -656,6 +680,12 @@ export default function ManagerPage() {
       setMsg(`${resultado.descricao} ${jornal}${fim?.proxima_rodada_id
         ? ` ⏭️ Próxima rodada (${fim.proxima_rodada}) já aberta pra confirmação.`
         : ''}`)
+      rodadaSimuladaVista.current = rodadaSimultanea.id
+      setAoVivo({
+        titulo: `${data.fase === 'estadual' ? 'Estaduais' : 'Brasileiro'} · Rodada ${data.rodada}`,
+        jogos: resultado.jogosAoVivo, jornal, modo: 'ao_vivo',
+        inicio: new Date().toISOString(),
+      })
       setAba('rodada')
       carregar()
     } finally {
@@ -666,13 +696,35 @@ export default function ManagerPage() {
 
   useEffect(() => { tentarSimularSimultanea() }, [tentarSimularSimultanea])
 
+  useEffect(() => {
+    const r = ultimaRodadaSimulada
+    if (!r || telaLigas || aoVivo) return
+    if (rodadaSimuladaVista.current === null) {
+      rodadaSimuladaVista.current = r.id
+      return
+    }
+    if (rodadaSimuladaVista.current === r.id) return
+    const jogosRodada = jogos.filter((j) => j.rodada === r.rodada &&
+      (r.fase !== 'estadual' || ehCompeticaoEstadual(j.competicao)))
+    if (!jogosRodada.length) return // espera o carregar() trazer os jogos
+    rodadaSimuladaVista.current = r.id
+    // Só entra ao vivo se girou há pouco; rodada antiga é replay manual.
+    if (r.simulada_em && Date.now() - new Date(r.simulada_em).getTime() > 180000) return
+    setAoVivo({
+      titulo: `${r.fase === 'estadual' ? 'Estaduais' : 'Brasileiro'} · Rodada ${r.rodada}`,
+      jogos: jogosRodada as unknown as JogoAoVivo[], jornal: r.jornal || null,
+      modo: 'ao_vivo', inicio: r.simulada_em || new Date().toISOString(),
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ultimaRodadaSimulada?.id, jogos, telaLigas, aoVivo])
+
 
   // Simulação segue o calendário real: estaduais primeiro (jan–mar),
   // depois Brasileiro A–D com Copa do Brasil e continentais no meio
   // do ano. Clube sem divisão só joga o regional.
   async function simularRodada(
     snapshotConfirmacoes: ConfirmacaoManagerRow[] = []
-  ): Promise<{ descricao: string; jogosJornal: JogoJornal[] } | null> {
+  ): Promise<{ descricao: string; jogosJornal: JogoJornal[]; jogosAoVivo: JogoAoVivo[] } | null> {
     if (!universo) return null
     setOcupado(true)
     const jogosJornal: JogoJornal[] = []
@@ -1066,7 +1118,7 @@ export default function ManagerPage() {
     setMsg(descricao)
     setOcupado(false)
     carregar()
-    return { descricao, jogosJornal }
+    return { descricao, jogosJornal, jogosAoVivo: novosJogos as unknown as JogoAoVivo[] }
   }
 
   async function gravarSimulacao(
@@ -2474,8 +2526,46 @@ export default function ManagerPage() {
     )
   }
 
+  const gruposExibicaoAoVivo: GrupoExibicaoAoVivo[] = aoVivo
+    ? gruposDoUsuario(aoVivo.jogos, meuClube?.id || null, divisao).map((g) => {
+        const anteriores = jogos.filter((j) => j.competicao === g.competicao &&
+          (g.competicao !== 'liga' || j.divisao === g.divisao) && j.rodada < g.rodada) as unknown as JogoAoVivo[]
+        const ids = new Set<string>()
+        for (const j of [...anteriores, ...g.jogos]) { ids.add(j.mandante_id); ids.add(j.visitante_id) }
+        const clubesTabela = [...ids]
+          .map((id) => clubes.find((c) => c.id === id))
+          .filter(Boolean)
+          .map((c) => ({ id: c!.id, nome: c!.nome }))
+        return {
+          ...g,
+          rotulo: g.competicao === 'liga'
+            ? `${NOME_DIVISAO[g.divisao || 'A']} · Rodada ${g.rodada}`
+            : `${g.competicao} · Rodada ${g.rodada}`,
+          clubesTabela,
+          jogosAnteriores: anteriores,
+          mostrarTabela: clubesTabela.length >= 4 && (
+            g.competicao === 'liga' || ehCompeticaoEstadual(g.competicao) ||
+            !!LIGAS_SUL_AMERICA.find((l) => l.competicao === g.competicao) ||
+            !!ligaMundoPorNome(g.competicao)),
+        }
+      })
+    : []
+
   return (
     <main className="min-h-screen bg-[#04140d] text-white">
+      {aoVivo && gruposExibicaoAoVivo.length > 0 && (
+        <RodadaAoVivoManager
+          titulo={aoVivo.titulo}
+          grupos={gruposExibicaoAoVivo}
+          meuClubeId={meuClube?.id || null}
+          nomeClube={nomeClube}
+          jornal={aoVivo.jornal}
+          modo={aoVivo.modo}
+          inicioCompartilhadoEm={aoVivo.inicio}
+          tecnicosOnline={tecnicosOnline}
+          onFechar={() => { setAoVivo(null); setAba('rodada') }}
+        />
+      )}
       <div className="mx-auto w-full max-w-6xl px-4 pb-16 pt-5 sm:px-6">
         <header className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <Link href="/inicio" className="rounded-full bg-white/10 px-4 py-2 text-sm font-black ring-1 ring-white/20">← Início</Link>
@@ -2937,7 +3027,21 @@ export default function ManagerPage() {
 
         {aba === 'rodada' && (
           <section className="mt-4 rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-white/15">
-            <h2 className="text-2xl font-black italic">{ligaMundo ? `${ligaMundo.nome} · ${ligaMundo.pais}` : ligaEstrangeira ? ligaEstrangeira.competicao : NOME_DIVISAO[divisao]}{ligaEstrangeira || ligaMundo ? '' : ` · Rodada ${ultimaRodada}`}</h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-2xl font-black italic">{ligaMundo ? `${ligaMundo.nome} · ${ligaMundo.pais}` : ligaEstrangeira ? ligaEstrangeira.competicao : NOME_DIVISAO[divisao]}{ligaEstrangeira || ligaMundo ? '' : ` · Rodada ${ultimaRodada}`}</h2>
+              {jogosUltima.length > 0 && (
+                <button
+                  onClick={() => setAoVivo({
+                    titulo: `${faseAtual === 'estadual' ? 'Estaduais' : 'Brasileiro'} · Rodada ${faseAtual === 'estadual' ? rodadaFase : ultimaRodada}`,
+                    jogos: jogos.filter((j) => j.rodada === (faseAtual === 'estadual' ? rodadaFase : ultimaRodada) &&
+                      (faseAtual !== 'estadual' || ehCompeticaoEstadual(j.competicao))) as unknown as JogoAoVivo[],
+                    jornal: ultimaRodadaSimulada?.jornal || null, modo: 'replay', inicio: null,
+                  })}
+                  className="rounded-full bg-emerald-400 px-4 py-2 text-sm font-black text-black">
+                  ▶️ Assistir rodada minuto a minuto
+                </button>
+              )}
+            </div>
             {jogosUltima.length === 0
               ? <p className="mt-3 text-sm font-bold text-white/55">Nenhum jogo simulado ainda nesta divisão.</p>
               : <div className="mt-4 grid gap-2 sm:grid-cols-2">
