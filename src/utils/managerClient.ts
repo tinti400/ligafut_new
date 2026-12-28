@@ -87,6 +87,7 @@ export type ClubeManagerRow = {
   divisao_regional?: number | null
   pais?: string | null
   liga_pais?: string | null
+  substituicoes?: { sai_id: string; entra_id: string; minuto: number }[] | null
 }
 
 export type ElencoManagerRow = {
@@ -151,6 +152,7 @@ export type ConfirmacaoManagerRow = {
   tatica: string
   titulares?: { jogador_id: string; posicao: string | null }[] | null
   reservas?: string[] | null
+  substituicoes?: { sai_id: string; entra_id: string; minuto: number }[] | null
   confirmado_em: string
 }
 
