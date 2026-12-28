@@ -249,7 +249,7 @@ export function tabelaManager(clubes: ClubeManager[], jogos: JogoManager[]): Lin
 export const DIVISOES = ['A', 'B', 'C', 'D', 'SEM'] as const
 export const NOME_DIVISAO: Record<string, string> = {
   A: 'Brasileirão Série A', B: 'Brasileirão Série B', C: 'Brasileirão Série C',
-  D: 'Brasileirão Série D', SEM: 'Sem divisão',
+  D: 'Brasileirão Série D', SEM: 'Sem divisão', EXT: 'Liga nacional (América do Sul)',
 }
 
 /**
@@ -283,7 +283,7 @@ export function moralPosJogo(moral: number, resultado: 'vitoria' | 'empate' | 'd
 
 /** Premiação simples por jogo (R$ mi), coerente com a economia do site. */
 export function premiacaoJogo(divisao: string, resultado: 'vitoria' | 'empate' | 'derrota'): number {
-  const base: Record<string, number> = { A: 9, B: 5, C: 3, D: 1.5, SEM: 0.8 }
+  const base: Record<string, number> = { A: 9, B: 5, C: 3, D: 1.5, SEM: 0.8, EXT: 4 }
   const b = base[divisao] ?? 1
   return resultado === 'vitoria' ? b : resultado === 'empate' ? b * 0.55 : b * 0.25
 }
