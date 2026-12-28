@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
 import { ligasComVagas, nomeBase, seloPlataforma, type PlataformaLiga } from '@/utils/plataforma'
-import { ativarClube, clubeDaLiga, type ClubeDoUsuario } from '@/utils/sessao'
+import { ativarClube, clubeDaLiga, PAGINA_DO_TIME, type ClubeDoUsuario } from '@/utils/sessao'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -100,7 +100,7 @@ export default function CarrosselLigasAbertas({
         type="button"
         onClick={() => {
           // Liga escolhida onde ele já tem clube: direto pra página do time.
-          if (meuClube) { ativarClube(meuClube); window.location.href = '/'; return }
+          if (meuClube) { ativarClube(meuClube); window.location.href = PAGINA_DO_TIME; return }
           onVerTodas()
         }}
         aria-label={meuClube ? `Entrar no meu clube na ${liga.nome}` : `Ver todas as ligas com vagas — destaque: ${liga.nome}`}

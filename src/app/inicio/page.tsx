@@ -5,7 +5,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import BotaoSair from '@/components/BotaoSair'
-import { lerSessao, ativarClube, type ClubeDoUsuario } from '@/utils/sessao'
+import { lerSessao, ativarClube, PAGINA_DO_TIME, type ClubeDoUsuario } from '@/utils/sessao'
 
 const MODOS = [
   {
@@ -66,7 +66,7 @@ export default function InicioPage() {
     e.preventDefault()
     const clube = meusClubes.find((c) => String(c.time_id) === String(clubeAtivoId)) || meusClubes[0]
     ativarClube(clube)
-    window.location.href = '/'
+    window.location.href = PAGINA_DO_TIME
   }
 
   // Clicou num modo, login antes: Master Liga e Torneios passam pelo
@@ -75,7 +75,7 @@ export default function InicioPage() {
   const destinoModo = (href: string) => {
     // Já logado e com clube: Master Liga abre direto o painel do clube
     // dele, não a lista de ligas.
-    if (href === '/sou-jogador' && logado && temClube) return '/'
+    if (href === '/sou-jogador' && logado && temClube) return PAGINA_DO_TIME
     return logado || href === '/manager' ? href : `/login?returnTo=${encodeURIComponent(href)}`
   }
 
@@ -139,9 +139,9 @@ export default function InicioPage() {
           </p>
 
           {logado && temClube && (
-            <Link href="/" onClick={entrarNoMeuClube}
+            <Link href={PAGINA_DO_TIME} onClick={entrarNoMeuClube}
               className="mt-6 w-fit rounded-full bg-white px-5 py-3 text-sm font-black text-black shadow-xl transition hover:bg-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300">
-              Ir pro painel do meu clube →
+              Ir pro elenco do meu clube →
             </Link>
           )}
 

@@ -7,7 +7,7 @@ import VitrineLigas from '@/components/VitrineLigas'
 import CarrosselLigasAbertas from '@/components/CarrosselLigasAbertas'
 import BotaoSair from '@/components/BotaoSair'
 import { BASES, nomeBase, type PlataformaSolicitacao } from '@/utils/plataforma'
-import { lerSessao, ativarClube, entrarNaLiga, type ClubeDoUsuario, type Sessao } from '@/utils/sessao'
+import { lerSessao, ativarClube, entrarNaLiga, PAGINA_DO_TIME, type ClubeDoUsuario, type Sessao } from '@/utils/sessao'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -213,7 +213,7 @@ export default function SouJogadorPage() {
               return (
                 <div key={base.id} className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {clubesDaBase.map((c) => (
-                    <article key={c.time_id} onClick={() => { ativarClube(c); window.location.href = '/' }}
+                    <article key={c.time_id} onClick={() => { ativarClube(c); window.location.href = PAGINA_DO_TIME }}
                       className="group cursor-pointer overflow-hidden rounded-[1.75rem] bg-white/[0.05] shadow-[0_22px_55px_rgba(0,0,0,0.55)] ring-1 ring-emerald-400/40 transition hover:-translate-y-1 hover:ring-emerald-300/70">
                       <div className="relative h-24 overflow-hidden">
                         <img src={CAPA[base.id]} alt={base.nome} className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105" />
@@ -225,8 +225,8 @@ export default function SouJogadorPage() {
                         </div>
                       </div>
                       <div className="p-4">
-                        <button type="button" onClick={() => { ativarClube(c); window.location.href = '/' }} className="w-full rounded-xl bg-gradient-to-r from-emerald-400 to-yellow-300 px-3 py-3 text-sm font-black text-black transition hover:brightness-110">
-                          Entrar no painel →
+                        <button type="button" onClick={() => { ativarClube(c); window.location.href = PAGINA_DO_TIME }} className="w-full rounded-xl bg-gradient-to-r from-emerald-400 to-yellow-300 px-3 py-3 text-sm font-black text-black transition hover:brightness-110">
+                          Entrar no meu elenco →
                         </button>
                       </div>
                     </article>

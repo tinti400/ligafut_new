@@ -9,6 +9,7 @@ import {
   salvarSessao,
   limparSessao,
   clubeDaLiga,
+  PAGINA_DO_TIME,
   type AuthUsuario,
   type ClubeDoUsuario,
 } from '@/utils/sessao'
@@ -92,7 +93,7 @@ export default function LoginPage() {
     const clubeDaLigaEscolhida = clubeDaLiga(clubes, ligaParam ? decodeURIComponent(ligaParam) : null)
     if (clubeDaLigaEscolhida) {
       salvarSessao(montarSessao(auth, clubeDaLigaEscolhida))
-      return router.push('/')
+      return router.push(PAGINA_DO_TIME)
     }
     const retornoGenerico =
       !retorno || ['/', '/inicio', '/sou-jogador', '/vitrine'].includes(retorno)
@@ -102,9 +103,9 @@ export default function LoginPage() {
       return
     }
     salvarSessao(montarSessao(auth))
-    if (clubes.length && retornoGenerico) return router.push('/')
+    if (clubes.length && retornoGenerico) return router.push(PAGINA_DO_TIME)
     if (retorno) return router.push(retorno)
-    router.push(clubes.length ? '/' : '/vitrine')
+    router.push(clubes.length ? PAGINA_DO_TIME : '/vitrine')
   }
 
   const handleLogin = async () => {
@@ -235,7 +236,7 @@ export default function LoginPage() {
   const escolherClube = (clube: ClubeDoUsuario) => {
     if (!authPendente) return
     salvarSessao(montarSessao(authPendente, clube))
-    router.push('/')
+    router.push(PAGINA_DO_TIME)
   }
 
   const executarEnter = (e: React.KeyboardEvent<HTMLInputElement>) => {

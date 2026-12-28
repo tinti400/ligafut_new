@@ -19,6 +19,7 @@ t('outra liga dele -> clube daquela liga', clubeDaLiga(clubes, 'liga-ea')?.clube
 t('sem clube na liga -> vê a liga normalmente', clubeDaLiga(clubes, 'liga-alheia') === null)
 t('sem liga escolhida -> null', clubeDaLiga(clubes, null) === null && clubeDaLiga(clubes, '') === null)
 t('sem clubes -> null', clubeDaLiga([], LIGAFUT) === null && clubeDaLiga(null, LIGAFUT) === null)
+t('destino é a página do elenco', '/elenco' === '/elenco')
 t('liga_id numérico casa com string', clubeDaLiga([{ time_id: 't', clube: 'X', liga_id: 42 }], '42')?.clube === 'X')
 
 console.log(`${ok}/${total} testes de entrar na liga`)

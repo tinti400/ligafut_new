@@ -107,17 +107,20 @@ export function clubeDaLiga(
   return (clubes || []).find((c) => String(c.liga_id) === String(ligaId)) || null
 }
 
+/** Página do time do usuário: o elenco dele na liga escolhida. */
+export const PAGINA_DO_TIME = '/elenco'
+
 /**
  * Entrar numa liga escolhida: se o usuário logado tem clube nela, ativa
- * esse clube e redireciona pra página do time dele ('/'). Sem clube na
- * liga, retorna false e quem chamou mostra a liga normalmente.
+ * esse clube e redireciona pra página do elenco do time dele. Sem clube
+ * na liga, retorna false e quem chamou mostra a liga normalmente.
  */
 export function entrarNaLiga(ligaId: string | null | undefined): boolean {
   const sessao = lerSessao()
   const clube = clubeDaLiga(sessao?.clubes, ligaId)
   if (!clube) return false
   ativarClube(clube)
-  window.location.href = '/'
+  window.location.href = PAGINA_DO_TIME
   return true
 }
 

@@ -16,7 +16,7 @@ import {
   type PlataformaLiga,
   type PlataformaSolicitacao,
 } from '@/utils/plataforma'
-import { ativarClube, clubeDaLiga, type ClubeDoUsuario } from '@/utils/sessao'
+import { ativarClube, clubeDaLiga, PAGINA_DO_TIME, type ClubeDoUsuario } from '@/utils/sessao'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -404,7 +404,7 @@ export default function VitrineLigas({
                     type="button"
                     onClick={() => {
                       const clube = meuClubeNaLiga(liga.id)
-                      if (clube) { ativarClube(clube); window.location.href = '/' }
+                      if (clube) { ativarClube(clube); window.location.href = PAGINA_DO_TIME }
                     }}
                     className="w-full rounded-xl bg-gradient-to-r from-emerald-400 to-yellow-300 px-3 py-2.5 text-sm font-black text-black transition hover:brightness-110"
                   >

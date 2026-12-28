@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabaseLiga'
 import VitrineLigas from '@/components/VitrineLigas'
 import BotaoSair from '@/components/BotaoSair'
 import { nomeBase, type PlataformaSolicitacao } from '@/utils/plataforma'
-import { lerSessao, ativarClube, entrarNaLiga, type ClubeDoUsuario } from '@/utils/sessao'
+import { lerSessao, ativarClube, entrarNaLiga, PAGINA_DO_TIME, type ClubeDoUsuario } from '@/utils/sessao'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -109,10 +109,10 @@ export default function VitrinePage() {
                   </p>
                   <button
                     type="button"
-                    onClick={() => { ativarClube(c); window.location.href = '/' }}
+                    onClick={() => { ativarClube(c); window.location.href = PAGINA_DO_TIME }}
                     className="mt-3 w-full rounded-xl bg-gradient-to-r from-emerald-400 to-yellow-300 px-3 py-2 text-sm font-black text-black hover:brightness-110"
                   >
-                    Entrar no painel →
+                    Entrar no meu elenco →
                   </button>
                 </div>
               ))}
