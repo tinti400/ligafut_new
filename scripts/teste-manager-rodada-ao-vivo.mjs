@@ -17,7 +17,8 @@ writeFileSync(arquivo, outputText)
 const {
   agruparJogosAoVivo, gruposDoUsuario, separarGruposAoVivo,
   filtrarGruposPorBusca, placarParcial, eventosAoVivo,
-  tabelaAoVivo, rotuloRelogio,
+  tabelaAoVivo, rotuloRelogio, eventoNotificaGol, eventosPorJogo,
+  placarDosEventos,
 } = await import(pathToFileURL(arquivo).href)
 
 let ok = 0
@@ -149,6 +150,29 @@ t('sem online detectado, tela abre no maior grupo e resto pesquisável', () => {
   assert.equal(online.length, 1)
   assert.equal(online[0].competicao, 'liga')
   assert.equal(universo.length, 1)
+})
+
+t('notificação de gol só de clube com técnico online', () => {
+  const eventos = eventosAoVivo([jogo()])
+  const golPal = eventos.find((e) => e.gol.clube_id === 'pal')
+  const golFla = eventos.find((e) => e.gol.clube_id === 'fla')
+  // ninguém online: nenhum banner, placar/lista seguem normais
+  assert.equal(eventoNotificaGol(golPal, [], null), false)
+  assert.equal(eventoNotificaGol(golFla, [], null), false)
+  // fla online: só gol do fla notifica
+  assert.equal(eventoNotificaGol(golFla, ['fla'], null), true)
+  assert.equal(eventoNotificaGol(golPal, ['fla'], null), false)
+  // meu clube sempre notifica
+  assert.equal(eventoNotificaGol(golPal, [], 'pal'), true)
+})
+
+t('placar dos eventos agrupados bate com placar parcial', () => {
+  const j = jogo()
+  const porJogo = eventosPorJogo(eventosAoVivo([j]))
+  for (const minuto of [0, 12, 39, 40, 90]) {
+    assert.deepEqual(
+      placarDosEventos(j, porJogo.get(j), minuto), placarParcial(j, minuto))
+  }
 })
 
 console.log(`\n${ok} testes passaram`)
