@@ -37,8 +37,8 @@ const MODOS = [
     botao: 'bg-fuchsia-500', veu: 'from-violet-950/95 via-violet-950/55',
   },
   {
-    href: '/manager', selo: '📋 Modo gestão', titulo: 'ProLiga Manager',
-    texto: 'Simulação estilo Brasfoot', arte: '/modo-manager.webp',
+    href: '/manager', selo: '🕹️ Manager clássico', titulo: 'ProLiga Manager',
+    texto: 'Estilo Brasfoot clássico: monte o time, escale e simule a rodada', arte: '/modo-manager.webp',
     anel: 'ring-sky-300/50 hover:ring-sky-300 hover:shadow-[0_18px_60px_-12px_rgba(56,189,248,0.65)]',
     seloCor: 'bg-sky-950/70 text-sky-200 ring-sky-300/40',
     botao: 'bg-sky-500', veu: 'from-sky-950/95 via-sky-950/55',
