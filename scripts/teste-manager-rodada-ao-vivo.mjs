@@ -1,0 +1,122 @@
+// Testes da exibição minuto a minuto da rodada (lógica pura).
+// Roda com: node scripts/teste-manager-rodada-ao-vivo.mjs
+import assert from 'node:assert'
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import ts from 'typescript'
+
+const src = readFileSync(new URL('../src/utils/managerRodadaAoVivo.ts', import.meta.url), 'utf8')
+const { outputText } = ts.transpileModule(src, {
+  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+})
+const dir = mkdtempSync(join(tmpdir(), 'ao-vivo-'))
+const arquivo = join(dir, 'mod.mjs')
+writeFileSync(arquivo, outputText)
+const {
+  agruparJogosAoVivo, gruposDoUsuario, placarParcial, eventosAoVivo,
+  tabelaAoVivo, rotuloRelogio,
+} = await import(pathToFileURL(arquivo).href)
+
+let ok = 0
+const t = (nome, fn) => { fn(); ok++; console.log(`ok - ${nome}`) }
+
+const jogo = (extra) => ({
+  competicao: 'liga', divisao: 'A', rodada: 5,
+  mandante_id: 'pal', visitante_id: 'fla',
+  gols_mandante: 2, gols_visitante: 1,
+  artilheiros: [
+    { clube_id: 'pal', nome: 'Vitor Roque', minuto: 12 },
+    { clube_id: 'fla', nome: 'Pedro', minuto: 40 },
+    { clube_id: 'pal', nome: 'Flaco', minuto: 78 },
+  ],
+  ...extra,
+})
+
+t('placar parcial segue os minutos dos gols', () => {
+  assert.deepEqual(placarParcial(jogo(), 0), { gols_mandante: 0, gols_visitante: 0 })
+  assert.deepEqual(placarParcial(jogo(), 11), { gols_mandante: 0, gols_visitante: 0 })
+  assert.deepEqual(placarParcial(jogo(), 12), { gols_mandante: 1, gols_visitante: 0 })
+  assert.deepEqual(placarParcial(jogo(), 45), { gols_mandante: 1, gols_visitante: 1 })
+  assert.deepEqual(placarParcial(jogo(), 90), { gols_mandante: 2, gols_visitante: 1 })
+})
+
+t('sem artilheiros gravados, distribui e fecha no placar final', () => {
+  const sem = jogo({ artilheiros: null, gols_mandante: 3, gols_visitante: 0 })
+  assert.equal(placarParcial(sem, 90).gols_mandante, 3)
+  assert.equal(placarParcial(sem, 0).gols_mandante, 0)
+  const parcial = placarParcial(sem, 45).gols_mandante
+  assert.ok(parcial >= 1 && parcial <= 2)
+})
+
+t('eventos em ordem cronológica com placar do momento', () => {
+  const outro = jogo({
+    mandante_id: 'gre', visitante_id: 'int', gols_mandante: 1, gols_visitante: 0,
+    artilheiros: [{ clube_id: 'gre', nome: 'Braithwaite', minuto: 30 }],
+  })
+  const ev = eventosAoVivo([jogo(), outro])
+  assert.deepEqual(ev.map((e) => e.minuto), [12, 30, 40, 78])
+  assert.equal(ev[3].placar_mandante, 2)
+  assert.equal(ev[3].placar_visitante, 1)
+})
+
+t('agrupa por competição/divisão e prioriza a liga do usuário', () => {
+  const jogos = [
+    jogo(),
+    jogo({ competicao: 'Libertadores', divisao: null }),
+    jogo({ divisao: 'B', mandante_id: 'x', visitante_id: 'y' }),
+    jogo({ competicao: 'Paulistão A1', divisao: null, mandante_id: 'z', visitante_id: 'w' }),
+  ]
+  assert.equal(agruparJogosAoVivo(jogos).length, 4)
+  const meus = gruposDoUsuario(jogos, 'pal', 'A')
+  assert.equal(meus[0].competicao, 'liga')
+  assert.equal(meus[0].divisao, 'A')
+  assert.equal(meus[1].competicao, 'Libertadores')
+  assert.equal(meus.length, 2)
+})
+
+t('sem clube, cai no grupo da divisão selecionada', () => {
+  const jogos = [jogo(), jogo({ divisao: 'B', mandante_id: 'x', visitante_id: 'y' })]
+  const grupos = gruposDoUsuario(jogos, null, 'B')
+  assert.equal(grupos[0].divisao, 'B')
+})
+
+t('tabela ao vivo mexe com o placar parcial e marca variação', () => {
+  const clubes = [
+    { id: 'pal', nome: 'Palmeiras' }, { id: 'fla', nome: 'Flamengo' },
+    { id: 'gre', nome: 'Grêmio' }, { id: 'int', nome: 'Internacional' },
+  ]
+  const anteriores = [jogo({
+    rodada: 4, mandante_id: 'fla', visitante_id: 'pal',
+    gols_mandante: 1, gols_visitante: 0,
+    artilheiros: [{ clube_id: 'fla', nome: 'Pedro', minuto: 20 }],
+  })]
+  const rodada = [
+    jogo({ gols_mandante: 3, artilheiros: [
+      { clube_id: 'pal', nome: 'Vitor Roque', minuto: 12 },
+      { clube_id: 'fla', nome: 'Pedro', minuto: 40 },
+      { clube_id: 'pal', nome: 'Flaco', minuto: 78 },
+      { clube_id: 'pal', nome: 'Paulinho', minuto: 85 },
+    ] }),
+    jogo({ mandante_id: 'gre', visitante_id: 'int', gols_mandante: 0, gols_visitante: 0, artilheiros: [] }),
+  ]
+  const antes = tabelaAoVivo(clubes, anteriores, rodada, 0)
+  assert.equal(antes[0].clube_id, 'fla')
+  assert.equal(antes.find((l) => l.clube_id === 'pal').pontos, 0)
+  const fim = tabelaAoVivo(clubes, anteriores, rodada, 90)
+  const pal = fim.find((l) => l.clube_id === 'pal')
+  assert.equal(pal.pontos, 3)
+  assert.equal(pal.jogos, 2)
+  assert.equal(fim[0].clube_id, 'pal') // 3 pts e saldo +1; Fla fica com 3 pts e saldo -1
+  assert.ok(pal.posicao_anterior > 1)
+})
+
+t('rótulo do relógio', () => {
+  assert.match(rotuloRelogio(0), /apita/)
+  assert.match(rotuloRelogio(45), /intervalo/)
+  assert.match(rotuloRelogio(90), /fim de jogo/)
+  assert.match(rotuloRelogio(70), /2º tempo/)
+})
+
+console.log(`\n${ok} testes passaram`)
