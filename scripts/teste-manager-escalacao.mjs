@@ -1,0 +1,142 @@
+// Testes da escalação do técnico no ProLiga Manager (lógica pura).
+// Roda com: node scripts/teste-manager-escalacao.mjs
+import assert from 'node:assert'
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+let mod
+try {
+  mod = await import('../src/utils/managerEscalacao.ts')
+} catch {
+  const src = readFileSync(new URL('../src/utils/managerEscalacao.ts', import.meta.url), 'utf8')
+    .replace(/export type [\\s\\S]*?\\n}\\n/g, '')
+    .replace(/: [A-Za-z<>\\[\\]| ]+(?=[,)])/g, '')
+    .replace(/: [A-Za-z]+(?= \\{)/g, '')
+  const dir = mkdtempSync(join(tmpdir(), 'escalacao-'))
+  const arquivo = join(dir, 'mod.mjs')
+  writeFileSync(arquivo, src)
+  mod = await import(pathToFileURL(arquivo).href)
+}
+const {
+  slotsDaFormacao, penalidadePosicao, compativel, overallEfetivo,
+  validarEscalacao, forcaDaEscalacao, autoEscalar, escalacaoSalva, MAX_RESERVAS,
+} = mod
+
+let ok = 0
+const t = (nome, fn) => { fn(); ok++; console.log('ok -', nome) }
+
+// Elenco sintético no padrão real: 2 GOL, 8 DEF, 7 MEI, 6 ATA.
+const setorDe = { GOL: 'GOL', LD: 'DEF', ZAG: 'DEF', LE: 'DEF', VOL: 'MEI', MC: 'MEI', MEI: 'MEI', PE: 'ATA', PD: 'ATA', ATA: 'ATA' }
+const mk = (id, posicao, overall, extra = {}) =>
+  ({ id, nome: id, posicao, setor: setorDe[posicao], overall, ...extra })
+const elenco = [
+  mk('gol1', 'GOL', 80), mk('gol2', 'GOL', 74),
+  mk('ld1', 'LD', 78), mk('ld2', 'LD', 72),
+  mk('zag1', 'ZAG', 82), mk('zag2', 'ZAG', 79), mk('zag3', 'ZAG', 76), mk('zag4', 'ZAG', 71),
+  mk('le1', 'LE', 80), mk('le2', 'LE', 73),
+  mk('vol1', 'VOL', 81), mk('vol2', 'VOL', 75),
+  mk('mc1', 'MC', 80), mk('mc2', 'MC', 77), mk('mc3', 'MC', 72),
+  mk('mei1', 'MEI', 83), mk('mei2', 'MEI', 74),
+  mk('pe1', 'PE', 79), mk('pd1', 'PD', 78),
+  mk('ata1', 'ATA', 84), mk('ata2', 'ATA', 80), mk('ata3', 'ATA', 76), mk('ata4', 'ATA', 70),
+]
+
+t('toda formação tem 11 slots e 1 goleiro', () => {
+  for (const f of ['4-4-2', '4-3-3', '3-5-2', '4-2-3-1', '5-3-2']) {
+    const slots = slotsDaFormacao(f)
+    assert.equal(slots.length, 11, f)
+    assert.equal(slots.filter((s) => s.posicao === 'GOL').length, 1, f)
+  }
+  assert.deepEqual(slotsDaFormacao('4-3-3').map((s) => s.rotulo),
+    ['GOL', 'LD', 'ZAG 1', 'ZAG 2', 'LE', 'VOL', 'MC', 'MEI', 'PE', 'ATA', 'PD'])
+})
+
+t('penalidade: exata 0, setor 1, vizinho 3, goleiro incompatível', () => {
+  assert.equal(penalidadePosicao('ZAG', 'ZAG'), 0)
+  assert.equal(penalidadePosicao('ZAG', 'LD'), 1)
+  assert.equal(penalidadePosicao('VOL', 'ZAG'), 3)
+  assert.equal(penalidadePosicao('MEI', 'ATA'), 3)
+  assert.equal(penalidadePosicao('PE', 'MEI'), 3)
+  assert.equal(penalidadePosicao('ATA', 'ZAG'), null)
+  assert.equal(penalidadePosicao('ZAG', 'ATA'), null)
+  assert.equal(penalidadePosicao('GOL', 'ATA'), null)
+  assert.equal(penalidadePosicao('ATA', 'GOL'), null)
+  assert.equal(compativel('MC', 'VOL'), true)
+  assert.equal(overallEfetivo(mk('x', 'ZAG', 82), 'LD'), 81)
+})
+
+t('autoEscalar fecha XI válido em toda formação, com banco', () => {
+  for (const f of ['4-4-2', '4-3-3', '3-5-2', '4-2-3-1', '5-3-2']) {
+    const esc = autoEscalar(elenco, f)
+    const v = validarEscalacao(elenco, esc)
+    assert.equal(v.ok, true, `${f}: ${v.erros.join('; ')}`)
+    assert.equal(esc.reservas.length, MAX_RESERVAS)
+    assert.equal(new Set([...esc.titulares, ...esc.reservas]).size, 23)
+  }
+})
+
+t('autoEscalar põe os melhores: goleiro e craques titulares', () => {
+  const esc = autoEscalar(elenco, '4-3-3')
+  assert.equal(esc.titulares[0], 'gol1')
+  for (const craque of ['zag1', 'le1', 'vol1', 'mei1', 'ata1']) {
+    assert.ok(esc.titulares.includes(craque), craque)
+  }
+})
+
+t('validar barra repetido, falta, incompatível e 2 goleiros', () => {
+  const boa = autoEscalar(elenco, '4-4-2')
+  const repetida = { ...boa, titulares: [...boa.titulares] }
+  repetida.titulares[10] = repetida.titulares[9]
+  assert.equal(validarEscalacao(elenco, repetida).ok, false)
+
+  const faltando = { ...boa, titulares: [...boa.titulares] }
+  faltando.titulares[3] = null
+  assert.ok(validarEscalacao(elenco, faltando).erros.some((e) => e.includes('Falta')))
+
+  const goleiroAtaque = { ...boa, titulares: [...boa.titulares] }
+  goleiroAtaque.titulares[9] = 'gol2'
+  assert.equal(validarEscalacao(elenco, goleiroAtaque).ok, false)
+
+  const bancoRepetido = { ...boa, reservas: [boa.titulares[0]] }
+  assert.equal(validarEscalacao(elenco, bancoRepetido).ok, false)
+
+  const bancoGrande = { ...boa, reservas: [...boa.reservas, 'extra'] }
+  assert.equal(validarEscalacao(elenco, bancoGrande).ok, false)
+})
+
+t('força cai quando improvisa fora da posição', () => {
+  const natural = autoEscalar(elenco, '4-3-3')
+  const improvisada = { ...natural, titulares: [...natural.titulares] }
+  // Troca o LD natural por um volante improvisado de overall parecido.
+  const slots = slotsDaFormacao('4-3-3')
+  improvisada.titulares[slots.findIndex((s) => s.posicao === 'LD')] = 'vol2' // 75 - 3 = 72 efetivo
+  improvisada.titulares[slots.findIndex((s) => s.posicao === 'LE')] = 'mc3' // 72 - 3 = 69 efetivo
+  improvisada.reservas = natural.reservas.filter((id) => id !== 'vol2' && id !== 'mc3')
+  assert.ok(forcaDaEscalacao(elenco, improvisada) < forcaDaEscalacao(elenco, natural))
+})
+
+t('escalacaoSalva respeita titular/reserva/posição gravados', () => {
+  const salvo = elenco.map((j) => ({ ...j, titular: false, reserva: false, posicao_escalacao: null }))
+  const xi = autoEscalar(elenco, '4-2-3-1')
+  const slots = slotsDaFormacao('4-2-3-1')
+  xi.titulares.forEach((id, i) => {
+    const j = salvo.find((x) => x.id === id)
+    j.titular = true
+    j.posicao_escalacao = slots[i].posicao
+  })
+  xi.reservas.slice(0, 7).forEach((id) => { salvo.find((x) => x.id === id).reserva = true })
+  const lida = escalacaoSalva(salvo, '4-2-3-1')
+  assert.deepEqual(lida.titulares, xi.titulares)
+  assert.deepEqual(lida.reservas, xi.reservas.slice(0, 7))
+  assert.equal(validarEscalacao(salvo, lida).ok, true)
+})
+
+t('escalacaoSalva sem posição gravada ainda fecha XI válido', () => {
+  const legado = elenco.map((j, i) => ({ ...j, titular: i % 2 === 0, reserva: i % 2 === 1 }))
+  const lida = escalacaoSalva(legado, '5-3-2')
+  assert.equal(validarEscalacao(legado, lida).ok, true, validarEscalacao(legado, lida).erros.join('; '))
+})
+
+console.log(`\n${ok} testes de escalação passaram`)

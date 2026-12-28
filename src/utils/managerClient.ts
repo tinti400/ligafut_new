@@ -98,6 +98,8 @@ export type ElencoManagerRow = {
   clube_origem?: string | null
   origem_tipo: 'clube_real' | 'complemento_regional'
   titular: boolean
+  reserva?: boolean
+  posicao_escalacao?: string | null
   gols_temporada: number
 }
 
@@ -138,6 +140,8 @@ export type ConfirmacaoManagerRow = {
   manager_usuario_id: string
   formacao: string
   tatica: string
+  titulares?: { jogador_id: string; posicao: string | null }[] | null
+  reservas?: string[] | null
   confirmado_em: string
 }
 

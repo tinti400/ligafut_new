@@ -202,18 +202,18 @@ export default function CabecalhoClube({
                   <EscudoClube clube={clube.nome} className="relative h-16 w-16 sm:h-20 sm:w-20" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-black uppercase tracking-[0.28em]" style={{ color: corS }}>
+                  <p className="inline-block rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.28em] text-white ring-1 ring-white/25">
                     {pagina}
                   </p>
                   <h1 className="mt-1 truncate text-[28px] font-black uppercase leading-[0.95] tracking-tight text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.65)] sm:text-[40px]">
                     {clube.nome}
                   </h1>
                   <p className="mt-1.5 text-sm font-bold italic text-white/80">{lemaDoClube(clube.nome)}</p>
-                  <p className="mt-1 text-[13px] font-semibold text-white/65">
+                  <p className="mt-1.5 text-[13px] font-semibold text-white/85">
                     {clube.tecnico ? (
                       <>
                         Técnico{' '}
-                        <span className="font-black" style={{ color: corS }}>
+                        <span className="inline-block rounded-full bg-black/60 px-2.5 py-0.5 font-black text-white ring-1 ring-white/30">
                           {clube.tecnico}
                         </span>
                       </>
@@ -221,7 +221,7 @@ export default function CabecalhoClube({
                       'Seu clube, sua gestão.'
                     )}
                   </p>
-                  {subtitulo && <p className="mt-2 max-w-2xl text-sm text-white/60">{subtitulo}</p>}
+                  {subtitulo && <p className="mt-2 max-w-2xl rounded-xl bg-black/45 px-3 py-2 text-sm font-semibold text-white/90">{subtitulo}</p>}
                 </div>
                 {mostrarUniformes && (
                   <div className="ml-auto hidden shrink-0 lg:block">
