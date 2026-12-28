@@ -393,7 +393,10 @@ function PlayerAvatar({ nome, imagem_url, size=64 }:{
     .map(s => s[0]?.toUpperCase() ?? '')
     .join('')
 
-  if (imagem_url) {
+  const [erro, setErro] = useState(false)
+  useEffect(() => { setErro(false) }, [imagem_url])
+
+  if (imagem_url && !erro) {
     return (
       <Image
         src={proxyFoto(imagem_url)}
@@ -401,6 +404,7 @@ function PlayerAvatar({ nome, imagem_url, size=64 }:{
         width={size}
         height={size}
         className="rounded-full object-cover"
+        onError={() => setErro(true)}
       />
     )
   }

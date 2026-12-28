@@ -2,6 +2,7 @@
 
 import Image, { ImageProps } from 'next/image'
 import { useEffect, useMemo, useState } from 'react'
+import { iniciaisJogador, proxyFoto } from '@/utils/fotoJogador'
 
 export type CardType = 'normal' | 'bronze' | 'prata' | 'ouro' | 'ouro-raro'
 
@@ -25,13 +26,10 @@ function normalizarImagem(src?: string | null) {
   const value = String(src).trim()
 
   if (!value) return ''
-  if (value.startsWith('//')) return `https:${value}`
-  if (value.includes('cdn.sofifa.net') || value.includes('futbin.com')) {
-    return `/api/foto?url=${encodeURIComponent(value)}`
-  }
-  if (value.startsWith('http://')) return value.replace('http://', 'https://')
-
-  return value
+  if (value.startsWith('//')) return proxyFoto(`https:${value}`)
+  // PESMaster/TheSportsDB/Wikimedia/Sofifa/Futbin: proxy do site,
+  // senão o next/image rejeita o host e a foto some.
+  return proxyFoto(value)
 }
 
 function imagemPermitida(src: string) {
@@ -86,21 +84,33 @@ export default function ImagemComFallback({
     : fallbackNormalizado
 
   const [imgSrc, setImgSrc] = useState(srcInicial)
-  const [erroFallback, setErroFallback] = useState(false)
+  const [tentouFallback, setTentouFallback] = useState(false)
+  const [falhou, setFalhou] = useState(false)
   const [carregando, setCarregando] = useState(true)
 
   useEffect(() => {
     setImgSrc(srcInicial)
-    setErroFallback(false)
+    setTentouFallback(false)
+    setFalhou(false)
     setCarregando(true)
   }, [srcInicial])
 
+  // Sem foto (ou foto quebrada/404): iniciais do jogador em fundo
+  // colorido — nunca o placeholder escuro que parecia retângulo vazio.
+  const semFoto =
+    !imagemPermitida(imagemNormalizada) ||
+    imagemNormalizada.includes('player-placeholder') ||
+    falhou
+  const iniciais = iniciaisJogador(playerName || alt)
+
   const handleError: ImageProps['onError'] = (event) => {
-    if (!erroFallback && imgSrc !== fallbackNormalizado) {
+    if (!tentouFallback && fallbackSrc !== DEFAULT_FALLBACK && imgSrc !== fallbackNormalizado) {
+      setTentouFallback(true)
       setImgSrc(fallbackNormalizado)
-      setErroFallback(true)
-      setCarregando(false)
+    } else {
+      setFalhou(true)
     }
+    setCarregando(false)
 
     onError?.(event)
   }
@@ -133,10 +143,16 @@ export default function ImagemComFallback({
         </div>
 
         <div className="absolute inset-x-0 top-10 z-10 flex justify-center">
-          {showLoadingSkeleton && carregando && (
+          {showLoadingSkeleton && carregando && !semFoto && (
             <div className="absolute h-[170px] w-[150px] animate-pulse rounded-2xl bg-white/20" />
           )}
 
+          {semFoto ? (
+            <div className="flex h-[180px] w-[155px] flex-col items-center justify-center gap-2 rounded-2xl bg-black/35 text-white">
+              <span className="text-6xl font-black tracking-wide drop-shadow">{iniciais}</span>
+              {position && <span className="text-xs font-black uppercase tracking-[0.25em] text-white/70">{position}</span>}
+            </div>
+          ) : (
           <Image
             src={imgSrc || fallbackNormalizado}
             alt={alt}
@@ -153,6 +169,7 @@ export default function ImagemComFallback({
             `}
             {...rest}
           />
+          )}
         </div>
 
         <div className="absolute bottom-3 left-3 right-3 z-20 rounded-2xl bg-black/50 px-3 py-2 text-center backdrop-blur">
@@ -162,6 +179,24 @@ export default function ImagemComFallback({
         </div>
 
         <div className="pointer-events-none absolute inset-0 rounded-[28px] border border-white/30" />
+      </div>
+    )
+  }
+
+  if (semFoto) {
+    const w = typeof rest.width === 'number' ? rest.width : undefined
+    const h = typeof rest.height === 'number' ? rest.height : undefined
+    return (
+      <div
+        role="img"
+        aria-label={alt}
+        style={{ width: w, height: h }}
+        className={`flex shrink-0 flex-col items-center justify-center bg-gradient-to-br from-emerald-700 via-teal-800 to-slate-900 text-white ${rounded ? 'rounded-full' : ''} ${className}`}
+      >
+        <span className="text-lg font-black leading-none tracking-wide drop-shadow">{iniciais}</span>
+        {position && (
+          <span className="mt-0.5 text-[8px] font-black uppercase tracking-[0.2em] text-white/70">{position}</span>
+        )}
       </div>
     )
   }

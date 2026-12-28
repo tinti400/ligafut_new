@@ -868,8 +868,11 @@ export default function NegociacoesPage() {
                     <div key={jogador.id} className="w-full">
                       <div className={`flex items-center gap-3 rounded-2xl border p-2.5 transition ${sel ? 'border-emerald-400/70 bg-emerald-400/10 shadow-[0_0_24px_rgba(16,185,129,.25)]' : 'border-white/10 bg-black/30 hover:bg-white/[0.06]'}`}>
                         <ImagemComFallback
-                          src={proxyFoto(jogador.imagem_url ?? jogador.foto)}
+                          src={proxyFoto(jogador.imagem_url || jogador.foto)}
                           alt={jogador.nome}
+                          playerName={jogador.nome}
+                          position={jogador.posicao}
+                          overall={jogador.overall ?? undefined}
                           width={56}
                           height={72}
                           className="h-[72px] w-14 shrink-0 rounded-xl object-cover object-[center_18%] ring-1 ring-white/15"
@@ -1016,8 +1019,10 @@ export default function NegociacoesPage() {
                                           />
 
                                           <ImagemComFallback
-                                            src={proxyFoto(j.imagem_url)}
+                                            src={proxyFoto(j.imagem_url || j.foto)}
                                             alt={j.nome}
+                                            playerName={j.nome}
+                                            position={j.posicao}
                                             width={28}
                                             height={28}
                                             className="w-8 h-8 rounded-xl object-cover ring-1 ring-zinc-700/60 shrink-0"

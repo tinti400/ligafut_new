@@ -4,6 +4,8 @@ import { getTipoCarta } from '@/utils/cardUtils'
 import { multaRescisoria } from '@/utils/multa'
 import { clubeRealComLiga } from '@/utils/ligaClubeReal'
 import { corMoral } from '@/utils/moral'
+import { iniciaisJogador, proxyFoto } from '@/utils/fotoJogador'
+import { useEffect, useState } from 'react'
 
 type Jogador = {
   id?: string | number
@@ -111,23 +113,8 @@ function formatarValorCurto(v?: number | null) {
 
 function getImagem(jogador: Jogador) {
   const url = String(jogador.imagem_url || jogador.foto || (jogador.link_sofifa?.includes('cdn.') ? jogador.link_sofifa : '') || '').trim()
-
-  if (!url || url === 'null' || url === 'undefined') {
-    return '/player-placeholder.png'
-  }
-
-  const limpa = url.replace(/\s/g, '%20')
-
-  if (limpa.includes('cdn.sofifa.net') || limpa.includes('futbin.com')) {
-    // Sofifa/Futbin bloqueiam hotlink por referer: passa pelo proxy do próprio site.
-    return `/api/foto?url=${encodeURIComponent(limpa)}`
-  }
-
-  if (limpa.startsWith('http://')) {
-    return limpa.replace('http://', 'https://')
-  }
-
-  return limpa
+  if (!url || url === 'null' || url === 'undefined') return '/player-placeholder.png'
+  return proxyFoto(url.replace(/\s/g, '%20'))
 }
 
 export default function CardJogador({
@@ -144,6 +131,10 @@ export default function CardJogador({
   const tipo = getTipoCarta(overall)
 
   const imagem = getImagem(jogador)
+  const [fotoErro, setFotoErro] = useState(false)
+  useEffect(() => { setFotoErro(false) }, [imagem])
+  const semFoto = fotoErro || imagem.includes('player-placeholder')
+  const iniciais = iniciaisJogador(jogador.nome)
 
   const flag = jogador.nacionalidade
     ? bandeiras[normalizar(jogador.nacionalidade)]
@@ -186,17 +177,21 @@ export default function CardJogador({
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.7),transparent_45%)] opacity-60" />
         {/* Foto grande: ocupa a maior parte da carta, rosto inteiro visivel */}
         <div className="absolute inset-x-0 top-0 z-10 h-[64%]">
+          {semFoto ? (
+            <div className="flex h-full w-full flex-col items-center justify-center bg-black/35 text-white">
+              <span className="text-4xl font-black tracking-wide drop-shadow">{iniciais}</span>
+              <span className="mt-1 text-[9px] font-black uppercase tracking-[0.25em] text-white/70">{jogador.posicao}</span>
+            </div>
+          ) : (
           <img
             src={imagem}
             alt={jogador.nome}
             referrerPolicy="no-referrer"
             className="h-full w-full object-cover object-[center_18%] drop-shadow-[0_10px_18px_rgba(0,0,0,0.55)]"
             loading="lazy"
-            onError={(e) => {
-              const img = e.currentTarget
-              if (!img.src.includes('/player-placeholder.png')) img.src = '/player-placeholder.png'
-            }}
+            onError={() => setFotoErro(true)}
           />
+          )}
           <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/70 to-transparent" />
         </div>
 
@@ -304,6 +299,12 @@ export default function CardJogador({
       )}
 
       <div className="absolute inset-x-0 top-[13%] z-20 flex h-[52%] justify-center">
+        {semFoto ? (
+          <div className="flex h-full w-[72%] flex-col items-center justify-center rounded-3xl bg-black/35 text-white">
+            <span className="text-7xl font-black tracking-wide drop-shadow">{iniciais}</span>
+            <span className="mt-2 text-xs font-black uppercase tracking-[0.3em] text-white/70">{jogador.posicao}</span>
+          </div>
+        ) : (
         <img
           src={imagem}
           alt={jogador.nome}
@@ -323,11 +324,10 @@ export default function CardJogador({
               return
             }
 
-            if (!img.src.includes('/player-placeholder.png')) {
-              img.src = '/player-placeholder.png'
-            }
+            setFotoErro(true)
           }}
         />
+        )}
       </div>
 
       <div className="absolute bottom-3 left-0 z-40 w-full px-3">
