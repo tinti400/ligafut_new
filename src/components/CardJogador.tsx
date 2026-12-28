@@ -248,7 +248,10 @@ export default function CardJogador({
   return (
     <div
       className={[
-        'group relative aspect-[230/410] w-full max-w-[230px] overflow-hidden rounded-[28px]',
+        // Largura explícita: com w-full a carta colapsava a zero dentro de
+        // contêiner shrink-wrap (flex items-center/justify-center), pois todo
+        // o conteúdo dela é absoluto — era o bug das cartas invisíveis.
+        'group relative aspect-[230/410] w-[230px] max-w-full overflow-hidden rounded-[28px]',
         'border border-white/20 bg-gradient-to-br',
         gradiente,
         'shadow-[0_24px_70px_rgba(0,0,0,0.55)]',
