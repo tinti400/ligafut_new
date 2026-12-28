@@ -8,7 +8,7 @@ import { limiteElencoLiga } from '@/utils/regrasLigaAtual'
 import { createClient } from '@/lib/supabaseLiga'
 import { useAdmin } from '@/hooks/useAdmin'
 import { registrarMovimentacao } from '@/utils/registrarMovimentacao'
-import { precoEfetivo, salarioCompra, podeComprar } from '@/utils/mercadoRegras'
+import { precoEfetivo, salarioCompra, podeComprar, validarPercentualProposta, PERCENTUAL_COMPRA_LIVRE } from '@/utils/mercadoRegras'
 import { validarEnvio, ehDuplicada } from '@/utils/propostasRegras'
 import { multaRescisoria } from '@/utils/multa'
 import { proxyFoto } from '@/utils/fotoJogador'
@@ -984,7 +984,8 @@ export default function MercadoPage() {
         jogos: 0,
         nacionalidade: jogadorMercado.nacionalidade || null,
         link_sofifa: jogadorMercado.link_sofifa || '',
-        percentual: 100,
+        // Jogador livre: compra sempre de 100% dos direitos, sem percentual.
+        percentual: PERCENTUAL_COMPRA_LIVRE,
         pace: jogadorMercado.pace ?? 0,
         shooting: jogadorMercado.shooting ?? 0,
         passing: jogadorMercado.passing ?? 0,
@@ -1173,9 +1174,10 @@ export default function MercadoPage() {
     const valor = Number(valorProposta[String(jogador.id)] || 0)
     const percentual = tipo === 'comprar_percentual' ? Number(percentualProposta[String(jogador.id)] || 0) : 0
     if (!Number.isFinite(valor) || valor <= 0) { toast.error('Informe um valor válido para a proposta.'); return }
-    if (tipo === 'comprar_percentual' && (percentual <= 0 || percentual > 100)) {
-      toast.error('Percentual inválido (1 a 100). Direitos: no máximo 2 clubes donos.'); return
-    }
+    // Percentual só com clube dono (aqui o jogador é de clube da liga);
+    // jogador livre é compra direta de 100%, sem proposta de percentual.
+    const regraPercentual = validarPercentualProposta({ temClubeDono: !!jogador.id_time, tipo, percentual })
+    if (!regraPercentual.ok) { toast.error(regraPercentual.erro || 'Proposta inválida.'); return }
     // Janela: proposta entre clubes continua mesmo com a janela fechada
     // (mercado livre e multa é que bloqueiam) — mesma regra das Negociações.
     const [{ data: meuTime }, { data: pendAtual }] = await Promise.all([
@@ -1555,7 +1557,7 @@ export default function MercadoPage() {
             </div>
             <p className="mb-4 text-xs text-white/55">
               {fonte === 'livres'
-                ? 'Jogador livre: compra direta com a janela aberta. Filtre pelo clube de origem.'
+                ? 'Jogador livre: compra direta de 100% dos direitos com a janela aberta — sem percentual. Filtre pelo clube de origem.'
                 : 'Qualquer jogador existente na liga: filtre pelo clube atual ou de origem e faça proposta — dinheiro ou percentual dos direitos. Proposta entre clubes continua mesmo com a janela fechada.'}
             </p>
 
@@ -1997,7 +1999,7 @@ export default function MercadoPage() {
         titulo="Confirmar Compra"
         mensagem={
           jogadorParaComprar
-            ? `Comprar ${jogadorParaComprar.nome} por ${formatarValor(valorModalCompra)}? Seu saldo vai de ${formatarValor(saldo)} para ${formatarValor(saldo - valorModalCompra)}.`
+            ? `Comprar 100% dos direitos de ${jogadorParaComprar.nome} por ${formatarValor(valorModalCompra)}? Jogador livre não vende percentual. Seu saldo vai de ${formatarValor(saldo)} para ${formatarValor(saldo - valorModalCompra)}.`
             : 'Deseja confirmar a compra?'
         }
         onConfirm={confirmarCompra}

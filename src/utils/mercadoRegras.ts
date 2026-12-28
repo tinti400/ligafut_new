@@ -40,6 +40,34 @@ export function podeVenderAoMercado(jogos: number) {
 }
 
 /**
+ * Regra do Bruno (2026-12-28): jogador livre só dá pra comprar 100% dos
+ * direitos — sem opção de percentual pra jogador sem clube. Percentual
+ * fracionado só em negociação com o clube dono (máximo 2 donos).
+ * A mesma regra é imposta no banco (trigger em propostas_app).
+ */
+export const PERCENTUAL_COMPRA_LIVRE = 100
+
+export function validarPercentualProposta(p: {
+  temClubeDono: boolean
+  tipo: string
+  percentual?: number | null
+}): { ok: boolean; erro?: string } {
+  const tipo = String(p.tipo || '').toLowerCase()
+  if (tipo !== 'comprar_percentual' && tipo !== 'percentual') return { ok: true }
+  const perc = Number(p.percentual || 0)
+  if (!p.temClubeDono) {
+    return {
+      ok: false,
+      erro: 'Jogador livre só pode ser comprado por 100% dos direitos: percentual só em negociação com o clube dono.',
+    }
+  }
+  if (!(perc > 0 && perc <= 100)) {
+    return { ok: false, erro: 'Percentual inválido (1 a 100). Direitos: no máximo 2 clubes donos.' }
+  }
+  return { ok: true }
+}
+
+/**
  * Venda ao mercado de jogador (possivelmente fracionado):
  * anuncia pelo valor cheio proporcional ao percentual do clube dono do elenco;
  * os clubes donos dividem os 30% recebidos na proporção dos direitos.
