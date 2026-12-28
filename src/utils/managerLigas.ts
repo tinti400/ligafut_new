@@ -69,3 +69,60 @@ export function separarLigas(ligas: LigaComResumo[]): { minhas: LigaComResumo[];
 export function podeAssumirNestaLiga(liga: LigaComResumo | null | undefined): boolean {
   return !!liga && !liga.meuClube && liga.vagas > 0
 }
+
+// ---- Criar liga escolhendo o clube (Bruno, 2026-12-28) ----
+// Apertar "criar liga" abre a página de escolha do time que o técnico
+// vai representar; confirmar starta o calendário em 01/01/2026.
+
+export const DATA_INICIO_MANAGER = '2026-01-01'
+export const DATA_INICIO_MANAGER_BR = '01/01/2026'
+
+export type ClubeEscolha = {
+  id: string
+  nome: string
+  divisao: string
+  forca: number
+  caixa?: number | null
+  pais?: string | null
+  liga_pais?: string | null
+  uf?: string | null
+  divisao_regional?: number | null
+}
+
+/** Busca sem acento: "sao paulo" encontra São Paulo, "premier" a liga. */
+export function normalizarBuscaManager(texto: string | null | undefined): string {
+  return (texto || '')
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase().trim()
+}
+
+export function paisDoClubeEscolha(clube: ClubeEscolha): string {
+  return clube.pais || 'Brasil'
+}
+
+/** Países do universo modelo, Brasil primeiro e o resto em ordem. */
+export function paisesDosClubes(clubes: ClubeEscolha[]): string[] {
+  const paises = [...new Set(clubes.map(paisDoClubeEscolha))]
+  return paises.sort((a, b) =>
+    a === 'Brasil' ? -1 : b === 'Brasil' ? 1 : a.localeCompare(b, 'pt-BR'))
+}
+
+/**
+ * Filtra os clubes da página de escolha por busca (nome, país, liga,
+ * divisão, UF) e país, mais fortes primeiro, com teto pra tela leve.
+ */
+export function filtrarClubesEscolha(
+  clubes: ClubeEscolha[],
+  busca: string,
+  pais: string,
+  limite = 60,
+): ClubeEscolha[] {
+  const termo = normalizarBuscaManager(busca)
+  return clubes
+    .filter((c) => !pais || paisDoClubeEscolha(c) === pais)
+    .filter((c) => !termo || normalizarBuscaManager(
+      `${c.nome} ${paisDoClubeEscolha(c)} ${c.liga_pais || ''} ${c.divisao} ${c.uf || ''}`,
+    ).includes(termo))
+    .sort((a, b) => b.forca - a.forca || a.nome.localeCompare(b.nome, 'pt-BR'))
+    .slice(0, limite)
+}
