@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
 import { ligasComVagas, nomeBase, seloPlataforma, type PlataformaLiga } from '@/utils/plataforma'
+import { ativarClube, clubeDaLiga, type ClubeDoUsuario } from '@/utils/sessao'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -19,9 +20,12 @@ const CAPA: Record<string, string> = {
 export default function CarrosselLigasAbertas({
   base,
   onVerTodas,
+  meusClubes = [],
 }: {
   base: string
   onVerTodas: () => void
+  /** Clubes do usuário logado: entrar na liga dele cai na página do time. */
+  meusClubes?: ClubeDoUsuario[]
 }) {
   const [ligas, setLigas] = useState<PlataformaLiga[]>([])
   const [carregando, setCarregando] = useState(true)
@@ -73,6 +77,7 @@ export default function CarrosselLigasAbertas({
   }
 
   const liga = ligas[Math.min(indice, ligas.length - 1)]
+  const meuClube = clubeDaLiga(meusClubes, liga.id)
 
   return (
     <div
@@ -93,8 +98,12 @@ export default function CarrosselLigasAbertas({
     >
       <button
         type="button"
-        onClick={onVerTodas}
-        aria-label={`Ver todas as ligas com vagas — destaque: ${liga.nome}`}
+        onClick={() => {
+          // Liga escolhida onde ele já tem clube: direto pra página do time.
+          if (meuClube) { ativarClube(meuClube); window.location.href = '/'; return }
+          onVerTodas()
+        }}
+        aria-label={meuClube ? `Entrar no meu clube na ${liga.nome}` : `Ver todas as ligas com vagas — destaque: ${liga.nome}`}
         className="group relative block h-52 w-full overflow-hidden rounded-[1.75rem] text-left ring-1 ring-emerald-400/40 shadow-[0_22px_55px_rgba(0,0,0,0.55)] transition hover:ring-emerald-300/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 sm:h-60"
       >
         {ligas.map((l, i) => (
@@ -121,7 +130,9 @@ export default function CarrosselLigasAbertas({
             {liga.dono_usuario ? `👑 ADM @${liga.dono_usuario} · ` : ''}📍 {liga.regiao}
           </p>
           <p className="mt-1 text-xs font-black uppercase tracking-widest text-emerald-300">
-            Toque pra ver todas as ligas com vagas →
+            {meuClube
+              ? `⚽ Seu clube: ${meuClube.clube} — toque pra entrar →`
+              : 'Toque pra ver todas as ligas com vagas →'}
           </p>
         </div>
       </button>

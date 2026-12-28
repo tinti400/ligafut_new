@@ -16,6 +16,7 @@ import {
   type PlataformaLiga,
   type PlataformaSolicitacao,
 } from '@/utils/plataforma'
+import { ativarClube, clubeDaLiga, type ClubeDoUsuario } from '@/utils/sessao'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -72,8 +73,9 @@ export default function VitrineLigas({
     }
   }, [])
   const usuarioLogado = sessao?.usuario || null
-  const jaNaLiga = (ligaId: string) =>
-    (sessao?.clubes || []).some((c: any) => c.liga_id === ligaId)
+  const meuClubeNaLiga = (ligaId: string): ClubeDoUsuario | null =>
+    clubeDaLiga((sessao?.clubes || []) as ClubeDoUsuario[], ligaId)
+  const jaNaLiga = (ligaId: string) => !!meuClubeNaLiga(ligaId)
   // Dono/administrador da liga não solicita acesso como jogador na própria
   // liga: na vitrine ele só administra (aceita/recusa e linka clubes em
   // Minhas Ligas).
@@ -398,9 +400,16 @@ export default function VitrineLigas({
                     )}
                   </div>
                 ) : jaNaLiga(liga.id) ? (
-                  <div className="rounded-xl bg-emerald-400/15 px-3 py-2.5 text-center text-sm font-black text-emerald-300 ring-1 ring-emerald-400/40">
-                    ✓ Você já tem clube nesta liga
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const clube = meuClubeNaLiga(liga.id)
+                      if (clube) { ativarClube(clube); window.location.href = '/' }
+                    }}
+                    className="w-full rounded-xl bg-gradient-to-r from-emerald-400 to-yellow-300 px-3 py-2.5 text-sm font-black text-black transition hover:brightness-110"
+                  >
+                    ⚽ Entrar no meu clube ({meuClubeNaLiga(liga.id)?.clube}) →
+                  </button>
                 ) : !usuarioLogado ? (
                   <a
                     href={`/login?modo=cadastro&returnTo=${returnTo}`}

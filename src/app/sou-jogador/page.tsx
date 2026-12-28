@@ -7,7 +7,7 @@ import VitrineLigas from '@/components/VitrineLigas'
 import CarrosselLigasAbertas from '@/components/CarrosselLigasAbertas'
 import BotaoSair from '@/components/BotaoSair'
 import { BASES, nomeBase, type PlataformaSolicitacao } from '@/utils/plataforma'
-import { lerSessao, ativarClube, type ClubeDoUsuario, type Sessao } from '@/utils/sessao'
+import { lerSessao, ativarClube, entrarNaLiga, type ClubeDoUsuario, type Sessao } from '@/utils/sessao'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -77,6 +77,13 @@ export default function SouJogadorPage() {
   }
 
   useEffect(() => {
+    // Link direto da liga (?liga=<id>): logado e com clube nela, cai
+    // direto na página do time; sem clube, vê a liga normalmente abaixo.
+    try {
+      const ligaParam = new URLSearchParams(window.location.search).get('liga')
+      if (ligaParam && entrarNaLiga(ligaParam)) return
+      if (ligaParam) { setAba('abertas'); setMostrarLista(true) }
+    } catch {}
     const s = lerSessao()
     setSessao(s)
     setCarregando(false)
@@ -84,8 +91,12 @@ export default function SouJogadorPage() {
     const clubes = s.clubes || []
     setMeusClubes(clubes)
     // Quem já tem clube abre direto em "Ligas que participo" (painel do
-    // clube a um toque), não no carrossel de ligas abertas.
-    if (clubes.length) setAba('participo')
+    // clube a um toque), não no carrossel de ligas abertas. Link direto
+    // de liga sem clube dele mantém a lista aberta (acima).
+    const veioDeLinkDeLiga = (() => {
+      try { return !!new URLSearchParams(window.location.search).get('liga') } catch { return false }
+    })()
+    if (clubes.length && !veioDeLinkDeLiga) setAba('participo')
     const baseDoClube = clubes.find((c) => c.base)?.base
     if (baseDoClube) setJogo(baseDoClube)
     if (!s.usuario) return
@@ -202,7 +213,8 @@ export default function SouJogadorPage() {
               return (
                 <div key={base.id} className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {clubesDaBase.map((c) => (
-                    <article key={c.time_id} className="group overflow-hidden rounded-[1.75rem] bg-white/[0.05] shadow-[0_22px_55px_rgba(0,0,0,0.55)] ring-1 ring-emerald-400/40 transition hover:-translate-y-1 hover:ring-emerald-300/70">
+                    <article key={c.time_id} onClick={() => { ativarClube(c); window.location.href = '/' }}
+                      className="group cursor-pointer overflow-hidden rounded-[1.75rem] bg-white/[0.05] shadow-[0_22px_55px_rgba(0,0,0,0.55)] ring-1 ring-emerald-400/40 transition hover:-translate-y-1 hover:ring-emerald-300/70">
                       <div className="relative h-24 overflow-hidden">
                         <img src={CAPA[base.id]} alt={base.nome} className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105" />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#050d18] via-black/35 to-transparent" />
@@ -281,7 +293,7 @@ export default function SouJogadorPage() {
             </div>
 
             <div className="mt-6">
-              <CarrosselLigasAbertas key={jogo} base={jogo} onVerTodas={verTodas} />
+              <CarrosselLigasAbertas key={jogo} base={jogo} onVerTodas={verTodas} meusClubes={meusClubes} />
             </div>
 
             {mostrarLista ? (
@@ -293,7 +305,9 @@ export default function SouJogadorPage() {
                   Com vagas primeiro. Liga lotada? Fale com o ADM e manifeste interesse.
                 </p>
                 <div className="mt-5">
-                  <VitrineLigas key={jogo} baseFixa={jogo} ocultarLigaIds={meusClubes.map((c) => c.liga_id)}
+                  {/* A liga onde ele já tem clube também aparece: entrar
+                      nela redireciona pra página do time dele. */}
+                  <VitrineLigas key={jogo} baseFixa={jogo}
                     returnTo="/sou-jogador" onSolicitou={() => sessao.usuario && carregarMinhas(sessao.usuario)} />
                 </div>
               </div>

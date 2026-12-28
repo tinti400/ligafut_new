@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabaseLiga'
 import VitrineLigas from '@/components/VitrineLigas'
 import BotaoSair from '@/components/BotaoSair'
 import { nomeBase, type PlataformaSolicitacao } from '@/utils/plataforma'
-import { lerSessao, ativarClube, type ClubeDoUsuario } from '@/utils/sessao'
+import { lerSessao, ativarClube, entrarNaLiga, type ClubeDoUsuario } from '@/utils/sessao'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -21,6 +21,11 @@ export default function VitrinePage() {
   const [meusClubes, setMeusClubes] = useState<ClubeDoUsuario[]>([])
 
   useEffect(() => {
+    // Link direto da liga (?liga=<id>): com clube nela, página do time.
+    try {
+      const ligaParam = new URLSearchParams(window.location.search).get('liga')
+      if (ligaParam && entrarNaLiga(ligaParam)) return
+    } catch {}
     const sessao = lerSessao()
     const usuario = sessao?.usuario || null
     setLogado(!!sessao)

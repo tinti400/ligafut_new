@@ -8,6 +8,7 @@ import {
   montarSessao,
   salvarSessao,
   limparSessao,
+  clubeDaLiga,
   type AuthUsuario,
   type ClubeDoUsuario,
 } from '@/utils/sessao'
@@ -84,6 +85,15 @@ export default function LoginPage() {
   const concluirLogin = (auth: AuthUsuario) => {
     const clubes = auth.clubes || []
     const retorno = destinoRetorno()
+    // Link direto de liga (returnTo com ?liga=<id>): tendo clube nela,
+    // cai direto na página do time daquela liga — mesmo com clubes em
+    // mais de uma liga, sem passar pela escolha.
+    const ligaParam = retorno?.match(/[?&]liga=([^&]+)/)?.[1]
+    const clubeDaLigaEscolhida = clubeDaLiga(clubes, ligaParam ? decodeURIComponent(ligaParam) : null)
+    if (clubeDaLigaEscolhida) {
+      salvarSessao(montarSessao(auth, clubeDaLigaEscolhida))
+      return router.push('/')
+    }
     const retornoGenerico =
       !retorno || ['/', '/inicio', '/sou-jogador', '/vitrine'].includes(retorno)
     if (clubes.length > 1 && retornoGenerico) {

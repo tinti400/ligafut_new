@@ -98,6 +98,29 @@ export function ativarClube(clube: ClubeDoUsuario): Sessao | null {
   return nova
 }
 
+/** Clube do usuário numa liga específica (null se ele não joga nela). */
+export function clubeDaLiga(
+  clubes: ClubeDoUsuario[] | null | undefined,
+  ligaId: string | null | undefined
+): ClubeDoUsuario | null {
+  if (!ligaId) return null
+  return (clubes || []).find((c) => String(c.liga_id) === String(ligaId)) || null
+}
+
+/**
+ * Entrar numa liga escolhida: se o usuário logado tem clube nela, ativa
+ * esse clube e redireciona pra página do time dele ('/'). Sem clube na
+ * liga, retorna false e quem chamou mostra a liga normalmente.
+ */
+export function entrarNaLiga(ligaId: string | null | undefined): boolean {
+  const sessao = lerSessao()
+  const clube = clubeDaLiga(sessao?.clubes, ligaId)
+  if (!clube) return false
+  ativarClube(clube)
+  window.location.href = '/'
+  return true
+}
+
 export function lerSessao(): Sessao | null {
   try {
     const bruto = localStorage.getItem('userData') || localStorage.getItem('user')

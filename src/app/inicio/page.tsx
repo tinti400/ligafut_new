@@ -5,6 +5,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import BotaoSair from '@/components/BotaoSair'
+import { lerSessao, ativarClube, type ClubeDoUsuario } from '@/utils/sessao'
 
 const MODOS = [
   {
@@ -41,17 +42,32 @@ export default function InicioPage() {
   const [logado, setLogado] = useState(false)
   const [ehAdm, setEhAdm] = useState(false)
   const [temClube, setTemClube] = useState(false)
+  const [meusClubes, setMeusClubes] = useState<ClubeDoUsuario[]>([])
+  const [clubeAtivoId, setClubeAtivoId] = useState<string | null>(null)
   const [nomeExibicao, setNomeExibicao] = useState('')
 
   useEffect(() => {
     try {
       const ud = JSON.parse(localStorage.getItem('userData') || localStorage.getItem('user') || 'null')
+      const sessao = lerSessao()
       setLogado(!!ud)
       setEhAdm(ud?.administrador === true || ud?.isAdmin === true)
-      setTemClube(!!(ud?.time_id || ud?.id_time || ud?.clubes?.length))
+      setMeusClubes(sessao?.clubes || [])
+      setClubeAtivoId(sessao?.time_id || null)
+      setTemClube(!!(sessao?.clubes?.length))
       setNomeExibicao(ud?.nome_exibicao || (ud?.nome || '').split(' ')[0] || '')
     } catch {}
   }, [])
+
+  // Entrar na Master Liga logado e com clube: ativa o clube dele (o
+  // ativo, ou o primeiro vinculado) e cai na página do time.
+  const entrarNoMeuClube = (e: React.MouseEvent) => {
+    if (!logado || meusClubes.length === 0) return
+    e.preventDefault()
+    const clube = meusClubes.find((c) => String(c.time_id) === String(clubeAtivoId)) || meusClubes[0]
+    ativarClube(clube)
+    window.location.href = '/'
+  }
 
   // Clicou num modo, login antes: Master Liga e Torneios passam pelo
   // login da liga (com retorno); Manager é universo separado e abre
@@ -123,7 +139,7 @@ export default function InicioPage() {
           </p>
 
           {logado && temClube && (
-            <Link href="/"
+            <Link href="/" onClick={entrarNoMeuClube}
               className="mt-6 w-fit rounded-full bg-white px-5 py-3 text-sm font-black text-black shadow-xl transition hover:bg-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300">
               Ir pro painel do meu clube →
             </Link>
@@ -132,6 +148,7 @@ export default function InicioPage() {
           <div className="mt-8 grid gap-4 sm:mt-10 lg:grid-cols-3">
             {MODOS.map((m) => (
               <Link key={m.href} href={destinoModo(m.href)} aria-label={`Entrar em ${m.titulo}`}
+                onClick={m.href === '/sou-jogador' ? entrarNoMeuClube : undefined}
                 className={`group relative block overflow-hidden rounded-3xl ring-1 transition duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 active:scale-[0.99] ${m.anel} ${m.sombra}`}>
                 <img src={m.arte} alt=""
                   className={`absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.06] ${m.artePos}`} />
