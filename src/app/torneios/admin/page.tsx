@@ -1,485 +1,458 @@
 'use client'
 
-// Painel do administrador FIFANIACOS — identidade própria de torneio
-// individual, totalmente diferente do painel da Master Liga.
+// Painel ADM dos torneios rápidos: escolhe jogo (eFootball/EA FC), liga e
+// formato (pontos corridos, mata-mata ou Copa do Mundo); o sistema sorteia
+// os clubes da liga pros participantes confirmados e gera os jogos.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import toast, { Toaster } from 'react-hot-toast'
 import type { Sessao } from '@/utils/sessao'
 import {
-  supabaseTorneio as supabase, ehAdminTorneio, sessaoAtual, formatarDataHora,
-  NOME_MODO, NOME_FASE, type Torneio, type Inscricao, type JogoTorneioRow,
+  supabaseTorneio as supabase, ehAdminTorneio, sessaoAtual,
+  NOME_FASE, NOME_JOGO, type Torneio, type Inscricao, type JogoTorneioRow,
 } from '@/utils/torneioClient'
+import { tabelaTorneio } from '@/utils/torneioRegras'
 import {
-  tabelaTorneio, gerarNivelamento, dividirBlocos, sortearGrupos,
-  cruzamentoMataMata, gerarIdaVolta, vencedorAgregado, precisaJogo3,
-} from '@/utils/torneioRegras'
+  NOME_FORMATO, sortearClubes, gerarPontosCorridos, gerarMataMata,
+  proximaFaseMataMata, gerarCopaMundoGrupos, cruzamentoCopaMundo,
+  vencedorJogoUnico, embaralhar, type FormatoTorneio, type JogoGerado,
+} from '@/utils/torneioRapidoRegras'
+import catalogo from '@/utils/catalogoLigasTorneio.json'
 
-const inputCls = 'w-full rounded-xl bg-white/10 px-3 py-2.5 text-sm font-bold text-white placeholder:text-white/40 ring-1 ring-white/20 outline-none focus:ring-fuchsia-300'
-const btnCls = 'rounded-full bg-fuchsia-400 px-4 py-2.5 text-sm font-black text-black disabled:opacity-40'
+type LigaCatalogo = { nome: string; clubes: { nome: string; jogadores: number; overall: number }[] }
+const CATALOGO = catalogo as unknown as Record<string, LigaCatalogo[]>
+
+const inputCls = 'w-full rounded-xl bg-white/10 px-3 py-2.5 text-sm font-bold text-white placeholder:text-white/40 ring-1 ring-white/20 outline-none focus:ring-violet-300 [&>option]:text-black'
+const btnCls = 'rounded-full bg-violet-400 px-4 py-2.5 text-sm font-black text-black disabled:opacity-40'
 const btnGhost = 'rounded-full bg-white/10 px-4 py-2.5 text-sm font-black ring-1 ring-white/20 disabled:opacity-40'
 
-export default function AdminFifaniacosPage() {
+export default function AdminTorneiosPage() {
   const [sessao, setSessao] = useState<Sessao | null>(null)
   const [torneios, setTorneios] = useState<Torneio[]>([])
   const [torneioId, setTorneioId] = useState('')
   const [inscricoes, setInscricoes] = useState<Inscricao[]>([])
   const [jogos, setJogos] = useState<JogoTorneioRow[]>([])
-  const [sorteios, setSorteios] = useState<any[]>([])
   const [ocupado, setOcupado] = useState(false)
   const [placares, setPlacares] = useState<Record<string, { m: string; v: string }>>({})
-  const [promover, setPromover] = useState('')
   const [form, setForm] = useState({
-    nome: '', modo: 'ultimate_team', vagas: '64', taxa: '35', whatsapp: '',
-    prazo_inscricao: '', prazo_fase1: '', prazo_fase2: '', prazo_fase3: '',
+    nome: '', jogo: 'efootball', liga: 'Brasileirão',
+    formato: 'copa_mundo' as FormatoTorneio, vagas: '16', taxa: '0', whatsapp: '',
   })
+
+  const ligasDoJogo = CATALOGO[form.jogo] || []
+  const ligaEscolhida = ligasDoJogo.find((l) => l.nome === form.liga) || ligasDoJogo[0]
 
   const carregar = useCallback(async (idAtual?: string) => {
     const s = sessaoAtual()
     setSessao(s)
-    const { data: ts } = await supabase.from('torneios').select('*').order('created_at', { ascending: false })
+    const { data: ts } = await supabase.from('torneios').select('*')
+      .neq('status', 'cancelado').order('created_at', { ascending: false })
     const lista = (ts || []) as Torneio[]
     setTorneios(lista)
     const id = idAtual || torneioId || lista[0]?.id || ''
-    if (!id) return
     setTorneioId(id)
-    const [{ data: insc }, { data: js }, { data: sort }] = await Promise.all([
-      supabase.from('torneio_inscricoes').select('*').eq('torneio_id', id).order('created_at'),
-      supabase.from('torneio_jogos').select('*').eq('torneio_id', id).order('created_at'),
-      supabase.from('torneio_sorteios').select('*').eq('torneio_id', id).order('created_at', { ascending: false }),
-    ])
-    setInscricoes((insc || []) as Inscricao[])
-    setJogos((js || []) as JogoTorneioRow[])
-    setSorteios(sort || [])
+    if (id) {
+      const [{ data: insc }, { data: jgs }] = await Promise.all([
+        supabase.from('torneio_inscricoes').select('*').eq('torneio_id', id).order('created_at'),
+        supabase.from('torneio_jogos').select('*').eq('torneio_id', id).order('created_at'),
+      ])
+      setInscricoes((insc || []) as Inscricao[])
+      setJogos((jgs || []) as JogoTorneioRow[])
+    } else { setInscricoes([]); setJogos([]) }
   }, [torneioId])
 
   useEffect(() => { carregar() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const torneio = torneios.find((t) => t.id === torneioId)
-  const confirmadas = useMemo(() => inscricoes.filter((i) => i.status === 'confirmada'), [inscricoes])
+  const torneio = torneios.find((t) => t.id === torneioId) || null
+  const confirmadas = inscricoes.filter((i) => i.status === 'confirmada')
   const pendentes = inscricoes.filter((i) => i.status === 'pendente')
-  const woPendentes = jogos.filter((j) => j.wo_manifestacao_por && !j.wo_decisao)
-  const nomeDe = useCallback((id: string) => {
-    const i = inscricoes.find((x) => x.id === id)
-    return i?.gamertag || i?.nome || i?.usuario || '—'
+  const nomePorId = useMemo(() => {
+    const mapa = new Map<string, string>()
+    inscricoes.forEach((i) => mapa.set(i.id, i.clube_sorteado ? `${i.clube_sorteado} (${i.nome || i.usuario})` : (i.nome || i.usuario)))
+    return mapa
   }, [inscricoes])
-  const tabelaNivelamento = useMemo(() => tabelaTorneio(
-    confirmadas.map((i) => ({ id: i.id, nome: i.gamertag || i.nome || i.usuario, pote: i.pote, bloco: i.bloco, grupo: i.grupo })),
-    jogos.filter((j) => j.fase === 'nivelamento')
-  ), [confirmadas, jogos])
 
-  async function acao(fn: () => Promise<void>, sucesso: string) {
-    if (ocupado) return
+  async function criar() {
+    if (!form.nome.trim()) return toast.error('Dá um nome pro torneio.')
+    if (!ligaEscolhida) return toast.error('Escolhe uma liga.')
+    const vagas = Number(form.vagas) || 16
+    if (vagas > ligaEscolhida.clubes.length) {
+      return toast.error(`${ligaEscolhida.nome} tem ${ligaEscolhida.clubes.length} clubes — vagas até esse número.`)
+    }
+    if (form.formato === 'copa_mundo' && vagas < 8) return toast.error('Copa do Mundo precisa de pelo menos 8 participantes.')
     setOcupado(true)
-    try { await fn(); toast.success(sucesso); await carregar(torneioId) }
-    catch (e: any) { toast.error(e?.message || 'Algo deu errado.') }
-    finally { setOcupado(false) }
-  }
-
-  async function criarTorneio() {
-    if (!form.nome.trim()) return toast.error('Dê um nome ao torneio.')
-    await acao(async () => {
+    try {
       const { data, error } = await supabase.from('torneios').insert({
-        nome: form.nome.trim(), organizacao: 'FIFANIACOS', modo: form.modo,
-        vagas: Number(form.vagas) || 64, taxa: Number(form.taxa) || 0,
+        nome: form.nome.trim(), organizacao: 'ProLiga FC', modo: 'times_normais',
+        vagas, taxa: Number(form.taxa) || 0,
         whatsapp_pagamento: form.whatsapp.trim() || null,
-        prazo_inscricao: form.prazo_inscricao || null, prazo_fase1: form.prazo_fase1 || null,
-        prazo_fase2: form.prazo_fase2 || null, prazo_fase3: form.prazo_fase3 || null,
         fase: 'inscricoes', status: 'aberto', criado_por: sessao?.usuario,
+        formato: form.formato, jogo: form.jogo, liga_nome: ligaEscolhida.nome,
+        clubes_liga: ligaEscolhida.clubes,
       }).select().single()
-      if (error) throw error
-      setTorneioId(data.id)
-      setForm({ ...form, nome: '' })
-    }, 'Torneio criado e aberto para inscrições!')
+      if (error) return toast.error('Não foi possível criar o torneio.')
+      toast.success('Torneio criado! Inscrições abertas.')
+      await carregar(data.id)
+    } finally { setOcupado(false) }
   }
 
-  async function validarInscricao(i: Inscricao, status: 'confirmada' | 'recusada') {
-    await acao(async () => {
-      const { error } = await supabase.from('torneio_inscricoes').update({ status }).eq('id', i.id)
-      if (error) throw error
-    }, status === 'confirmada' ? 'Inscrição confirmada!' : 'Inscrição recusada.')
+  async function decidirInscricao(insc: Inscricao, status: 'confirmada' | 'recusada') {
+    setOcupado(true)
+    try {
+      const { error } = await supabase.from('torneio_inscricoes').update({ status }).eq('id', insc.id)
+      if (error) return toast.error('Erro ao atualizar inscrição.')
+      await carregar(torneioId)
+    } finally { setOcupado(false) }
   }
 
-  async function distribuirPotes() {
-    await acao(async () => {
-      const ordenados = [...confirmadas]
-      for (let idx = 0; idx < ordenados.length; idx++) {
-        const pote = (idx % 5) + 1
-        const { error } = await supabase.from('torneio_inscricoes').update({ pote }).eq('id', ordenados[idx].id)
-        if (error) throw error
+  /** Sorteia os clubes da liga pros confirmados e gera os jogos do formato. */
+  async function sortearEGerar() {
+    if (!torneio) return
+    const clubes = torneio.clubes_liga || []
+    if (confirmadas.length < 2) return toast.error('Confirma pelo menos 2 participantes.')
+    if (confirmadas.length > clubes.length) return toast.error(`Só ${clubes.length} clubes na liga pra ${confirmadas.length} participantes.`)
+    if (torneio.formato === 'copa_mundo' && confirmadas.length < 8) return toast.error('Copa do Mundo precisa de pelo menos 8 confirmados.')
+    if (jogos.length && !window.confirm('Já existem jogos. Sortear de novo apaga os jogos e o sorteio atual. Continuar?')) return
+    setOcupado(true)
+    try {
+      const seed = `${torneio.id}:${Date.now()}`
+      const participantes = confirmadas.map((i) => ({ id: i.id, nome: i.nome || i.usuario }))
+      const sorteio = sortearClubes(participantes, clubes, seed)
+      for (const s of sorteio) {
+        await supabase.from('torneio_inscricoes')
+          .update({ clube_sorteado: s.clube, grupo: null }).eq('id', s.participante_id)
       }
-    }, 'Potes distribuídos (ajuste manual na lista, se quiser).')
-  }
+      await supabase.from('torneio_jogos').delete().eq('torneio_id', torneio.id)
 
-  async function definirPote(i: Inscricao, pote: string) {
-    const { error } = await supabase.from('torneio_inscricoes').update({ pote: pote ? Number(pote) : null }).eq('id', i.id)
-    if (error) return toast.error('Erro ao salvar pote.')
-    await carregar(torneioId)
-  }
-
-  async function gerarFase1() {
-    if (!torneio) return
-    if (confirmadas.some((i) => !i.pote)) return toast.error('Distribua os potes antes de gerar o nivelamento.')
-    await acao(async () => {
-      await supabase.from('torneio_jogos').delete().eq('torneio_id', torneio.id).eq('fase', 'nivelamento')
-      const pares = gerarNivelamento(confirmadas.map((i) => ({ id: i.id, nome: i.nome || i.usuario, pote: i.pote })))
-      const { error } = await supabase.from('torneio_jogos').insert(pares.map((p) => ({
-        torneio_id: torneio.id, fase: 'nivelamento', mandante_id: p.mandante_id, visitante_id: p.visitante_id,
-        status: 'agendado', prazo: torneio.prazo_fase1,
-      })))
-      if (error) throw error
-      await supabase.from('torneios').update({ fase: 'nivelamento' }).eq('id', torneio.id)
-    }, 'Fase 1 gerada: 10 jogos por jogador.')
-  }
-
-  async function fecharFase1() {
-    if (!torneio) return
-    await acao(async () => {
-      const blocos = dividirBlocos(tabelaNivelamento)
-      for (const b of blocos) {
-        const { error } = await supabase.from('torneio_inscricoes').update({ bloco: b.bloco, grupo: null }).eq('id', b.id)
-        if (error) throw error
+      let gerados: JogoGerado[] = []
+      let fase = ''
+      if (torneio.formato === 'pontos_corridos') {
+        gerados = gerarPontosCorridos(participantes, seed)
+        fase = 'pontos_corridos'
+      } else if (torneio.formato === 'mata_mata') {
+        const ordem = embaralhar(participantes, `mm:${seed}`)
+        const { jogos: jgs, avancamDireto } = gerarMataMata(ordem)
+        gerados = jgs
+        fase = jgs[0]?.fase || 'final'
+        if (avancamDireto.length) {
+          toast(`Bye pra ${avancamDireto.length} participante(s): avançam direto.`, { icon: '🎟️' })
+          // Quem avançou direto entra na próxima fase junto dos vencedores:
+          // guardamos a ordem no confronto via etapa dos jogos gerados depois.
+          await supabase.from('torneio_sorteios').insert({
+            torneio_id: torneio.id, tipo: 'bye_mata_mata',
+            resultado: { avancamDireto, seed },
+          }).then(() => {}, () => {})
+        }
+      } else {
+        const { grupos, jogos: jgs } = gerarCopaMundoGrupos(participantes, seed)
+        for (const g of grupos) {
+          await supabase.from('torneio_inscricoes').update({ grupo: g.grupo }).eq('id', g.participante_id)
+        }
+        gerados = jgs
+        fase = 'grupos'
       }
-      await supabase.from('torneios').update({ fase: 'grupos' }).eq('id', torneio.id)
-    }, 'Blocos de 16 definidos pela campanha!')
-  }
-
-  async function sortearGruposBloco(bloco: number) {
-    if (!torneio) return
-    await acao(async () => {
-      const doBloco = confirmadas.filter((i) => i.bloco === bloco)
-      const seed = `${torneio.id}-${bloco}-${Date.now()}`
-      const resultado = sortearGrupos(doBloco.map((i) => ({ id: i.id, nome: i.nome || i.usuario, bloco })), seed)
+      const { error } = await supabase.from('torneio_jogos').insert(
+        gerados.map((j) => ({
+          torneio_id: torneio.id, fase: j.fase, grupo: j.grupo || null,
+          confronto: j.confronto || null, etapa: j.etapa || (j.rodada ? `rodada_${j.rodada}` : null),
+          mandante_id: j.mandante_id, visitante_id: j.visitante_id, status: 'agendado',
+        })),
+      )
+      if (error) return toast.error('Erro ao gerar os jogos.')
       await supabase.from('torneio_sorteios').insert({
-        torneio_id: torneio.id, tipo: `grupos_bloco_${bloco}`,
-        resultado: { seed, grupos: resultado.grupos },
-        criado_por: sessao?.usuario,
-      })
-      for (const a of resultado.grupos) {
-        await supabase.from('torneio_inscricoes').update({ grupo: a.grupo }).eq('id', a.id)
-      }
-      await supabase.from('torneio_jogos').delete().eq('torneio_id', torneio.id).eq('fase', 'grupos').eq('bloco', bloco)
-      const { error } = await supabase.from('torneio_jogos').insert(resultado.jogos.map((j: any) => ({
-        torneio_id: torneio.id, fase: 'grupos', bloco, grupo: j.grupo,
-        mandante_id: j.mandante_id, visitante_id: j.visitante_id, status: 'agendado', prazo: torneio.prazo_fase2,
-      })))
-      if (error) throw error
-    }, `Grupos do Bloco ${bloco} sorteados e registrados!`)
+        torneio_id: torneio.id, tipo: 'clubes', resultado: { sorteio, seed },
+      }).then(() => {}, () => {})
+      await supabase.from('torneios').update({ fase }).eq('id', torneio.id)
+      toast.success(`Clubes sorteados e ${gerados.length} jogos gerados!`)
+      await carregar(torneio.id)
+    } catch (e: any) {
+      toast.error(e?.message || 'Erro no sorteio.')
+    } finally { setOcupado(false) }
   }
 
-  async function gerarMataMata(bloco: number) {
+  async function lancarPlacar(jogo: JogoTorneioRow) {
+    const p = placares[jogo.id]
+    const m = Number(p?.m), v = Number(p?.v)
+    if (p?.m === '' || p?.v === '' || Number.isNaN(m) || Number.isNaN(v)) return toast.error('Preenche os dois placares.')
+    let wo: string | null = null
+    const ehMataMata = !['pontos_corridos', 'grupos'].includes(jogo.fase)
+    if (ehMataMata && m === v) {
+      const escolha = window.prompt(
+        `Empate no mata-mata: quem venceu nos pênaltis?\n1 = ${nomePorId.get(jogo.mandante_id)}\n2 = ${nomePorId.get(jogo.visitante_id)}`,
+      )
+      if (escolha !== '1' && escolha !== '2') return toast.error('Placar não lançado: informa o vencedor dos pênaltis.')
+      wo = escolha === '1' ? jogo.mandante_id : jogo.visitante_id
+    }
+    setOcupado(true)
+    try {
+      const { error } = await supabase.from('torneio_jogos')
+        .update({ gols_mandante: m, gols_visitante: v, wo_vencedor_id: wo, status: 'finalizado' })
+        .eq('id', jogo.id)
+      if (error) return toast.error('Erro ao lançar placar.')
+      toast.success('Placar lançado!')
+      await carregar(torneioId)
+    } finally { setOcupado(false) }
+  }
+
+  /** Avança: grupos da Copa → mata-mata; fase de mata-mata → próxima/final. */
+  async function avancarFase() {
     if (!torneio) return
-    await acao(async () => {
-      const doBloco = confirmadas.filter((i) => i.bloco === bloco)
-      const grupos = [...new Set(doBloco.map((i) => i.grupo).filter(Boolean))] as string[]
-      const classificados: any[] = []
-      grupos.forEach((g) => {
-        const membros = doBloco.filter((i) => i.grupo === g)
-        const tab = tabelaTorneio(
-          membros.map((i) => ({ id: i.id, nome: i.nome || i.usuario, bloco, grupo: g })),
-          jogos.filter((j) => j.fase === 'grupos' && j.bloco === bloco && j.grupo === g)
-        )
-        tab.slice(0, 2).forEach((l, idx) => classificados.push({ id: l.id, grupo: g, posicao: idx + 1, pts: l.pts, sg: l.sg, gp: l.gp }))
-      })
-      const confrontos = cruzamentoMataMata(classificados)
-      const pares = gerarIdaVolta(confrontos, 'quartas')
-      await supabase.from('torneio_jogos').delete().eq('torneio_id', torneio.id).eq('fase', 'mata_mata').eq('bloco', bloco)
-      const { error } = await supabase.from('torneio_jogos').insert(pares.map((p: any) => ({
-        torneio_id: torneio.id, fase: 'mata_mata', bloco, confronto: p.confronto, etapa: p.etapa,
-        mandante_id: p.mandante_id, visitante_id: p.visitante_id, status: 'agendado', prazo: torneio.prazo_fase3,
-      })))
-      if (error) throw error
-      await supabase.from('torneios').update({ fase: 'mata_mata' }).eq('id', torneio.id)
-    }, `Mata-mata do Bloco ${bloco} gerado (quartas, ida e volta)!`)
-  }
-
-  async function avancarMataMata(bloco: number, etapaAtual: string, proxima: string) {
-    if (!torneio) return
-    await acao(async () => {
-      const doBloco = jogos.filter((j) => j.fase === 'mata_mata' && j.bloco === bloco)
-      const confrontos = [...new Set(doBloco.filter((j) => (j.confronto || '').startsWith(etapaAtual)).map((j) => j.confronto))] as string[]
-      const vencedores: string[] = []
-      for (const c of confrontos.sort()) {
-        const js = doBloco.filter((j) => j.confronto === c)
-        const v = vencedorAgregado(js as any)
-        if (!v) throw new Error(`Confronto ${c} ainda sem vencedor (jogo 3 pendente?).`)
-        vencedores.push(v)
+    setOcupado(true)
+    try {
+      const faseAtual = torneio.fase
+      let novos: JogoGerado[] = []
+      if (faseAtual === 'grupos') {
+        const gruposJogos = jogos.filter((j) => j.fase === 'grupos')
+        if (gruposJogos.some((j) => j.gols_mandante == null)) return toast.error('Faltam placares da fase de grupos.')
+        const letras = [...new Set(confirmadas.map((i) => i.grupo).filter(Boolean))] as string[]
+        const classificados: { id: string; nome: string; grupo: string; posicao: number }[] = []
+        for (const letra of letras.sort()) {
+          const membros = confirmadas.filter((i) => i.grupo === letra)
+            .map((i) => ({ id: i.id, nome: i.nome || i.usuario, grupo: letra }))
+          const tabela = tabelaTorneio(membros, gruposJogos.filter((j) => j.grupo === letra))
+          tabela.slice(0, 2).forEach((linha, idx) => classificados.push({
+            id: linha.id, nome: linha.nome, grupo: letra, posicao: idx + 1,
+          }))
+        }
+        novos = cruzamentoCopaMundo(classificados)
+      } else if (faseAtual === 'pontos_corridos') {
+        if (jogos.some((j) => j.gols_mandante == null)) return toast.error('Faltam placares dos pontos corridos.')
+        await supabase.from('torneios').update({ fase: 'encerrado', status: 'encerrado' }).eq('id', torneio.id)
+        toast.success('Torneio encerrado — campeão é o 1º da tabela! 🏆')
+        await carregar(torneio.id)
+        return
+      } else {
+        const daFase = jogos.filter((j) => j.fase === faseAtual)
+          .sort((a, b) => String(a.confronto).localeCompare(String(b.confronto)))
+        const vencedores: { id: string; nome: string }[] = []
+        for (const j of daFase) {
+          const venc = vencedorJogoUnico(j)
+          if (!venc) return toast.error('Falta placar (ou pênaltis) em jogo da fase atual.')
+          vencedores.push({ id: venc, nome: nomePorId.get(venc) || venc })
+        }
+        // Bye da primeira fase entra agora, na frente dos vencedores.
+        if (torneio.formato === 'mata_mata') {
+          const { data: sorteios } = await supabase.from('torneio_sorteios')
+            .select('*').eq('torneio_id', torneio.id).eq('tipo', 'bye_mata_mata')
+            .order('created_at', { ascending: false }).limit(1)
+          const byes: string[] = sorteios?.[0]?.resultado?.avancamDireto || []
+          const jaJogaram = new Set(jogos.flatMap((j) => [j.mandante_id, j.visitante_id]))
+          const pendentesBye = byes.filter((id) => !jaJogaram.has(id))
+          if (pendentesBye.length) {
+            vencedores.unshift(...pendentesBye.map((id) => ({ id, nome: nomePorId.get(id) || id })))
+          }
+        }
+        if (vencedores.length === 1) {
+          await supabase.from('torneios').update({ fase: 'encerrado', status: 'encerrado' }).eq('id', torneio.id)
+          toast.success(`Campeão: ${vencedores[0].nome} 🏆`)
+          await carregar(torneio.id)
+          return
+        }
+        novos = proximaFaseMataMata(vencedores)
       }
-      const novos: any[] = []
-      for (let i = 0; i + 1 < vencedores.length; i += 2) {
-        novos.push({ confronto: `${proxima}_${i / 2 + 1}`, mandante_id: vencedores[i], visitante_id: vencedores[i + 1] })
-      }
-      const pares = gerarIdaVolta(novos, proxima)
-      const { error } = await supabase.from('torneio_jogos').insert(pares.map((p: any) => ({
-        torneio_id: torneio.id, fase: 'mata_mata', bloco, confronto: p.confronto, etapa: p.etapa,
-        mandante_id: p.mandante_id, visitante_id: p.visitante_id, status: 'agendado', prazo: torneio.prazo_fase3,
-      })))
-      if (error) throw error
-    }, `${proxima === 'semi' ? 'Semifinais' : 'Final'} do Bloco ${bloco} gerada(s)!`)
+      if (!novos.length) return toast.error('Nada pra gerar nesta fase.')
+      const { error } = await supabase.from('torneio_jogos').insert(
+        novos.map((j) => ({
+          torneio_id: torneio.id, fase: j.fase, grupo: j.grupo || null,
+          confronto: j.confronto || null, etapa: j.etapa || 'unico',
+          mandante_id: j.mandante_id, visitante_id: j.visitante_id, status: 'agendado',
+        })),
+      )
+      if (error) return toast.error('Erro ao gerar a próxima fase.')
+      await supabase.from('torneios').update({ fase: novos[0].fase }).eq('id', torneio.id)
+      toast.success(`Fase ${NOME_FASE[novos[0].fase] || novos[0].fase} gerada!`)
+      await carregar(torneio.id)
+    } finally { setOcupado(false) }
   }
 
-  async function gerarJogo3(j: JogoTorneioRow) {
-    if (!torneio) return
-    await acao(async () => {
-      const { error } = await supabase.from('torneio_jogos').insert({
-        torneio_id: torneio.id, fase: 'mata_mata', bloco: j.bloco, confronto: j.confronto, etapa: 'jogo3',
-        mandante_id: j.mandante_id, visitante_id: j.visitante_id, status: 'agendado', prazo: torneio.prazo_fase3,
-      })
-      if (error) throw error
-    }, 'Jogo 3 de desempate gerado!')
+  if (sessao && !ehAdminTorneio(sessao)) {
+    return (
+      <main className="grid min-h-screen place-items-center bg-[#0b0618] px-4 text-center text-white">
+        <div>
+          <p className="text-2xl font-black italic">Painel só do ADM de torneios</p>
+          <Link href="/torneios" className="mt-4 inline-block rounded-full bg-violet-400 px-5 py-2.5 text-sm font-black text-black">Voltar pros torneios</Link>
+        </div>
+      </main>
+    )
   }
 
-  async function salvarPlacar(j: JogoTorneioRow) {
-    const p = placares[j.id]
-    if (!p || p.m === '' || p.v === '') return toast.error('Preencha os dois placares.')
-    await acao(async () => {
-      const historico = [...(Array.isArray(j.historico) ? j.historico : []),
-        { em: new Date().toISOString(), por: sessao?.usuario, acao: 'correcao_adm', gols_mandante: Number(p.m), gols_visitante: Number(p.v) }]
-      const { error } = await supabase.from('torneio_jogos').update({
-        gols_mandante: Number(p.m), gols_visitante: Number(p.v), status: 'jogado', historico,
-      }).eq('id', j.id)
-      if (error) throw error
-    }, 'Placar salvo (histórico preservado).')
-  }
-
-  async function julgarWo(j: JogoTorneioRow, vencedorId: string | null) {
-    await acao(async () => {
-      const decisao = vencedorId
-        ? `W.O. para ${nomeDe(vencedorId)}`
-        : 'Sem manifestação válida: 0x0'
-      const { error } = await supabase.from('torneio_jogos').update({
-        status: vencedorId ? 'wo' : '0x0', wo_vencedor_id: vencedorId, wo_decisao: decisao,
-        gols_mandante: vencedorId === j.mandante_id ? 1 : 0,
-        gols_visitante: vencedorId === j.visitante_id ? 1 : 0,
-      }).eq('id', j.id)
-      if (error) throw error
-    }, 'W.O. julgado e registrado.')
-  }
-
-  async function promoverAdmin() {
-    const u = promover.trim().toLowerCase()
-    if (!u) return
-    await acao(async () => {
-      const { data, error } = await supabase.from('usuarios').update({ papel_torneio: 'admin_fifaniacos' }).eq('usuario', u).select('usuario')
-      if (error) throw error
-      if (!data?.length) throw new Error('Usuário não encontrado (ele precisa criar a conta primeiro).')
-      setPromover('')
-    }, `${u} agora é ADM FIFANIACOS.`)
-  }
-
-  if (!ehAdminTorneio(sessao)) return (
-    <main className="grid min-h-screen place-items-center bg-[#0b0618] px-4 text-white">
-      <div className="text-center">
-        <p className="text-4xl">🔒</p>
-        <p className="mt-3 font-bold text-white/70">Painel restrito ao administrador FIFANIACOS.</p>
-        <Link href="/torneios" className="mt-4 inline-block rounded-full bg-fuchsia-400 px-5 py-3 text-sm font-black text-black">Ir para Torneios</Link>
-      </div>
-    </main>
-  )
-
-  const blocos = [...new Set(confirmadas.map((i) => i.bloco).filter(Boolean))] as number[]
+  const tabela = torneio && (torneio.formato === 'pontos_corridos' || torneio.fase !== 'inscricoes')
+    ? tabelaTorneio(
+        confirmadas.map((i) => ({ id: i.id, nome: nomePorId.get(i.id) || i.usuario, grupo: i.grupo })),
+        jogos.filter((j) => ['pontos_corridos', 'grupos'].includes(j.fase)),
+      )
+    : []
 
   return (
     <main className="min-h-screen bg-[#0b0618] text-white">
       <Toaster />
-      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_top,rgba(217,70,239,0.28),transparent_55%),radial-gradient(circle_at_bottom_left,rgba(139,92,246,0.22),transparent_45%)]" />
-      <div className="relative mx-auto w-full max-w-6xl px-4 pb-14 pt-6 sm:px-6">
+      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_top,rgba(139,92,246,0.35),transparent_55%)]" />
+      <div className="relative mx-auto w-full max-w-5xl px-4 pb-14 pt-6 sm:px-6">
         <header className="flex flex-wrap items-center gap-3">
           <Link href="/torneios" className="text-sm font-black text-white/60 hover:text-white">← Torneios</Link>
-          <div>
-            <p className="text-[11px] font-black uppercase tracking-[0.35em] text-fuchsia-300">FIFANIACOS · administração</p>
-            <h1 className="text-3xl font-black italic leading-none">Painel do Torneio</h1>
-          </div>
-          <span className="ml-auto rounded-full bg-white/10 px-3 py-1.5 text-xs font-black ring-1 ring-white/15">
-            {sessao?.administrador ? 'ADM master' : 'ADM FIFANIACOS'} · {sessao?.usuario}
-          </span>
+          <h1 className="text-2xl font-black italic">ADM · Torneios rápidos</h1>
         </header>
 
-        {/* Criar torneio */}
-        <section className="mt-8 rounded-[1.75rem] bg-white/5 p-5 ring-1 ring-fuchsia-300/25">
-          <h2 className="text-xl font-black italic">➕ Novo torneio</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <input className={inputCls} placeholder="Nome (ex.: Super 10 #11)" value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} />
-            <select className={inputCls} value={form.modo} onChange={(e) => setForm({ ...form, modo: e.target.value })}>
-              <option value="ultimate_team" className="text-black">Ultimate Team</option>
-              <option value="times_normais" className="text-black">Times Normais</option>
+        <section className="mt-6 rounded-[1.75rem] bg-white/5 p-5 ring-1 ring-violet-300/30">
+          <h2 className="text-xl font-black italic">Criar torneio rápido</h2>
+          <p className="mt-1 text-sm font-bold text-white/60">
+            Escolhe o jogo, a liga e o formato. Os clubes da liga são sorteados pros participantes — ninguém escolhe time.
+          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <input className={inputCls} placeholder="Nome do torneio (ex.: Copa Brasileirão)" value={form.nome}
+              onChange={(e) => setForm({ ...form, nome: e.target.value })} />
+            <div className="grid grid-cols-2 gap-2">
+              {(['efootball', 'eafc'] as const).map((j) => (
+                <button key={j} onClick={() => setForm({ ...form, jogo: j, liga: (CATALOGO[j][0]?.nome || '') })}
+                  className={`rounded-xl py-2.5 text-sm font-black ring-1 ${form.jogo === j ? 'bg-violet-400 text-black ring-violet-300' : 'bg-white/10 ring-white/20'}`}>
+                  {NOME_JOGO[j]}
+                </button>
+              ))}
+            </div>
+            <select className={inputCls} value={form.liga} onChange={(e) => setForm({ ...form, liga: e.target.value })}>
+              {ligasDoJogo.map((l) => (
+                <option key={l.nome} value={l.nome}>{l.nome} · {l.clubes.length} clubes</option>
+              ))}
             </select>
-            <input className={inputCls} type="number" placeholder="Vagas" value={form.vagas} onChange={(e) => setForm({ ...form, vagas: e.target.value })} />
-            <input className={inputCls} type="number" placeholder="Taxa R$" value={form.taxa} onChange={(e) => setForm({ ...form, taxa: e.target.value })} />
-            <input className={inputCls} placeholder="WhatsApp de pagamento (DDD+número)" value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} />
-            <label className="text-xs font-black text-white/60">Prazo inscrição<input className={inputCls} type="datetime-local" value={form.prazo_inscricao} onChange={(e) => setForm({ ...form, prazo_inscricao: e.target.value })} /></label>
-            <label className="text-xs font-black text-white/60">Prazo Fase 1<input className={inputCls} type="datetime-local" value={form.prazo_fase1} onChange={(e) => setForm({ ...form, prazo_fase1: e.target.value })} /></label>
-            <label className="text-xs font-black text-white/60">Prazo Fases 2/3<input className={inputCls} type="datetime-local" value={form.prazo_fase2} onChange={(e) => setForm({ ...form, prazo_fase2: e.target.value, prazo_fase3: e.target.value })} /></label>
+            <select className={inputCls} value={form.formato}
+              onChange={(e) => setForm({ ...form, formato: e.target.value as FormatoTorneio })}>
+              {(Object.keys(NOME_FORMATO) as FormatoTorneio[]).map((f) => (
+                <option key={f} value={f}>{NOME_FORMATO[f]}</option>
+              ))}
+            </select>
+            <input className={inputCls} type="number" min={2} placeholder="Participantes (vagas)" value={form.vagas}
+              onChange={(e) => setForm({ ...form, vagas: e.target.value })} />
+            <input className={inputCls} type="number" min={0} placeholder="Taxa R$ (0 = grátis)" value={form.taxa}
+              onChange={(e) => setForm({ ...form, taxa: e.target.value })} />
+            <input className={inputCls} placeholder="WhatsApp do ADM (pagamento/comprovante)" value={form.whatsapp}
+              onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} />
+            <button onClick={criar} disabled={ocupado} className={btnCls}>Criar e abrir inscrições</button>
           </div>
-          <button onClick={criarTorneio} disabled={ocupado} className={`${btnCls} mt-4`}>Criar torneio</button>
+          {ligaEscolhida && (
+            <p className="mt-3 text-xs font-bold text-white/50">
+              Clubes no sorteio: {ligaEscolhida.clubes.slice(0, 8).map((c) => c.nome).join(', ')}
+              {ligaEscolhida.clubes.length > 8 ? ` e mais ${ligaEscolhida.clubes.length - 8}` : ''}
+            </p>
+          )}
         </section>
 
-        {/* Seletor */}
         {torneios.length > 0 && (
-          <div className="mt-6 flex flex-wrap gap-2">
+          <section className="mt-6 flex flex-wrap gap-2">
             {torneios.map((t) => (
               <button key={t.id} onClick={() => carregar(t.id)}
-                className={`rounded-full px-4 py-2 text-sm font-black ${t.id === torneioId ? 'bg-fuchsia-400 text-black' : 'bg-white/10 ring-1 ring-white/15'}`}>
-                {t.nome} · {NOME_MODO[t.modo]}
+                className={`rounded-full px-4 py-2 text-sm font-black ring-1 ${t.id === torneioId ? 'bg-violet-400 text-black ring-violet-300' : 'bg-white/10 ring-white/20'}`}>
+                {t.nome}
               </button>
             ))}
-          </div>
+          </section>
         )}
 
         {torneio && (
           <>
-            <section className="mt-6 grid gap-3 sm:grid-cols-4">
-              {[
-                ['🏁 Fase atual', NOME_FASE[torneio.fase] || torneio.fase],
-                ['✅ Confirmados', `${confirmadas.length}/${torneio.vagas}`],
-                ['⏳ Pagamentos pendentes', String(pendentes.length)],
-                ['⚖️ W.O. para julgar', String(woPendentes.length)],
-              ].map(([r, v]) => (
-                <div key={r} className="rounded-3xl bg-white/5 p-4 ring-1 ring-fuchsia-300/20">
-                  <p className="text-[11px] font-black uppercase tracking-widest text-fuchsia-300">{r}</p>
-                  <p className="mt-1 text-xl font-black">{v}</p>
-                </div>
-              ))}
-            </section>
-
-            {/* Inscritos e pagamentos */}
-            <section className="mt-8 rounded-[1.75rem] bg-white/5 p-5 ring-1 ring-white/10">
-              <h2 className="text-xl font-black italic">🎟️ Inscritos e pagamentos</h2>
-              <p className="mt-1 text-sm font-bold text-white/55">Jogador chama no WhatsApp com o código, manda o comprovante e você valida aqui.</p>
-              <div className="mt-4 grid gap-2">
-                {inscricoes.length === 0 && <p className="font-bold text-white/50">Nenhuma inscrição ainda.</p>}
-                {inscricoes.map((i) => (
-                  <div key={i.id} className="flex flex-wrap items-center gap-2 rounded-2xl bg-black/30 px-3 py-2.5 ring-1 ring-white/10">
-                    <span className="font-black">{i.gamertag || i.nome || i.usuario}</span>
-                    <span className="text-xs font-bold text-white/50">{i.usuario} · código {i.codigo}{i.contato ? ` · ${i.contato}` : ''}</span>
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-black ${i.status === 'confirmada' ? 'bg-emerald-400/20 text-emerald-200' : i.status === 'pendente' ? 'bg-yellow-400/20 text-yellow-200' : 'bg-red-400/20 text-red-200'}`}>{i.status}</span>
-                    {i.status === 'confirmada' && (
-                      <select value={i.pote ?? ''} onChange={(e) => definirPote(i, e.target.value)}
-                        className="rounded-full bg-white/10 px-2 py-1 text-xs font-black ring-1 ring-white/20">
-                        <option value="" className="text-black">Sem pote</option>
-                        {[1, 2, 3, 4, 5].map((p) => <option key={p} value={p} className="text-black">Pote {p}</option>)}
-                      </select>
-                    )}
-                    {i.bloco && <span className="text-xs font-black text-violet-300">Bloco {i.bloco}{i.grupo ? ` · Grupo ${i.grupo}` : ''}</span>}
-                    {i.status === 'pendente' && (
-                      <span className="ml-auto flex gap-2">
-                        <button onClick={() => validarInscricao(i, 'confirmada')} disabled={ocupado} className="rounded-full bg-emerald-400 px-3 py-1.5 text-xs font-black text-black">✅ Validar pagamento</button>
-                        <button onClick={() => validarInscricao(i, 'recusada')} disabled={ocupado} className="rounded-full bg-red-400/20 px-3 py-1.5 text-xs font-black text-red-200 ring-1 ring-red-300/40">Recusar</button>
-                      </span>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* Fases */}
-            <section className="mt-6 rounded-[1.75rem] bg-white/5 p-5 ring-1 ring-white/10">
-              <h2 className="text-xl font-black italic">🏁 Comando das fases</h2>
+            <section className="mt-4 rounded-[1.75rem] bg-white/5 p-5 ring-1 ring-white/10">
+              <h2 className="text-2xl font-black italic">{torneio.nome}</h2>
+              <p className="mt-1 text-sm font-bold text-white/65">
+                {NOME_JOGO[torneio.jogo || ''] || ''} · {torneio.liga_nome} · {NOME_FORMATO[torneio.formato as FormatoTorneio] || torneio.formato}
+                {' '}· {NOME_FASE[torneio.fase] || torneio.fase} · {confirmadas.length}/{torneio.vagas} confirmados
+              </p>
               <div className="mt-4 flex flex-wrap gap-2">
-                <button onClick={distribuirPotes} disabled={ocupado || !confirmadas.length} className={btnGhost}>🎲 Distribuir potes</button>
-                <button onClick={gerarFase1} disabled={ocupado || !confirmadas.length} className={btnCls}>▶️ Gerar Fase 1 · Nivelamento</button>
-                <button onClick={fecharFase1} disabled={ocupado || torneio.fase !== 'nivelamento'} className={btnCls}>🧱 Fechar Fase 1 → Blocos de 16</button>
-                {blocos.map((b) => (
-                  <span key={b} className="flex flex-wrap gap-2">
-                    <button onClick={() => sortearGruposBloco(b)} disabled={ocupado} className={btnGhost}>👥 Sortear grupos · Bloco {b}</button>
-                    <button onClick={() => gerarMataMata(b)} disabled={ocupado} className={btnGhost}>⚔️ Mata-mata · Bloco {b}</button>
-                    <button onClick={() => avancarMataMata(b, 'quartas', 'semi')} disabled={ocupado} className={btnGhost}>Semis · Bloco {b}</button>
-                    <button onClick={() => avancarMataMata(b, 'semi', 'final')} disabled={ocupado} className={btnGhost}>Final · Bloco {b}</button>
-                  </span>
-                ))}
+                <button onClick={sortearEGerar} disabled={ocupado} className={btnCls}>
+                  🎲 Sortear clubes e gerar jogos
+                </button>
+                {jogos.length > 0 && torneio.fase !== 'encerrado' && (
+                  <button onClick={avancarFase} disabled={ocupado} className={btnGhost}>
+                    Avançar fase →
+                  </button>
+                )}
               </div>
-              {sorteios.length > 0 && (
-                <p className="mt-3 text-xs font-bold text-white/50">
-                  Sorteios registrados: {sorteios.map((s) => `${s.tipo} (${formatarDataHora(s.created_at)})`).join(' · ')}
-                </p>
+
+              {pendentes.length > 0 && (
+                <div className="mt-5">
+                  <h3 className="font-black">Inscrições pendentes ({pendentes.length})</h3>
+                  <div className="mt-2 grid gap-2">
+                    {pendentes.map((i) => (
+                      <div key={i.id} className="flex flex-wrap items-center gap-2 rounded-2xl bg-black/30 p-3 text-sm font-bold ring-1 ring-white/10">
+                        <span>{i.nome || i.usuario} {i.gamertag ? `· ${i.gamertag}` : ''} · código {i.codigo}</span>
+                        <span className="ml-auto flex gap-2">
+                          <button onClick={() => decidirInscricao(i, 'confirmada')} disabled={ocupado} className="rounded-full bg-emerald-400 px-3 py-1.5 text-black">Confirmar</button>
+                          <button onClick={() => decidirInscricao(i, 'recusada')} disabled={ocupado} className="rounded-full bg-red-400 px-3 py-1.5 text-black">Recusar</button>
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {confirmadas.length > 0 && (
+                <div className="mt-5">
+                  <h3 className="font-black">Participantes e clubes sorteados</h3>
+                  <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                    {confirmadas.map((i) => (
+                      <div key={i.id} className="rounded-2xl bg-black/30 p-3 text-sm font-bold ring-1 ring-white/10">
+                        {i.clube_sorteado ? <>🛡️ <span className="text-violet-200">{i.clube_sorteado}</span> · </> : ''}
+                        {i.nome || i.usuario}{i.grupo ? ` · Grupo ${i.grupo}` : ''}
+                      </div>
+                    ))}
+                  </div>
+                </div>
               )}
             </section>
 
-            {/* Tabela nivelamento */}
-            {jogos.some((j) => j.fase === 'nivelamento') && (
-              <section className="mt-6">
-                <h2 className="text-xl font-black italic">📊 Tabela do nivelamento</h2>
-                <div className="mt-3 overflow-x-auto rounded-3xl bg-white/5 ring-1 ring-white/10">
-                  <table className="w-full text-left text-sm font-bold">
-                    <thead className="text-white/50"><tr>{['#', 'Jogador', 'Pote', 'Pts', 'J', 'V', 'E', 'D', 'SG', 'GP', 'W.O.'].map((h) => <th key={h} className="px-3 py-2.5">{h}</th>)}</tr></thead>
-                    <tbody>
-                      {tabelaNivelamento.map((l, idx) => (
-                        <tr key={l.id} className="border-t border-white/5">
-                          <td className="px-3 py-2.5">{idx + 1}</td><td className="px-3 py-2.5">{l.nome}</td>
-                          <td className="px-3 py-2.5">{l.pote ?? '—'}</td><td className="px-3 py-2.5">{l.pts}</td>
-                          <td className="px-3 py-2.5">{l.j}</td><td className="px-3 py-2.5">{l.v}</td>
-                          <td className="px-3 py-2.5">{l.e}</td><td className="px-3 py-2.5">{l.d}</td>
-                          <td className="px-3 py-2.5">{l.sg}</td><td className="px-3 py-2.5">{l.gp}</td>
-                          <td className="px-3 py-2.5">{l.wo}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+            {tabela.length > 0 && jogos.some((j) => ['pontos_corridos', 'grupos'].includes(j.fase)) && (
+              <section className="mt-4 overflow-x-auto rounded-[1.75rem] bg-white/5 p-5 ring-1 ring-white/10">
+                <h3 className="font-black italic">Tabela</h3>
+                <table className="mt-3 w-full text-left text-sm font-bold">
+                  <thead className="text-white/50"><tr>
+                    <th className="py-1 pr-2">#</th><th className="py-1 pr-2">Clube (jogador)</th>
+                    <th className="py-1 pr-2">Pts</th><th className="py-1 pr-2">J</th><th className="py-1 pr-2">V</th>
+                    <th className="py-1 pr-2">E</th><th className="py-1 pr-2">D</th><th className="py-1">SG</th>
+                  </tr></thead>
+                  <tbody>
+                    {tabela.map((l, idx) => (
+                      <tr key={l.id} className="border-t border-white/10">
+                        <td className="py-1.5 pr-2">{idx + 1}</td>
+                        <td className="py-1.5 pr-2">{l.nome}{l.grupo ? ` · ${l.grupo}` : ''}</td>
+                        <td className="py-1.5 pr-2">{l.pts}</td><td className="py-1.5 pr-2">{l.j}</td>
+                        <td className="py-1.5 pr-2">{l.v}</td><td className="py-1.5 pr-2">{l.e}</td>
+                        <td className="py-1.5 pr-2">{l.d}</td><td className="py-1.5">{l.sg}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </section>
             )}
 
-            {/* Jogos e W.O. */}
-            <section className="mt-8">
-              <h2 className="text-xl font-black italic">⚽ Jogos, placares e W.O.</h2>
-              <div className="mt-3 grid gap-3">
-                {jogos.length === 0 && <p className="rounded-3xl bg-white/5 p-6 font-bold text-white/60 ring-1 ring-white/10">Nenhum jogo gerado ainda.</p>}
-                {jogos.map((j) => {
-                  const confrontoJogos = j.confronto ? jogos.filter((x) => x.confronto === j.confronto && x.bloco === j.bloco) : []
-                  const pedeJogo3 = j.fase === 'mata_mata' && j.etapa === 'volta' && precisaJogo3(confrontoJogos as any)
-                    && !confrontoJogos.some((x) => x.etapa === 'jogo3')
-                  return (
-                    <article key={j.id} className="rounded-3xl bg-white/5 p-4 ring-1 ring-white/10">
-                      <div className="flex flex-wrap items-center gap-2 text-xs font-black text-white/55">
-                        <span className="rounded-full bg-fuchsia-400/20 px-2.5 py-1 text-fuchsia-200">{j.fase}{j.bloco ? ` · Bloco ${j.bloco}` : ''}{j.grupo ? ` · Grupo ${j.grupo}` : ''}{j.confronto ? ` · ${j.confronto}` : ''}{j.etapa ? ` · ${j.etapa}` : ''}</span>
-                        <span>⏰ até {formatarDataHora(j.prazo)}</span>
-                        <span className="ml-auto">{j.status}</span>
-                      </div>
-                      <p className="mt-2 text-center text-lg font-black">
-                        {nomeDe(j.mandante_id)} <span className="text-fuchsia-300">{j.gols_mandante ?? '–'} × {j.gols_visitante ?? '–'}</span> {nomeDe(j.visitante_id)}
-                      </p>
-                      {j.foto_url && <img src={j.foto_url} alt="Foto do placar" className="mx-auto mt-2 max-h-44 rounded-2xl ring-1 ring-white/15" />}
-                      {j.wo_manifestacao_por && !j.wo_decisao && (
-                        <div className="mt-3 rounded-2xl bg-yellow-400/10 p-3 text-sm font-bold text-yellow-100 ring-1 ring-yellow-300/30">
-                          ⚖️ W.O. manifestado por {nomeDe(j.wo_manifestacao_por)}: “{j.wo_motivo}”
-                          <div className="mt-2 flex flex-wrap gap-2">
-                            <button onClick={() => julgarWo(j, j.mandante_id)} disabled={ocupado} className="rounded-full bg-emerald-400 px-3 py-1.5 text-xs font-black text-black">W.O. p/ {nomeDe(j.mandante_id)}</button>
-                            <button onClick={() => julgarWo(j, j.visitante_id)} disabled={ocupado} className="rounded-full bg-emerald-400 px-3 py-1.5 text-xs font-black text-black">W.O. p/ {nomeDe(j.visitante_id)}</button>
-                            <button onClick={() => julgarWo(j, null)} disabled={ocupado} className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-black ring-1 ring-white/25">0x0</button>
-                          </div>
-                        </div>
-                      )}
-                      {j.wo_decisao && <p className="mt-2 text-center text-sm font-bold text-white/65">⚖️ {j.wo_decisao}</p>}
-                      {pedeJogo3 && (
-                        <div className="mt-3 text-center">
-                          <button onClick={() => gerarJogo3(j)} disabled={ocupado} className={btnCls}>Agregado empatado — gerar Jogo 3</button>
-                        </div>
-                      )}
-                      <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-                        <input type="number" min={0} className="w-16 rounded-xl bg-white/10 px-2 py-2 text-center font-black ring-1 ring-white/20" placeholder="0"
+            {jogos.length > 0 && (
+              <section className="mt-4 rounded-[1.75rem] bg-white/5 p-5 ring-1 ring-white/10">
+                <h3 className="font-black italic">Jogos ({jogos.length})</h3>
+                <div className="mt-3 grid gap-2">
+                  {jogos.map((j) => (
+                    <div key={j.id} className="flex flex-wrap items-center gap-2 rounded-2xl bg-black/30 p-3 text-sm font-bold ring-1 ring-white/10">
+                      <span className="text-[11px] font-black uppercase tracking-wider text-violet-300">
+                        {NOME_FASE[j.fase] || j.fase}{j.grupo ? ` ${j.grupo}` : ''}{j.etapa?.startsWith('rodada_') ? ` · R${j.etapa.slice(7)}` : ''}
+                      </span>
+                      <span className="w-full sm:w-auto">{nomePorId.get(j.mandante_id) || '?'} × {nomePorId.get(j.visitante_id) || '?'}</span>
+                      <span className="ml-auto flex items-center gap-1.5">
+                        <input className="w-14 rounded-lg bg-white/10 px-2 py-1.5 text-center ring-1 ring-white/20"
+                          type="number" min={0} placeholder={j.gols_mandante?.toString() ?? '-'}
                           value={placares[j.id]?.m ?? ''} onChange={(e) => setPlacares({ ...placares, [j.id]: { m: e.target.value, v: placares[j.id]?.v ?? '' } })} />
-                        <span className="font-black text-white/50">×</span>
-                        <input type="number" min={0} className="w-16 rounded-xl bg-white/10 px-2 py-2 text-center font-black ring-1 ring-white/20" placeholder="0"
+                        <span>×</span>
+                        <input className="w-14 rounded-lg bg-white/10 px-2 py-1.5 text-center ring-1 ring-white/20"
+                          type="number" min={0} placeholder={j.gols_visitante?.toString() ?? '-'}
                           value={placares[j.id]?.v ?? ''} onChange={(e) => setPlacares({ ...placares, [j.id]: { m: placares[j.id]?.m ?? '', v: e.target.value } })} />
-                        <button onClick={() => salvarPlacar(j)} disabled={ocupado} className="rounded-full bg-white/10 px-4 py-2 text-sm font-black ring-1 ring-white/25">Salvar/corrigir placar</button>
-                      </div>
-                    </article>
-                  )
-                })}
-              </div>
-            </section>
+                        <button onClick={() => lancarPlacar(j)} disabled={ocupado} className="rounded-full bg-violet-400 px-3 py-1.5 text-black">Lançar</button>
+                      </span>
+                      {j.gols_mandante != null && (
+                        <span className="w-full text-xs text-emerald-300">
+                          ✅ {j.gols_mandante} × {j.gols_visitante}{j.wo_vencedor_id ? ` · pênaltis: ${nomePorId.get(j.wo_vencedor_id)}` : ''}
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
           </>
-        )}
-
-        {sessao?.administrador && (
-          <section className="mt-8 rounded-[1.75rem] bg-white/5 p-5 ring-1 ring-white/10">
-            <h2 className="text-xl font-black italic">👑 Acesso ADM FIFANIACOS</h2>
-            <p className="mt-1 text-sm font-bold text-white/55">A pessoa cria a conta em Torneios e você promove o usuário aqui. Ela não acessa as ligas da Master Liga.</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <input className={`${inputCls} max-w-xs`} placeholder="Usuário a promover" value={promover} onChange={(e) => setPromover(e.target.value)} />
-              <button onClick={promoverAdmin} disabled={ocupado} className={btnCls}>Promover a ADM FIFANIACOS</button>
-            </div>
-          </section>
         )}
       </div>
     </main>
