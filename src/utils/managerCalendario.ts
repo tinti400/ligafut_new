@@ -1,3 +1,5 @@
+import { ligaDoPais } from './managerSulAmerica'
+
 // ProLiga Manager — calendário real do futebol brasileiro.
 // A temporada começa pelos estaduais (jan–mar), depois Brasileiro,
 // Copa do Brasil e continentais correm juntos (abr–dez), como na vida
@@ -11,6 +13,8 @@ export type ClubeCalendario = {
   forca: number
   uf?: string | null
   divisao_regional?: number | null
+  pais?: string | null
+  liga_pais?: string | null
 }
 
 /** UF real de cada clube do universo Brasil. */
@@ -444,8 +448,36 @@ export function classificadosContinentais(
 export function calendarioDoClube(
   clube: ClubeCalendario,
   clubes: ClubeCalendario[],
-  opcoes: { ordemSerieA?: string[]; campeaoCopaId?: string | null } = {}
+  opcoes: { ordemSerieA?: string[]; campeaoCopaId?: string | null;
+    ordemPorPais?: Record<string, string[]> } = {}
 ): EntradaCalendario[] {
+  // Clube sul-americano: liga do país com o formato dele + continental
+  // pelas cotas reais da CONMEBOL.
+  if (clube.pais && clube.pais !== 'Brasil') {
+    const liga = ligaDoPais(clube.pais)
+    const entradas: EntradaCalendario[] = [{
+      competicao: clube.liga_pais || liga?.competicao || `Liga (${clube.pais})`,
+      tipo: 'liga', periodo: 'fevereiro a dezembro',
+      criterio: liga ? `${liga.formato} ${liga.criterioContinental}` : 'Liga nacional do país',
+      status: 'classificado',
+    }]
+    if (liga) {
+      const doPais = clubes.filter((c) => c.pais === clube.pais)
+      const porId = new Map(doPais.map((c) => [c.id, c]))
+      const ordem = (opcoes.ordemPorPais?.[clube.pais]?.length
+        ? opcoes.ordemPorPais[clube.pais].map((id) => porId.get(id)).filter(Boolean) as ClubeCalendario[]
+        : [...doPais].sort((a, b) => b.forca - a.forca || a.nome.localeCompare(b.nome)))
+      const pos = ordem.findIndex((c) => c.id === clube.id) + 1
+      if (pos > 0 && pos <= liga.vagasLibertadores) {
+        entradas.push({ competicao: 'Libertadores', tipo: 'continental',
+          periodo: 'fevereiro a novembro', criterio: liga.criterioContinental, status: 'classificado' })
+      } else if (pos > 0 && pos <= liga.vagasLibertadores + liga.vagasSulAmericana) {
+        entradas.push({ competicao: 'Sul-Americana', tipo: 'continental',
+          periodo: 'março a novembro', criterio: liga.criterioContinental, status: 'classificado' })
+      }
+    }
+    return entradas
+  }
   const { libertadores, sulAmericana } = classificadosContinentais(clubes, opcoes)
   const entradas: EntradaCalendario[] = [{
     competicao: competicaoRegionalDoClube(clube, clubes),
