@@ -56,8 +56,12 @@ export default function InicioPage() {
   // Clicou num modo, login antes: Master Liga e Torneios passam pelo
   // login da liga (com retorno); Manager é universo separado e abre
   // direto na tela de login própria dele.
-  const destinoModo = (href: string) =>
-    logado || href === '/manager' ? href : `/login?returnTo=${encodeURIComponent(href)}`
+  const destinoModo = (href: string) => {
+    // Já logado e com clube: Master Liga abre direto o painel do clube
+    // dele, não a lista de ligas.
+    if (href === '/sou-jogador' && logado && temClube) return '/'
+    return logado || href === '/manager' ? href : `/login?returnTo=${encodeURIComponent(href)}`
+  }
 
   return (
     <main className="relative min-h-svh overflow-hidden bg-[#030812] text-white antialiased">
