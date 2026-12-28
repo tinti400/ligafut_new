@@ -82,6 +82,8 @@ export type ClubeManagerRow = {
   aberto_humano: boolean
   uf?: string | null
   divisao_regional?: number | null
+  pais?: string | null
+  liga_pais?: string | null
 }
 
 export type ElencoManagerRow = {
