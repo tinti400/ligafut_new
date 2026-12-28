@@ -793,11 +793,17 @@ export default function MinhasLigasPage() {
                       }`}>{sol.status}</span>
                     </div>
                     <p className="mt-1 text-xs font-bold text-white/55">
+                      {sol.tipo === 'interesse' ? '💬 Interesse (liga lotada) · ' : ''}
                       {sol.liga_nome || 'Liga'}
                       {sol.usuario ? ` · login @${sol.usuario}` : ' · sem login vinculado'}
                       {sol.contato ? ` · ${sol.contato}` : ''}
                       {sol.created_at ? ` · ${new Date(sol.created_at).toLocaleDateString('pt-BR')}` : ''}
                     </p>
+                    {sol.mensagem && (
+                      <p className="mt-2 rounded-xl bg-white/5 px-3 py-2 text-xs font-bold text-white/75 ring-1 ring-white/10">
+                        “{sol.mensagem}”
+                      </p>
+                    )}
                     {sol.status === 'pendente' && (
                       <div className="mt-3 grid gap-2">
                         {sol.usuario ? (

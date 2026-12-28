@@ -2497,11 +2497,13 @@ export default function ManagerPage() {
             </div>
           </section>
         )}
-        <footer className="mt-14 border-t border-white/10 pt-5 text-center">
-          <Link href="/administrador" className="text-xs font-black text-white/40 transition hover:text-white">
-            Quero virar ADM e criar minhas ligas →
-          </Link>
-        </footer>
+        {!ehAdmin && (
+          <footer className="mt-14 border-t border-white/10 pt-5 text-center">
+            <Link href="/administrador" className="text-xs font-black text-white/40 transition hover:text-white">
+              Quero virar ADM e criar minhas ligas →
+            </Link>
+          </footer>
+        )}
       </div>
     </main>
   )

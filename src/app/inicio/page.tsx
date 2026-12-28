@@ -39,6 +39,7 @@ const MODOS = [
 
 export default function InicioPage() {
   const [logado, setLogado] = useState(false)
+  const [ehAdm, setEhAdm] = useState(false)
   const [temClube, setTemClube] = useState(false)
   const [nomeExibicao, setNomeExibicao] = useState('')
 
@@ -46,6 +47,7 @@ export default function InicioPage() {
     try {
       const ud = JSON.parse(localStorage.getItem('userData') || localStorage.getItem('user') || 'null')
       setLogado(!!ud)
+      setEhAdm(ud?.administrador === true || ud?.isAdmin === true)
       setTemClube(!!(ud?.time_id || ud?.id_time || ud?.clubes?.length))
       setNomeExibicao(ud?.nome_exibicao || (ud?.nome || '').split(' ')[0] || '')
     } catch {}
@@ -167,9 +169,9 @@ export default function InicioPage() {
           </div>
 
           <div className="mt-6 flex items-center justify-center gap-4">
-            <Link href={logado ? '/minhas-ligas' : '/administrador'}
+            <Link href={ehAdm ? '/minhas-ligas' : '/administrador'}
               className="rounded-full bg-black/35 px-4 py-2 text-xs font-black text-yellow-200/90 ring-1 ring-yellow-300/40 backdrop-blur transition hover:bg-yellow-300 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300">
-              {logado ? 'Minhas ligas (ADM)' : 'Quero virar ADM e criar minhas ligas'}
+              {ehAdm ? '👑 Minhas ligas (ADM)' : 'Quero virar ADM e criar minhas ligas'}
             </Link>
           </div>
         </section>

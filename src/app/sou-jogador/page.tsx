@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
 import VitrineLigas from '@/components/VitrineLigas'
+import CarrosselLigasAbertas from '@/components/CarrosselLigasAbertas'
 import BotaoSair from '@/components/BotaoSair'
 import { BASES, nomeBase, type PlataformaSolicitacao } from '@/utils/plataforma'
 import { lerSessao, ativarClube, type ClubeDoUsuario, type Sessao } from '@/utils/sessao'
@@ -59,6 +60,21 @@ export default function SouJogadorPage() {
   const [meusClubes, setMeusClubes] = useState<ClubeDoUsuario[]>([])
   const [minhas, setMinhas] = useState<MinhaSolicitacao[]>([])
   const [jogo, setJogo] = useState<string>('ea_fc')
+  const [aba, setAba] = useState<'abertas' | 'participo' | 'inscrevi'>('abertas')
+  const [mostrarLista, setMostrarLista] = useState(false)
+
+  const carregarMinhas = (usuario: string) => {
+    supabase
+      .from('plataforma_solicitacoes')
+      .select('*, plataforma_ligas(nome, base)')
+      .eq('usuario', usuario)
+      .order('created_at', { ascending: false })
+      .then(({ data }) => {
+        setMinhas(((data as any[]) || []).map((x) => ({
+          ...x, liga_nome: x.plataforma_ligas?.nome, liga_base: x.plataforma_ligas?.base,
+        })))
+      })
+  }
 
   useEffect(() => {
     const s = lerSessao()
@@ -70,17 +86,16 @@ export default function SouJogadorPage() {
     const baseDoClube = clubes.find((c) => c.base)?.base
     if (baseDoClube) setJogo(baseDoClube)
     if (!s.usuario) return
-    supabase
-      .from('plataforma_solicitacoes')
-      .select('*, plataforma_ligas(nome, base)')
-      .eq('usuario', s.usuario)
-      .order('created_at', { ascending: false })
-      .then(({ data }) => {
-        setMinhas(((data as any[]) || []).map((x) => ({
-          ...x, liga_nome: x.plataforma_ligas?.nome, liga_base: x.plataforma_ligas?.base,
-        })))
-      })
+    carregarMinhas(s.usuario)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  const verTodas = () => {
+    setMostrarLista(true)
+    requestAnimationFrame(() =>
+      document.getElementById('lista-ligas')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    )
+  }
 
   const nomeExibicao =
     (sessao as any)?.nome_exibicao || sessao?.nome?.trim().split(/\s+/)[0] || sessao?.usuario || ''
@@ -134,15 +149,50 @@ export default function SouJogadorPage() {
           <h1 className="mt-2 text-4xl font-black italic uppercase leading-[0.95] tracking-tight drop-shadow-[0_6px_30px_rgba(0,0,0,0.75)] sm:text-6xl">
             {meusClubes.length > 0 ? 'De volta ao seu clube.' : 'Escolha sua liga.'}
           </h1>
-          <Link href="/administrador" className="mt-5 inline-block rounded-full bg-black/40 px-4 py-2 text-xs font-black text-white/75 ring-1 ring-white/20 backdrop-blur transition hover:bg-black/60 hover:text-white">
-            Quero virar ADM e criar minhas ligas →
-          </Link>
+          {sessao.administrador ? (
+            <Link href="/minhas-ligas" className="mt-5 inline-block rounded-full bg-black/40 px-4 py-2 text-xs font-black text-yellow-200 ring-1 ring-yellow-300/40 backdrop-blur transition hover:bg-black/60">
+              👑 Minhas ligas (ADM) →
+            </Link>
+          ) : (
+            <Link href="/administrador" className="mt-5 inline-block rounded-full bg-black/40 px-4 py-2 text-xs font-black text-white/75 ring-1 ring-white/20 backdrop-blur transition hover:bg-black/60 hover:text-white">
+              Quero virar ADM e criar minhas ligas →
+            </Link>
+          )}
         </section>
 
-        {meusClubes.length > 0 && (
-          <section id="minhas-ligas" className="scroll-mt-6">
-            <h2 className="text-2xl font-black italic uppercase tracking-tight">Minhas ligas</h2>
-            {BASES.map((base) => {
+        <nav className="flex flex-wrap gap-2" role="tablist" aria-label="Minhas ligas">
+          {([
+            { id: 'abertas', nome: 'Ligas abertas', contador: null },
+            { id: 'participo', nome: 'Ligas que participo', contador: meusClubes.length },
+            { id: 'inscrevi', nome: 'Ligas que me inscrevi', contador: minhas.filter((s) => s.status === 'pendente').length },
+          ] as const).map((t) => (
+            <button key={t.id} type="button" role="tab" aria-selected={aba === t.id} onClick={() => setAba(t.id)}
+              className={`rounded-full px-4 py-2.5 text-sm font-black ring-1 transition ${
+                aba === t.id
+                  ? 'bg-emerald-400 text-black ring-emerald-300'
+                  : 'bg-white/5 text-white/80 ring-white/15 backdrop-blur hover:bg-white/10'
+              }`}>
+              {t.nome}
+              {t.contador != null && t.contador > 0 && (
+                <span className={`ml-2 rounded-full px-2 py-0.5 text-[11px] font-black ${aba === t.id ? 'bg-black/20' : 'bg-emerald-400/20 text-emerald-300'}`}>
+                  {t.contador}
+                </span>
+              )}
+            </button>
+          ))}
+        </nav>
+
+        {aba === 'participo' && (
+          <section className="mt-8">
+            {meusClubes.length === 0 ? (
+              <div className="rounded-[1.75rem] bg-white/5 px-6 py-10 text-center ring-1 ring-white/10">
+                <p className="font-black">Você ainda não participa de nenhuma liga.</p>
+                <button type="button" onClick={() => setAba('abertas')}
+                  className="mt-4 rounded-full bg-emerald-400 px-5 py-2.5 text-sm font-black text-black transition hover:bg-emerald-300">
+                  Ver ligas abertas
+                </button>
+              </div>
+            ) : BASES.map((base) => {
               const clubesDaBase = meusClubes.filter((c) => (c.base || 'ea_fc') === base.id)
               if (clubesDaBase.length === 0) return null
               const info = JOGOS.find((j) => j.id === base.id)!
@@ -172,52 +222,88 @@ export default function SouJogadorPage() {
           </section>
         )}
 
-        {minhas.length > 0 && (
-          <section className="mt-10">
-            <h2 className="text-xl font-black italic uppercase tracking-tight">Minhas solicitações</h2>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {minhas.map((s) => (
-                <div key={s.id} className="rounded-3xl bg-white/5 p-4 ring-1 ring-white/10">
-                  <div className="flex items-center justify-between gap-2">
-                    <strong className="truncate">{s.liga_nome || 'Liga'}</strong>
-                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-black ring-1 ${chipStatus(s.status)}`}>{s.status}</span>
+        {aba === 'inscrevi' && (
+          <section className="mt-8">
+            {minhas.length === 0 ? (
+              <div className="rounded-[1.75rem] bg-white/5 px-6 py-10 text-center ring-1 ring-white/10">
+                <p className="font-black">Nenhuma inscrição ainda.</p>
+                <p className="mt-1 text-sm font-bold text-white/60">Quando você solicitar acesso ou manifestar interesse numa liga, aparece aqui.</p>
+                <button type="button" onClick={() => setAba('abertas')}
+                  className="mt-4 rounded-full bg-emerald-400 px-5 py-2.5 text-sm font-black text-black transition hover:bg-emerald-300">
+                  Ver ligas abertas
+                </button>
+              </div>
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {minhas.map((s) => (
+                  <div key={s.id} className="rounded-3xl bg-white/5 p-4 ring-1 ring-white/10">
+                    <div className="flex items-center justify-between gap-2">
+                      <strong className="truncate">{s.liga_nome || 'Liga'}</strong>
+                      <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-black ring-1 ${chipStatus(s.status)}`}>{s.status}</span>
+                    </div>
+                    <p className="mt-1 text-xs font-bold text-white/50">
+                      {s.tipo === 'interesse' ? '💬 Interesse (liga lotada)' : '📩 Solicitação de acesso'}
+                      {s.liga_base ? ` · ${nomeBase(s.liga_base)}` : ''}
+                      {s.created_at ? ` · ${new Date(s.created_at).toLocaleDateString('pt-BR')}` : ''}
+                    </p>
+                    {s.status === 'pendente' && (
+                      <p className="mt-2 text-xs font-bold text-yellow-200/80">Aguardando o ADM da liga responder.</p>
+                    )}
                   </div>
-                  <p className="mt-1 text-xs font-bold text-white/50">
-                    {s.liga_base ? `${nomeBase(s.liga_base)} · ` : ''}
-                    {s.created_at ? new Date(s.created_at).toLocaleDateString('pt-BR') : ''}
-                  </p>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </section>
         )}
 
-        <section id="ligas-abertas" className="mt-12 scroll-mt-6">
-          <h2 className="text-2xl font-black italic uppercase tracking-tight">
-            {meusClubes.length > 0 ? 'Outras ligas' : 'Ligas abertas'}
-          </h2>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2" role="tablist" aria-label="Jogo da liga">
-            {JOGOS.map((j) => {
-              const ativo = jogo === j.id
-              return (
-                <button key={j.id} type="button" role="tab" aria-selected={ativo} onClick={() => setJogo(j.id)}
-                  className={`group relative overflow-hidden rounded-[1.75rem] text-left transition hover:-translate-y-1 ${ativo ? `ring-2 ${j.anel}` : 'opacity-70 ring-1 ring-white/15 hover:opacity-100'}`}>
-                  <img src={CAPA[j.id]} alt={j.nome} className="absolute inset-0 h-full w-full object-cover object-top transition duration-500 group-hover:scale-105" />
-                  <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/50 to-transparent" />
-                  <div className="relative flex items-center gap-3 p-5">
-                    <span className={`rounded-full px-2.5 py-1 text-[11px] font-black ${j.selo}`}>{j.nome}</span>
-                    <span className="text-xl font-black italic uppercase leading-none drop-shadow">Ligas de {j.nome}</span>
-                    {ativo && <span className="ml-auto text-sm font-black text-white">✓</span>}
-                  </div>
+        {aba === 'abertas' && (
+          <section id="ligas-abertas" className="mt-8 scroll-mt-6">
+            <div className="grid gap-3 sm:grid-cols-2" role="tablist" aria-label="Jogo da liga">
+              {JOGOS.map((j) => {
+                const ativo = jogo === j.id
+                return (
+                  <button key={j.id} type="button" role="tab" aria-selected={ativo}
+                    onClick={() => { setJogo(j.id); setMostrarLista(false) }}
+                    className={`group relative overflow-hidden rounded-[1.75rem] text-left transition hover:-translate-y-1 ${ativo ? `ring-2 ${j.anel}` : 'opacity-70 ring-1 ring-white/15 hover:opacity-100'}`}>
+                    <img src={CAPA[j.id]} alt={j.nome} className="absolute inset-0 h-full w-full object-cover object-top transition duration-500 group-hover:scale-105" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/50 to-transparent" />
+                    <div className="relative flex items-center gap-3 p-5">
+                      <span className={`rounded-full px-2.5 py-1 text-[11px] font-black ${j.selo}`}>{j.nome}</span>
+                      <span className="text-xl font-black italic uppercase leading-none drop-shadow">Ligas de {j.nome}</span>
+                      {ativo && <span className="ml-auto text-sm font-black text-white">✓</span>}
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
+
+            <div className="mt-6">
+              <CarrosselLigasAbertas key={jogo} base={jogo} onVerTodas={verTodas} />
+            </div>
+
+            {mostrarLista ? (
+              <div id="lista-ligas" className="mt-8 scroll-mt-6">
+                <h2 className="text-2xl font-black italic uppercase tracking-tight">
+                  Todas as ligas de {jogoAtual.nome}
+                </h2>
+                <p className="mt-1 text-sm font-bold text-white/60">
+                  Com vagas primeiro. Liga lotada? Fale com o ADM e manifeste interesse.
+                </p>
+                <div className="mt-5">
+                  <VitrineLigas key={jogo} baseFixa={jogo} ocultarLigaIds={meusClubes.map((c) => c.liga_id)}
+                    returnTo="/sou-jogador" onSolicitou={() => sessao.usuario && carregarMinhas(sessao.usuario)} />
+                </div>
+              </div>
+            ) : (
+              <div className="mt-6 text-center">
+                <button type="button" onClick={verTodas}
+                  className="rounded-full bg-white/5 px-6 py-3 text-sm font-black text-white ring-1 ring-white/20 backdrop-blur transition hover:bg-white/10">
+                  Ver todas as ligas de {jogoAtual.nome} ↓
                 </button>
-              )
-            })}
-          </div>
-          <div className="mt-6">
-            <VitrineLigas key={jogo} baseFixa={jogo} ocultarLigaIds={meusClubes.map((c) => c.liga_id)} returnTo="/sou-jogador" />
-          </div>
-          <p className="sr-only">Mostrando ligas de {jogoAtual.nome}</p>
-        </section>
+              </div>
+            )}
+          </section>
+        )}
       </div>
     </main>
   )

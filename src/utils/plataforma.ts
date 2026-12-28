@@ -48,7 +48,27 @@ export type PlataformaSolicitacao = {
   nome: string
   contato?: string | null
   status: 'pendente' | 'aceita' | 'recusada'
+  /** 'acesso' = pede vaga aberta; 'interesse' = liga lotada, quer ser avisado. */
+  tipo?: 'acesso' | 'interesse' | string | null
+  mensagem?: string | null
   created_at?: string
+}
+
+/** Ligas abertas pro carrossel: ativas e com vaga, mais vagas primeiro. */
+export function ligasComVagas(ligas: PlataformaLiga[], base?: string): PlataformaLiga[] {
+  return ligas
+    .filter((l) => l.ativa && Number(l.vagas || 0) > 0 && (!base || l.base === base))
+    .sort((a, b) => Number(b.vagas || 0) - Number(a.vagas || 0))
+}
+
+/** Link de WhatsApp do ADM da liga (só o número de contato que ele
+ * deixou público na liga — nunca o de pagamento). Null sem número válido. */
+export function linkWhatsAppAdm(liga: PlataformaLiga, nomeJogador?: string): string | null {
+  const digitos = (liga.whatsapp_opcional || '').replace(/\D/g, '')
+  if (digitos.length < 10 || digitos.length > 13) return null
+  const numero = digitos.startsWith('55') ? digitos : `55${digitos}`
+  const texto = `Oi! Sou ${nomeJogador || 'jogador do ProLiga FC'} e tenho interesse na liga ${liga.nome} (${nomeBase(liga.base)}). Vi que ela está sem vagas — se abrir uma, me avisa?`
+  return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`
 }
 
 export const nomeBase = (base: string) =>

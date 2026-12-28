@@ -161,9 +161,11 @@ export default function TorneiosPage() {
           <h1 className="mt-2 text-4xl font-black italic uppercase leading-none sm:text-6xl">
             Torneios <span className="bg-gradient-to-r from-violet-300 to-fuchsia-400 bg-clip-text text-transparent">Rápidos</span>
           </h1>
-          <Link href="/administrador" className="mt-5 inline-block rounded-full bg-white/5 px-4 py-2 text-xs font-black text-white/75 ring-1 ring-white/20 transition hover:bg-white/10 hover:text-white">
-            Quero virar ADM e criar minhas ligas →
-          </Link>
+          {!admin && (
+            <Link href="/administrador" className="mt-5 inline-block rounded-full bg-white/5 px-4 py-2 text-xs font-black text-white/75 ring-1 ring-white/20 transition hover:bg-white/10 hover:text-white">
+              Quero virar ADM e criar minhas ligas →
+            </Link>
+          )}
         </section>
 
         <section className="grid gap-4 sm:grid-cols-2">

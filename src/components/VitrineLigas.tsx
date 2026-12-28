@@ -10,6 +10,7 @@ import {
   seloPlataforma,
   nomePlataforma,
   filtrarLigas,
+  linkWhatsAppAdm,
   solicitacaoDuplicada,
   resumoRegras,
   type PlataformaLiga,
@@ -31,6 +32,7 @@ export default function VitrineLigas({
   baseFixa,
   ocultarLigaIds = [],
   returnTo = '/vitrine',
+  onSolicitou,
 }: {
   destaque?: boolean
   /** Trava a vitrine num jogo só (EA FC ou eFootball), sem misturar. */
@@ -39,6 +41,8 @@ export default function VitrineLigas({
   ocultarLigaIds?: string[]
   /** Pra onde voltar depois de criar login ao solicitar acesso. */
   returnTo?: string
+  /** Avisa a página pra recarregar "Ligas que me inscrevi". */
+  onSolicitou?: () => void
 }) {
   const [ligas, setLigas] = useState<PlataformaLiga[]>([])
   const [carregando, setCarregando] = useState(true)
@@ -47,6 +51,8 @@ export default function VitrineLigas({
   const [plataforma, setPlataforma] = useState('Todas')
   const [busca, setBusca] = useState('')
   const [solicitando, setSolicitando] = useState<string | null>(null)
+  const [contatando, setContatando] = useState<string | null>(null)
+  const [mensagemInteresse, setMensagemInteresse] = useState('')
   const [nome, setNome] = useState('')
   const [contato, setContato] = useState('')
   const [mensagem, setMensagem] = useState('')
@@ -87,11 +93,12 @@ export default function VitrineLigas({
       })
   }, [])
 
-  const visiveis = filtrarLigas(ligas, { regiao, base: baseFixa || base, plataforma, busca }).filter(
-    (l) => !ocultarLigaIds.includes(l.id)
-  )
+  // Com vagas primeiro; lotadas depois (com contato com o ADM).
+  const visiveis = filtrarLigas(ligas, { regiao, base: baseFixa || base, plataforma, busca })
+    .filter((l) => !ocultarLigaIds.includes(l.id))
+    .sort((a, b) => Number(b.vagas || 0) - Number(a.vagas || 0))
 
-  async function solicitar(liga: PlataformaLiga) {
+  async function solicitar(liga: PlataformaLiga, tipo: 'acesso' | 'interesse' = 'acesso') {
     if (ehDonoDaLiga(liga)) {
       setMensagem('Você administra esta liga — aceite ou recuse solicitações em Minhas Ligas.')
       return
@@ -137,7 +144,11 @@ export default function VitrineLigas({
           contato,
         })
       ) {
-        setMensagem('Você já solicitou acesso a esta liga. Aguarde o administrador responder.')
+        setMensagem(
+          tipo === 'interesse'
+            ? 'Você já manifestou interesse nesta liga. O ADM já foi avisado — acompanhe em Ligas que me inscrevi.'
+            : 'Você já solicitou acesso a esta liga. Aguarde o administrador responder.'
+        )
         return
       }
       const { error } = await supabase.from('plataforma_solicitacoes').insert({
@@ -146,17 +157,26 @@ export default function VitrineLigas({
         nome: nomeFinal,
         contato: contato.trim() || null,
         status: 'pendente',
+        tipo,
+        mensagem: tipo === 'interesse' ? mensagemInteresse.trim() || null : null,
       })
       if (error) {
         // Índice único no banco barra o mesmo login duas vezes na mesma liga.
         if ((error as any).code === '23505') {
-          setMensagem('Você já solicitou acesso a esta liga. Aguarde o administrador responder.')
+          setMensagem('Você já tem um pedido pendente nesta liga. Acompanhe em Ligas que me inscrevi.')
           return
         }
         throw error
       }
-      setMensagem(`Solicitação enviada pra ${liga.nome} com seu login @${usuarioLogado}! O administrador decide e linka seu login a um clube. Acompanhe em Minhas solicitações.`)
+      setMensagem(
+        tipo === 'interesse'
+          ? `Interesse registrado na ${liga.nome}! O ADM foi avisado e, se abrir vaga, ele te chama. Acompanhe em Ligas que me inscrevi.`
+          : `Solicitação enviada pra ${liga.nome} com seu login @${usuarioLogado}! O administrador decide e linka seu login a um clube. Acompanhe em Ligas que me inscrevi.`
+      )
       setSolicitando(null)
+      setContatando(null)
+      setMensagemInteresse('')
+      onSolicitou?.()
     } catch {
       setMensagem('Não foi possível enviar agora. Tente de novo em instantes.')
     } finally {
@@ -331,6 +351,52 @@ export default function VitrineLigas({
                       </button>
                     </div>
                   </div>
+                ) : contatando === liga.id ? (
+                  <div className="flex flex-col gap-2">
+                    <p className="rounded-xl bg-yellow-400/10 px-3 py-2 text-xs font-bold text-yellow-200 ring-1 ring-yellow-400/30">
+                      A {liga.nome} está sem vagas. Registre seu interesse — o ADM é avisado e te chama se abrir vaga.
+                    </p>
+                    <textarea
+                      value={mensagemInteresse}
+                      onChange={(e) => setMensagemInteresse(e.target.value)}
+                      placeholder="Mensagem pro ADM (opcional): ex.: jogo todo dia, tenho clube pronto…"
+                      rows={2}
+                      className="rounded-xl bg-black/40 px-3 py-2 text-sm text-white ring-1 ring-white/15 outline-none placeholder:text-white/40"
+                    />
+                    <input
+                      value={contato}
+                      onChange={(e) => setContato(e.target.value)}
+                      placeholder="WhatsApp ou e-mail (opcional)"
+                      className="rounded-xl bg-black/40 px-3 py-2 text-sm text-white ring-1 ring-white/15 outline-none placeholder:text-white/40"
+                    />
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        disabled={enviando}
+                        onClick={() => solicitar(liga, 'interesse')}
+                        className="flex-1 rounded-xl bg-yellow-300 px-3 py-2.5 text-sm font-black text-black transition hover:bg-yellow-200 disabled:opacity-60"
+                      >
+                        {enviando ? 'Enviando…' : 'Registrar interesse'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setContatando(null)}
+                        className="rounded-xl bg-white/5 px-3 py-2.5 text-sm font-black text-white/80 ring-1 ring-white/15"
+                      >
+                        Cancelar
+                      </button>
+                    </div>
+                    {linkWhatsAppAdm(liga, sessao?.nome) && (
+                      <a
+                        href={linkWhatsAppAdm(liga, sessao?.nome)!}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="block w-full rounded-xl bg-emerald-500/15 px-3 py-2.5 text-center text-sm font-black text-emerald-300 ring-1 ring-emerald-400/40 transition hover:bg-emerald-500/25"
+                      >
+                        💬 Chamar o ADM no WhatsApp
+                      </a>
+                    )}
+                  </div>
                 ) : jaNaLiga(liga.id) ? (
                   <div className="rounded-xl bg-emerald-400/15 px-3 py-2.5 text-center text-sm font-black text-emerald-300 ring-1 ring-emerald-400/40">
                     ✓ Você já tem clube nesta liga
@@ -340,15 +406,23 @@ export default function VitrineLigas({
                     href={`/login?modo=cadastro&returnTo=${returnTo}`}
                     className="block w-full rounded-xl bg-gradient-to-r from-emerald-400 to-yellow-300 px-3 py-2.5 text-center text-sm font-black text-black transition hover:brightness-110"
                   >
-                    Criar login pra solicitar acesso
+                    {Number(liga.vagas || 0) > 0 ? 'Criar login pra solicitar acesso' : 'Criar login pra falar com o ADM'}
                   </a>
-                ) : (
+                ) : Number(liga.vagas || 0) > 0 ? (
                   <button
                     type="button"
                     onClick={() => setSolicitando(liga.id)}
                     className="w-full rounded-xl bg-gradient-to-r from-emerald-400 to-yellow-300 px-3 py-2.5 text-sm font-black text-black transition hover:brightness-110"
                   >
                     Solicitar acesso como @{usuarioLogado}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setContatando(liga.id)}
+                    className="w-full rounded-xl bg-white/5 px-3 py-2.5 text-sm font-black text-yellow-200 ring-1 ring-yellow-300/40 transition hover:bg-yellow-300 hover:text-black"
+                  >
+                    💬 Entrar em contato com o ADM
                   </button>
                 )}
               </div>
