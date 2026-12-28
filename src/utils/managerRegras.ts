@@ -17,6 +17,73 @@ export type ClubeManager = {
   dono_usuario?: string | null
 }
 
+export type JogadorManager = {
+  id: string
+  clube_id: string
+  nome: string
+  posicao: string
+  overall: number
+  titular?: boolean | null
+}
+
+export type GolManager = {
+  jogador_id: string
+  clube_id: string
+  nome: string
+  posicao: string
+  minuto: number
+}
+
+/** Força do clube = média de overall dos 11 titulares do elenco real. */
+export function forcaDoElenco(elenco: JogadorManager[]): number {
+  const titulares = elenco.filter((j) => j.titular)
+  const base = titulares.length >= 11
+    ? titulares
+    : [...elenco].sort((a, b) => b.overall - a.overall).slice(0, 11)
+  if (!base.length) return 65
+  return Math.round(base.reduce((s, j) => s + Number(j.overall), 0) / base.length)
+}
+
+const PESO_GOL: Record<string, number> = {
+  ATA: 10, PE: 7, PD: 7, MEI: 5, MC: 3, VOL: 1.5,
+  LD: 1, LE: 1, ZAG: 0.7, GOL: 0.02,
+}
+
+/**
+ * Artilheiros saem do elenco real: atacante e titular têm muito mais
+ * chance; goleiro só numa raridade. rand injetável pra teste.
+ */
+export function sortearArtilheiros(
+  elenco: JogadorManager[],
+  gols: number,
+  rand: () => number = Math.random
+): GolManager[] {
+  if (!elenco.length || gols <= 0) return []
+  const pesos = elenco.map((j) =>
+    (PESO_GOL[j.posicao] ?? 2) *
+    Math.max(0.2, (Number(j.overall) - 60) / 15) *
+    (j.titular ? 1 : 0.25)
+  )
+  const total = pesos.reduce((s, p) => s + p, 0)
+  const marcados: GolManager[] = []
+  for (let i = 0; i < gols; i++) {
+    let sorteio = rand() * total
+    let escolhido = elenco[elenco.length - 1]
+    for (let k = 0; k < elenco.length; k++) {
+      sorteio -= pesos[k]
+      if (sorteio <= 0) { escolhido = elenco[k]; break }
+    }
+    marcados.push({
+      jogador_id: escolhido.id,
+      clube_id: escolhido.clube_id,
+      nome: escolhido.nome,
+      posicao: escolhido.posicao,
+      minuto: 1 + Math.floor(rand() * 90),
+    })
+  }
+  return marcados.sort((a, b) => a.minuto - b.minuto)
+}
+
 export type JogoManager = {
   mandante_id: string
   visitante_id: string

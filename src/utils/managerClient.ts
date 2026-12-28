@@ -41,6 +41,26 @@ export type ClubeManagerRow = {
   aberto_humano: boolean
 }
 
+export type ElencoManagerRow = {
+  id: string
+  universo_id: string
+  clube_id: string
+  fonte: 'efootball' | 'eafc'
+  base_jogador_id: string
+  nome: string
+  posicao: string
+  setor: string
+  overall: number
+  nacionalidade?: string | null
+  valor?: number | null
+  salario?: number | null
+  imagem_url?: string | null
+  clube_origem?: string | null
+  origem_tipo: 'clube_real' | 'complemento_regional'
+  titular: boolean
+  gols_temporada: number
+}
+
 export type JogoManagerRow = {
   id: string
   universo_id: string
@@ -52,5 +72,6 @@ export type JogoManagerRow = {
   visitante_id: string
   gols_mandante: number | null
   gols_visitante: number | null
+  artilheiros?: { jogador_id: string; clube_id: string; nome: string; posicao: string; minuto: number }[] | null
   status: string
 }

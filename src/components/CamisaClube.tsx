@@ -1,6 +1,7 @@
 'use client'
 
 import { useId } from 'react'
+import { identidadeDoClube } from '@/utils/identidadeClube'
 
 // Camisa do clube desenhada nas cores/padrão oficiais (uniforme 1 e 2).
 // Sem patrocinador inventado: só o desenho clássico de cada clube.
@@ -155,11 +156,12 @@ export default function CamisaClube({
 }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const par = CAMISAS[(clube || '').trim().toLowerCase()]
+  const identidade = identidadeDoClube(clube)
   const padrao: Padrao = par
     ? par[uniforme - 1]
     : uniforme === 1
-      ? { tipo: 'solida', cor: '#065f46', detalhe: '#facc15' }
-      : { tipo: 'solida', cor: '#f8fafc', detalhe: '#065f46' }
+      ? { tipo: 'solida', cor: identidade.primaria, detalhe: identidade.secundaria }
+      : { tipo: 'solida', cor: identidade.secundaria, detalhe: identidade.primaria }
   const clipId = `camisa-${uid}`
   return (
     <svg viewBox="0 0 100 100" className={className} role="img" aria-label={`Uniforme ${uniforme} do ${clube || 'clube'}`}>
@@ -194,7 +196,12 @@ export function UniformesClube({ clube, className = 'h-14 w-14' }: { clube?: str
 // pra tematizar o painel do clube. Sem mapa -> tema padrão da liga.
 export function coresDoClube(clube?: string | null): { primaria: string; secundaria: string; temTema: boolean } {
   const par = CAMISAS[(clube || '').trim().toLowerCase()]
-  if (!par) return { primaria: '#10b981', secundaria: '#facc15', temTema: false }
+  if (!par) {
+    const id = identidadeDoClube(clube)
+    const primaria = id.primaria.toLowerCase() === '#ffffff' ? id.secundaria : id.primaria
+    const secundaria = id.secundaria === primaria ? id.primaria : id.secundaria
+    return { primaria, secundaria, temTema: id.temTema }
+  }
   const p = par[0]
   const cores =
     p.tipo === 'solida' ? [p.cor, p.detalhe]

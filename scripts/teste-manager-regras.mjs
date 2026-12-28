@@ -1,5 +1,5 @@
 // Testes do motor ProLiga Manager. Rodar: node scripts/teste-manager-regras.mjs
-import { simularJogo, gerarRodada, tabelaManager, acessoRebaixamento, moralPosJogo, premiacaoJogo } from '../src/utils/managerRegras.ts'
+import { simularJogo, gerarRodada, tabelaManager, acessoRebaixamento, moralPosJogo, premiacaoJogo, forcaDoElenco, sortearArtilheiros } from '../src/utils/managerRegras.ts'
 
 let falhas = 0
 const confere = (nome, ok) => { console.log(`${ok ? '✅' : '❌'} ${nome}`); if (!ok) falhas++ }
@@ -57,6 +57,23 @@ confere('meio da tabela fica', nova['c10'] === 'C')
 
 confere('moral limitada 0-100', moralPosJogo(99, 'vitoria') === 100 && moralPosJogo(2, 'derrota') === 0)
 confere('premiação A vitória > SEM vitória', premiacaoJogo('A', 'vitoria') > premiacaoJogo('SEM', 'vitoria'))
+
+// Elenco real: força é média dos titulares; artilheiro sai do elenco
+const elenco = [
+  { id: 'g1', clube_id: 'a', nome: 'Goleiro Real', posicao: 'GOL', overall: 80, titular: true },
+  ...Array.from({ length: 10 }, (_, i) => ({ id: 't' + i, clube_id: 'a', nome: 'Titular ' + i, posicao: i < 4 ? 'ZAG' : i < 7 ? 'MC' : 'ATA', overall: 80, titular: true })),
+  { id: 'b1', clube_id: 'a', nome: 'Banco', posicao: 'ATA', overall: 60, titular: false },
+]
+confere('força do elenco = média dos titulares (80)', forcaDoElenco(elenco) === 80)
+let semente2 = 7
+const rand2 = () => { semente2 = (semente2 * 1103515245 + 12345) % 2147483648; return semente2 / 2147483648 }
+const gols = sortearArtilheiros(elenco, 200, rand2)
+confere('artilheiros: 200 gols, todos do elenco, minuto 1-90',
+  gols.length === 200 && gols.every((g) => elenco.some((j) => j.id === g.jogador_id) && g.minuto >= 1 && g.minuto <= 90))
+const golsAtacantes = gols.filter((g) => g.posicao === 'ATA').length
+const golsGoleiro = gols.filter((g) => g.posicao === 'GOL').length
+confere(`atacante marca muito mais que goleiro (${golsAtacantes} x ${golsGoleiro})`, golsAtacantes > golsGoleiro * 10)
+confere('sem gols = sem artilheiro', sortearArtilheiros(elenco, 0, rand2).length === 0)
 
 console.log(falhas ? `\n${falhas} falha(s)` : '\nTodos os testes passaram')
 process.exit(falhas ? 1 : 0)
