@@ -116,6 +116,31 @@ export type JogoManagerRow = {
   status: string
 }
 
+export type RodadaManagerRow = {
+  id: string
+  universo_id: string
+  temporada: number
+  fase: string
+  rodada: number
+  status: string
+  prazo_em: string
+  prazo_horas: number
+  auto_abrir_proxima: boolean
+  aberta_em: string
+  simulada_em?: string | null
+  jornal?: string | null
+}
+
+export type ConfirmacaoManagerRow = {
+  id: string
+  rodada_id: string
+  clube_id: string
+  manager_usuario_id: string
+  formacao: string
+  tatica: string
+  confirmado_em: string
+}
+
 export type ClubeCompeticaoManagerRow = {
   id: string
   universo_id: string
