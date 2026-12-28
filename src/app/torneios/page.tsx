@@ -11,6 +11,7 @@ import {
 } from '@/utils/torneioClient'
 import { NOME_FORMATO, type FormatoTorneio } from '@/utils/torneioRapidoRegras'
 import { codigoInscricao } from '@/utils/torneioRegras'
+import EscudoClube from '@/components/EscudoClube'
 
 const inputCls = 'w-full rounded-xl bg-white/10 px-3 py-2.5 text-sm font-bold text-white placeholder:text-white/40 ring-1 ring-white/20 outline-none focus:ring-violet-300'
 
@@ -193,7 +194,12 @@ export default function TorneiosPage() {
                 </div>
                 {minha ? (
                   <div className="mt-4 rounded-2xl bg-black/30 p-3 text-sm font-bold ring-1 ring-white/10">
-                    {minha.status === 'confirmada' && <span className="text-emerald-300">✅ Confirmada{minha.clube_sorteado ? ` · ${minha.clube_sorteado}` : ' · clube a sortear'}{minha.grupo ? ` · Grupo ${minha.grupo}` : ''}</span>}
+                    {minha.status === 'confirmada' && (
+                      <span className="flex items-center gap-2 text-emerald-300">
+                        {minha.clube_sorteado && <EscudoClube clube={minha.clube_sorteado} className="h-9 w-9 shrink-0" />}
+                        ✅ Confirmada{minha.clube_sorteado ? ` · ${minha.clube_sorteado}` : ' · clube a sortear'}{minha.grupo ? ` · Grupo ${minha.grupo}` : ''}
+                      </span>
+                    )}
                     {minha.status === 'pendente' && (
                       <span className="text-yellow-200">⏳ Aguardando validação · código {minha.codigo}
                         {t.whatsapp_pagamento && <a className="ml-2 underline" target="_blank" href={linkWhatsAppInscricao(t, minha)}>Chamar ADM no WhatsApp</a>}
