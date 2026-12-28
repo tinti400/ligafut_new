@@ -2,7 +2,7 @@
 // Rodar: node scripts/teste-manager-calendario.mjs
 import {
   UF_CLUBE, calendarioDoClube, estadualDoClube, vagasSerieD,
-  avancarCalendario, classificadosContinentais,
+  avancarCalendario, classificadosContinentais, nomesDivisoesRegionais, movimentoRegional, regulamentoRegional,
 } from '../src/utils/managerCalendario.ts'
 
 let falhas = 0
@@ -22,14 +22,14 @@ const clubes = [
 ]
 
 const calPal = calendarioDoClube(clubes[0], clubes)
-confere('Palmeiras começa pelo Paulistão', calPal[0].competicao === 'Paulistão')
+confere('Palmeiras começa pelo Paulistão (divisão de acesso)', calPal[0].competicao.startsWith('Paulistão A'))
 confere('Palmeiras tem Libertadores, Copa e Brasileirão A',
   ['Libertadores', 'Copa do Brasil', 'Brasileirão Série A']
     .every((n) => calPal.some((e) => e.competicao === n && e.status === 'classificado')))
 
 const santa = clubes.find((c) => c.id === 'santa')
 const calSanta = calendarioDoClube(santa, clubes)
-confere('Santa Cruz começa pelo Pernambucano', calSanta[0].competicao === 'Pernambucano')
+confere('Santa Cruz começa pelo Pernambucano (divisão de acesso)', calSanta[0].competicao.startsWith('Pernambucano Série'))
 confere('sem divisão não tem liga nacional classificada',
   !calSanta.some((e) => e.tipo === 'liga' && e.status === 'classificado'))
 confere('sem divisão busca Série D pelo estadual',
@@ -59,6 +59,12 @@ confere('1 vaga por estado antes da segunda (PB só Treze na 1ª volta)',
 confere('estadual roda 7 rodadas e vira nacional',
   avancarCalendario('estadual', 6).fase === 'estadual' &&
   avancarCalendario('estadual', 7).fase === 'nacional')
+
+confere('regional maior tem 3 divisões (SP A1/A2/A3)', nomesDivisoesRegionais('SP',19).join() === 'Paulistão A1,Paulistão A2,Paulistão A3')
+confere('regional pequeno tem 2 divisões', nomesDivisoesRegionais('SE',4).length === 2)
+confere('acesso: 2 primeiros da A2 sobem', movimentoRegional(2,3,2,6) === 'acesso')
+confere('rebaixamento: 2 últimos da A1 caem', movimentoRegional(1,3,6,6) === 'rebaixamento')
+confere('regulamento SP cita A1/A2/A3', regulamentoRegional('SP',19).includes('A2'))
 
 console.log(falhas ? `\n${falhas} falha(s)` : '\nTodos os testes do calendário passaram')
 process.exit(falhas ? 1 : 0)
