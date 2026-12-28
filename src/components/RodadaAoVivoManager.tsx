@@ -20,8 +20,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import EscudoClube from '@/components/EscudoClube'
 import {
-  MINUTO_FINAL, placarParcial, eventosAoVivo, tabelaAoVivo, rotuloRelogio,
-  filtrarGruposPorBusca,
+  MINUTO_FINAL, eventosAoVivo, eventosPorJogo, placarDosEventos,
+  tabelaAoVivo, rotuloRelogio, filtrarGruposPorBusca, eventoNotificaGol,
   type GrupoAoVivo, type JogoAoVivo,
 } from '@/utils/managerRodadaAoVivo'
 
@@ -45,6 +45,7 @@ export default function RodadaAoVivoManager({
   modo,
   inicioCompartilhadoEm,
   tecnicosOnline,
+  clubesOnlineIds = [],
   onFechar,
 }: {
   titulo: string
@@ -58,6 +59,8 @@ export default function RodadaAoVivoManager({
   inicioCompartilhadoEm?: string | null
   /** Técnicos com clube online na liga agora (heartbeat). */
   tecnicosOnline: number
+  /** Clubes com técnico online: só gol deles vira notificação/banner. */
+  clubesOnlineIds?: string[]
   onFechar: () => void
 }) {
   const gruposOnline = grupos.filter((g) => g.online)
@@ -79,10 +82,21 @@ export default function RodadaAoVivoManager({
     return Math.max(0, Math.min(MINUTO_FINAL, decorridoSeg))
   }
 
-  const [minuto, setMinuto] = useState(() => (compartilhado ? minutoCompartilhado() : 0))
+  // Performance: o relógio anda num ref e o estado (que re-renderiza a
+  // tela inteira) só muda quando o minuto inteiro vira — 1 render por
+  // minuto de jogo, não 5 por segundo.
+  const minutoRef = useRef(compartilhado ? minutoCompartilhado() : 0)
+  const [minuto, setMinuto] = useState(() => Math.floor(minutoRef.current))
   const [rodando, setRodando] = useState(true)
   const [velocidade, setVelocidade] = useState(1)
+  const [mostrarTodosJogos, setMostrarTodosJogos] = useState(false)
   const ultimoTick = useRef<number>(Date.now())
+
+  const aplicarMinuto = (valor: number) => {
+    minutoRef.current = Math.max(0, Math.min(MINUTO_FINAL, valor))
+    const inteiro = Math.floor(minutoRef.current)
+    setMinuto((anterior) => (anterior === inteiro ? anterior : inteiro))
+  }
 
   useEffect(() => {
     ultimoTick.current = Date.now()
@@ -90,20 +104,30 @@ export default function RodadaAoVivoManager({
       const agora = Date.now()
       const deltaSeg = (agora - ultimoTick.current) / 1000
       ultimoTick.current = agora
-      if (compartilhado) {
-        setMinuto(minutoCompartilhado())
-      } else if (rodando) {
-        setMinuto((m) => Math.min(MINUTO_FINAL, m + deltaSeg * velocidade))
-      }
-    }, 200)
+      if (document.hidden) return
+      if (compartilhado) aplicarMinuto(minutoCompartilhado())
+      else if (rodando) aplicarMinuto(minutoRef.current + deltaSeg * velocidade)
+    }, 250)
     return () => clearInterval(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [compartilhado, rodando, velocidade, inicioCompartilhadoEm])
 
   const acabou = minuto >= MINUTO_FINAL
   const eventos = useMemo(() => (grupo ? eventosAoVivo(grupo.jogos) : []), [grupo])
-  const eventosAteAgora = eventos.filter((e) => e.minuto <= minuto)
-  const ultimoEvento = eventosAteAgora[eventosAteAgora.length - 1] || null
+  const porJogo = useMemo(() => eventosPorJogo(eventos), [eventos])
+  const eventosAteAgora = useMemo(
+    () => eventos.filter((e) => e.minuto <= minuto), [eventos, minuto])
+  // Notificação de gol só de clube com técnico online (regra do Bruno);
+  // o resto só muda o placar e entra na lista de gols.
+  const onlineSet = useMemo(() => new Set(clubesOnlineIds), [clubesOnlineIds])
+  const ultimoEvento = useMemo(() => {
+    for (let i = eventosAteAgora.length - 1; i >= 0; i--) {
+      if (eventoNotificaGol(eventosAteAgora[i], onlineSet, meuClubeId)) {
+        return eventosAteAgora[i]
+      }
+    }
+    return null
+  }, [eventosAteAgora, onlineSet, meuClubeId])
   const tabela = useMemo(
     () => (grupo?.mostrarTabela
       ? tabelaAoVivo(grupo.clubesTabela, grupo.jogosAnteriores, grupo.jogos, minuto)
@@ -113,11 +137,18 @@ export default function RodadaAoVivoManager({
 
   if (!grupo) return null
 
-  const jogosOrdenados = [...grupo.jogos].sort((a, b) => {
+  const jogosOrdenados = useMemo(() => [...grupo.jogos].sort((a, b) => {
     const meuA = meuClubeId && (a.mandante_id === meuClubeId || a.visitante_id === meuClubeId) ? 0 : 1
     const meuB = meuClubeId && (b.mandante_id === meuClubeId || b.visitante_id === meuClubeId) ? 0 : 1
-    return meuA - meuB
-  })
+    const onlineA = onlineSet.has(a.mandante_id) || onlineSet.has(a.visitante_id) ? 0 : 1
+    const onlineB = onlineSet.has(b.mandante_id) || onlineSet.has(b.visitante_id) ? 0 : 1
+    return meuA - meuB || onlineA - onlineB
+  }), [grupo, meuClubeId, onlineSet])
+  // Volume: renderiza os primeiros jogos (teu + online na frente) e o
+  // resto só sob demanda — tela leve mesmo em rodada do universo todo.
+  const LIMITE_JOGOS = 24
+  const jogosVisiveis = mostrarTodosJogos
+    ? jogosOrdenados : jogosOrdenados.slice(0, LIMITE_JOGOS)
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-[#04120b]/97 p-3 text-white sm:p-5" role="dialog" aria-label="Rodada ao vivo">
@@ -203,7 +234,7 @@ export default function RodadaAoVivoManager({
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {podeControlar ? (
               <>
-                <button onClick={() => { if (acabou) { setMinuto(0); setRodando(true) } else setRodando((r) => !r) }}
+                <button onClick={() => { if (acabou) { aplicarMinuto(0); setRodando(true) } else setRodando((r) => !r) }}
                   className="rounded-full bg-emerald-400 px-4 py-2 font-black text-black">
                   {acabou ? '↺ Assistir de novo' : rodando ? '⏸️ Pausar' : '▶️ Continuar'}
                 </button>
@@ -214,7 +245,7 @@ export default function RodadaAoVivoManager({
                   </button>
                 ))}
                 {!acabou && (
-                  <button onClick={() => { setMinuto(MINUTO_FINAL); setRodando(false) }}
+                  <button onClick={() => { aplicarMinuto(MINUTO_FINAL); setRodando(false) }}
                     className="rounded-full bg-white/10 px-4 py-2 font-black ring-1 ring-white/25">
                     ⏭️ Pular pro final
                   </button>
@@ -238,12 +269,13 @@ export default function RodadaAoVivoManager({
 
         <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.5fr_1fr]">
           <section className="grid gap-2">
-            {jogosOrdenados.map((jogo, i) => {
-              const parcial = placarParcial(jogo, minuto)
+            {jogosVisiveis.map((jogo, i) => {
+              const eventosDoJogo = porJogo.get(jogo) || []
+              const parcial = placarDosEventos(jogo, eventosDoJogo, minuto)
               const meuJogo = !!meuClubeId && (jogo.mandante_id === meuClubeId || jogo.visitante_id === meuClubeId)
-              const golRecente = eventosAteAgora.some(
-                (e) => e.jogo === jogo && minuto - e.minuto < 4)
-              const golsJogo = eventosAteAgora.filter((e) => e.jogo === jogo)
+              const golsJogo = eventosDoJogo.filter((e) => e.minuto <= minuto)
+              const golRecente = golsJogo.some(
+                (e) => minuto - e.minuto < 4 && eventoNotificaGol(e, onlineSet, meuClubeId))
               return (
                 <article key={jogo.id || `${jogo.mandante_id}-${jogo.visitante_id}-${i}`}
                   className={`rounded-2xl px-4 py-3 ring-1 transition-colors ${golRecente && !acabou ? 'bg-emerald-400/25 ring-emerald-300' : meuJogo ? 'bg-emerald-400/10 ring-emerald-300/60' : 'bg-black/45 ring-white/12'}`}>
@@ -274,6 +306,12 @@ export default function RodadaAoVivoManager({
                 </article>
               )
             })}
+            {!mostrarTodosJogos && jogosOrdenados.length > LIMITE_JOGOS && (
+              <button onClick={() => setMostrarTodosJogos(true)}
+                className="rounded-full bg-white/10 px-4 py-2.5 text-sm font-black ring-1 ring-white/25">
+                Mostrar todos os {jogosOrdenados.length} jogos da competição
+              </button>
+            )}
           </section>
 
           <div className="grid gap-4">
@@ -317,7 +355,7 @@ export default function RodadaAoVivoManager({
               {eventosAteAgora.length === 0
                 ? <p className="text-sm font-bold text-white/55">Nenhum gol ainda…</p>
                 : <ul className="grid gap-1.5 text-sm font-bold">
-                    {[...eventosAteAgora].reverse().map((e, i) => (
+                    {[...eventosAteAgora].reverse().slice(0, 30).map((e, i) => (
                       <li key={`${e.minuto}-${e.gol.nome}-${i}`} className="rounded-xl bg-white/5 px-3 py-2 ring-1 ring-white/10">
                         <span className="text-emerald-300">{e.minuto}&apos;</span> {e.gol.nome} ({nomeClube(e.gol.clube_id)}) —
                         {' '}{nomeClube(e.jogo.mandante_id)} {e.placar_mandante} × {e.placar_visitante} {nomeClube(e.jogo.visitante_id)}
