@@ -11,6 +11,7 @@ import {
   NOME_FASE, type Torneio, type Inscricao, type JogoTorneioRow,
 } from '@/utils/torneioClient'
 import { tabelaTorneio } from '@/utils/torneioRegras'
+import EscudoClube from '@/components/EscudoClube'
 
 export default function JogadorTorneioPage() {
   const [sessao, setSessao] = useState<Sessao | null>(null)
@@ -51,6 +52,8 @@ export default function JogadorTorneioPage() {
     () => todasInscricoes.filter((i) => i.torneio_id === torneioId && i.status === 'confirmada'),
     [todasInscricoes, torneioId]
   )
+  const clubeDe = useCallback((id: string) =>
+    todasInscricoes.find((x) => x.id === id)?.clube_sorteado || null, [todasInscricoes])
   const nomeDe = useCallback((id: string) => {
     const i = todasInscricoes.find((x) => x.id === id)
     const quem = i?.gamertag || i?.nome || i?.usuario || '—'
@@ -145,6 +148,15 @@ export default function JogadorTorneioPage() {
 
         {torneio && minha && (
           <>
+            {minha.clube_sorteado && (
+              <div className="mt-6 flex items-center gap-4 rounded-3xl bg-white/5 p-4 ring-1 ring-violet-300/25">
+                <EscudoClube clube={minha.clube_sorteado} className="h-16 w-16 shrink-0" />
+                <div>
+                  <p className="text-[11px] font-black uppercase tracking-widest text-violet-300">Meu clube sorteado</p>
+                  <p className="text-2xl font-black italic leading-tight">{minha.clube_sorteado}</p>
+                </div>
+              </div>
+            )}
             <section className="mt-6 grid gap-3 sm:grid-cols-4">
               {[
                 ['🏁 Fase', NOME_FASE[torneio.fase] || torneio.fase],
@@ -170,8 +182,11 @@ export default function JogadorTorneioPage() {
                       <span>⏰ até {formatarDataHora(j.prazo)}</span>
                       <span className="ml-auto">{j.status === 'jogado' ? '✅ jogado' : j.status === 'wo' ? '🚫 W.O. julgado' : j.status === '0x0' ? '0x0' : '🕐 agendado'}</span>
                     </div>
-                    <p className="mt-3 text-center text-lg font-black">
-                      {nomeDe(j.mandante_id)} <span className="text-violet-300">{j.gols_mandante ?? '–'} × {j.gols_visitante ?? '–'}</span> {nomeDe(j.visitante_id)}
+                    <p className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-lg font-black">
+                      <EscudoClube clube={clubeDe(j.mandante_id)} className="h-9 w-9 shrink-0" />
+                      {nomeDe(j.mandante_id)} <span className="text-violet-300">{j.gols_mandante ?? '–'} × {j.gols_visitante ?? '–'}</span>
+                      <EscudoClube clube={clubeDe(j.visitante_id)} className="h-9 w-9 shrink-0" />
+                      {nomeDe(j.visitante_id)}
                     </p>
                     {j.foto_url && <img src={j.foto_url} alt="Foto do placar" className="mx-auto mt-3 max-h-56 rounded-2xl ring-1 ring-white/15" />}
                     {j.wo_manifestacao_por && !j.wo_decisao && <p className="mt-2 text-center text-sm font-bold text-yellow-200">⚖️ W.O. manifestado — aguardando julgamento do ADM.</p>}
@@ -207,7 +222,8 @@ export default function JogadorTorneioPage() {
                   <tbody>
                     {tabela.map((l, idx) => (
                       <tr key={l.id} className={l.id === minha.id ? 'bg-violet-400/20 text-violet-100' : 'border-t border-white/5'}>
-                        <td className="px-3 py-2.5">{idx + 1}</td><td className="px-3 py-2.5">{l.nome}</td>
+                        <td className="px-3 py-2.5">{idx + 1}</td>
+                        <td className="px-3 py-2.5"><span className="flex items-center gap-2"><EscudoClube clube={clubeDe(l.id)} className="h-7 w-7 shrink-0" />{l.nome}</span></td>
                         <td className="px-3 py-2.5">{l.pts}</td><td className="px-3 py-2.5">{l.j}</td>
                         <td className="px-3 py-2.5">{l.v}</td><td className="px-3 py-2.5">{l.e}</td>
                         <td className="px-3 py-2.5">{l.d}</td><td className="px-3 py-2.5">{l.sg}</td><td className="px-3 py-2.5">{l.gp}</td>
