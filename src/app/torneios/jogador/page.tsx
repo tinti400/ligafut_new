@@ -53,22 +53,23 @@ export default function JogadorTorneioPage() {
   )
   const nomeDe = useCallback((id: string) => {
     const i = todasInscricoes.find((x) => x.id === id)
-    return i?.gamertag || i?.nome || i?.usuario || '—'
+    const quem = i?.gamertag || i?.nome || i?.usuario || '—'
+    return i?.clube_sorteado ? `${i.clube_sorteado} (${quem})` : quem
   }, [todasInscricoes])
   const meusJogos = useMemo(
     () => jogos.filter((j) => j.torneio_id === torneioId && minha && (j.mandante_id === minha.id || j.visitante_id === minha.id)),
     [jogos, torneioId, minha]
   )
   const tabela = useMemo(() => {
-    const faseJogos = jogos.filter((j) => j.torneio_id === torneioId && j.fase === (torneio?.fase === 'grupos' ? 'grupos' : 'nivelamento'))
-    const base = torneio?.fase === 'grupos' && minha?.bloco
-      ? inscritosTorneio.filter((i) => i.bloco === minha.bloco && i.grupo === minha.grupo)
+    const faseJogos = jogos.filter((j) => j.torneio_id === torneioId && ['pontos_corridos', 'grupos'].includes(j.fase))
+    const base = torneio?.formato === 'copa_mundo' && minha?.grupo
+      ? inscritosTorneio.filter((i) => i.grupo === minha.grupo)
       : inscritosTorneio
     return tabelaTorneio(
-      base.map((i) => ({ id: i.id, nome: i.gamertag || i.nome || i.usuario, pote: i.pote, bloco: i.bloco, grupo: i.grupo })),
+      base.map((i) => ({ id: i.id, nome: nomeDe(i.id), grupo: i.grupo })),
       faseJogos.map((j) => ({ ...j, mandante_id: j.mandante_id, visitante_id: j.visitante_id }))
     )
-  }, [jogos, torneioId, torneio, inscritosTorneio, minha])
+  }, [jogos, torneioId, torneio, inscritosTorneio, minha, nomeDe])
   const posicao = minha ? tabela.findIndex((l) => l.id === minha.id) + 1 : 0
   const proximo = meusJogos.find((j) => j.status === 'agendado')
 
@@ -148,7 +149,7 @@ export default function JogadorTorneioPage() {
               {[
                 ['🏁 Fase', NOME_FASE[torneio.fase] || torneio.fase],
                 ['📍 Sua posição', posicao ? `${posicao}º` : '—'],
-                ['🧱 Bloco/Grupo', minha.bloco ? `Bloco ${minha.bloco}${minha.grupo ? ` · Grupo ${minha.grupo}` : ''}` : minha.pote ? `Pote ${minha.pote}` : 'A definir'],
+                ['🛡️ Meu clube', minha.clube_sorteado ? `${minha.clube_sorteado}${minha.grupo ? ` · Grupo ${minha.grupo}` : ''}` : 'A sortear'],
                 ['⚔️ Próximo jogo', proximo ? `${nomeDe(proximo.mandante_id === minha.id ? proximo.visitante_id : proximo.mandante_id)} · até ${formatarDataHora(proximo.prazo)}` : 'Nenhum agendado'],
               ].map(([rotulo, valor]) => (
                 <div key={rotulo} className="rounded-3xl bg-white/5 p-4 ring-1 ring-violet-300/20">
@@ -165,7 +166,7 @@ export default function JogadorTorneioPage() {
                 {meusJogos.map((j) => (
                   <article key={j.id} className="rounded-3xl bg-white/5 p-4 ring-1 ring-white/10">
                     <div className="flex flex-wrap items-center gap-2 text-xs font-black text-white/55">
-                      <span className="rounded-full bg-violet-400/20 px-2.5 py-1 text-violet-200">{j.fase}{j.bloco ? ` · Bloco ${j.bloco}` : ''}{j.grupo ? ` · Grupo ${j.grupo}` : ''}{j.etapa ? ` · ${j.etapa}` : ''}</span>
+                      <span className="rounded-full bg-violet-400/20 px-2.5 py-1 text-violet-200">{NOME_FASE[j.fase] || j.fase}{j.grupo ? ` ${j.grupo}` : ''}{j.etapa?.startsWith('rodada_') ? ` · Rodada ${j.etapa.slice(7)}` : ''}</span>
                       <span>⏰ até {formatarDataHora(j.prazo)}</span>
                       <span className="ml-auto">{j.status === 'jogado' ? '✅ jogado' : j.status === 'wo' ? '🚫 W.O. julgado' : j.status === '0x0' ? '0x0' : '🕐 agendado'}</span>
                     </div>
@@ -199,10 +200,10 @@ export default function JogadorTorneioPage() {
             </section>
 
             <section className="mt-8">
-              <h2 className="text-xl font-black italic">{torneio.fase === 'grupos' ? 'Tabela do meu grupo' : 'Tabela do nivelamento'}</h2>
+              <h2 className="text-xl font-black italic">{torneio.formato === 'copa_mundo' ? 'Tabela do meu grupo' : 'Tabela'}</h2>
               <div className="mt-3 overflow-x-auto rounded-3xl bg-white/5 ring-1 ring-white/10">
                 <table className="w-full text-left text-sm font-bold">
-                  <thead className="text-white/50"><tr>{['#', 'Jogador', 'Pts', 'J', 'V', 'E', 'D', 'SG', 'GP'].map((h) => <th key={h} className="px-3 py-2.5">{h}</th>)}</tr></thead>
+                  <thead className="text-white/50"><tr>{['#', 'Jogador', 'Pts', 'J', 'V', 'E', 'D', 'SG', 'GP'].map((h) => <th key={h} className="px-3 py-2.5">{h === 'Jogador' ? 'Clube (jogador)' : h}</th>)}</tr></thead>
                   <tbody>
                     {tabela.map((l, idx) => (
                       <tr key={l.id} className={l.id === minha.id ? 'bg-violet-400/20 text-violet-100' : 'border-t border-white/5'}>
