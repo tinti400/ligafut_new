@@ -1,0 +1,1343 @@
+{
+  "confederacao": "UEFA",
+  "ligas": [
+    {
+      "pais": "Áustria",
+      "nome": "Bundesliga (Áustria)",
+      "nivel": 1,
+      "clubes": [
+        "Austria Wien",
+        "Blau-Weiß Linz",
+        "Grazer AK",
+        "Hartberg",
+        "LASK",
+        "Rapid Wien",
+        "Red Bull Salzburg",
+        "Rheindorf Altach",
+        "Sturm Graz",
+        "SV Ried",
+        "Wolfsberger AC",
+        "WSG Tirol"
+      ],
+      "formato": "12 clubes: 22 rodadas (turno e returno), depois split em grupo de campeonato (top 6) e grupo de rebaixamento (bottom 6), com pontos divididos pela metade; mais 10 rodadas por grupo. Playoff europeu pela última vaga na Conference League entre o 5º do grupo de campeonato e o vencedor do grupo de rebaixamento.",
+      "acesso": "1 promovido da 2. Liga",
+      "rebaixamento": "Último do grupo de rebaixamento cai para a 2. Liga",
+      "vagas_europeias": {
+        "champions_league": 2,
+        "europa_league": 1,
+        "conference_league": 2
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão e vice à Champions League; campeão da copa nacional à Europa League; 3º e 4º à Conference League (com redistribuição se o campeão da copa já estiver classificado acima; playoff interno pode definir a última vaga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Austrian_Football_Bundesliga"
+    },
+    {
+      "pais": "Suíça",
+      "nome": "Super League (Suíça)",
+      "nivel": 1,
+      "clubes": [
+        "Basel",
+        "Grasshopper",
+        "Lausanne-Sport",
+        "Lugano",
+        "Luzern",
+        "Servette",
+        "Sion",
+        "St. Gallen",
+        "Thun",
+        "Winterthur",
+        "Young Boys",
+        "Zürich"
+      ],
+      "formato": "12 clubes: todos contra todos 3 vezes (33 rodadas), depois split em grupo de campeonato (top 6) e grupo de rebaixamento (bottom 6) com mais 5 rodadas (38 no total).",
+      "acesso": "Campeão da Challenge League sobe direto; vice da Challenge disputa playoff com o 11º da Super League",
+      "rebaixamento": "12º rebaixado direto; 11º disputa playoff de permanência",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 1,
+        "conference_league": 2
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional à Europa League; 2º e 3º à Conference League (com redistribuição se o campeão da copa já estiver classificado acima; playoff interno pode definir vaga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Swiss_Super_League"
+    },
+    {
+      "pais": "Grécia",
+      "nome": "Super League (Grécia)",
+      "nivel": 1,
+      "clubes": [
+        "AEK Athens",
+        "AEL Larissa",
+        "Aris Thessaloniki",
+        "Asteras Tripolis",
+        "Atromitos",
+        "Kifisia",
+        "Levadiakos",
+        "OFI Crete",
+        "Olympiacos",
+        "Panathinaikos",
+        "Panetolikos",
+        "PAOK",
+        "Panserraikos",
+        "Volos"
+      ],
+      "formato": "14 clubes: 26 rodadas (turno e returno), depois playoffs em três grupos: campeonato (1º-4º), Europa (5º-8º) e rebaixamento (9º-14º), com pontos carregados da fase regular.",
+      "acesso": "2 promovidos da Super League 2",
+      "rebaixamento": "2 últimos do grupo de rebaixamento caem para a Super League 2",
+      "vagas_europeias": {
+        "champions_league": 2,
+        "europa_league": 2,
+        "conference_league": 1
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão e vice à Champions League; campeão da copa nacional e 3º colocado à Europa League; 4º à Conference League (com redistribuição se o campeão da copa já estiver classificado acima).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025-26_Super_League_Greece"
+    },
+    {
+      "pais": "Dinamarca",
+      "nome": "Superliga (Dinamarca)",
+      "nivel": 1,
+      "clubes": [
+        "AGF Aarhus",
+        "Brøndby",
+        "Copenhagen",
+        "Fredericia",
+        "Midtjylland",
+        "Nordsjælland",
+        "OB Odense",
+        "Randers",
+        "Silkeborg",
+        "Sønderjyske",
+        "Vejle",
+        "Viborg"
+      ],
+      "formato": "12 clubes: 22 rodadas, depois split em grupo de campeonato (top 6) e grupo de rebaixamento (bottom 6) com mais 10 rodadas (32). Vencedor do grupo de rebaixamento disputa playoff europeu por vaga na Conference League.",
+      "acesso": "2 promovidos da 1st Division",
+      "rebaixamento": "2 últimos do grupo de rebaixamento caem",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 1,
+        "conference_league": 2
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional à Europa League; 2º e 3º à Conference League (com redistribuição se o campeão da copa já estiver classificado acima; playoff interno pode definir vaga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_in_Danish_football"
+    },
+    {
+      "pais": "Noruega",
+      "nome": "Eliteserien (Noruega)",
+      "nivel": 1,
+      "clubes": [
+        "Aalesund",
+        "Bodø/Glimt",
+        "Brann",
+        "Fredrikstad",
+        "HamKam",
+        "KFUM Oslo",
+        "Kristiansund",
+        "Lillestrøm",
+        "Molde",
+        "Rosenborg",
+        "Sandefjord",
+        "Sarpsborg 08",
+        "Start",
+        "Tromsø",
+        "Vålerenga",
+        "Viking"
+      ],
+      "formato": "16 clubes, ano civil 2026: pontos corridos em turno e returno, 30 rodadas, sem playoffs de título.",
+      "acesso": "2 primeiros da 1. divisjon sobem direto; 3º-6º disputam playoff cujo vencedor enfrenta o 14º da Eliteserien",
+      "rebaixamento": "15º e 16º rebaixados direto; 14º disputa playoff de permanência",
+      "vagas_europeias": {
+        "champions_league": 2,
+        "europa_league": 2,
+        "conference_league": 1
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão e vice à Champions League; campeão da copa nacional e 3º colocado à Europa League; 4º à Conference League (com redistribuição se o campeão da copa já estiver classificado acima).",
+      "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_UEFA_countries"
+    },
+    {
+      "pais": "Suécia",
+      "nome": "Allsvenskan (Suécia)",
+      "nivel": 1,
+      "clubes": [
+        "AIK",
+        "Brommapojkarna",
+        "Degerfors",
+        "Djurgården",
+        "Elfsborg",
+        "GAIS",
+        "Häcken",
+        "Halmstad",
+        "Hammarby",
+        "IFK Göteborg",
+        "Kalmar FF",
+        "Malmö FF",
+        "Mjällby",
+        "Örgryte",
+        "Sirius",
+        "Västerås SK"
+      ],
+      "formato": "16 clubes, ano civil 2026: pontos corridos em turno e returno, 30 rodadas.",
+      "acesso": "2 primeiros da Superettan sobem direto; 3º disputa playoff com o 14º da Allsvenskan",
+      "rebaixamento": "15º e 16º rebaixados direto; 14º disputa playoff de permanência",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 1,
+        "conference_league": 2
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional à Europa League; 2º e 3º à Conference League (com redistribuição se o campeão da copa já estiver classificado acima; playoff interno pode definir vaga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_UEFA_countries"
+    },
+    {
+      "pais": "Polônia",
+      "nome": "Ekstraklasa (Polônia)",
+      "nivel": 1,
+      "clubes": [
+        "Arka Gdynia",
+        "Bruk-Bet Termalica Nieciecza",
+        "Cracovia",
+        "GKS Katowice",
+        "Górnik Zabrze",
+        "Jagiellonia Białystok",
+        "Korona Kielce",
+        "Lech Poznań",
+        "Lechia Gdańsk",
+        "Legia Warszawa",
+        "Motor Lublin",
+        "Piast Gliwice",
+        "Pogoń Szczecin",
+        "Radomiak Radom",
+        "Raków Częstochowa",
+        "Widzew Łódź",
+        "Wisła Płock",
+        "Zagłębie Lubin"
+      ],
+      "formato": "18 clubes: pontos corridos em turno e returno, 34 rodadas, sem split nem playoffs.",
+      "acesso": "2 primeiros da I liga sobem direto; 3º-6º disputam playoff pela terceira vaga",
+      "rebaixamento": "3 últimos caem para a I liga",
+      "vagas_europeias": {
+        "champions_league": 2,
+        "europa_league": 1,
+        "conference_league": 2
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão e vice à Champions League; campeão da copa nacional à Europa League; 3º e 4º à Conference League (com redistribuição se o campeão da copa já estiver classificado acima; playoff interno pode definir a última vaga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Ekstraklasa"
+    },
+    {
+      "pais": "República Tcheca",
+      "nome": "Chance Liga (República Tcheca)",
+      "nivel": 1,
+      "clubes": [
+        "Baník Ostrava",
+        "Bohemians 1905",
+        "Dukla Prague",
+        "Hradec Králové",
+        "Jablonec",
+        "Karviná",
+        "Mladá Boleslav",
+        "Pardubice",
+        "Sigma Olomouc",
+        "Slavia Prague",
+        "Slovan Liberec",
+        "Slovácko",
+        "Sparta Prague",
+        "Teplice",
+        "Viktoria Plzeň",
+        "Zlín"
+      ],
+      "formato": "16 clubes: 30 rodadas, depois split em grupo de campeonato (top 6), grupo intermediário/playoff europeu (7º-10º) e grupo de rebaixamento (11º-16º).",
+      "acesso": "Campeão da 2. liga sobe direto; vice e 3º da 2. liga disputam playoffs com 14º/15º da elite",
+      "rebaixamento": "16º rebaixado direto; 14º e 15º disputam playoff de permanência",
+      "vagas_europeias": {
+        "champions_league": 2,
+        "europa_league": 2,
+        "conference_league": 1
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão e vice à Champions League; campeão da copa nacional e 3º colocado à Europa League; 4º à Conference League (com redistribuição se o campeão da copa já estiver classificado acima).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Czech_First_League"
+    },
+    {
+      "pais": "Croácia",
+      "nome": "HNL (Croácia)",
+      "nivel": 1,
+      "clubes": [
+        "Dinamo Zagreb",
+        "Gorica",
+        "Hajduk Split",
+        "Istra 1961",
+        "Lokomotiva Zagreb",
+        "Osijek",
+        "Rijeka",
+        "Slaven Belupo",
+        "Varaždin",
+        "Vukovar 1991"
+      ],
+      "formato": "10 clubes: todos contra todos 4 vezes, 36 rodadas, pontos corridos sem split.",
+      "acesso": "Campeão da Prva NL sobe direto; vice disputa playoff com o 9º da HNL",
+      "rebaixamento": "10º rebaixado direto; 9º disputa playoff de permanência",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 1,
+        "conference_league": 2
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional à Europa League; 2º e 3º à Conference League (com redistribuição se o campeão da copa já estiver classificado acima; playoff interno pode definir vaga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_UEFA_countries"
+    },
+    {
+      "pais": "Ucrânia",
+      "nome": "Premier League (Ucrânia)",
+      "nivel": 1,
+      "clubes": [
+        "Dynamo Kyiv",
+        "Epitsentr Kamianets-Podilskyi",
+        "Karpaty Lviv",
+        "Kolos Kovalivka",
+        "Kryvbas Kryvyi Rih",
+        "Kudrivka",
+        "LNZ Cherkasy",
+        "Metalist 1925 Kharkiv",
+        "Obolon Kyiv",
+        "Oleksandriya",
+        "Polissya Zhytomyr",
+        "Rukh Lviv",
+        "SC Poltava",
+        "Shakhtar Donetsk",
+        "Veres Rivne",
+        "Zorya Luhansk"
+      ],
+      "formato": "16 clubes: pontos corridos em turno e returno, 30 rodadas (jogos afetados pela guerra, vários clubes fora de suas cidades).",
+      "acesso": "2 primeiros da Persha Liha sobem direto; 3º/4º disputam playoffs com 13º/14º da elite",
+      "rebaixamento": "15º e 16º rebaixados direto; 13º e 14º disputam playoff de permanência",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 1,
+        "conference_league": 2
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional à Europa League; 2º e 3º à Conference League (com redistribuição se o campeão da copa já estiver classificado acima; playoff interno pode definir vaga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Ukrainian_Premier_League"
+    },
+    {
+      "pais": "Romênia",
+      "nome": "SuperLiga (Romênia)",
+      "nivel": 1,
+      "clubes": [
+        "Argeș Pitești",
+        "Botoșani",
+        "CFR Cluj",
+        "Csíkszereda Miercurea Ciuc",
+        "Dinamo București",
+        "Farul Constanța",
+        "FCSB",
+        "Hermannstadt",
+        "Metaloglobus București",
+        "Oțelul Galați",
+        "Petrolul Ploiești",
+        "Rapid București",
+        "Universitatea Cluj",
+        "Universitatea Craiova",
+        "Unirea Slobozia",
+        "UTA Arad"
+      ],
+      "formato": "16 clubes: 30 rodadas, depois split em playoff de campeonato (top 6, mais 10 rodadas) e playout de rebaixamento (bottom 10, mais 9), com pontos divididos pela metade. Playoff europeu pela última vaga na Conference League.",
+      "acesso": "2 primeiros da Liga II sobem direto; vagas restantes via playoffs com 13º/14º da SuperLiga",
+      "rebaixamento": "15º e 16º do playout rebaixados direto; 13º e 14º disputam playoff de permanência",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 1,
+        "conference_league": 2
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional à Europa League; 2º e 3º à Conference League (com redistribuição se o campeão da copa já estiver classificado acima; playoff interno pode definir vaga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Liga_I"
+    },
+    {
+      "pais": "Hungria",
+      "nome": "Nemzeti Bajnokság I (Hungria)",
+      "nivel": 1,
+      "clubes": [
+        "Debrecen",
+        "Diósgyőr",
+        "Ferencváros",
+        "Győri ETO",
+        "Kazincbarcika",
+        "Kisvárda",
+        "MTK Budapest",
+        "Nyíregyháza",
+        "Paks",
+        "Puskás Akadémia",
+        "Újpest",
+        "Zalaegerszeg"
+      ],
+      "formato": "12 clubes: todos contra todos 3 vezes, 33 rodadas, pontos corridos sem split.",
+      "acesso": "2 primeiros da NB II sobem",
+      "rebaixamento": "2 últimos caem para a NB II",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 1,
+        "conference_league": 2
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional à Europa League; 2º e 3º à Conference League (com redistribuição se o campeão da copa já estiver classificado acima; playoff interno pode definir vaga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Nemzeti_Bajnoks%C3%A1g_I"
+    },
+    {
+      "pais": "Sérvia",
+      "nome": "SuperLiga (Sérvia)",
+      "nivel": 1,
+      "clubes": [
+        "Čukarički",
+        "IMT Novi Beograd",
+        "Javor-Matis",
+        "Mladost Lučani",
+        "Napredak Kruševac",
+        "Novi Pazar",
+        "OFK Beograd",
+        "Partizan",
+        "Radnički 1923",
+        "Radnički Niš",
+        "Radnik Surdulica",
+        "Red Star Belgrade",
+        "Spartak Subotica",
+        "TSC Bačka Topola",
+        "Vojvodina",
+        "Železničar Pančevo"
+      ],
+      "formato": "16 clubes: 30 rodadas, depois split em grupo de campeonato (top 8) e grupo de rebaixamento (bottom 8) com mais 7 rodadas (37). Em 2025-26 a liga é reduzida de 16 para 14 clubes.",
+      "acesso": "2 promovidos da Prva Liga",
+      "rebaixamento": "4 últimos do grupo de rebaixamento caem em 2025-26 (redução para 14 clubes)",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 1,
+        "conference_league": 2
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional à Europa League; 2º e 3º à Conference League (com redistribuição se o campeão da copa já estiver classificado acima; playoff interno pode definir vaga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Serbian_SuperLiga"
+    },
+    {
+      "pais": "Eslováquia",
+      "nome": "Niké liga (Eslováquia)",
+      "nivel": 1,
+      "clubes": [
+        "DAC Dunajská Streda",
+        "Košice",
+        "Komárno",
+        "Podbrezová",
+        "Ružomberok",
+        "Skalica",
+        "Slovan Bratislava",
+        "Spartak Trnava",
+        "Tatran Prešov",
+        "Trenčín",
+        "Zemplín Michalovce",
+        "Žilina"
+      ],
+      "formato": "12 clubes: 22 rodadas, depois split em grupo de campeonato (top 6) e grupo de rebaixamento (bottom 6) com mais 10 rodadas (32), mais playoff europeu pela vaga na Conference League.",
+      "acesso": "Campeão da 2. liga sobe direto; vice disputa playoff com o 11º da elite",
+      "rebaixamento": "12º rebaixado direto; 11º disputa playoff de permanência",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 1,
+        "conference_league": 2
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional à Europa League; 2º e 3º à Conference League (com redistribuição se o campeão da copa já estiver classificado acima; playoff interno pode definir vaga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Slovak_First_Football_League"
+    },
+    {
+      "pais": "Eslovênia",
+      "nome": "PrvaLiga (Eslovênia)",
+      "nivel": 1,
+      "clubes": [
+        "Aluminij",
+        "Bravo",
+        "Celje",
+        "Domžale",
+        "Koper",
+        "Maribor",
+        "Mura",
+        "Olimpija Ljubljana",
+        "Primorje",
+        "Radomlje"
+      ],
+      "formato": "10 clubes: todos contra todos 4 vezes, 36 rodadas. Nota 2025-26: o Domžale abandonou a liga após 18 rodadas por insolvência e foi dissolvido, sendo rebaixado.",
+      "acesso": "Campeão da 2. SNL sobe direto; vice disputa playoff com o 9º da PrvaLiga",
+      "rebaixamento": "10º rebaixado; 9º disputa playoff de permanência",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 1,
+        "conference_league": 2
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional à Europa League; 2º e 3º à Conference League (com redistribuição se o campeão da copa já estiver classificado acima; playoff interno pode definir vaga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Slovenian_PrvaLiga"
+    },
+    {
+      "pais": "Bulgária",
+      "nome": "First League (Bulgária)",
+      "nivel": 1,
+      "clubes": [
+        "Arda Kardzhali",
+        "Beroe Stara Zagora",
+        "Botev Plovdiv",
+        "Botev Vratsa",
+        "Cherno More Varna",
+        "CSKA 1948",
+        "CSKA Sofia",
+        "Dobrudzha Dobrich",
+        "Levski Sofia",
+        "Lokomotiv Plovdiv",
+        "Lokomotiv Sofia",
+        "Ludogorets Razgrad",
+        "Montana",
+        "Septemvri Sofia",
+        "Slavia Sofia",
+        "Spartak Varna"
+      ],
+      "formato": "16 clubes: 30 rodadas, depois grupos de campeonato, europeu e rebaixamento; playoff europeu pela última vaga na Conference League. Em 2025-26 a liga é reduzida de 16 para 14 clubes.",
+      "acesso": "Campeão da Second League sobe; vice disputa playoff com o 13º da elite",
+      "rebaixamento": "14º-16º rebaixados direto em 2025-26 (redução para 14); 13º disputa playoff de permanência",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 1,
+        "conference_league": 2
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional à Europa League; 2º e 3º à Conference League (com redistribuição se o campeão da copa já estiver classificado acima; playoff interno pode definir vaga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_First_Professional_Football_League_(Bulgaria)"
+    },
+    {
+      "pais": "Chipre",
+      "nome": "First Division (Chipre)",
+      "nivel": 1,
+      "clubes": [
+        "AEK Larnaca",
+        "AEL Limassol",
+        "Akritas Chlorakas",
+        "Anorthosis Famagusta",
+        "APOEL",
+        "Apollon Limassol",
+        "Aris Limassol",
+        "Enosis Neon Paralimni",
+        "Ethnikos Achna",
+        "Krasava ENY",
+        "Olympiakos Nicosia",
+        "Omonia Aradippou",
+        "Omonia Nicosia",
+        "Pafos"
+      ],
+      "formato": "14 clubes: 26 rodadas, depois split em grupo de campeonato (top 6) e grupo de rebaixamento (bottom 8).",
+      "acesso": "3 promovidos da Second Division",
+      "rebaixamento": "3 últimos do grupo de rebaixamento caem",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 1,
+        "conference_league": 2
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional à Europa League; 2º e 3º à Conference League (com redistribuição se o campeão da copa já estiver classificado acima; playoff interno pode definir vaga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Cypriot_First_Division"
+    },
+    {
+      "pais": "Israel",
+      "nome": "Premier League (Israel)",
+      "nivel": 1,
+      "clubes": [
+        "Ashdod",
+        "Beitar Jerusalem",
+        "Bnei Sakhnin",
+        "Hapoel Be'er Sheva",
+        "Hapoel Haifa",
+        "Hapoel Jerusalem",
+        "Hapoel Petah Tikva",
+        "Hapoel Tel Aviv",
+        "Ironi Kiryat Shmona",
+        "Ironi Tiberias",
+        "Maccabi Bnei Reineh",
+        "Maccabi Haifa",
+        "Maccabi Netanya",
+        "Maccabi Tel Aviv"
+      ],
+      "formato": "14 clubes: 26 rodadas, depois split em grupo de campeonato (top 6, mais 10 rodadas) e grupo de rebaixamento (bottom 8, mais 7).",
+      "acesso": "2 promovidos da Liga Leumit",
+      "rebaixamento": "2 últimos do grupo de rebaixamento caem",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 1,
+        "conference_league": 2
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional à Europa League; 2º e 3º à Conference League (com redistribuição se o campeão da copa já estiver classificado acima; playoff interno pode definir vaga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Israeli_Premier_League"
+    },
+    {
+      "pais": "Rússia",
+      "nome": "Premier League (Rússia)",
+      "nivel": 1,
+      "clubes": [
+        "Akhmat Grozny",
+        "Akron Tolyatti",
+        "Baltika Kaliningrad",
+        "CSKA Moscow",
+        "Dynamo Makhachkala",
+        "Dynamo Moscow",
+        "Krasnodar",
+        "Krylia Sovetov Samara",
+        "Lokomotiv Moscow",
+        "Orenburg",
+        "Pari Nizhny Novgorod",
+        "Rostov",
+        "Rubin Kazan",
+        "Sochi",
+        "Spartak Moscow",
+        "Zenit Saint Petersburg"
+      ],
+      "formato": "16 clubes: pontos corridos em turno e returno, 30 rodadas. SUSPENSA da UEFA desde 2022: clubes russos não disputam competições europeias até segunda ordem, por isso vagas_europeias zeradas.",
+      "acesso": "2 primeiros da First League sobem direto; 3º/4º disputam playoffs com 13º/14º da elite (sujeito a licenciamento/exclusões, como Torpedo/Khimki em 2025)",
+      "rebaixamento": "15º e 16º rebaixados direto; 13º e 14º disputam playoff de permanência",
+      "vagas_europeias": {
+        "champions_league": 0,
+        "europa_league": 0,
+        "conference_league": 0
+      },
+      "criterio_europeu": "Rússia suspensa das competições UEFA desde fevereiro de 2022 (invasão da Ucrânia): nenhuma vaga europeia enquanto durar a suspensão.",
+      "fonte_url": "https://www.rsssf.org/tablesr/rus2026.html"
+    },
+    {
+      "pais": "Finlândia",
+      "nome": "Veikkausliiga (Finlândia)",
+      "nivel": 1,
+      "clubes": [
+        "AC Oulu",
+        "Gnistan",
+        "HJK Helsinki",
+        "Ilves",
+        "Inter Turku",
+        "Jaro",
+        "KuPS",
+        "Lahti",
+        "Mariehamn",
+        "SJK Seinäjoki",
+        "TPS Turku",
+        "VPS Vaasa"
+      ],
+      "formato": "12 clubes, ano civil 2026: 22 rodadas, depois split em grupo de campeonato (top 6, mais 10 rodadas) e grupo de rebaixamento (bottom 6, mais 5).",
+      "acesso": "Campeão da Ykkösliiga sobe direto; vice disputa playoff com o penúltimo da Veikkausliiga",
+      "rebaixamento": "Último rebaixado direto; penúltimo disputa playoff de permanência",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 0,
+        "conference_league": 3
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional, 2º e 3º à Conference League; sem vaga direta na Europa League (com redistribuição se o campeão da copa for o campeão da liga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_UEFA_countries"
+    },
+    {
+      "pais": "Irlanda",
+      "nome": "Premier Division (Irlanda)",
+      "nivel": 1,
+      "clubes": [
+        "Bohemians",
+        "Derry City",
+        "Drogheda United",
+        "Dundalk",
+        "Galway United",
+        "Shamrock Rovers",
+        "Shelbourne",
+        "Sligo Rovers",
+        "St Patrick's Athletic",
+        "Waterford"
+      ],
+      "formato": "10 clubes, ano civil 2026: todos contra todos 4 vezes, 36 rodadas, pontos corridos.",
+      "acesso": "Campeão da First Division sobe direto; vencedor do playoff da First Division enfrenta o 9º da Premier",
+      "rebaixamento": "10º rebaixado direto; 9º disputa playoff de permanência",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 1,
+        "conference_league": 2
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional à Europa League; 2º e 3º à Conference League (com redistribuição se o campeão da copa já estiver classificado acima; playoff interno pode definir vaga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/Template:2026_League_of_Ireland_Premier_Division_table"
+    },
+    {
+      "pais": "Islândia",
+      "nome": "Besta deild karla (Islândia)",
+      "nivel": 1,
+      "clubes": [
+        "Breiðablik",
+        "FH Hafnarfjörður",
+        "Fram Reykjavík",
+        "ÍA Akranes",
+        "ÍBV Vestmannaeyjar",
+        "KA Akureyri",
+        "Keflavík",
+        "KR Reykjavík",
+        "Stjarnan",
+        "Valur",
+        "Víkingur Reykjavík",
+        "Þór Akureyri"
+      ],
+      "formato": "12 clubes, ano civil 2026: 22 rodadas, depois split em grupo de campeonato (top 6) e grupo de rebaixamento (bottom 6) com mais 5 rodadas (27).",
+      "acesso": "Campeão da 1. deild sobe direto; vencedor do playoff de acesso também sobe",
+      "rebaixamento": "2 últimos do grupo de rebaixamento caem",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 1,
+        "conference_league": 2
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional à Europa League; 2º e 3º à Conference League (com redistribuição se o campeão da copa já estiver classificado acima; playoff interno pode definir vaga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2026_Besta_deild_karla"
+    },
+    {
+      "pais": "Bósnia",
+      "nome": "Premier League (Bósnia)",
+      "nivel": 1,
+      "clubes": [
+        "Borac Banja Luka",
+        "Posušje",
+        "Radnik Bijeljina",
+        "Rudar Prijedor",
+        "Sarajevo",
+        "Sloga Doboj",
+        "Široki Brijeg",
+        "Velež Mostar",
+        "Zrinjski Mostar",
+        "Željezničar"
+      ],
+      "formato": "10 clubes (reduzido de 12 em 2025-26): todos contra todos 4 vezes, 36 rodadas.",
+      "acesso": "Promovidos das ligas de segunda divisão das entidades (Federação e Republika Srpska), sujeitos a licenciamento",
+      "rebaixamento": "2 últimos caem para as ligas de entidade",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 0,
+        "conference_league": 3
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional, 2º e 3º à Conference League; sem vaga direta na Europa League (com redistribuição se o campeão da copa for o campeão da liga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Premier_League_of_Bosnia_and_Herzegovina"
+    },
+    {
+      "pais": "Montenegro",
+      "nome": "First League (Montenegro)",
+      "nivel": 1,
+      "clubes": [
+        "Arsenal Tivat",
+        "Bokelj Kotor",
+        "Budućnost Podgorica",
+        "Dečić",
+        "Jedinstvo Bijelo Polje",
+        "Jezero",
+        "Mladost Donja Gorica",
+        "Mornar Bar",
+        "Petrovac",
+        "Sutjeska Nikšić"
+      ],
+      "formato": "10 clubes: todos contra todos 4 vezes, 36 rodadas.",
+      "acesso": "Campeão da Second League sobe direto; 2º/3º disputam playoffs com 8º/9º da elite",
+      "rebaixamento": "10º rebaixado direto; 8º e 9º disputam playoff de permanência",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 0,
+        "conference_league": 3
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional, 2º e 3º à Conference League; sem vaga direta na Europa League (com redistribuição se o campeão da copa for o campeão da liga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Montenegrin_First_League"
+    },
+    {
+      "pais": "Albânia",
+      "nome": "Kategoria Superiore (Albânia)",
+      "nivel": 1,
+      "clubes": [
+        "Bylis",
+        "Dinamo City",
+        "Egnatia",
+        "Elbasani",
+        "Flamurtari",
+        "Partizani",
+        "Teuta",
+        "Tirana",
+        "Vllaznia",
+        "Vora"
+      ],
+      "formato": "10 clubes: todos contra todos 4 vezes (36 rodadas), depois Final Four com os 4 primeiros decidindo título e vagas europeias.",
+      "acesso": "2 promovidos da Kategoria e Parë (campeões dos grupos)",
+      "rebaixamento": "9º e 10º rebaixados direto; 8º disputa playoff de permanência",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 0,
+        "conference_league": 3
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional, 2º e 3º à Conference League; sem vaga direta na Europa League (com redistribuição se o campeão da copa for o campeão da liga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_UEFA_countries"
+    },
+    {
+      "pais": "Macedônia do Norte",
+      "nome": "First Football League (Macedônia do Norte)",
+      "nivel": 1,
+      "clubes": [
+        "Arsimi",
+        "Bashkimi",
+        "Brera Strumica",
+        "Makedonija Gjorče Petrov",
+        "Pelister",
+        "Rabotnički",
+        "Shkëndija",
+        "Shkupi",
+        "Sileks",
+        "Struga",
+        "Tikvesh",
+        "Vardar"
+      ],
+      "formato": "12 clubes: todos contra todos 3 vezes, 33 rodadas. Em 2025-26 a liga é reduzida de 12 para 10 clubes.",
+      "acesso": "Promovidos da Second League conforme a redução para 10 clubes (3 em 2025-26)",
+      "rebaixamento": "5 últimos rebaixados em 2025-26 (redução para 10 clubes)",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 0,
+        "conference_league": 2
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional e 2º colocado à Conference League; sem vaga na Europa League (com redistribuição se o campeão da copa for o campeão da liga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Macedonian_First_Football_League"
+    },
+    {
+      "pais": "Kosovo",
+      "nome": "Superleague (Kosovo)",
+      "nivel": 1,
+      "clubes": [
+        "Ballkani",
+        "Drenica",
+        "Drita",
+        "Dukagjini",
+        "Ferizaj",
+        "Gjilani",
+        "Llapi",
+        "Malisheva",
+        "Prishtina",
+        "Prishtina e Re"
+      ],
+      "formato": "10 clubes: todos contra todos 4 vezes, 36 rodadas.",
+      "acesso": "Campeões dos grupos A/B da First League sobem; vencedor de playoff enfrenta o 8º da Superleague",
+      "rebaixamento": "9º e 10º rebaixados direto; 8º disputa playoff de permanência",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 0,
+        "conference_league": 3
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional, 2º e 3º à Conference League; sem vaga direta na Europa League (com redistribuição se o campeão da copa for o campeão da liga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Football_Superleague_of_Kosovo"
+    },
+    {
+      "pais": "Moldávia",
+      "nome": "Super Liga (Moldávia)",
+      "nivel": 1,
+      "clubes": [
+        "Bălți",
+        "Dacia Buiucani",
+        "Milsami Orhei",
+        "Petrocub Hîncești",
+        "Politehnica UTM",
+        "Sheriff Tiraspol",
+        "Spartanii Sportul",
+        "Zimbru Chișinău"
+      ],
+      "formato": "8 clubes: Fase I com todos contra todos 3 vezes (21 rodadas); top 6 vão ao grupo de campeonato (mais 10 rodadas) e bottom 2 ao grupo de rebaixamento com clubes da Liga 1.",
+      "acesso": "Vencedor do grupo de rebaixamento/acesso sobe à Super Liga",
+      "rebaixamento": "Último do grupo de rebaixamento cai para a Liga 1",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 1,
+        "conference_league": 2
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional à Europa League; 2º e 3º à Conference League (com redistribuição se o campeão da copa já estiver classificado acima; playoff interno pode definir vaga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025–26_Moldovan_Super_Liga"
+    },
+    {
+      "pais": "Lituânia",
+      "nome": "A Lyga (Lituânia)",
+      "nivel": 1,
+      "clubes": [
+        "Banga Gargždai",
+        "Džiugas Telšiai",
+        "FA Šiauliai",
+        "Hegelmann",
+        "Kauno Žalgiris",
+        "Panevėžys",
+        "Riteriai",
+        "Sūduva",
+        "TransINVEST",
+        "Žalgiris Vilnius"
+      ],
+      "formato": "10 clubes, ano civil 2026: todos contra todos 4 vezes, 36 rodadas.",
+      "acesso": "Campeão da I Lyga sobe direto; vice disputa playoff com o 9º da A Lyga",
+      "rebaixamento": "10º rebaixado direto; 9º disputa playoff de permanência",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 0,
+        "conference_league": 3
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional, 2º e 3º à Conference League; sem vaga direta na Europa League (com redistribuição se o campeão da copa for o campeão da liga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2026_A_Lyga"
+    },
+    {
+      "pais": "Letônia",
+      "nome": "Virslīga (Letônia)",
+      "nivel": 1,
+      "clubes": [
+        "Auda",
+        "BFC Daugavpils",
+        "Grobiņa",
+        "FS Jelgava",
+        "Liepāja",
+        "Ogre United",
+        "RFS",
+        "Riga FC",
+        "Super Nova",
+        "Tukums 2000"
+      ],
+      "formato": "10 clubes, ano civil 2026: todos contra todos 4 vezes, 36 rodadas.",
+      "acesso": "Campeão da First League sobe direto; vice disputa playoff com o 9º da Virslīga",
+      "rebaixamento": "10º rebaixado direto; 9º disputa playoff de permanência",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 0,
+        "conference_league": 3
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional, 2º e 3º à Conference League; sem vaga direta na Europa League (com redistribuição se o campeão da copa for o campeão da liga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2026_Latvian_Higher_League"
+    },
+    {
+      "pais": "Estônia",
+      "nome": "Meistriliiga (Estônia)",
+      "nivel": 1,
+      "clubes": [
+        "FCI Levadia",
+        "Flora Tallinn",
+        "Harju Laagri",
+        "Kuressaare",
+        "Narva Trans",
+        "Nõmme Kalju",
+        "Nõmme United",
+        "Paide Linnameeskond",
+        "Tammeka Tartu",
+        "Vaprus Pärnu"
+      ],
+      "formato": "10 clubes, ano civil 2026: todos contra todos 4 vezes, 36 rodadas.",
+      "acesso": "Campeão da Esiliiga sobe direto; vice disputa playoff com o 9º da Meistriliiga",
+      "rebaixamento": "10º rebaixado direto; 9º disputa playoff de permanência",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 0,
+        "conference_league": 3
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional, 2º e 3º à Conference League; sem vaga direta na Europa League (com redistribuição se o campeão da copa for o campeão da liga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2026_Meistriliiga"
+    },
+    {
+      "pais": "Geórgia",
+      "nome": "Erovnuli Liga (Geórgia)",
+      "nivel": 1,
+      "clubes": [
+        "Dila Gori",
+        "Dinamo Batumi",
+        "Dinamo Tbilisi",
+        "Gagra",
+        "Iberia 1999",
+        "Meshakhte Tkibuli",
+        "Rustavi",
+        "Samgurali Tsqaltubo",
+        "Spaeri",
+        "Torpedo Kutaisi"
+      ],
+      "formato": "10 clubes, ano civil 2026: todos contra todos 4 vezes, 36 rodadas.",
+      "acesso": "Campeão da Erovnuli Liga 2 sobe direto; 2º/3º disputam playoffs com 8º/9º da elite",
+      "rebaixamento": "10º rebaixado direto; 8º e 9º disputam playoff de permanência",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 0,
+        "conference_league": 3
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional, 2º e 3º à Conference League; sem vaga direta na Europa League (com redistribuição se o campeão da copa for o campeão da liga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2026_Erovnuli_Liga"
+    },
+    {
+      "pais": "Armênia",
+      "nome": "Premier League (Armênia)",
+      "nivel": 1,
+      "clubes": [
+        "Alashkert",
+        "Ararat Yerevan",
+        "Ararat-Armenia",
+        "BKMA Yerevan",
+        "Gandzasar Kapan",
+        "Noah",
+        "Pyunik",
+        "Shirak",
+        "Urartu",
+        "Van"
+      ],
+      "formato": "10 clubes: todos contra todos 4 vezes, 36 rodadas. Sem rebaixamento em 2025-26 por expansão para 12 clubes em 2026-27.",
+      "acesso": "Promovidos da First League para a expansão a 12 clubes",
+      "rebaixamento": "Sem rebaixado em 2025-26 (expansão para 12); normalmente o último cai",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 0,
+        "conference_league": 3
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional, 2º e 3º à Conference League; sem vaga direta na Europa League (com redistribuição se o campeão da copa for o campeão da liga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Armenian_Premier_League"
+    },
+    {
+      "pais": "Azerbaijão",
+      "nome": "Premier League (Azerbaijão)",
+      "nivel": 1,
+      "clubes": [
+        "Araz Naxçıvan",
+        "Gabala",
+        "Imishli",
+        "Kapaz",
+        "Karvan Yevlakh",
+        "Neftchi Baku",
+        "Qarabağ",
+        "Sabah",
+        "Shamakhi",
+        "Sumgayit",
+        "Turan Tovuz",
+        "Zira"
+      ],
+      "formato": "12 clubes (expandido de 10 em 2025-26): todos contra todos 3 vezes, 33 rodadas.",
+      "acesso": "Campeão da First Division sobe direto; vice disputa playoff com o 11º da Premier League",
+      "rebaixamento": "12º rebaixado direto; 11º disputa playoff de permanência",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 1,
+        "conference_league": 2
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional à Europa League; 2º e 3º à Conference League (com redistribuição se o campeão da copa já estiver classificado acima; playoff interno pode definir vaga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Azerbaijan_Premier_League"
+    },
+    {
+      "pais": "Cazaquistão",
+      "nome": "Premier League (Cazaquistão)",
+      "nivel": 1,
+      "clubes": [
+        "Aktobe",
+        "Altai",
+        "Astana",
+        "Atyrau",
+        "Elimai",
+        "Irtysh Pavlodar",
+        "Kairat",
+        "Kaisar",
+        "Kaspiy",
+        "Kyzylzhar",
+        "Okzhetpes",
+        "Ordabasy",
+        "Tobol",
+        "Ulytau",
+        "Zhenys",
+        "Zhetysu"
+      ],
+      "formato": "16 clubes (expandido de 14 em 2026), ano civil: pontos corridos em turno e returno, 30 rodadas.",
+      "acesso": "2 primeiros da First Division sobem",
+      "rebaixamento": "2 últimos caem para a First Division",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 0,
+        "conference_league": 3
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional, 2º e 3º à Conference League; sem vaga direta na Europa League (com redistribuição se o campeão da copa for o campeão da liga).",
+      "fonte_url": "https://www.rsssf.org/tablesk/kaz2026.html"
+    },
+    {
+      "pais": "Bielorrússia",
+      "nome": "Premier League (Bielorrússia)",
+      "nivel": 1,
+      "clubes": [
+        "Arsenal Dzerzhinsk",
+        "Baranovichi",
+        "BATE Borisov",
+        "Belshina Bobruisk",
+        "Dinamo Brest",
+        "Dinamo Minsk",
+        "Dnepr Mogilev",
+        "Gomel",
+        "Isloch",
+        "Maxline Vitebsk",
+        "Minsk",
+        "Naftan Novopolotsk",
+        "Neman Grodno",
+        "Slavia Mozyr",
+        "Torpedo-BelAZ Zhodino",
+        "Vitebsk"
+      ],
+      "formato": "16 clubes, ano civil 2026: pontos corridos em turno e returno, 30 rodadas.",
+      "acesso": "2 primeiros da First League sobem direto; 3º disputa playoff com o 14º da Premier League",
+      "rebaixamento": "15º e 16º rebaixados direto; 14º disputa playoff de permanência",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 0,
+        "conference_league": 2
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional e 2º colocado à Conference League; sem vaga na Europa League (com redistribuição se o campeão da copa for o campeão da liga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2026_Belarusian_Premier_League"
+    },
+    {
+      "pais": "Malta",
+      "nome": "Premier League (Malta)",
+      "nivel": 1,
+      "clubes": [
+        "Birkirkara",
+        "Floriana",
+        "Gżira United",
+        "Ħamrun Spartans",
+        "Hibernians",
+        "Marsaxlokk",
+        "Mosta",
+        "Naxxar Lions",
+        "Sliema Wanderers",
+        "Tarxien Rainbows",
+        "Valletta",
+        "Żabbar St. Patrick"
+      ],
+      "formato": "12 clubes em formato próprio: Opening Round (11 rodadas) com split Top 6/Bottom 6, Closing Round idêntico, e Final Four entre os melhores das duas voltas decidindo título e vagas europeias.",
+      "acesso": "2 promovidos da Challenge League",
+      "rebaixamento": "2 últimos/rebaixados via fase de rebaixamento caem para a Challenge League",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 0,
+        "conference_league": 3
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional, 2º e 3º à Conference League; sem vaga direta na Europa League (com redistribuição se o campeão da copa for o campeão da liga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Maltese_Premier_League"
+    },
+    {
+      "pais": "Luxemburgo",
+      "nome": "National Division (Luxemburgo)",
+      "nivel": 1,
+      "clubes": [
+        "Atert Bissen",
+        "Differdange 03",
+        "F91 Dudelange",
+        "Hostert",
+        "Jeunesse Canach",
+        "Jeunesse Esch",
+        "Käerjéng 97",
+        "Mamer 32",
+        "Mondorf-les-Bains",
+        "Progrès Niederkorn",
+        "Racing Union Luxembourg",
+        "Rodange 91",
+        "Swift Hesperange",
+        "UNA Strassen",
+        "Union Titus Pétange",
+        "Victoria Rosport"
+      ],
+      "formato": "16 clubes: pontos corridos em turno e returno, 30 rodadas.",
+      "acesso": "2 primeiros da Division of Honour sobem direto; 3º/4º disputam playoffs com 13º/14º da elite",
+      "rebaixamento": "15º e 16º rebaixados direto; 13º e 14º disputam playoff de permanência",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 0,
+        "conference_league": 3
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional, 2º e 3º à Conference League; sem vaga direta na Europa League (com redistribuição se o campeão da copa for o campeão da liga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Luxembourg_National_Division"
+    },
+    {
+      "pais": "Irlanda do Norte",
+      "nome": "NIFL Premiership (Irlanda do Norte)",
+      "nivel": 1,
+      "clubes": [
+        "Ballymena United",
+        "Bangor",
+        "Carrick Rangers",
+        "Cliftonville",
+        "Coleraine",
+        "Crusaders",
+        "Dungannon Swifts",
+        "Glenavon",
+        "Glentoran",
+        "Larne",
+        "Linfield",
+        "Portadown"
+      ],
+      "formato": "12 clubes: 33 rodadas (todos contra todos 3 vezes), depois split em Section A (top 6) e Section B (bottom 6) com mais 5 rodadas (38); playoff europeu pela vaga na Conference League.",
+      "acesso": "Campeão do NIFL Championship sobe direto; vice disputa playoff com o 11º da Premiership",
+      "rebaixamento": "12º rebaixado direto; 11º disputa playoff de permanência",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 0,
+        "conference_league": 3
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional, 2º e 3º à Conference League; sem vaga direta na Europa League (com redistribuição se o campeão da copa for o campeão da liga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_NIFL_Premiership"
+    },
+    {
+      "pais": "País de Gales",
+      "nome": "Cymru Premier (País de Gales)",
+      "nivel": 1,
+      "clubes": [
+        "Bala Town",
+        "Barry Town United",
+        "Briton Ferry Llansawel",
+        "Caernarfon Town",
+        "Cardiff Metropolitan University",
+        "Colwyn Bay",
+        "Connah's Quay Nomads",
+        "Flint Town United",
+        "Haverfordwest County",
+        "Llanelli Town",
+        "Pen-y-Bont",
+        "The New Saints"
+      ],
+      "formato": "12 clubes: 22 rodadas, depois split em grupo de campeonato (top 6) e grupo de rebaixamento (bottom 6) com mais 10 rodadas (32); playoff europeu pela vaga na Conference League.",
+      "acesso": "Campeões da Cymru North e da Cymru South sobem (sujeito a licenciamento)",
+      "rebaixamento": "2 últimos do grupo de rebaixamento caem",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 0,
+        "conference_league": 3
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional, 2º e 3º à Conference League; sem vaga direta na Europa League (com redistribuição se o campeão da copa for o campeão da liga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_UEFA_countries"
+    },
+    {
+      "pais": "Ilhas Faroe",
+      "nome": "Betri Deildin (Ilhas Faroe)",
+      "nivel": 1,
+      "clubes": [
+        "07 Vestur",
+        "AB Argir",
+        "B36 Tórshavn",
+        "B68 Toftir",
+        "EB/Streymur",
+        "HB Tórshavn",
+        "KÍ Klaksvík",
+        "NSÍ Runavík",
+        "Skála",
+        "Víkingur Gøta"
+      ],
+      "formato": "10 clubes, ano civil 2026: todos contra todos 3 vezes, 27 rodadas.",
+      "acesso": "2 primeiros da 1. deild sobem",
+      "rebaixamento": "2 últimos caem para a 1. deild",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 0,
+        "conference_league": 3
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional, 2º e 3º à Conference League; sem vaga direta na Europa League (com redistribuição se o campeão da copa for o campeão da liga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_UEFA_countries"
+    },
+    {
+      "pais": "Gibraltar",
+      "nome": "Football League (Gibraltar)",
+      "nivel": 1,
+      "clubes": [
+        "College 1975",
+        "Europa",
+        "Europa Point",
+        "Glacis United",
+        "Hound Dogs",
+        "Lincoln Red Imps",
+        "Lions Gibraltar",
+        "Lynx",
+        "Magpies",
+        "Manchester 62",
+        "Mons Calpe",
+        "St Joseph's"
+      ],
+      "formato": "12 clubes, nível único: 22 rodadas (turno e returno), depois grupo de campeonato com o top 6 em turno único (27 rodadas para os finalistas).",
+      "acesso": "Sem acesso: divisão única, entrada por licenciamento da GFA",
+      "rebaixamento": "Sem rebaixamento: divisão única",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 0,
+        "conference_league": 2
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional e 2º colocado à Conference League; sem vaga na Europa League (com redistribuição se o campeão da copa for o campeão da liga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Gibraltar_Football_League"
+    },
+    {
+      "pais": "Andorra",
+      "nome": "Primera Divisió (Andorra)",
+      "nivel": 1,
+      "clubes": [
+        "Atlètic Club d'Escaldes",
+        "Carroi",
+        "Esperança d'Andorra la Vella",
+        "FC Santa Coloma",
+        "Inter Club d'Escaldes",
+        "Ordino",
+        "Pas de la Casa",
+        "Penya Encarnada",
+        "Rànger's",
+        "UE Santa Coloma"
+      ],
+      "formato": "10 clubes inscritos em 2025-26 (Pas de la Casa desqualificado sem jogar): fase regular e grupos de campeonato/rebaixamento decidindo título, Europa e queda.",
+      "acesso": "Campeão da Segona Divisió sobe direto; vice disputa playoff com o penúltimo da Primera",
+      "rebaixamento": "Último rebaixado direto; penúltimo disputa playoff de permanência",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 0,
+        "conference_league": 2
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional e 2º colocado à Conference League; sem vaga na Europa League (com redistribuição se o campeão da copa for o campeão da liga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_UEFA_countries"
+    },
+    {
+      "pais": "San Marino",
+      "nome": "Campionato Sammarinese (San Marino)",
+      "nivel": 1,
+      "clubes": [
+        "Cailungo",
+        "Cosmos",
+        "Domagnano",
+        "Faetano",
+        "Fiorentino",
+        "Folgore",
+        "Juvenes/Dogana",
+        "La Fiorita",
+        "Libertas",
+        "Murata",
+        "Pennarossa",
+        "San Giovanni",
+        "San Marino Academy U22",
+        "Tre Fiori",
+        "Tre Penne",
+        "Virtus"
+      ],
+      "formato": "16 clubes, nível único: 30 rodadas (turno e returno) e playoffs com os 10 primeiros pelo título e vagas europeias. San Marino Academy U22 é inelegível para competições UEFA.",
+      "acesso": "Sem acesso: nível único",
+      "rebaixamento": "Sem rebaixamento: nível único",
+      "vagas_europeias": {
+        "champions_league": 1,
+        "europa_league": 0,
+        "conference_league": 2
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão à Champions League; campeão da copa nacional e 2º colocado à Conference League; sem vaga na Europa League (com redistribuição se o campeão da copa for o campeão da liga).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Campionato_Sammarinese_di_Calcio"
+    },
+    {
+      "pais": "Liechtenstein",
+      "nome": "Sem liga nacional (Liechtenstein)",
+      "nivel": 1,
+      "clubes": [],
+      "formato": "Liechtenstein não tem liga nacional: seus clubes (ex.: FC Vaduz) jogam no sistema suíço. A única competição nacional é a Copa de Liechtenstein.",
+      "acesso": "Não se aplica (sem liga)",
+      "rebaixamento": "Não se aplica (sem liga)",
+      "vagas_europeias": {
+        "champions_league": 0,
+        "europa_league": 0,
+        "conference_league": 1
+      },
+      "criterio_europeu": "Lista de acesso UEFA 2026-27: campeão da Copa de Liechtenstein vai à Conference League; sem vagas na Champions/Europa League.",
+      "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_UEFA_countries"
+    },
+    {
+      "pais": "Mônaco",
+      "nome": "Ligue 1 - AS Monaco (Mônaco)",
+      "nivel": 1,
+      "clubes": [
+        "AS Monaco"
+      ],
+      "formato": "Mônaco não tem liga própria nem federação UEFA: o AS Monaco disputa a Ligue 1 da França, cujo formato/vagas são os da liga francesa.",
+      "acesso": "Não se aplica (clube joga na França)",
+      "rebaixamento": "Pelas regras da Ligue 1 francesa",
+      "vagas_europeias": {
+        "champions_league": 0,
+        "europa_league": 0,
+        "conference_league": 0
+      },
+      "criterio_europeu": "Sem vagas próprias: o AS Monaco se classifica para a Europa apenas pelas vagas da França via Ligue 1/copas francesas (contadas na liga francesa, não aqui).",
+      "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_UEFA_countries"
+    }
+  ]
+}

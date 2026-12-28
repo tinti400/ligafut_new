@@ -1,5 +1,9 @@
 import { ligaDoPais } from './managerSulAmerica'
 import { classificadoContinental2026, NOME_FASE_ENTRADA } from './managerContinental'
+import {
+  ehClubeMundo, ligaMundoDoClube, classificadoMundoInicial,
+  COMPETICAO_POR_VAGA, regulamentoMundo,
+} from './managerMundo'
 
 // ProLiga Manager — calendário real do futebol brasileiro.
 // A temporada começa pelos estaduais (jan–mar), depois Brasileiro,
@@ -452,6 +456,41 @@ export function calendarioDoClube(
   opcoes: { ordemSerieA?: string[]; campeaoCopaId?: string | null;
     ordemPorPais?: Record<string, string[]>; temporada?: number } = {}
 ): EntradaCalendario[] {
+  // Clube do mundo (UEFA/AFC/CAF/Concacaf/OFC): liga nacional fiel +
+  // continental pelas vagas do país; pontapé inicial com o classificado
+  // real do ciclo atual quando houver.
+  if (ehClubeMundo(clube)) {
+    const liga = ligaMundoDoClube(clube)!
+    const entradas: EntradaCalendario[] = [{
+      competicao: liga.nome, tipo: 'liga',
+      periodo: liga.confederacao === 'UEFA' ? 'agosto a maio' : 'temporada nacional',
+      criterio: `${liga.formato} Acesso: ${liga.acesso || '—'} Rebaixamento: ${liga.rebaixamento || '—'} ${liga.criterioContinental}`,
+      status: 'classificado',
+    }]
+    const inicial = classificadoMundoInicial(clube)
+    if (inicial) {
+      entradas.push({ competicao: inicial.competicao, tipo: 'continental',
+        periodo: 'setembro a maio',
+        criterio: `${inicial.criterio} (classificado real do ciclo atual) · ${regulamentoMundo(inicial.competicao)}`,
+        status: 'classificado' })
+    } else if (liga.nivel === 1) {
+      const doPais = clubes.filter((c) => c.liga_pais === liga.nome)
+      const ordem = [...doPais].sort((a, b) => b.forca - a.forca || a.nome.localeCompare(b.nome))
+      const pos = ordem.findIndex((c) => c.id === clube.id) + 1
+      let acumulado = 0
+      for (const [chave, qtd] of Object.entries(liga.vagas || {})) {
+        acumulado += qtd
+        if (pos > 0 && pos <= acumulado && COMPETICAO_POR_VAGA[chave]) {
+          entradas.push({ competicao: COMPETICAO_POR_VAGA[chave], tipo: 'continental',
+            periodo: 'setembro a maio',
+            criterio: `${liga.criterioContinental} · ${regulamentoMundo(COMPETICAO_POR_VAGA[chave])}`,
+            status: 'classificado' })
+          break
+        }
+      }
+    }
+    return entradas
+  }
   // Clube sul-americano: liga do país com o formato dele + continental
   // pelas cotas reais da CONMEBOL.
   if (clube.pais && clube.pais !== 'Brasil') {

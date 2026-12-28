@@ -1,0 +1,2491 @@
+{
+  "confederacao": "CAF",
+  "temporada": "2025-26",
+  "observacoes": "Pesquisa web em 2026-12-28. Temporada 2025-26 já encerrada na maioria dos países (ligas de ano civil: Zimbábue/Moçambique/Malawi = temporada 2025). Vagas continentais pela regra CAF: top-12 do ranking de 5 anos 2020-25 (Egito, Marrocos, África do Sul, Argélia, Tanzânia, Tunísia, Angola, RD Congo, Sudão, Costa do Marfim, Líbia, Nigéria) inscreve 2 clubes em cada competição; demais associações, 1 em cada — inscrição efetiva nem sempre ocorre (ex.: Chade, Eritreia, Cabo Verde, Guiné-Bissau e São Tomé sem representantes em 2025-26). Zanzibar (parte da Tanzânia) teve representantes próprios (Mlandege na Champions, KMKM na Confederation Cup). Lacunas por liga no campo observacoes de cada liga; listas marcadas como parciais NÃO devem ser importadas como completas sem conferência.",
+  "ligas": [
+    {
+      "pais": "Egito",
+      "nome": "Egyptian Premier League (Egito)",
+      "nivel": 1,
+      "clubes": [
+        "Al Ahly",
+        "Zamalek",
+        "Pyramids",
+        "Ceramica Cleopatra",
+        "Al Masry",
+        "ENPPI",
+        "Smouha",
+        "National Bank of Egypt",
+        "Petrojet",
+        "Modern Sport",
+        "Tala'ea El Gaish",
+        "Al Ittihad Alexandria",
+        "El Gouna",
+        "Ghazl El Mahalla",
+        "Al Mokawloon Al Arab",
+        "Wadi Degla",
+        "ZED",
+        "Haras El Hodoud",
+        "Pharco",
+        "Ismaily",
+        "Kahrabaa Ismailia"
+      ],
+      "formato": "21 clubes (expansão excepcional em 2025-26, sem rebaixados da temporada anterior). Fase regular em turno único (20 rodadas); 7 primeiros ao grupo do título e 14 restantes ao grupo de rebaixamento, mantidos os pontos.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "4 últimos do grupo de rebaixamento caem para a Second Division A.",
+      "vagas_continentais": {
+        "caf_champions_league": 2,
+        "caf_confederation_cup": 2
+      },
+      "criterio_continental": "Campeão e vice da liga → CAF Champions League; 3º colocado e campeão da copa nacional (ou próximo da liga, conforme a federação) → CAF Confederation Cup. País no top-12 do ranking CAF de 5 anos 2020-25: 2 vagas em cada competição.",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Egyptian_Premier_League",
+      "observacoes": ""
+    },
+    {
+      "pais": "Marrocos",
+      "nome": "Botola Pro (Marrocos)",
+      "nivel": 1,
+      "clubes": [
+        "Maghreb Fès (MAS Fès)",
+        "RS Berkane",
+        "Raja Casablanca",
+        "AS FAR",
+        "Wydad Casablanca",
+        "Difaâ El Jadida",
+        "IR Tanger",
+        "FUS Rabat",
+        "Kawkab Marrakech",
+        "COD Meknès",
+        "RCA Zemamra",
+        "Hassania Agadir",
+        "Union Touarga (UTS Rabat)",
+        "Olympique Dcheira",
+        "US Yacoub El Mansour",
+        "Olympique Safi"
+      ],
+      "formato": "16 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 30 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "2 últimos caem direto à Botola Pro 2; 13º e 14º disputam play-offs de permanência contra 3º/4º da Botola 2.",
+      "vagas_continentais": {
+        "caf_champions_league": 2,
+        "caf_confederation_cup": 2
+      },
+      "criterio_continental": "Campeão e vice da liga → CAF Champions League; 3º colocado e campeão da copa nacional (ou próximo da liga, conforme a federação) → CAF Confederation Cup. País no top-12 do ranking CAF de 5 anos 2020-25: 2 vagas em cada competição.",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Botola_Pro",
+      "observacoes": ""
+    },
+    {
+      "pais": "Marrocos",
+      "nome": "Botola Pro 2 (Marrocos)",
+      "nivel": 2,
+      "clubes": [
+        "Moghreb Tétouan",
+        "Wydad Témara",
+        "US Amal Tiznit",
+        "JS El Massira",
+        "Chabab Atlas Khénifra",
+        "JS Soualem",
+        "Stade Marocain",
+        "SCC Mohammedia",
+        "Mouloudia Oujda",
+        "USM Oujda",
+        "US Boujaad",
+        "Racing Casablanca",
+        "Raja Béni Mellal",
+        "KAC Kénitra",
+        "AS Mansouria",
+        "Rapide Oued Zem"
+      ],
+      "formato": "16 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 30 rodadas.",
+      "acesso": "Campeão e vice sobem direto à Botola Pro; 3º e 4º disputam play-offs de acesso contra 13º/14º da Botola Pro.",
+      "rebaixamento": "2 últimos caem à Division Nationale Amateure (3ª divisão); 13º/14º em play-off de permanência.",
+      "vagas_continentais": {
+        "caf_champions_league": 0,
+        "caf_confederation_cup": 0
+      },
+      "criterio_continental": "Sem vagas continentais diretas; acesso à Botola Pro é o objetivo.",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Botola_Pro_2",
+      "observacoes": "Lista de 16 reconstruída da tabela final e das mudanças de divisão da fonte; conferir grafias (ex.: Rapide Oued Zem x RCOZ) antes de importar."
+    },
+    {
+      "pais": "Tunísia",
+      "nome": "Ligue Professionnelle 1 (Tunísia)",
+      "nivel": 1,
+      "clubes": [
+        "Club Africain",
+        "Espérance de Tunis",
+        "CS Sfaxien",
+        "Stade Tunisien",
+        "US Monastir",
+        "ES Zarzis",
+        "Étoile du Sahel",
+        "ES Métlaoui",
+        "JS El Omrane",
+        "US Ben Guerdane",
+        "AS Marsa",
+        "CA Bizertin",
+        "Olympique Béja",
+        "JS Kairouan",
+        "AS Soliman",
+        "AS Gabès"
+      ],
+      "formato": "16 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 30 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "3 últimos caem à Ligue Professionnelle 2 (aumentou de 2 para 3 em 2025-26).",
+      "vagas_continentais": {
+        "caf_champions_league": 2,
+        "caf_confederation_cup": 2
+      },
+      "criterio_continental": "Campeão e vice da liga → CAF Champions League; 3º colocado e campeão da copa nacional (ou próximo da liga, conforme a federação) → CAF Confederation Cup. País no top-12 do ranking CAF de 5 anos 2020-25: 2 vagas em cada competição.",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Tunisian_Ligue_Professionnelle_1",
+      "observacoes": ""
+    },
+    {
+      "pais": "Argélia",
+      "nome": "Ligue Professionnelle 1 (Argélia)",
+      "nivel": 1,
+      "clubes": [
+        "MC Alger",
+        "JS Saoura",
+        "CR Belouizdad",
+        "MC Oran",
+        "JS Kabylie",
+        "Olympique Akbou",
+        "USM Khenchela",
+        "ES Ben Aknoun",
+        "CS Constantine",
+        "USM Alger",
+        "ES Sétif",
+        "MB Rouissat",
+        "ASO Chlef",
+        "Paradou AC",
+        "ES Mostaganem",
+        "MC El Bayadh"
+      ],
+      "formato": "16 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 30 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "2 últimos caem à Ligue 2.",
+      "vagas_continentais": {
+        "caf_champions_league": 2,
+        "caf_confederation_cup": 2
+      },
+      "criterio_continental": "Campeão e vice da liga → CAF Champions League; 3º colocado e campeão da copa nacional (ou próximo da liga, conforme a federação) → CAF Confederation Cup. País no top-12 do ranking CAF de 5 anos 2020-25: 2 vagas em cada competição.",
+      "fonte_url": "https://globalsportsarchive.com/en/soccer/competition/ligue-1-mobilis-2025-2026/77085",
+      "observacoes": ""
+    },
+    {
+      "pais": "África do Sul",
+      "nome": "Premiership (Betway Premiership) (África do Sul)",
+      "nivel": 1,
+      "clubes": [
+        "Orlando Pirates",
+        "Mamelodi Sundowns",
+        "Kaizer Chiefs",
+        "AmaZulu",
+        "Sekhukhune United",
+        "Lamontville Golden Arrows",
+        "Polokwane City",
+        "Durban City",
+        "Stellenbosch",
+        "Siwelele",
+        "Richards Bay",
+        "TS Galaxy",
+        "Chippa United",
+        "Marumo Gallants",
+        "Magesi",
+        "Orbit College"
+      ],
+      "formato": "16 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 30 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "Último cai direto à National First Division; penúltimo (15º) disputa play-off triangular de permanência com 2º/3º da NFD.",
+      "vagas_continentais": {
+        "caf_champions_league": 2,
+        "caf_confederation_cup": 2
+      },
+      "criterio_continental": "Campeão e vice da liga → CAF Champions League; 3º colocado e campeão da copa nacional (ou próximo da liga, conforme a federação) → CAF Confederation Cup. País no top-12 do ranking CAF de 5 anos 2020-25: 2 vagas em cada competição.",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_South_African_Premiership",
+      "observacoes": ""
+    },
+    {
+      "pais": "Nigéria",
+      "nome": "Nigeria Premier Football League (Nigéria)",
+      "nivel": 1,
+      "clubes": [
+        "Rangers International (Enugu Rangers)",
+        "Rivers United",
+        "Shooting Stars",
+        "Ikorodu City",
+        "Bendel Insurance",
+        "Nasarawa United",
+        "Abia Warriors",
+        "Barau",
+        "Katsina United",
+        "Plateau United",
+        "Enyimba",
+        "Kun Khalifat",
+        "Warri Wolves",
+        "Niger Tornadoes",
+        "Kano Pillars",
+        "Kwara United",
+        "Remo Stars",
+        "El-Kanemi Warriors",
+        "Bayelsa United",
+        "Wikki Tourists"
+      ],
+      "formato": "20 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 38 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "4 últimos caem à Nigeria National League.",
+      "vagas_continentais": {
+        "caf_champions_league": 2,
+        "caf_confederation_cup": 2
+      },
+      "criterio_continental": "Campeão e vice da liga → CAF Champions League; 3º colocado e campeão da copa nacional (ou próximo da liga, conforme a federação) → CAF Confederation Cup. País no top-12 do ranking CAF de 5 anos 2020-25: 2 vagas em cada competição.",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Nigeria_Premier_Football_League",
+      "observacoes": ""
+    },
+    {
+      "pais": "Gana",
+      "nome": "Ghana Premier League (Gana)",
+      "nivel": 1,
+      "clubes": [
+        "Medeama",
+        "Bibiani Gold Stars",
+        "Hearts of Oak",
+        "Dreams FC",
+        "FC Samartex",
+        "Aduana Stars",
+        "Berekum Chelsea",
+        "Asante Kotoko",
+        "Heart of Lions",
+        "Nations FC",
+        "Vision FC",
+        "Bechem United",
+        "Young Apostles",
+        "Karela United",
+        "Swedru All Blacks",
+        "Basake Holy Stars",
+        "Hohoe United",
+        "Eleven Wonders"
+      ],
+      "formato": "18 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 34 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "3 últimos caem à Division One League.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://nofluffpicks.com/ghana/ghana-premier-league/season/2025-2026",
+      "observacoes": "Hohoe United consta como desistente em uma das fontes consultadas; lista de 18 conforme tabela final."
+    },
+    {
+      "pais": "Costa do Marfim",
+      "nome": "Ligue 1 LONACI (Costa do Marfim)",
+      "nivel": 1,
+      "clubes": [
+        "ASEC Mimosas",
+        "FC San Pédro",
+        "AFAD Plateau",
+        "FC Mouna",
+        "US Tchologo",
+        "Stade d'Abidjan",
+        "Stella Club d'Adjamé",
+        "SOL FC",
+        "CO Korhogo",
+        "Bouaké FC",
+        "SOA",
+        "ISCA (Inova SCA)",
+        "ES Agboville",
+        "Zoman FC",
+        "Olympique Sport d'Abobo (OSA)",
+        "Racing Club d'Abidjan"
+      ],
+      "formato": "16 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 30 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "2 últimos caem à Ligue 2.",
+      "vagas_continentais": {
+        "caf_champions_league": 2,
+        "caf_confederation_cup": 2
+      },
+      "criterio_continental": "Campeão e vice da liga → CAF Champions League; 3º colocado e campeão da copa nacional (ou próximo da liga, conforme a federação) → CAF Confederation Cup. País no top-12 do ranking CAF de 5 anos 2020-25: 2 vagas em cada competição.",
+      "fonte_url": "https://globalsportsarchive.com/en/soccer/competition/lonaci-ligue-1-2025-2026/77136",
+      "observacoes": ""
+    },
+    {
+      "pais": "Senegal",
+      "nome": "Ligue 1 (Senegal)",
+      "nivel": 1,
+      "clubes": [
+        "Teungueth FC",
+        "AJEL de Rufisque",
+        "Génération Foot",
+        "US Gorée",
+        "Wally Daan",
+        "US Ouakam",
+        "ASC Jaraaf",
+        "Casa Sports",
+        "AS Pikine",
+        "Stade de Mbour",
+        "ASC HLM Dakar",
+        "Dakar Sacré-Cœur",
+        "Guédiawaye FC",
+        "ASC La Linguère",
+        "SONACOS",
+        "ASC Cambérène"
+      ],
+      "formato": "16 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 30 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "2 últimos caem à Ligue 2.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Ligue_1_(Senegal)",
+      "observacoes": ""
+    },
+    {
+      "pais": "Camarões",
+      "nome": "MTN Elite One (Camarões)",
+      "nivel": 1,
+      "clubes": [
+        "Colombe Sportive",
+        "Dynamo Douala",
+        "Unisport Bafang",
+        "Coton Sport",
+        "Canon Yaoundé",
+        "Panthère du Ndé",
+        "PWD Bamenda",
+        "Victoria United",
+        "Gazelle FA",
+        "Stade Renard",
+        "Aigle Royal du Moungo",
+        "AS Fortuna Mfou",
+        "Aigle Royal de la Menoua",
+        "Fauve Azur Elite"
+      ],
+      "formato": "14 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 26 rodadas (temporada encurtada, jan–jun/2026).",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "Último cai direto à Elite Two; penúltimo disputa play-off de permanência.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025–26_Elite_One",
+      "observacoes": ""
+    },
+    {
+      "pais": "RD Congo",
+      "nome": "Linafoot Ligue 1 (RD Congo)",
+      "nivel": 1,
+      "clubes": [
+        "TP Mazembe",
+        "FC Saint-Éloi Lupopo",
+        "CS Don Bosco",
+        "AS Simba (Kolwezi)",
+        "CS Manika",
+        "FC Tanganyika",
+        "FC Lubumbashi Sport",
+        "Blessing FC",
+        "SM Sanga Balende",
+        "AS Saint-Luc",
+        "FC Malole",
+        "AS New Soger",
+        "US Tshinkunku",
+        "JS Groupe Bazano",
+        "FC Tshikas",
+        "US Panda B52",
+        "AS Maniema Union",
+        "AS Vita Club",
+        "FC Les Aigles du Congo",
+        "AS Dauphins Noirs",
+        "Céleste FC",
+        "FC Étoile du Kivu",
+        "DC Motema Pembe",
+        "AF Anges Verts",
+        "New JAK FC",
+        "AC Rangers",
+        "FC MK Kinshasa",
+        "FC Renaissance du Congo",
+        "OC Renaissance du Congo",
+        "OC Bukavu Dawa",
+        "AS Martin Pêcheur"
+      ],
+      "formato": "Dois grupos regionais (A com 16 e B com 14/15 clubes, turno e returno dentro do grupo); 4 primeiros de cada grupo ao grupo do título (8 clubes, turno e returno), que define campeão e vagas CAF.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "Últimos de cada grupo caem à Linafoot Ligue 2 (número varia por grupo); AS Martin Pêcheur foi desclassificado/desistiu em 2025-26.",
+      "vagas_continentais": {
+        "caf_champions_league": 2,
+        "caf_confederation_cup": 2
+      },
+      "criterio_continental": "Campeão e vice da liga → CAF Champions League; 3º colocado e campeão da copa nacional (ou próximo da liga, conforme a federação) → CAF Confederation Cup. País no top-12 do ranking CAF de 5 anos 2020-25: 2 vagas em cada competição.",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Linafoot",
+      "observacoes": "31 nomes incl. Martin Pêcheur (desclassificado sem jogar); fontes divergem entre 30/31 participantes."
+    },
+    {
+      "pais": "Angola",
+      "nome": "Girabola (Angola)",
+      "nivel": 1,
+      "clubes": [
+        "Petro de Luanda",
+        "Wiliete SC",
+        "1º de Agosto",
+        "CD Huíla",
+        "Kabuscorp do Palanca",
+        "FC Bravos do Maquis",
+        "GD Interclube",
+        "CD Lunda Sul",
+        "EC 1º de Maio",
+        "GD Sagrada Esperança",
+        "CD São Salvador do Kongo",
+        "Académica do Lobito",
+        "CRD Libolo",
+        "Luanda City",
+        "Redonda FC",
+        "RSD Guelson FC"
+      ],
+      "formato": "16 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 30 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "3 últimos caem à Segundona/etapa provincial.",
+      "vagas_continentais": {
+        "caf_champions_league": 2,
+        "caf_confederation_cup": 2
+      },
+      "criterio_continental": "Campeão e vice da liga → CAF Champions League; 3º colocado e campeão da copa nacional (ou próximo da liga, conforme a federação) → CAF Confederation Cup. País no top-12 do ranking CAF de 5 anos 2020-25: 2 vagas em cada competição.",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Girabola",
+      "observacoes": ""
+    },
+    {
+      "pais": "Zâmbia",
+      "nome": "Zambia Super League (Zâmbia)",
+      "nivel": 1,
+      "clubes": [
+        "Power Dynamos",
+        "Red Arrows",
+        "FC MUZA",
+        "Kabwe Warriors",
+        "Nchanga Rangers",
+        "Green Eagles",
+        "ZESCO United",
+        "Mufulira Wanderers",
+        "Nkana",
+        "Kansanshi Dynamos",
+        "Zanaco",
+        "Green Buffaloes",
+        "Forest Rangers",
+        "Nkwazi",
+        "Mutondo Stars",
+        "Konkola Blades",
+        "Prison Leopards",
+        "Mines United"
+      ],
+      "formato": "18 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 34 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "4 últimos caem à National Division One.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Zambia_Super_League",
+      "observacoes": "Miolo da tabela (posições 6–16) reconstruído de fontes secundárias; conferir antes de importar."
+    },
+    {
+      "pais": "Tanzânia",
+      "nome": "Tanzanian Premier League (NBC Premier League) (Tanzânia)",
+      "nivel": 1,
+      "clubes": [
+        "Young Africans",
+        "Simba SC",
+        "Azam FC",
+        "Singida Black Stars",
+        "JKT Tanzania",
+        "Coastal Union",
+        "Namungo",
+        "Kagera Sugar",
+        "Dodoma Jiji",
+        "Tabora United",
+        "Mashujaa",
+        "Fountain Gate",
+        "Prisons",
+        "Mbeya City",
+        "Mtibwa Sugar",
+        "KMC"
+      ],
+      "formato": "16 clubes (Tanzânia continental), Pontos corridos, turno e returno; campeão = maior pontuador. 30 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "2 últimos caem direto à Championship League; 13º/14º em play-offs de permanência.",
+      "vagas_continentais": {
+        "caf_champions_league": 2,
+        "caf_confederation_cup": 2
+      },
+      "criterio_continental": "Campeão e vice da liga → CAF Champions League; 3º colocado e campeão da copa nacional (ou próximo da liga, conforme a federação) → CAF Confederation Cup. País no top-12 do ranking CAF de 5 anos 2020-25: 2 vagas em cada competição.",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Tanzanian_Premier_League",
+      "observacoes": "Posições intermediárias podem variar de grafia/composição entre fontes; Zanzibar tem liga própria e vaga CAF separada em alguns ciclos (KMKM/Mlandege)."
+    },
+    {
+      "pais": "Quênia",
+      "nome": "Kenyan Premier League (FKF Premier League) (Quênia)",
+      "nivel": 1,
+      "clubes": [
+        "Gor Mahia",
+        "AFC Leopards",
+        "Kenya Police",
+        "Nairobi United",
+        "Shabana",
+        "Kakamega Homeboyz",
+        "KCB",
+        "Murang'a Seal",
+        "Tusker",
+        "APS Bomet",
+        "Mathare United",
+        "Ulinzi Stars",
+        "Bandari",
+        "Mara Sugar",
+        "Posta Rangers",
+        "Kariobangi Sharks",
+        "Bidco United",
+        "Sofapaka"
+      ],
+      "formato": "18 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 34 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "2 últimos caem direto à National Super League; 16º em play-off de permanência.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Kenyan_Premier_League",
+      "observacoes": "Miolo da tabela reconstruído; conferir composição exata."
+    },
+    {
+      "pais": "Sudão",
+      "nome": "Sudan Premier League (Sudão)",
+      "nivel": 1,
+      "clubes": [
+        "Al Hilal Omdurman",
+        "Al Merrikh Omdurman",
+        "Al Ahli Wad Madani",
+        "Al Hilal Al Sahil (Port Sudan)",
+        "Umm Maghd",
+        "Al Hilal El Fasher",
+        "Hay Al Wadi",
+        "Al Falah Atbara",
+        "Al Mirghani Kassala",
+        "Al Merrikh El Obeid",
+        "Al Hilal Al Managil",
+        "Al Ahli Khartoum",
+        "Al Rabita Kosti",
+        "Al Merrikh Kosti",
+        "Al Shorta Al Qadarif",
+        "Al Taqadom Port Sudan",
+        "Al Kober Bahri",
+        "Al Amal Atbara",
+        "Al Zamala Um Ruwaba",
+        "Al Ahli Merowe",
+        "Al Merrikh Nyala"
+      ],
+      "formato": "Formato emergencial por grupos regionais (Central, Leste, Nilo, Oeste etc.) + fase de elite (Elite Round) com os melhores de cada grupo, devido à guerra civil; sem turno/returno nacional clássico.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "Rebaixamento por grupo para a 1ª divisão estadual/segunda divisão; regulamento instável nas últimas temporadas.",
+      "vagas_continentais": {
+        "caf_champions_league": 2,
+        "caf_confederation_cup": 2
+      },
+      "criterio_continental": "Campeão e vice da liga → CAF Champions League; 3º colocado e campeão da copa nacional (ou próximo da liga, conforme a federação) → CAF Confederation Cup. País no top-12 do ranking CAF de 5 anos 2020-25: 2 vagas em cada competição.",
+      "fonte_url": "https://globalsportsarchive.com/en/soccer/competition/sudanese-premier-league-2025-2026/78708",
+      "observacoes": "LACUNA: lista parcial (21 de ~24 clubes citados nas fontes); composição e formato mudam por temporada. Al Hilal/Al Merrikh jogaram também a liga de Ruanda em 2025-26."
+    },
+    {
+      "pais": "Líbia",
+      "nome": "Libyan Premier League (Líbia)",
+      "nivel": 1,
+      "clubes": [
+        "Al Ahli Tripoli",
+        "Asswehly (Al Swehly)",
+        "Al Madina",
+        "Al Khums",
+        "Al Watan",
+        "Assabah",
+        "Al Malaab Al Libi",
+        "Al Qadisiyah Bani Walid",
+        "Abu Salim",
+        "Al Ittihad Tripoli",
+        "Olympic Azzawiya",
+        "Al Ittihad Misrata",
+        "Al Ittihad Al Asskary (Military)",
+        "Al Hilal Benghazi",
+        "Al Ahli Benghazi",
+        "Al Ta'awon Ajdabiya",
+        "Al Suqur Tobruk",
+        "Darnes",
+        "Al Nasr Benghazi",
+        "Al Akhdar",
+        "Al Afreky",
+        "Al Andalus"
+      ],
+      "formato": "Liga inchada (~36 clubes) em 4 grupos regionais; 3 primeiros de cada grupo à fase final (Top 12 em 2 grupos + final).",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "Últimos de cada grupo caem à 1ª divisão (segundo nível); houve play-off de rebaixamento.",
+      "vagas_continentais": {
+        "caf_champions_league": 2,
+        "caf_confederation_cup": 2
+      },
+      "criterio_continental": "Campeão e vice da liga → CAF Champions League; 3º colocado e campeão da copa nacional (ou próximo da liga, conforme a federação) → CAF Confederation Cup. País no top-12 do ranking CAF de 5 anos 2020-25: 2 vagas em cada competição.",
+      "fonte_url": "https://www.rsssf.org/tablesl/lib2026.html",
+      "observacoes": "LACUNA: lista parcial dos clubes dos 4 grupos (22 nomes confirmados nas fontes); total real ~36 clubes."
+    },
+    {
+      "pais": "Mali",
+      "nome": "Première Division (Mali)",
+      "nivel": 1,
+      "clubes": [
+        "Djoliba",
+        "Stade Malien",
+        "Réal Bamako",
+        "FC Diarra",
+        "Binga FC",
+        "USFAS Bamako",
+        "Derby Académie",
+        "AS Korofina",
+        "US Bougouba",
+        "AS Bakaridjan",
+        "Afrique Football Élite",
+        "Onze Créateurs",
+        "Mali Coura",
+        "US Bougouni"
+      ],
+      "formato": "14 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 26 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "2 últimos caem à Division 2.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://pitchsidelab.com/football/mali-premiere-division/season/2025/",
+      "observacoes": ""
+    },
+    {
+      "pais": "Guiné",
+      "nome": "Ligue 1 (Championnat National) (Guiné)",
+      "nivel": 1,
+      "clubes": [
+        "Horoya AC",
+        "Hafia FC",
+        "CI Kamsar",
+        "AS Kaloum",
+        "Milo FC",
+        "Wakriya AC",
+        "ASFAG",
+        "AS Mineurs Sangarédi",
+        "Ashanti GB (Siguiri)",
+        "RCC Kamsar",
+        "Karfamoriah FC",
+        "Guinée Foot Élite",
+        "FC Renaissance",
+        "Loubha FC"
+      ],
+      "formato": "14 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 26 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "2 últimos caem à Ligue 2.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://www.rsssf.org/tablesg/guinea2026.html",
+      "observacoes": ""
+    },
+    {
+      "pais": "Burkina Faso",
+      "nome": "Fasofoot Ligue 1 (Burkina Faso)",
+      "nivel": 1,
+      "clubes": [
+        "Rahimo FC",
+        "USFA",
+        "Sporting Football des Cascades",
+        "AS Douanes",
+        "Majestic SC",
+        "CFFEB",
+        "Salitas FC",
+        "Rail Club du Kadiogo",
+        "ASFA-Yennenga",
+        "Vitesse FC",
+        "Réal du Faso",
+        "ASF Bobo-Dioulasso",
+        "AS SONABEL",
+        "Étoile Filante de Ouagadougou",
+        "Racing Club Bobo-Dioulasso",
+        "AJEB Bobo-Dioulasso"
+      ],
+      "formato": "16 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 30 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "Último cai direto; penúltimo em play-off de permanência contra clube da Ligue 2 (US Comoé venceu o play-off 2025-26).",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://globalsportsarchive.com/en/soccer/competition/fasofoot-ligue-1-2025-2026/77434",
+      "observacoes": ""
+    },
+    {
+      "pais": "Etiópia",
+      "nome": "Ethiopian Premier League (Etiópia)",
+      "nivel": 1,
+      "clubes": [
+        "Sidama Coffee (Sidama Bunna)",
+        "Negele Arsi",
+        "Defence Force",
+        "Fasil Kenema",
+        "Ethio Electric",
+        "Saint George",
+        "Ethiopian Coffee",
+        "Bahir Dar Kenema",
+        "Adama City",
+        "Hawassa City (Awassa City)",
+        "Wolaitta Dicha",
+        "Commercial Bank of Ethiopia",
+        "Ethiopian Insurance (Ethiopian Medhin)",
+        "Sheger Ketema",
+        "Dire Dawa City",
+        "Mekelle 70 Enderta",
+        "Arba Minch City",
+        "Shire Endaselassie"
+      ],
+      "formato": "20 clubes; em 2025-26, fase inicial em 2 grupos de 10 e depois tabela unificada (38 jogos por clube nas fontes).",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "4 últimos caem à Ethiopian Higher League.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Ethiopian_Premier_League",
+      "observacoes": "LACUNA: 18 de 20 clubes confirmados nas fontes consultadas."
+    },
+    {
+      "pais": "Uganda",
+      "nome": "Uganda Premier League (Uganda)",
+      "nivel": 1,
+      "clubes": [
+        "Vipers SC",
+        "KCCA",
+        "SC Villa",
+        "Kitara FC",
+        "Entebbe UPPC",
+        "NEC FC",
+        "Police FC",
+        "Maroons FC",
+        "BUL FC",
+        "Express FC",
+        "URA FC",
+        "Mbarara City",
+        "Lugazi FC",
+        "UPDF FC",
+        "Calvary FC",
+        "Buhimba Saints"
+      ],
+      "formato": "16 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 30 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "3 últimos caem à FUFA Big League (em 2025-26 só 2 constam rebaixados nas fontes; conferir).",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Uganda_Premier_League",
+      "observacoes": ""
+    },
+    {
+      "pais": "Zimbábue",
+      "nome": "Premier Soccer League (Zimbábue)",
+      "nivel": 1,
+      "clubes": [
+        "Scottland FC",
+        "MWOS FC",
+        "Simba Bhora",
+        "Ngezi Platinum Stars",
+        "TelOne FC",
+        "FC Platinum",
+        "Herentals",
+        "ZPC Kariba",
+        "CAPS United",
+        "Manica Diamonds",
+        "Highlanders",
+        "Chicken Inn",
+        "Dynamos",
+        "Triangle United",
+        "Green Fuel",
+        "Bikita Minerals",
+        "Yadah FC",
+        "Kwekwe United"
+      ],
+      "formato": "18 clubes, temporada de ano civil (2025), Pontos corridos, turno e returno; campeão = maior pontuador. 34 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "4 últimos caem à Division One (houve proposta de cancelar rebaixamento/expandir para 20–22 em 2026; não confirmado nas fontes).",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://www.rsssf.org/tablesz/zimb2025.html",
+      "observacoes": "Temporada 2025 (fev–nov), não 2025-26 europeia."
+    },
+    {
+      "pais": "Moçambique",
+      "nome": "Moçambola (Moçambique)",
+      "nivel": 1,
+      "clubes": [
+        "UD Songo",
+        "Associação Black Bulls",
+        "Ferroviário da Beira",
+        "Ferroviário de Lichinga",
+        "Ferroviário de Maputo",
+        "Baía FC de Pemba",
+        "AD Vilankulo",
+        "Costa do Sol",
+        "Ferroviário de Nacala",
+        "Chingale de Tete",
+        "Ferroviário de Nampula",
+        "Textáfrica do Chimoio",
+        "Desportivo de Nacala",
+        "Desportivo da Matola"
+      ],
+      "formato": "14 clubes, temporada de ano civil (2025), turno e returno previstos (26 rodadas); temporada 2025 foi encerrada abruptamente por falta de fundos, com jogos por cumprir.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "3 últimos caem à 2ª divisão (Textáfrica, Desportivo de Nacala e Desportivo da Matola em 2025).",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://globalsportsarchive.com/en/soccer/competition/mocambola-2025/75833",
+      "observacoes": "Temporada 2025; tabela final com número desigual de jogos."
+    },
+    {
+      "pais": "Ruanda",
+      "nome": "Rwanda Premier League (Ruanda)",
+      "nivel": 1,
+      "clubes": [
+        "APR FC",
+        "Rayon Sports",
+        "AS Kigali",
+        "Police FC",
+        "Mukura Victory Sports",
+        "Kiyovu Sports",
+        "Gasogi United",
+        "Etincelles",
+        "Amagaju",
+        "Marine FC",
+        "Gorilla FC",
+        "Bugesera FC",
+        "AS Muhanga",
+        "Rutsiro FC"
+      ],
+      "formato": "16 clubes ruandeses, Pontos corridos, turno e returno; campeão = maior pontuador. 30 rodadas; em 2025-26 Al Hilal e Al Merrikh (Sudão) foram admitidos como convidados após a 7ª rodada, elevando a tabela a 18 equipes (título nacional ficou com o APR).",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "2 últimos clubes ruandeses caem à 2ª divisão.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://www.rsssf.org/tablesr/rwan2026.html",
+      "observacoes": "LACUNA: 14 clubes ruandeses confirmados + 2 convidados sudaneses; faltam 2 nomes ruandeses nas fontes consultadas."
+    },
+    {
+      "pais": "Botswana",
+      "nome": "Botswana Premier League (FNB Premiership) (Botswana)",
+      "nivel": 1,
+      "clubes": [
+        "Gaborone United",
+        "Jwaneng Galaxy",
+        "Sua Flamingoes",
+        "Mochudi Centre Chiefs",
+        "Morupule Wanderers",
+        "Orapa United",
+        "Township Rollers",
+        "Nico United",
+        "TAFIC",
+        "Matebele FC",
+        "Police XI",
+        "BDF XI",
+        "Extension Gunners",
+        "Black Lions",
+        "Santa Green",
+        "Calendar Stars"
+      ],
+      "formato": "16 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 30 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "3 últimos caem à First Division North/South.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Botswana_Premier_League",
+      "observacoes": ""
+    },
+    {
+      "pais": "Namíbia",
+      "nome": "Namibia Premiership (Namíbia)",
+      "nivel": 1,
+      "clubes": [
+        "African Stars",
+        "Eeshoke Chula Chula",
+        "Mighty Gunners",
+        "Ongos FC",
+        "KK Palace",
+        "UNAM FC",
+        "Young African",
+        "Blue Waters",
+        "Tigers (United Africa Tigers)",
+        "Life Fighters",
+        "Rundu Chiefs",
+        "Khomas NAMPOL"
+      ],
+      "formato": "16 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 30 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "3 últimos caem à First Division.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Namibia_Premiership",
+      "observacoes": "LACUNA: 12 de 16 clubes confirmados nas fontes consultadas."
+    },
+    {
+      "pais": "Madagascar",
+      "nome": "Malagasy Pro League (Madagascar)",
+      "nivel": 1,
+      "clubes": [
+        "CFFA",
+        "AS Fanalamanga",
+        "Elgeco Plus",
+        "Ajesaia",
+        "COSFA",
+        "Disciples FC",
+        "FC Rouge",
+        "Tia Kitra",
+        "Zanakala FC",
+        "Mama FC"
+      ],
+      "formato": "Liga profissional curta, geralmente fase de grupos + play-offs pelo título (formato varia; ~12 clubes).",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "Rebaixamento irregular/não consolidado.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2026%E2%80%9327_CAF_Champions_League",
+      "observacoes": "LACUNA GRANDE: só campeão (CFFA), AS Fanalamanga e Elgeco Plus confirmados para o ciclo; demais nomes são clubes reais recentes da Pro League, composição 2025-26 não confirmada clube a clube."
+    },
+    {
+      "pais": "Mauritânia",
+      "nome": "Super D1 (Mauritânia)",
+      "nivel": 1,
+      "clubes": [
+        "FC Nouadhibou",
+        "FC N'Zidane",
+        "AS Douanes (AC Douane)",
+        "AS Pompier (Pompiers)",
+        "Nouakchott Academy",
+        "Chemal FC",
+        "AS Garde Nationale",
+        "Nouakchott Kings",
+        "ASC SNIM",
+        "ASC GENDRIM",
+        "AS Police",
+        "ASC Ksar",
+        "Inter Nouakchott",
+        "ASC Tidjikja"
+      ],
+      "formato": "14 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 26 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "2 últimos caem à Super D2.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://en.wikipedia.org/wiki/Super_D1",
+      "observacoes": "Grafias variam (Douanes/Pompiers); 14 clubes conforme tabela 2025-26 consultada."
+    },
+    {
+      "pais": "Níger",
+      "nome": "Super Ligue (Níger)",
+      "nivel": 1,
+      "clubes": [
+        "ASN Nigelec",
+        "US Gendarmerie Nationale",
+        "AS FAN",
+        "AS Police Niamey",
+        "AS Garde Nationale",
+        "AS Douanes",
+        "Sahel SC",
+        "Espoir FC de Zinder",
+        "AS ZAM",
+        "JS Tahoua",
+        "Tagour Provincial Club",
+        "Urana FC",
+        "Liberté FC",
+        "AS UAM",
+        "Olympic FC",
+        "Renaissance Club de Boukoki"
+      ],
+      "formato": "16 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 30 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "2 últimos caem à Ligue Nationale (2ª divisão).",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://globalsportsarchive.com/en/soccer/competition/super-ligue-2025-2026/77641",
+      "observacoes": ""
+    },
+    {
+      "pais": "Togo",
+      "nome": "Championnat National D1 (D1 Lonato) (Togo)",
+      "nivel": 1,
+      "clubes": [
+        "ASC Kara (ASCK)",
+        "ASKO Kara",
+        "Étoile Filante du Togo",
+        "Unisport FC",
+        "Dynamic Togolais (DYTO)",
+        "Entente II Lomé",
+        "AC Barracuda",
+        "AS Tambo",
+        "Semassi FC",
+        "AS Gbohloé-Su",
+        "Gomido FC",
+        "AS OTR",
+        "AS Binah",
+        "Espoir FC"
+      ],
+      "formato": "14 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 26 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "2 últimos caem à D2.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://globalsportsarchive.com/en/soccer/competition/d1-lonato-2025-2026/77607",
+      "observacoes": ""
+    },
+    {
+      "pais": "Benim",
+      "nome": "Ligue 1 (Celtiis Ligue 1) (Benim)",
+      "nivel": 1,
+      "clubes": [
+        "AS Sobemap",
+        "Coton FC",
+        "ASPAC",
+        "Loto-Popo FC",
+        "Buffles du Borgou",
+        "US Cavaliers",
+        "Hodio FC",
+        "AS Cotonou",
+        "Damissa FC",
+        "ASVO FC",
+        "Dynamo d'Abomey",
+        "Panthères FC",
+        "Ayema FC",
+        "Bani Gansè FC",
+        "Espoir FC Savalou",
+        "Kraké FC",
+        "Dragons FC",
+        "JS Pobè",
+        "Dadjè FC"
+      ],
+      "formato": "18 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 34 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "2 últimos caem à Ligue 2.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://us.soccerway.com/benin/ligue-1-2025-2026/",
+      "observacoes": "19 nomes citados entre fontes (uma fonte indica 17 equipes); conferir composição exata — possível desistência no caminho."
+    },
+    {
+      "pais": "Congo",
+      "nome": "Ligue 1 (Congo)",
+      "nivel": 1,
+      "clubes": [
+        "AC Léopards de Dolisie",
+        "AS Otohô d'Oyo",
+        "Diables Noirs",
+        "Étoile du Congo",
+        "JS Talangaï",
+        "FC Kondzo",
+        "Inter Club Brazzaville",
+        "Cheminots",
+        "Kouilou Football Académie (KFA)",
+        "Nathaly's FC",
+        "Ponténégrine",
+        "Vegas FC",
+        "AS BNG",
+        "CARA Brazzaville"
+      ],
+      "formato": "Formato instável: edições recentes em grupo único ou 2 grupos; 2025-26 consta interrompida/curta em algumas fontes, com Léopards campeão.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "Rebaixamento irregular.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://www.forebet.com/en/predictions-republic-of-the-congo/standing",
+      "observacoes": "LACUNA: composição 2025-26 não confirmada clube a clube; nomes são os clubes reais recorrentes da Ligue 1 congolesa."
+    },
+    {
+      "pais": "Gabão",
+      "nome": "Championnat National D1 (Gabão)",
+      "nivel": 1,
+      "clubes": [
+        "AS Mangasport",
+        "FC 105 Libreville",
+        "US Bitam",
+        "CF Mounana",
+        "AS Stade Mandji",
+        "AO CMS",
+        "AS Pélican",
+        "Bouenguidi Sports",
+        "AS Dikaki",
+        "Lozo Sport",
+        "AS Oyem",
+        "Stade Migovéen"
+      ],
+      "formato": "12–14 clubes, turno e returno quando disputado integralmente; calendário frequentemente interrompido.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "Rebaixamento irregular.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://www.sporcle.com/games/ineverknewthat/2025-26-caf-club-champions/results",
+      "observacoes": "LACUNA GRANDE: só Mangasport (campeão) e FC 105 confirmados no ciclo; demais são clubes reais recentes, composição 2025-26 não confirmada."
+    },
+    {
+      "pais": "Guiné Equatorial",
+      "nome": "Primera División (Guiné Equatorial)",
+      "nivel": 1,
+      "clubes": [
+        "Fundación Bata (Fundación de Bata)",
+        "15 de Agosto de Akonibe",
+        "Deportivo Mongomo",
+        "Leones Vegetarianos",
+        "Sony de Elá Nguema",
+        "Atlético Semu",
+        "Cano Sport Academy",
+        "Real Rebola",
+        "Dragón FC",
+        "The Panthers"
+      ],
+      "formato": "Liga em 2 zonas regionais (Bioko e continente) + fase final/liguilla pelo título.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "Rebaixamento por zona, irregular.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://www.sporcle.com/games/ineverknewthat/2025-26-caf-club-champions/results",
+      "observacoes": "LACUNA GRANDE: só Fundación Bata (campeão) e 15 de Agosto confirmados no ciclo; demais são clubes reais recentes."
+    },
+    {
+      "pais": "Malawi",
+      "nome": "Super League of Malawi (Malawi)",
+      "nivel": 1,
+      "clubes": [
+        "Mighty Wanderers",
+        "FCB Nyasa Big Bullets",
+        "Silver Strikers",
+        "Blue Eagles",
+        "Civil Service United",
+        "Kamuzu Barracks",
+        "Moyale Barracks",
+        "Chitipa United",
+        "Karonga United",
+        "Creck Sporting Club",
+        "Mafco FC",
+        "Dedza Dynamos",
+        "Baka City",
+        "Mzuzu City Hammers",
+        "Songwe Border United",
+        "Ekwendeni Hammers"
+      ],
+      "formato": "16 clubes, temporada de ano civil (2025), Pontos corridos, turno e returno; campeão = maior pontuador. 30 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "3–4 últimos caem às ligas regionais (2ª divisão).",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://sportradar.com/?q=1229872578873935946",
+      "observacoes": "Temporada 2025; miolo da tabela reconstruído de fontes secundárias."
+    },
+    {
+      "pais": "Essuatíni",
+      "nome": "Premier League of Eswatini (Essuatíni)",
+      "nivel": 1,
+      "clubes": [
+        "Nsingizini Hotspurs",
+        "Manzini Sea Birds",
+        "Young Buffaloes",
+        "Green Mamba",
+        "Mbabane Highlanders",
+        "Royal Leopards",
+        "Moneni Pirates",
+        "Mbabane Swallows",
+        "Tabankulu Celtics",
+        "Rangers FC",
+        "Ezulwini United",
+        "Ubombo Sugar",
+        "Amawele FC",
+        "Malanti Chiefs",
+        "Sisonkhe FC",
+        "Manzini Wanderers"
+      ],
+      "formato": "16 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 30 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "Últimos caem à National First Division, com play-off de permanência para o antepenúltimo em 2025-26.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Premier_League_of_Eswatini",
+      "observacoes": ""
+    },
+    {
+      "pais": "Lesoto",
+      "nome": "Lesotho Premier League (Lesoto)",
+      "nivel": 1,
+      "clubes": [
+        "Lijabatho FC",
+        "Lifofane FC",
+        "Bantu FC",
+        "Matlama FC",
+        "Majantja FC",
+        "Lioli FC",
+        "LMPS FC",
+        "LCS FC",
+        "LDF FC",
+        "Manonyane FC",
+        "LU FC",
+        "Machokha FC",
+        "Liphakoe FC",
+        "Maroala FC"
+      ],
+      "formato": "16 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 30 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "2 últimos caem à A-Division.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://www.rsssf.org/tablesl/leso2026.html",
+      "observacoes": "LACUNA: 14 de 16 clubes confirmados nas fontes consultadas."
+    },
+    {
+      "pais": "Serra Leoa",
+      "nome": "Sierra Leone Premier League (Serra Leoa)",
+      "nivel": 1,
+      "clubes": [
+        "Bo Rangers",
+        "Star Sport Academy",
+        "Bai Bureh Warriors",
+        "East End Lions",
+        "FC Kallon",
+        "Ports Authority",
+        "Mighty Blackpool",
+        "Diamond Stars",
+        "Wusum Stars",
+        "Lamboi FC",
+        "Bhantal FC",
+        "Abacha City",
+        "Freetonians SLIFA",
+        "Freetown City"
+      ],
+      "formato": "18 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 34 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "4 últimos caem à Division One.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://www.rsssf.org/tabless/sier2026.html",
+      "observacoes": "LACUNA: 14 de 18 clubes confirmados nas fontes consultadas."
+    },
+    {
+      "pais": "Libéria",
+      "nome": "LFA First Division (Libéria)",
+      "nivel": 1,
+      "clubes": [
+        "Watanga FC",
+        "Bea Mountain FC",
+        "FC Fassell",
+        "LPRC Oilers",
+        "LISCR FC",
+        "Paynesville FC",
+        "Discoveries SA",
+        "Wologizi FC",
+        "Heaven Eleven",
+        "Borough FC",
+        "Downtown FC",
+        "Gardnersville FC",
+        "Black Man Warrior",
+        "Freeport FC",
+        "Jubilee FC"
+      ],
+      "formato": "14 clubes efetivos (+ Jubilee excluído, resultados anulados), Pontos corridos, turno e returno; campeão = maior pontuador. 26 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "Últimos caem à Second Division; Jubilee rebaixado por exclusão em 2025-26.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://www.rsssf.org/tablesl/liber2026.html",
+      "observacoes": ""
+    },
+    {
+      "pais": "Gâmbia",
+      "nome": "GFF First Division League (Gâmbia)",
+      "nivel": 1,
+      "clubes": [
+        "Medina United",
+        "Fortune FC",
+        "Gambia Ports Authority",
+        "Bombada FC",
+        "Brikama United",
+        "Real de Banjul",
+        "BST Galaxy",
+        "Hawks FC",
+        "Wallidan FC",
+        "Marimoo Pakfood",
+        "Gambian Dutch Lions",
+        "TMT Football Academy",
+        "Elite United",
+        "Sibanor United",
+        "Steve Biko FC"
+      ],
+      "formato": "16 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 30 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "Últimos caem à Second Division, com play-off de permanência em 2025-26.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://globalsportsarchive.com/en/soccer/competition/gff-first-division-league-2025-2026/77972",
+      "observacoes": "LACUNA: 15 nomes citados (incl. clubes de play-off); conferir os 16 exatos. Grafia Medina/Madina United varia."
+    },
+    {
+      "pais": "Chade",
+      "nome": "Linafoot (Championnat National Intégral) (Chade)",
+      "nivel": 1,
+      "clubes": [
+        "Aiglons FC",
+        "AS PSI",
+        "TP Elect-Sport",
+        "Scorpion FC (Borkou)",
+        "UDM FC (Université de Moundou)",
+        "Elephant FC (Am Timan)",
+        "Espoir FC Bongor",
+        "Foullah Edifice",
+        "AS Santé d'Abéché",
+        "Aiglons FC Hadjer Lamis",
+        "Elan Derby de Pala",
+        "FC Onape de Doba"
+      ],
+      "formato": "12 clubes vencedores das ligas provinciais, torneio nacional concentrado (retomada após 3 anos sem campeonato, em 2025-26).",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "Sem rebaixamento clássico; vagas definidas pelas ligas provinciais.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://sportnewsafrica.com/en/news/football-chad-resumption-of-the-national-championship-after-three-years/",
+      "observacoes": "Dois 'Aiglons' distintos citados na fonte (capital e Hadjer Lamis); conferir."
+    },
+    {
+      "pais": "Somália",
+      "nome": "Somali Premier League (First Division) (Somália)",
+      "nivel": 1,
+      "clubes": [
+        "Gaadiidka FC",
+        "Heegan FC",
+        "Dekedaha FC",
+        "Mogadishu City Club",
+        "Horseed SC",
+        "Badbaado FC",
+        "Jeenyo United",
+        "Jazeera SC",
+        "Elman SC",
+        "Sahafi FC",
+        "Jubba FC"
+      ],
+      "formato": "12 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 22 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "Últimos caem à segunda divisão.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://www.lvscore.com/football/somalia/premier-league/",
+      "observacoes": "LACUNA: 11 de 12 clubes confirmados nas fontes consultadas."
+    },
+    {
+      "pais": "Djibuti",
+      "nome": "Djibouti Premier League (Djibuti)",
+      "nivel": 1,
+      "clubes": [
+        "AS Port",
+        "AS Ali Sabieh/Djibouti Télécom (ASAS)",
+        "Garde Côtes",
+        "FC Arta/SIHD",
+        "CF Gendarmerie Nationale",
+        "AS Jeunes Jago/Sapeurs Pompiers",
+        "FC Obock"
+      ],
+      "formato": "10 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 18 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "2 últimos caem à 2ª divisão.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://calankii.com/en/society/djibouti-premier-league-2025-26/",
+      "observacoes": "LACUNA: 7 de 10 clubes confirmados nas fontes consultadas."
+    },
+    {
+      "pais": "Comores",
+      "nome": "Championnat des Comores (Comores)",
+      "nivel": 1,
+      "clubes": [
+        "Fomboni FC",
+        "Volcan Club de Moroni",
+        "Gombessa Sport",
+        "US Zilimadjou",
+        "Djabal FC d'Iconi",
+        "Atomic Ngomé",
+        "Étoile des Comores",
+        "US Mbéni",
+        "Angelus Club"
+      ],
+      "formato": "Ligas regionais das 3 ilhas (Ngazidja, Ndzuani, Mwali); campeões regionais disputam triangular nacional pelo título.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "Rebaixamento dentro de cada liga regional.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://www.rsssf.org/tablesc/como2026.html",
+      "observacoes": "Não há liga nacional única: clubes listados são os principais das ligas regionais 2025-26."
+    },
+    {
+      "pais": "Maurício",
+      "nome": "Mauritian Premier League (National Super League) (Maurício)",
+      "nivel": 1,
+      "clubes": [
+        "La Cure Waves",
+        "Pamplemousses SC",
+        "Chebel Citizen SC",
+        "Cercle de Joachim",
+        "AS Rivière du Rempart",
+        "AS Port-Louis 2000",
+        "Petite Rivière Noire FC",
+        "AS Vacoas-Phoenix",
+        "Pointe-aux-Sables Mates"
+      ],
+      "formato": "10 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 18 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "2 últimos caem à 1ª divisão (segundo nível).",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://globalsportsarchive.com/en/soccer/competition/national-super-league-2025-2026/78677",
+      "observacoes": "LACUNA: 9 de 10 clubes confirmados nas fontes consultadas."
+    },
+    {
+      "pais": "Seicheles",
+      "nome": "Seychelles Premier League (Seicheles)",
+      "nivel": 1,
+      "clubes": [
+        "Foresters Mont Fleuri",
+        "Côte d'Or FC",
+        "Saint Louis Suns United",
+        "La Passe FC",
+        "LightStars FC",
+        "Anse Réunion FC",
+        "Red Star Defence Forces",
+        "Northern Dynamo",
+        "Saint Michel United",
+        "Bel Air FC"
+      ],
+      "formato": "~10 clubes, turno e returno (formato varia).",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "Rebaixamento para a 2ª divisão, irregular.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://www.sporcle.com/games/ineverknewthat/2025-26-caf-club-champions/results",
+      "observacoes": "LACUNA GRANDE: só Foresters (campeão) e Côte d'Or confirmados no ciclo; demais são clubes reais recentes."
+    },
+    {
+      "pais": "Eritreia",
+      "nome": "Eritrean Premier League (Eritreia)",
+      "nivel": 1,
+      "clubes": [
+        "Denden FC",
+        "Red Sea FC",
+        "Asmara Brewery FC",
+        "Al Tahrir FC",
+        "Adulis FC",
+        "Mendefera FC"
+      ],
+      "formato": "Liga nacional irregular, frequentemente não disputada ou sem divulgação; Eritreia raramente inscreve clubes nas competições CAF.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "Sem rebaixamento consolidado divulgado.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://www.sporcle.com/games/ineverknewthat/2025-26-caf-club-champions/results",
+      "observacoes": "LACUNA GRANDE: sem confirmação de edição 2025-26 disputada; Denden consta como campeão mais recente. Vagas CAF: elegível a 1+1, mas sem inscrição recente conhecida."
+    },
+    {
+      "pais": "Sudão do Sul",
+      "nome": "South Sudan Premier League (Sudão do Sul)",
+      "nivel": 1,
+      "clubes": [
+        "El Merriekh Bentiu",
+        "Jamus SC",
+        "Malakia SC",
+        "Al Ghazala Wau",
+        "Holy Family",
+        "Kator FC",
+        "Atlabara FC",
+        "Al Hilal Wau",
+        "Wajuma FC",
+        "Bentiu City",
+        "Lion Hunters"
+      ],
+      "formato": "14 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 26 rodadas, todos os jogos em Juba.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "2 últimos caem à National League (2º nível).",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://www.rsssf.org/tablesz/zsoed2026.html",
+      "observacoes": "LACUNA: 11 de 14 clubes confirmados nas fontes consultadas."
+    },
+    {
+      "pais": "República Centro-Africana",
+      "nome": "Super Ligue (República Centro-Africana)",
+      "nivel": 1,
+      "clubes": [
+        "AS Tempête Mocaf",
+        "Olympic Real de Bangui",
+        "SCAF Tocages",
+        "Anges de Fatima",
+        "Red Star Bangui",
+        "Castel Foot",
+        "AS Pélican de Sibut",
+        "Dégrand Sportif"
+      ],
+      "formato": "Liga concentrada em Bangui, formato irregular; sem edição 2025-26 amplamente documentada nas fontes.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "Rebaixamento irregular.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://www.sporcle.com/games/ineverknewthat/2025-26-caf-club-champions/results",
+      "observacoes": "LACUNA GRANDE: só AS Tempête Mocaf confirmado como campeão do ciclo; demais são clubes reais recentes de Bangui."
+    },
+    {
+      "pais": "Burundi",
+      "nome": "Primus Ligue A (Burundi)",
+      "nivel": 1,
+      "clubes": [
+        "Aigle Noir Makamba",
+        "Musongati FC",
+        "Flambeau du Centre",
+        "Royal Vision 2026",
+        "Rukinzo FC",
+        "Vital'O FC",
+        "Bumamuru FC",
+        "Muzinga FC",
+        "Inter Star",
+        "BS Dynamik",
+        "Kayanza United",
+        "Le Messager Ngozi",
+        "Olympic Star Muyinga",
+        "BG Green Farmers"
+      ],
+      "formato": "16 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 30 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "3 últimos caem à Ligue B.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://globalsportsarchive.com/en/soccer/competition/primus-ligue-a-2025-2026/77075",
+      "observacoes": "LACUNA: 14 de 16 clubes confirmados; grafias variam entre fontes."
+    },
+    {
+      "pais": "Cabo Verde",
+      "nome": "Campeonato Nacional de Futebol (Cabo Verde)",
+      "nivel": 1,
+      "clubes": [
+        "GD Palmeira",
+        "CS Mindelense",
+        "Académica do Porto Novo",
+        "SC África Show",
+        "Boavista FC da Praia",
+        "CD Onze Unidos",
+        "CD Benfica (Santa Cruz)",
+        "SC Atlético de São Nicolau",
+        "GD Scorpions Vermelho",
+        "Sporting Clube da Praia",
+        "Académica da Praia",
+        "FC Derby"
+      ],
+      "formato": "Campeonatos regionais por ilha + fase nacional curta (12 clubes em grupo único de 6 jogos em 2025-26) + meias-finais e final.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "Sem rebaixamento nacional; acesso via campeonatos regionais.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://globalsportsarchive.com/en/soccer/competition/campeonato-nacional-de-futebol-2025-2026/79963",
+      "observacoes": "Clubes da fase nacional; composição exata dos 12 pode variar entre fontes."
+    },
+    {
+      "pais": "Guiné-Bissau",
+      "nome": "Campeonato Nacional (Liga Orange) (Guiné-Bissau)",
+      "nivel": 1,
+      "clubes": [
+        "FC Canchungo",
+        "SC Portos de Bissau",
+        "Cupelum FC",
+        "CDR Gabú",
+        "Sport Bissau e Benfica",
+        "Massaf SC",
+        "Sporting Clube de Bissau",
+        "UD Internacional de Bissau (UDIB)",
+        "Hafia de Bafatá",
+        "FC Cumura",
+        "Flamengo de Pefine",
+        "Tigres de Fronteira",
+        "Arados FC",
+        "Os Balantas de Mansôa",
+        "Nuno Tristão FC",
+        "Atlético de Bissorã"
+      ],
+      "formato": "16 clubes, Pontos corridos, turno e returno; campeão = maior pontuador. 30 rodadas.",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "2 últimos caem à 2ª divisão.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://globalsportsarchive.com/en/soccer/competition/liga-orange-2026/78705",
+      "observacoes": "Últimos nomes da tabela reconstruídos; conferir composição exata dos 16."
+    },
+    {
+      "pais": "São Tomé e Príncipe",
+      "nome": "Campeonato Santomense (São Tomé e Príncipe)",
+      "nivel": 1,
+      "clubes": [
+        "Desportivo 1º de Maio",
+        "Operário FC (Benfica)",
+        "Vitória do Riboque",
+        "Sporting Clube do Príncipe",
+        "UDRA",
+        "Aliança Nacional",
+        "Caixão Grande",
+        "Folha Fede",
+        "Trindade FC",
+        "Santana FC"
+      ],
+      "formato": "Campeonatos separados de São Tomé (1ª divisão) e Príncipe; campeão nacional definido em final entre os campeões insulares (formato varia).",
+      "acesso": "— (divisão principal)",
+      "rebaixamento": "Rebaixamento dentro do campeonato de São Tomé.",
+      "vagas_continentais": {
+        "caf_champions_league": 1,
+        "caf_confederation_cup": 1
+      },
+      "criterio_continental": "Campeão da liga → CAF Champions League; campeão da copa nacional (ou vice/2º da liga quando não há copa ou o campeão já está na Champions) → CAF Confederation Cup. Fora do top-12 CAF: 1 vaga em cada competição (inscrição nem sempre efetivada).",
+      "fonte_url": "https://rankings.citizenofnowhere.org/football/insights/history",
+      "observacoes": "LACUNA GRANDE: campeão 2026 consta Desportivo 1º de Maio em uma fonte e Operário/Benfica em outra; composição não confirmada clube a clube. São Tomé raramente inscreve clubes na CAF."
+    }
+  ],
+  "continentais": [
+    {
+      "nome": "CAF Champions League",
+      "formato_real": "62 clubes de 50 associações em 2025-26. 1ª fase preliminar (60 clubes, ida e volta) e 2ª fase preliminar (30 vencedores + Al Ahly e Mamelodi Sundowns, que tiveram bye pelo ranking de clubes CAF), ida e volta; 16 vencedores à fase de grupos (4 grupos de 4, turno e returno); 2 primeiros de cada grupo às quartas de final, semifinais e final, todos em ida e volta.",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_CAF_Champions_League_qualifying_rounds",
+      "classificados_ciclo_atual": [
+        {
+          "clube": "Al Ahly",
+          "pais": "Egito",
+          "fase_entrada": "2ª fase preliminar (bye na 1ª)",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Pyramids",
+          "pais": "Egito",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vice-campeão nacional 2024-25 (país top-12 CAF, 2ª vaga) e campeão defensor da CAF Champions League"
+        },
+        {
+          "clube": "RS Berkane",
+          "pais": "Marrocos",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "AS FAR",
+          "pais": "Marrocos",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vice-campeão nacional 2024-25 (país top-12 CAF, 2ª vaga)"
+        },
+        {
+          "clube": "Mamelodi Sundowns",
+          "pais": "África do Sul",
+          "fase_entrada": "2ª fase preliminar (bye na 1ª)",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Orlando Pirates",
+          "pais": "África do Sul",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vice-campeão nacional 2024-25 (país top-12 CAF, 2ª vaga)"
+        },
+        {
+          "clube": "MC Alger",
+          "pais": "Argélia",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "JS Kabylie",
+          "pais": "Argélia",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vice-campeão nacional 2024-25 (país top-12 CAF, 2ª vaga)"
+        },
+        {
+          "clube": "Young Africans",
+          "pais": "Tanzânia",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Simba SC",
+          "pais": "Tanzânia",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vice-campeão nacional 2024-25 (país top-12 CAF, 2ª vaga)"
+        },
+        {
+          "clube": "Espérance de Tunis",
+          "pais": "Tunísia",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "US Monastir",
+          "pais": "Tunísia",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vice-campeão nacional 2024-25 (país top-12 CAF, 2ª vaga)"
+        },
+        {
+          "clube": "Petro de Luanda",
+          "pais": "Angola",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Wiliete SC",
+          "pais": "Angola",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vice-campeão nacional 2024-25 (país top-12 CAF, 2ª vaga)"
+        },
+        {
+          "clube": "FC Les Aigles du Congo",
+          "pais": "RD Congo",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "FC Saint-Éloi Lupopo",
+          "pais": "RD Congo",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vice-campeão nacional 2024-25 (país top-12 CAF, 2ª vaga)"
+        },
+        {
+          "clube": "Al Hilal Omdurman",
+          "pais": "Sudão",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Al Merrikh Omdurman",
+          "pais": "Sudão",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vice-campeão nacional 2024-25 (país top-12 CAF, 2ª vaga)"
+        },
+        {
+          "clube": "Stade d'Abidjan",
+          "pais": "Costa do Marfim",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "ASEC Mimosas",
+          "pais": "Costa do Marfim",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vice-campeão nacional 2024-25 (país top-12 CAF, 2ª vaga)"
+        },
+        {
+          "clube": "Al Ahli Tripoli",
+          "pais": "Líbia",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Al Hilal Benghazi",
+          "pais": "Líbia",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vice-campeão nacional 2024-25 (país top-12 CAF, 2ª vaga)"
+        },
+        {
+          "clube": "Remo Stars",
+          "pais": "Nigéria",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Rivers United",
+          "pais": "Nigéria",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vice-campeão nacional 2024-25 (país top-12 CAF, 2ª vaga)"
+        },
+        {
+          "clube": "Stade Malien",
+          "pais": "Mali",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Bibiani Gold Stars",
+          "pais": "Gana",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Horoya AC",
+          "pais": "Guiné",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Gaborone United",
+          "pais": "Botswana",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "ASC Jaraaf",
+          "pais": "Senegal",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "FC Nouadhibou",
+          "pais": "Mauritânia",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "AC Léopards de Dolisie",
+          "pais": "Congo",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Colombe Sportive",
+          "pais": "Camarões",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "ASC Kara",
+          "pais": "Togo",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Vipers SC",
+          "pais": "Uganda",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Associação Black Bulls",
+          "pais": "Moçambique",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Power Dynamos",
+          "pais": "Zâmbia",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Nsingizini Hotspurs",
+          "pais": "Essuatíni",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "AS FAN",
+          "pais": "Níger",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Rahimo FC",
+          "pais": "Burkina Faso",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Dadjè FC",
+          "pais": "Benim",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Aigle Noir Makamba",
+          "pais": "Burundi",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "AS Tempête Mocaf",
+          "pais": "República Centro-Africana",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "US Zilimadjou",
+          "pais": "Comores",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "ASAS Djibouti Télécom",
+          "pais": "Djibuti",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Ethiopian Insurance",
+          "pais": "Etiópia",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Kenya Police",
+          "pais": "Quênia",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "APR FC",
+          "pais": "Ruanda",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Mogadishu City Club",
+          "pais": "Somália",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Jamus SC",
+          "pais": "Sudão do Sul",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "AS Mangasport",
+          "pais": "Gabão",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Fundación Bata",
+          "pais": "Guiné Equatorial",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Real de Banjul",
+          "pais": "Gâmbia",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "FC Fassell",
+          "pais": "Libéria",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "East End Lions",
+          "pais": "Serra Leoa",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Silver Strikers",
+          "pais": "Malawi",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Cercle de Joachim",
+          "pais": "Maurício",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "African Stars",
+          "pais": "Namíbia",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Côte d'Or FC",
+          "pais": "Seicheles",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Lioli FC",
+          "pais": "Lesoto",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Elgeco Plus",
+          "pais": "Madagascar",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Simba Bhora",
+          "pais": "Zimbábue",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        },
+        {
+          "clube": "Mlandege FC",
+          "pais": "Tanzânia (Zanzibar)",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão nacional 2024-25"
+        }
+      ]
+    },
+    {
+      "nome": "CAF Confederation Cup",
+      "formato_real": "58 clubes de 46 associações em 2025-26. 1ª fase preliminar (52 clubes, ida e volta) e 2ª fase preliminar (26 vencedores + 6 clubes com bye pelo ranking CAF: Zamalek, Wydad, USM Alger, CR Belouizdad, Stellenbosch e Al Masry), ida e volta; 16 vencedores à fase de grupos (4 grupos de 4, turno e returno); 2 primeiros de cada grupo às quartas, semifinais e final em ida e volta. Sem repescagem de eliminados da Champions League no formato atual.",
+      "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_CAF_Confederation_Cup_qualifying_rounds",
+      "classificados_ciclo_atual": [
+        {
+          "clube": "Zamalek",
+          "pais": "Egito",
+          "fase_entrada": "2ª fase preliminar (bye na 1ª)",
+          "criterio": "3º colocado da liga 2024-25 (país top-12 CAF)"
+        },
+        {
+          "clube": "Al Masry",
+          "pais": "Egito",
+          "fase_entrada": "2ª fase preliminar (bye na 1ª)",
+          "criterio": "4º colocado da liga 2024-25"
+        },
+        {
+          "clube": "Wydad Casablanca",
+          "pais": "Marrocos",
+          "fase_entrada": "2ª fase preliminar (bye na 1ª)",
+          "criterio": "3º colocado da liga 2024-25 (país top-12 CAF)"
+        },
+        {
+          "clube": "Olympique Safi",
+          "pais": "Marrocos",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão da Coupe du Trône (edição indicada pela federação marroquina)"
+        },
+        {
+          "clube": "Stellenbosch",
+          "pais": "África do Sul",
+          "fase_entrada": "2ª fase preliminar (bye na 1ª)",
+          "criterio": "3º colocado da liga 2024-25 (país top-12 CAF)"
+        },
+        {
+          "clube": "Kaizer Chiefs",
+          "pais": "África do Sul",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão da Nedbank Cup 2024-25"
+        },
+        {
+          "clube": "CR Belouizdad",
+          "pais": "Argélia",
+          "fase_entrada": "2ª fase preliminar (bye na 1ª)",
+          "criterio": "3º colocado da liga 2024-25 (país top-12 CAF)"
+        },
+        {
+          "clube": "USM Alger",
+          "pais": "Argélia",
+          "fase_entrada": "2ª fase preliminar (bye na 1ª)",
+          "criterio": "Campeão da Copa da Argélia 2024-25"
+        },
+        {
+          "clube": "Azam FC",
+          "pais": "Tanzânia",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "3º colocado da liga 2024-25 (país top-12 CAF)"
+        },
+        {
+          "clube": "Singida Black Stars",
+          "pais": "Tanzânia",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "4º colocado da liga 2024-25"
+        },
+        {
+          "clube": "Étoile du Sahel",
+          "pais": "Tunísia",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "3º colocado da liga 2024-25 (país top-12 CAF)"
+        },
+        {
+          "clube": "Stade Tunisien",
+          "pais": "Tunísia",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vice-campeão da Copa da Tunísia 2024-25 (campeão já classificado à Champions)"
+        },
+        {
+          "clube": "1º de Agosto",
+          "pais": "Angola",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "3º colocado da liga 2024-25 (país top-12 CAF)"
+        },
+        {
+          "clube": "Kabuscorp do Palanca",
+          "pais": "Angola",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão da copa nacional (vaga da associação) (Taça de Angola; critério exato a confirmar)"
+        },
+        {
+          "clube": "AS Maniema Union",
+          "pais": "RD Congo",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "3º colocado da liga 2024-25 (país top-12 CAF)"
+        },
+        {
+          "clube": "AS Simba (Kolwezi)",
+          "pais": "RD Congo",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga da associação congolesa (critério exato não confirmado)"
+        },
+        {
+          "clube": "Al Ahli Wad Madani",
+          "pais": "Sudão",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga da associação sudanesa (fase de elite 2024-25)"
+        },
+        {
+          "clube": "Al Zamala Um Ruwaba",
+          "pais": "Sudão",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga da associação sudanesa (fase de elite 2024-25)"
+        },
+        {
+          "clube": "AFAD Plateau",
+          "pais": "Costa do Marfim",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga da associação marfinense (liga/copa; critério exato não confirmado)"
+        },
+        {
+          "clube": "FC San Pédro",
+          "pais": "Costa do Marfim",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga da associação marfinense (liga/copa; critério exato não confirmado)"
+        },
+        {
+          "clube": "Al Akhdar",
+          "pais": "Líbia",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "3º colocado da liga 2024-25 (país top-12 CAF)"
+        },
+        {
+          "clube": "Al Ittihad Tripoli",
+          "pais": "Líbia",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "4º colocado da liga 2024-25"
+        },
+        {
+          "clube": "Abia Warriors",
+          "pais": "Nigéria",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "3º colocado da liga 2024-25 (país top-12 CAF)"
+        },
+        {
+          "clube": "Kwara United",
+          "pais": "Nigéria",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Campeão da Federation Cup 2025"
+        },
+        {
+          "clube": "Coton FC",
+          "pais": "Benim",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "USFA",
+          "pais": "Burkina Faso",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "Aigle Royal de la Menoua",
+          "pais": "Camarões",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "Asante Kotoko",
+          "pais": "Gana",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "Hafia FC",
+          "pais": "Guiné",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "Black Man Warrior",
+          "pais": "Libéria",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "ASC SNIM",
+          "pais": "Mauritânia",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "ASN Nigelec",
+          "pais": "Níger",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "Génération Foot",
+          "pais": "Senegal",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "Bhantal FC",
+          "pais": "Serra Leoa",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "AS Gbohloé-Su",
+          "pais": "Togo",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "Flambeau du Centre",
+          "pais": "Burundi",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "AS Port",
+          "pais": "Djibuti",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "Wolaitta Dicha",
+          "pais": "Etiópia",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "Nairobi United",
+          "pais": "Quênia",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "Rayon Sports",
+          "pais": "Ruanda",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "Dekedaha FC",
+          "pais": "Somália",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "Al Merreikh Juba",
+          "pais": "Sudão do Sul",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "NEC FC",
+          "pais": "Uganda",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "KMKM SC",
+          "pais": "Tanzânia (Zanzibar)",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "Djabal FC d'Iconi",
+          "pais": "Comores",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "15 de Agosto de Akonibe",
+          "pais": "Guiné Equatorial",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "FC 105 Libreville",
+          "pais": "Gabão",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "AS Fanalamanga",
+          "pais": "Madagascar",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "Mighty Wanderers",
+          "pais": "Malawi",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "Pamplemousses SC",
+          "pais": "Maurício",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "Ferroviário de Maputo",
+          "pais": "Moçambique",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "Young African",
+          "pais": "Namíbia",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "Foresters Mont Fleuri",
+          "pais": "Seicheles",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "ZESCO United",
+          "pais": "Zâmbia",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "Jwaneng Galaxy",
+          "pais": "Botswana",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "Djoliba",
+          "pais": "Mali",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "AS Otohô d'Oyo",
+          "pais": "Congo",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        },
+        {
+          "clube": "Royal Leopards",
+          "pais": "Essuatíni",
+          "fase_entrada": "1ª fase preliminar",
+          "criterio": "Vaga única da associação (campeão da copa nacional ou próximo colocado da liga; critério exato não confirmado clube a clube)"
+        }
+      ]
+    }
+  ]
+}

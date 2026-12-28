@@ -47,6 +47,14 @@ import {
   RODADAS_ESTADUAL, FASES_COPA_BRASIL, NOME_FASE_COPA,
 } from '@/utils/managerFormatos'
 import {
+  LIGAS_MUNDO, CONFEDERACOES_MUNDO, COMPETICOES_MUNDO, ligaMundoPorNome,
+  ehClubeMundo, rodadasLigaMundo, zonaLigaMundo, numeroDoTexto,
+  confrontosMundo, desfechoMundo, CALENDARIO_MUNDO, CALENDARIO_MUNDIAL_CLUBES,
+  ehAnoMundialClubes, proximoMundialClubes, classificarMundoNovaTemporada,
+  inscritosIntercontinental, regulamentoMundo, NOMES_COMPETICOES_MUNDO,
+  classificarMundialClubes, confederacaoDoPais,
+} from '@/utils/managerMundo'
+import {
   slotsDaFormacao, compativel, penalidadePosicao, overallEfetivo,
   validarEscalacao, forcaDaEscalacao, autoEscalar, escalacaoSalva, MAX_RESERVAS,
 } from '@/utils/managerEscalacao'
@@ -132,24 +140,38 @@ export default function ManagerPage() {
     const u = (universos?.[0] as Universo) || null
     setUniverso(u)
     if (!u) return
-    const [{ data: comps }, { data: cls }, { data: jgs }] = await Promise.all([
+    // Universo mundial: milhares de clubes/jogadores — tudo paginado
+    // (limite de 1.000/request) com páginas em paralelo.
+    const paginar = async <T,>(criar: (de: number) => PromiseLike<{ data: T[] | null }>): Promise<T[]> => {
+      const todos: T[] = []
+      for (let base = 0; ; base += 5000) {
+        const paginas = await Promise.all(
+          [0, 1000, 2000, 3000, 4000].map((extra) => criar(base + extra)))
+        let acabou = false
+        for (const pagina of paginas) {
+          const linhas = pagina.data || []
+          todos.push(...linhas)
+          if (linhas.length < 1000) acabou = true
+        }
+        if (acabou) break
+      }
+      return todos
+    }
+    const [{ data: comps }, cls, jgs, todos] = await Promise.all([
       supabaseManager.from('manager_competicoes').select('*').eq('universo_id', u.id).order('ordem'),
-      supabaseManager.from('manager_clubes').select('*').eq('universo_id', u.id).order('forca', { ascending: false }),
-      supabaseManager.from('manager_jogos').select('*').eq('universo_id', u.id).eq('temporada', u.temporada).order('rodada'),
+      paginar<ClubeManagerRow>((de) => supabaseManager.from('manager_clubes')
+        .select('*').eq('universo_id', u.id)
+        .order('forca', { ascending: false }).range(de, de + 999) as never),
+      paginar<JogoManagerRow>((de) => supabaseManager.from('manager_jogos')
+        .select('*').eq('universo_id', u.id).eq('temporada', u.temporada)
+        .order('rodada').range(de, de + 999) as never),
+      paginar<ElencoManagerRow>((de) => supabaseManager.from('manager_elencos')
+        .select('*').eq('universo_id', u.id)
+        .order('overall', { ascending: false }).range(de, de + 999) as never),
     ])
     setCompeticoes((comps as CompeticaoManager[]) || [])
-    setClubes((cls as ClubeManagerRow[]) || [])
-    setJogos((jgs as JogoManagerRow[]) || [])
-    // Elencos reais: 2.300 jogadores, paginado (limite de 1.000/request).
-    const todos: ElencoManagerRow[] = []
-    for (let de = 0; ; de += 1000) {
-      const { data } = await supabaseManager.from('manager_elencos')
-        .select('*').eq('universo_id', u.id)
-        .order('overall', { ascending: false }).range(de, de + 999)
-      if (!data?.length) break
-      todos.push(...(data as ElencoManagerRow[]))
-      if (data.length < 1000) break
-    }
+    setClubes(cls)
+    setJogos(jgs)
     setElencos(todos)
     const [{ data: props }, { data: evts }] = await Promise.all([
       supabaseManager.from('manager_propostas').select('*').eq('universo_id', u.id)
@@ -159,18 +181,15 @@ export default function ManagerPage() {
         .order('created_at', { ascending: false }).limit(80),
     ])
     setPropostas((props as PropostaManagerRow[]) || [])
-    const { data: ccs } = await supabaseManager.from('manager_clube_competicoes')
-      .select('*').eq('universo_id', u.id).eq('temporada', u.temporada)
-    setClubeCompeticoes((ccs as ClubeCompeticaoManagerRow[]) || [])
+    const ccs = await paginar<ClubeCompeticaoManagerRow>((de) =>
+      supabaseManager.from('manager_clube_competicoes')
+        .select('*').eq('universo_id', u.id).eq('temporada', u.temporada)
+        .range(de, de + 999) as never)
+    setClubeCompeticoes(ccs)
     setEventos((evts as EventoManagerRow[]) || [])
-    const dirs: DireitoManagerRow[] = []
-    for (let de = 0; ; de += 1000) {
-      const { data } = await supabaseManager.from('manager_direitos')
-        .select('*').eq('universo_id', u.id).range(de, de + 999)
-      if (!data?.length) break
-      dirs.push(...(data as DireitoManagerRow[]))
-      if (data.length < 1000) break
-    }
+    const dirs = await paginar<DireitoManagerRow>((de) =>
+      supabaseManager.from('manager_direitos')
+        .select('*').eq('universo_id', u.id).range(de, de + 999) as never)
     setDireitos(dirs)
     const { data: rodadas } = await supabaseManager.from('manager_rodadas')
       .select('*').eq('universo_id', u.id)
@@ -261,25 +280,37 @@ export default function ManagerPage() {
     [clubes, sessao]
   )
   const ligaEstrangeira = LIGAS_SUL_AMERICA.find((l) => l.competicao === divisao) || null
+  const ligaMundo = ligaMundoPorNome(divisao)
   const clubesDivisao = useMemo(
-    () => ligaEstrangeira
-      ? clubes.filter((c) => c.pais === ligaEstrangeira.pais)
-      : clubes.filter((c) => c.divisao === divisao),
-    [clubes, divisao, ligaEstrangeira]
+    () => ligaMundo
+      ? clubes.filter((c) => c.liga_pais === ligaMundo.nome)
+      : ligaEstrangeira
+        ? clubes.filter((c) => c.pais === ligaEstrangeira.pais)
+        : clubes.filter((c) => c.divisao === divisao && (!c.pais || c.pais === 'Brasil')),
+    [clubes, divisao, ligaEstrangeira, ligaMundo]
   )
   const tabela = useMemo(
-    () => tabelaManager(clubesDivisao, jogos.filter((j) => ligaEstrangeira
+    () => tabelaManager(clubesDivisao, jogos.filter((j) => ligaEstrangeira || ligaMundo
       ? j.competicao === divisao
       : j.competicao === 'liga' && j.divisao === divisao)),
-    [clubesDivisao, jogos, divisao, ligaEstrangeira]
+    [clubesDivisao, jogos, divisao, ligaEstrangeira, ligaMundo]
   )
   const nomeClube = useCallback(
     (id: string) => clubes.find((c) => c.id === id)?.nome || '—',
     [clubes]
   )
+  const elencosPorClube = useMemo(() => {
+    const mapa = new Map<string, ElencoManagerRow[]>()
+    for (const j of elencos) {
+      const lista = mapa.get(j.clube_id)
+      if (lista) lista.push(j)
+      else mapa.set(j.clube_id, [j])
+    }
+    return mapa
+  }, [elencos])
   const elencoDoClube = useCallback(
-    (clubeId: string) => elencos.filter((j) => j.clube_id === clubeId),
-    [elencos]
+    (clubeId: string) => elencosPorClube.get(clubeId) || [],
+    [elencosPorClube]
   )
   const clubeElenco = clubes.find((c) => c.id === clubeElencoId) || meuClube || clubes[0] || null
   const artilharia = useMemo(
@@ -288,7 +319,7 @@ export default function ManagerPage() {
     [elencos]
   )
   const ultimaRodada = universo?.rodada_atual || 0
-  const jogosUltima = ligaEstrangeira
+  const jogosUltima = ligaEstrangeira || ligaMundo
     ? jogos.filter((j) => j.competicao === divisao).sort((a, b) => b.rodada - a.rodada)
         .filter((j, _, arr) => j.rodada === arr[0]?.rodada)
     : jogos.filter((j) => j.competicao === 'liga' && j.rodada === ultimaRodada && j.divisao === divisao)
@@ -845,13 +876,101 @@ export default function ManagerPage() {
       }
     }
 
+    // Ligas do mundo (UEFA/AFC/CAF/Concacaf/OFC): cada uma no seu
+    // formato fiel, espalhadas pela rodada global do universo, com
+    // playoff dos melhores onde o regulamento pede.
+    const simularLigasMundo = (rodadaGlobal: number) => {
+      for (const liga of LIGAS_MUNDO) {
+        const daLiga = clubes.filter((c) => c.liga_pais === liga.nome)
+        if (daLiga.length < 2) continue
+        const { liga: rodadasLiga, playoff } = rodadasLigaMundo(liga, daLiga.length)
+        const total = rodadasLiga + playoff
+        const devidas = Math.floor(rodadaGlobal * total / 59) -
+          Math.floor((rodadaGlobal - 1) * total / 59)
+        const primeira = Math.floor((rodadaGlobal - 1) * total / 59) + 1
+        for (let k = 0; k < devidas; k++) {
+          const rodadaLiga = primeira + k
+          if (rodadaLiga > total) continue
+          if (rodadaLiga <= rodadasLiga) {
+            const ordenados = [...daLiga].sort((a, b) =>
+              b.forca - a.forca || a.nome.localeCompare(b.nome))
+            for (const { mandante, visitante } of gerarRodada(ordenados, rodadaLiga)) {
+              registrar(liga.nome, liga.pais, rodadaLiga, mandante, visitante)
+            }
+          } else {
+            const jogosLiga = [
+              ...jogos.filter((j) => j.competicao === liga.nome),
+              ...novosJogos.filter((j) => j.competicao === liga.nome),
+            ]
+            const tab = tabelaManager(daLiga, jogosLiga as never)
+            const etapa = rodadaLiga - rodadasLiga
+            const qtd = etapa === 1 ? 8 : etapa === 2 ? 4 : 2
+            let vivos = tab.slice(0, 8)
+              .map((l) => clubes.find((c) => c.id === l.clube_id)!).filter(Boolean)
+            if (etapa > 1) {
+              const previos = jogosLiga.filter((j) => j.rodada === rodadaLiga - 1)
+              vivos = previos.map((j) => {
+                const vencedorId = j.vencedor_penaltis_id ||
+                  ((j.gols_mandante || 0) > (j.gols_visitante || 0)
+                    ? j.mandante_id : j.visitante_id)
+                return clubes.find((c) => c.id === vencedorId)!
+              }).filter(Boolean)
+            }
+            const ordenados = [...vivos].sort((a, b) => b.forca - a.forca).slice(0, qtd)
+            for (let i = 0; i < Math.floor(ordenados.length / 2); i++) {
+              const a = ordenados[i]; const b = ordenados[ordenados.length - 1 - i]
+              if (a.id === b.id) continue
+              const placar = registrar(liga.nome, liga.pais, rodadaLiga, a, b, { decisivo: true })
+              if (etapa === playoff) {
+                const vencedorId = placar.vencedor_penaltis_id ||
+                  (placar.gols_mandante > placar.gols_visitante ? a.id : b.id)
+                campeoes.push({ clube_id: vencedorId, competicao: liga.nome })
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Continentais do mundo + Intercontinental + Mundial de Clubes,
+    // nas etapas do calendário global.
+    const simularContinentaisMundo = (rodadaGlobal: number) => {
+      const etapas = [
+        ...(CALENDARIO_MUNDO[rodadaGlobal] || []),
+        ...(ehAnoMundialClubes(universo.temporada)
+          ? CALENDARIO_MUNDIAL_CLUBES[rodadaGlobal] || [] : []),
+      ]
+      for (const [competicao, etapa] of etapas) {
+        const confrontos = confrontosMundo(
+          competicao, etapa, clubes, clubeCompeticoes, jogos as never)
+        for (const conf of confrontos) {
+          const mandante = clubes.find((c) => c.id === conf.mandante_id)!
+          const visitante = clubes.find((c) => c.id === conf.visitante_id)!
+          if (!mandante || !visitante) continue
+          registrar(competicao, etapa, rodadaGlobal, mandante, visitante,
+            { decisivo: conf.decisivo })
+        }
+        if (!confrontos.length) continue
+        const jogosTodos = [
+          ...(jogos as never[]),
+          ...novosJogos.map((j) => j as never),
+        ]
+        const desfecho = desfechoMundo(
+          competicao, etapa, clubes, clubeCompeticoes, jogosTodos as never)
+        for (const id of desfecho.eliminados) eliminados.push({ clube_id: id, competicao })
+        if (desfecho.campeao) campeoes.push({ clube_id: desfecho.campeao, competicao })
+      }
+    }
+
     let descricao = ''
     if (faseAtual === 'estadual') {
       const rodada = rodadaFase + 1
       simularLigasSulAmerica(rodada)
+      simularLigasMundo(rodada)
       simularContinental('estadual', rodada)
+      simularContinentaisMundo(rodada)
       const porUf = new Map<string, ClubeManagerRow[]>()
-      for (const c of clubes.filter((c) => !ehClubeSulAmericano(c))) {
+      for (const c of clubes.filter((c) => !c.pais || c.pais === 'Brasil')) {
         const chave = `${ufDoClube(c)}-${divisaoRegionalDoClube(c, clubes)}`
         porUf.set(chave, [...(porUf.get(chave) || []), c])
       }
@@ -900,6 +1019,7 @@ export default function ManagerPage() {
     } else {
       const rodada = universo.rodada_atual + 1
       simularLigasSulAmerica(21 + rodada)
+      simularLigasMundo(21 + rodada)
       for (const div of ['A', 'B', 'C', 'D']) {
         const daDivisao = clubes.filter((c) => c.divisao === div)
         for (const { mandante, visitante } of gerarRodada(daDivisao, rodada)) {
@@ -934,6 +1054,7 @@ export default function ManagerPage() {
         }
       }
       simularContinental('nacional', rodada)
+      simularContinentaisMundo(21 + rodada)
       if (!(await gravarSimulacao(novosJogos, atualizacoes, golsPorJogador, eliminados, campeoes, transferidos))) {
         setOcupado(false); return null
       }
@@ -957,16 +1078,30 @@ export default function ManagerPage() {
     transferidos: { clube_id: string; fase_entrada: string }[] = []
   ): Promise<boolean> {
     if (!universo) return false
-    const { error } = await supabaseManager.from('manager_jogos').insert(novosJogos)
-    if (error) { setMsg('Erro ao gravar a rodada: ' + error.message); return false }
-    await Promise.all([...atualizacoes.entries()].map(([id, dados]) =>
-      supabaseManager.from('manager_clubes').update(dados).eq('id', id)
-    ))
-    await Promise.all([...golsPorJogador.entries()].map(([jogadorId, gols]) => {
-      const atual = elencos.find((j) => j.id === jogadorId)
-      return supabaseManager.from('manager_elencos')
-        .update({ gols_temporada: (atual?.gols_temporada || 0) + gols }).eq('id', jogadorId)
-    }))
+    for (let i = 0; i < novosJogos.length; i += 500) {
+      const { error } = await supabaseManager
+        .from('manager_jogos').insert(novosJogos.slice(i, i + 500))
+      if (error) { setMsg('Erro ao gravar a rodada: ' + error.message); return false }
+    }
+    const loteClubes = [...atualizacoes.entries()].map(([id, dados]) => ({ id, ...dados }))
+    const { error: erroLote } = await supabaseManager
+      .rpc('manager_atualizar_clubes', { p_lote: loteClubes })
+    if (erroLote) {
+      await Promise.all(loteClubes.map(({ id, ...dados }) =>
+        supabaseManager.from('manager_clubes').update(dados).eq('id', id)))
+    }
+    const loteGols = [...golsPorJogador.entries()]
+      .map(([jogador_id, gols]) => ({ jogador_id, gols }))
+    const { error: erroGols } = await supabaseManager
+      .rpc('manager_somar_gols', { p_lote: loteGols })
+    if (erroGols) {
+      await Promise.all(loteGols.map(({ jogador_id, gols }) => {
+        const atual = elencos.find((j) => j.id === jogador_id)
+        return supabaseManager.from('manager_elencos')
+          .update({ gols_temporada: (atual?.gols_temporada || 0) + gols })
+          .eq('id', jogador_id)
+      }))
+    }
     await Promise.all(eliminados.map((e) =>
       supabaseManager.from('manager_clube_competicoes').update({ status: 'eliminado' })
         .eq('universo_id', universo.id).eq('clube_id', e.clube_id)
@@ -1037,13 +1172,45 @@ export default function ManagerPage() {
         })
       }
     }
-    const clubesNovaTemporada = clubes.map((c) => ({ ...c, divisao: nova[c.id] || c.divisao, divisao_regional: novaRegional[c.id] }))
-    await Promise.all(clubes.map((c) =>
-      supabaseManager.from('manager_clubes').update({
-        divisao: nova[c.id] || c.divisao, divisao_regional: novaRegional[c.id],
-        moral_torcida: 50, moral_elenco: 50,
-      }).eq('id', c.id)
-    ))
+    // Acesso/rebaixamento do mundo: entre divisões do mesmo país, pelo
+    // número de vagas de cada liga (playoff decide campeão, tabela decide
+    // quem sobe/cai onde não há mata-mata de acesso separado).
+    const novaLigaPais: Record<string, string | null> = {}
+    for (const c of clubes) novaLigaPais[c.id] = c.liga_pais || null
+    const ordemPorLigaMundo: Record<string, string[]> = {}
+    for (const liga of LIGAS_MUNDO) {
+      const daLiga = clubes.filter((c) => c.liga_pais === liga.nome)
+      if (!daLiga.length) continue
+      ordemPorLigaMundo[liga.nome] = tabelaManager(daLiga,
+        jogos.filter((j) => j.competicao === liga.nome)).map((l) => l.clube_id)
+    }
+    for (const liga of LIGAS_MUNDO) {
+      const ordemLiga = ordemPorLigaMundo[liga.nome] || []
+      if (!ordemLiga.length) continue
+      const acima = LIGAS_MUNDO.find((l) => l.pais === liga.pais && l.nivel === liga.nivel - 1)
+      const abaixo = LIGAS_MUNDO.find((l) => l.pais === liga.pais && l.nivel === liga.nivel + 1)
+      const sobem = acima ? Math.max(1, numeroDoTexto(liga.acesso) || numeroDoTexto(acima.rebaixamento) || 2) : 0
+      const caem = abaixo ? Math.max(1, numeroDoTexto(liga.rebaixamento) || numeroDoTexto(abaixo.acesso) || 2) : 0
+      if (acima) for (const id of ordemLiga.slice(0, sobem)) novaLigaPais[id] = acima.nome
+      if (abaixo) for (const id of ordemLiga.slice(-caem)) novaLigaPais[id] = abaixo.nome
+    }
+    const clubesNovaTemporada = clubes.map((c) => ({
+      ...c, divisao: nova[c.id] || c.divisao,
+      divisao_regional: novaRegional[c.id], liga_pais: novaLigaPais[c.id],
+    }))
+    const loteEncerrar = clubes.map((c) => ({
+      id: c.id, divisao: nova[c.id] || c.divisao,
+      divisao_regional: novaRegional[c.id], liga_pais: novaLigaPais[c.id],
+      moral_torcida: 50, moral_elenco: 50,
+    }))
+    const { error: erroEncerrar } = await supabaseManager
+      .rpc('manager_atualizar_clubes', { p_lote: loteEncerrar })
+    if (erroEncerrar) {
+      for (let i = 0; i < loteEncerrar.length; i += 100) {
+        await Promise.all(loteEncerrar.slice(i, i + 100).map(({ id, ...dados }) =>
+          supabaseManager.from('manager_clubes').update(dados).eq('id', id)))
+      }
+    }
     await supabaseManager.from('manager_elencos')
       .update({ gols_temporada: 0 }).eq('universo_id', universo.id)
     // Calendário da nova temporada, clube a clube, pelos critérios reais.
@@ -1073,9 +1240,14 @@ export default function ManagerPage() {
       ordemPorPais, campeaoLibertadoresId, campeaoSulAmericanaId,
       campeaoCopaBrasilId: campeaoCopaId,
     })
+    const campeoesPorCompeticao: Record<string, string | null> = {}
+    for (const cc of clubeCompeticoes) {
+      if (cc.status === 'campeao') campeoesPorCompeticao[cc.competicao] = cc.clube_id
+    }
     const entradas = clubesNovaTemporada.flatMap((c) =>
       calendarioDoClube(c, clubesNovaTemporada, { ordemSerieA, campeaoCopaId, ordemPorPais })
-        .filter((e) => e.competicao !== 'Libertadores' && e.competicao !== 'Sul-Americana')
+        .filter((e) => e.competicao !== 'Libertadores' && e.competicao !== 'Sul-Americana'
+          && !NOMES_COMPETICOES_MUNDO.includes(e.competicao))
         .map((e) => ({
           universo_id: universo.id, clube_id: c.id, competicao: e.competicao,
           temporada: novaTemporada, status: e.status, criterio: e.criterio, fase_entrada: null as string | null,
@@ -1087,8 +1259,58 @@ export default function ManagerPage() {
       fase_entrada: e.faseEntrada,
       criterio: `${e.criterio} · entra na ${NOME_FASE_ENTRADA[e.faseEntrada]}`,
     })
-    for (let i = 0; i < entradas.length; i += 200) {
-      await supabaseManager.from('manager_clube_competicoes').insert(entradas.slice(i, i + 200))
+    // Continentais do mundo da nova temporada pelos critérios de cada país.
+    for (const e of classificarMundoNovaTemporada({
+      ordemPorLiga: ordemPorLigaMundo, campeoes: campeoesPorCompeticao,
+    })) entradas.push({
+      universo_id: universo.id, clube_id: e.clube_id, competicao: e.competicao,
+      temporada: novaTemporada, status: 'classificado',
+      fase_entrada: e.faseEntrada, criterio: e.criterio,
+    })
+    // Intercontinental FIFA: campeões continentais desta temporada.
+    for (const e of inscritosIntercontinental(campeoesPorCompeticao)) entradas.push({
+      universo_id: universo.id, clube_id: e.clube_id, competicao: e.competicao,
+      temporada: novaTemporada, status: 'classificado',
+      fase_entrada: e.faseEntrada, criterio: e.criterio,
+    })
+    // Copa do Mundo de Clubes: vagas do próximo Mundial pelos campeões
+    // continentais + ranking (força) de cada confederação, 2 por país.
+    const anoMundial = proximoMundialClubes(universo.temporada)
+    const campeoesPorConfed: Record<string, string[]> = {}
+    const principalPorConfed: Record<string, string> = {
+      UEFA: 'Champions League', CONMEBOL: 'Libertadores',
+      Concacaf: 'Concacaf Champions Cup', AFC: 'AFC Champions League Elite',
+      CAF: 'CAF Champions League', OFC: 'OFC Champions League',
+    }
+    for (const [confed, comp] of Object.entries(principalPorConfed)) {
+      const campeao = campeoesPorCompeticao[comp]
+      campeoesPorConfed[confed] = campeao ? [campeao] : []
+    }
+    const rankingPorConfed: Record<string, string[]> = {}
+    const paisPorClube: Record<string, string> = {}
+    for (const c of clubes) paisPorClube[c.id] = c.pais || 'Brasil'
+    for (const confed of ['UEFA', 'CONMEBOL', 'Concacaf', 'AFC', 'CAF', 'OFC']) {
+      rankingPorConfed[confed] = clubes
+        .filter((c) => confederacaoDoPais(c.pais || 'Brasil') === confed)
+        .sort((a, b) => b.forca - a.forca).map((c) => c.id)
+    }
+    const classificadosMundial = classificarMundialClubes({
+      campeoesPorConfed, rankingPorConfed, paisPorClube,
+    })
+    await supabaseManager.from('manager_clube_competicoes').delete()
+      .eq('universo_id', universo.id).eq('temporada', anoMundial)
+      .eq('competicao', 'Copa do Mundo de Clubes FIFA')
+    for (let i = 0; i < classificadosMundial.length; i += 200) {
+      await supabaseManager.from('manager_clube_competicoes').insert(
+        classificadosMundial.slice(i, i + 200).map((e) => ({
+          universo_id: universo.id, clube_id: e.clube_id,
+          competicao: 'Copa do Mundo de Clubes FIFA', temporada: anoMundial,
+          status: 'classificado', fase_entrada: e.confederacao,
+          criterio: `${e.criterio} · Mundial de ${anoMundial} (32 clubes)`,
+        })))
+    }
+    for (let i = 0; i < entradas.length; i += 500) {
+      await supabaseManager.from('manager_clube_competicoes').insert(entradas.slice(i, i + 500))
     }
     await supabaseManager.from('manager_universos').update({
       temporada: novaTemporada, rodada_atual: 0,
@@ -2465,6 +2687,20 @@ export default function ManagerPage() {
                 🌎 {l.pais}
               </button>
             ))}
+            <select value={ligaMundo ? divisao : ''}
+              onChange={(e) => { if (e.target.value) setDivisao(e.target.value) }}
+              className="rounded-full bg-sky-300/10 px-4 py-2 text-sm font-black ring-1 ring-sky-300/40">
+              <option value="">🌍 Ligas do mundo (UEFA/AFC/CAF/Concacaf/OFC)…</option>
+              {CONFEDERACOES_MUNDO.map((confed) => (
+                <optgroup key={confed} label={confed}>
+                  {LIGAS_MUNDO.filter((l) => l.confederacao === confed).map((l) => (
+                    <option key={l.nome} value={l.nome}>
+                      {l.pais} — {l.nome}{l.nivel > 1 ? ` (divisão ${l.nivel})` : ''}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
           </div>
         )}
 
@@ -2534,6 +2770,36 @@ export default function ManagerPage() {
                 )}
               </div>
             )}
+
+            <div className="rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-sky-300/35">
+              <h3 className="text-xl font-black italic">🌍 Mundo todo: UEFA · AFC · CAF · Concacaf · OFC · FIFA</h3>
+              <p className="mt-2 text-sm font-bold leading-relaxed text-white/65">
+                {LIGAS_MUNDO.length} ligas nacionais com clubes e regulamento fiéis
+                ({CONFEDERACOES_MUNDO.map((confed) => `${confed} ${LIGAS_MUNDO.filter((l) => l.confederacao === confed).length}`).join(' · ')}),
+                divisões de acesso dos países grandes e vaga continental por posição/copa.
+                Campeões continentais se encontram no Intercontinental FIFA e os 32 do
+                Mundial de Clubes saem das vagas por confederação.
+              </p>
+              <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                {COMPETICOES_MUNDO.map((comp) => {
+                  const inscritos = clubeCompeticoes.filter((cc) => cc.competicao === comp.nome)
+                  const campeao = inscritos.find((cc) => cc.status === 'campeao')
+                  return (
+                    <div key={comp.nome} className="rounded-2xl bg-white/5 px-4 py-3 ring-1 ring-white/10">
+                      <p className="font-black">{comp.nome} <span className="text-xs text-sky-200">({comp.confederacao})</span></p>
+                      <p className="text-xs font-bold leading-relaxed text-white/55">{comp.formato}</p>
+                      <p className="mt-1 text-xs font-black text-emerald-200">
+                        {campeao ? `🏆 Campeão: ${nomeClube(campeao.clube_id)}`
+                          : inscritos.length ? `${inscritos.length} clubes inscritos`
+                          : comp.nome === 'Copa do Mundo de Clubes FIFA'
+                            ? `Próximo Mundial: ${proximoMundialClubes(universo?.temporada || 2026)}`
+                            : 'Inscrição pelos campeões/classificados da temporada'}
+                      </p>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
 
             <div className="rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-white/15">
               <div className="flex flex-wrap items-center gap-3">
@@ -2618,7 +2884,7 @@ export default function ManagerPage() {
 
         {aba === 'tabela' && (
           <section className="mt-4 overflow-x-auto rounded-[1.75rem] bg-black/45 p-4 ring-1 ring-white/15">
-            <h2 className="mb-3 text-2xl font-black italic">{ligaEstrangeira ? ligaEstrangeira.competicao : NOME_DIVISAO[divisao]}</h2>
+            <h2 className="mb-3 text-2xl font-black italic">{ligaMundo ? `${ligaMundo.nome} · ${ligaMundo.pais} (${ligaMundo.confederacao})` : ligaEstrangeira ? ligaEstrangeira.competicao : NOME_DIVISAO[divisao]}</h2>
             <table className="w-full min-w-[560px] text-sm font-bold">
               <thead className="text-left text-white/50">
                 <tr><th className="p-2">#</th><th className="p-2">Clube</th><th className="p-2">P</th><th className="p-2">J</th><th className="p-2">V</th><th className="p-2">E</th><th className="p-2">D</th><th className="p-2">SG</th><th className="p-2">Técnico</th></tr>
@@ -2626,10 +2892,12 @@ export default function ManagerPage() {
               <tbody>
                 {tabela.map((l, i) => {
                   const clube = clubes.find((c) => c.id === l.clube_id)
-                  const zonaNome = ligaEstrangeira ? zonaLigaSulAmerica(ligaEstrangeira, i + 1, tabela.length) : zonaBrasileirao(i + 1, tabela.length, divisao)
-                  const zona = zonaNome === 'libertadores' ? 'text-emerald-300'
-                    : zonaNome === 'pre-libertadores' ? 'text-teal-300'
-                    : zonaNome === 'sul-americana' || zonaNome === 'sulamericana' ? 'text-sky-300'
+                  const zonaNome = ligaMundo ? zonaLigaMundo(ligaMundo, i + 1, tabela.length)
+                    : ligaEstrangeira ? zonaLigaSulAmerica(ligaEstrangeira, i + 1, tabela.length)
+                    : zonaBrasileirao(i + 1, tabela.length, divisao)
+                  const zona = zonaNome === 'libertadores' || zonaNome === 'continental-1' ? 'text-emerald-300'
+                    : zonaNome === 'pre-libertadores' || zonaNome === 'continental-2' ? 'text-teal-300'
+                    : zonaNome === 'sul-americana' || zonaNome === 'sulamericana' || zonaNome === 'continental-3' ? 'text-sky-300'
                     : zonaNome === 'acesso' ? 'text-emerald-300'
                     : zonaNome === 'rebaixamento' ? 'text-red-300' : ''
                   return (
@@ -2655,6 +2923,7 @@ export default function ManagerPage() {
             </table>
             {divisao === 'A' && <p className="mt-3 text-xs font-bold leading-relaxed text-white/55">Zonas pelo regulamento: <span className="text-emerald-300">G4 Libertadores</span> · <span className="text-teal-300">5º–6º pré-Libertadores (G6)</span> · <span className="text-sky-300">7º–12º Sul-Americana</span> · <span className="text-red-300">4 últimos caem pra Série B</span>. Campeão da Copa do Brasil também garante vaga na Libertadores. Desempate: vitórias, saldo, gols, confronto direto.</p>}
             {ligaEstrangeira && <p className="mt-3 text-xs font-bold leading-relaxed text-white/55">{ligaEstrangeira.formato} {ligaEstrangeira.criterioContinental} Zonas: <span className="text-emerald-300">Libertadores</span> · <span className="text-sky-300">Sul-Americana</span> · <span className="text-red-300">rebaixamento ({ligaEstrangeira.rebaixados})</span>.</p>}
+            {ligaMundo && <p className="mt-3 text-xs font-bold leading-relaxed text-white/55">{ligaMundo.formato} Acesso: {ligaMundo.acesso || '—'} Rebaixamento: {ligaMundo.rebaixamento || '—'} {ligaMundo.criterioContinental} Zonas: <span className="text-emerald-300">continental principal</span> · <span className="text-teal-300">segunda continental</span> · <span className="text-sky-300">terceira continental</span> · <span className="text-red-300">rebaixamento</span>.</p>}
             {divisao === 'SEM' && <p className="mt-3 text-sm font-bold text-white/55">Clube sem divisão nacional não joga liga: só o estadual do seu estado. Confere a tabela do regional e a zona da vaga pra Série D na aba Calendário.</p>}
             {ultimaRodada === 0 && divisao !== 'SEM' && <p className="mt-3 text-sm font-bold text-white/55">Brasileiro ainda não começou — primeiro os estaduais, de janeiro a março. O ADM simula na aba Calendário.</p>}
           </section>
@@ -2668,7 +2937,7 @@ export default function ManagerPage() {
 
         {aba === 'rodada' && (
           <section className="mt-4 rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-white/15">
-            <h2 className="text-2xl font-black italic">{ligaEstrangeira ? ligaEstrangeira.competicao : NOME_DIVISAO[divisao]}{ligaEstrangeira ? '' : ` · Rodada ${ultimaRodada}`}</h2>
+            <h2 className="text-2xl font-black italic">{ligaMundo ? `${ligaMundo.nome} · ${ligaMundo.pais}` : ligaEstrangeira ? ligaEstrangeira.competicao : NOME_DIVISAO[divisao]}{ligaEstrangeira || ligaMundo ? '' : ` · Rodada ${ultimaRodada}`}</h2>
             {jogosUltima.length === 0
               ? <p className="mt-3 text-sm font-bold text-white/55">Nenhum jogo simulado ainda nesta divisão.</p>
               : <div className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -2695,8 +2964,12 @@ export default function ManagerPage() {
             <input value={busca} onChange={(e) => setBusca(e.target.value)}
               placeholder="Buscar clube (sem acento funciona)…"
               className="w-full rounded-2xl bg-black/45 p-4 font-bold ring-1 ring-white/20 placeholder:text-white/40" />
+            <p className="mt-2 text-xs font-bold text-white/55">
+              {clubesFiltrados.length} clubes no universo mundial
+              {clubesFiltrados.length > 120 ? ' — mostrando os 120 mais fortes, busca pelo nome pra achar qualquer um' : ''}
+            </p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {clubesFiltrados.map((c) => { const idc = identidadeDoClube(c.nome); return (
+              {clubesFiltrados.slice(0, 120).map((c) => { const idc = identidadeDoClube(c.nome); return (
                 <article key={c.id} className="relative overflow-hidden rounded-[1.5rem] bg-black/45 p-4 ring-1 ring-white/15">
                   <div aria-hidden className="absolute inset-0 opacity-[0.12]"
                     style={{ background: `linear-gradient(115deg, ${idc.primaria} 0%, ${idc.primaria} 38%, ${idc.secundaria} 38%, ${idc.secundaria} 62%, ${idc.primaria} 62%, ${idc.primaria} 100%)` }} />

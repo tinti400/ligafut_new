@@ -1,0 +1,1852 @@
+{
+ "confederacao": "AFC",
+ "temporada": "2025-26/2026 (clubes da temporada principal que começa em 2025 ou 2026; Japão 2026-27 pelo novo calendário)",
+ "observacoes": "vagas_continentais = vagas/entrantes da associação no ciclo AFC 2025-26 (diretas + preliminares; quedas entre competições anotadas). Países sem liga disputada (Palestina, Nepal, Paquistão) vão com clubes vazios e lacuna explícita. Fontes majoritariamente páginas de temporada (Wikipedia/RSSSF) e AFC oficial para as continentais; critérios internos exatos de redistribuição por copa nem sempre confirmados.",
+ "ligas": [
+  {
+   "pais": "Arábia Saudita",
+   "nome": "Saudi Pro League (Arábia Saudita)",
+   "nivel": 1,
+   "clubes": [
+    "Al-Ahli",
+    "Al-Ettifaq",
+    "Al-Fateh",
+    "Al-Fayha",
+    "Al-Hazem",
+    "Al-Hilal",
+    "Al-Ittihad",
+    "Al-Khaleej",
+    "Al-Kholood",
+    "Al-Najma",
+    "Al-Nassr",
+    "Al-Okhdood",
+    "Al-Qadsiah",
+    "Al-Riyadh",
+    "Al-Shabab",
+    "Al-Taawoun",
+    "Damac",
+    "Neom"
+   ],
+   "formato": "18 clubes, turno e returno, 34 rodadas, pontos corridos (2025-26).",
+   "acesso": "— (divisão principal); sobem os melhores da First Division League.",
+   "rebaixamento": "3 últimos caem à First Division League (2025-26: Damac, Al-Okhdood e Al-Najma).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 3,
+    "afc_champions_league_two": 1,
+    "afc_challenge_league": 0
+   },
+   "criterio_continental": "2025-26: 2 vagas diretas à Elite + vaga extra do campeão defensor da Elite (Al-Ahli); 1 vaga na ACL Two (Al-Nassr). Critério interno: campeão/vice da liga e campeão da King Cup, com redistribuição.",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Saudi_Pro_League",
+   "observacoes": "Al-Nassr campeão 2025-26 segundo a fonte."
+  },
+  {
+   "pais": "Japão",
+   "nome": "J1 League (Japão)",
+   "nivel": 1,
+   "clubes": [
+    "Avispa Fukuoka",
+    "Cerezo Osaka",
+    "Fagiano Okayama",
+    "FC Tokyo",
+    "Gamba Osaka",
+    "JEF United Chiba",
+    "Kashima Antlers",
+    "Kashiwa Reysol",
+    "Kawasaki Frontale",
+    "Kyoto Sanga",
+    "Machida Zelvia",
+    "Mito HollyHock",
+    "Nagoya Grampus",
+    "Sanfrecce Hiroshima",
+    "Shimizu S-Pulse",
+    "Tokyo Verdy",
+    "Urawa Red Diamonds",
+    "V-Varen Nagasaki",
+    "Vissel Kobe",
+    "Yokohama F. Marinos"
+   ],
+   "formato": "20 clubes, turno e returno, 38 rodadas. Temporada listada: 2026-27, primeira no novo calendário set-mai; 2025 foi a última em ano civil e houve torneio transitório J1 100 Year Vision League no 1º semestre de 2026.",
+   "acesso": "— (divisão principal); sobem 2 primeiros da J2 + vencedor dos play-offs da J2 (3º-6º).",
+   "rebaixamento": "3 últimos caem à J2.",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 3,
+    "afc_champions_league_two": 1,
+    "afc_challenge_league": 0
+   },
+   "criterio_continental": "2025-26: 3 vagas diretas à Elite (campeão, vice e 3º da J1 2024, com redistribuição pela Emperor's Cup) e 1 na ACL Two.",
+   "fonte_url": "https://en.wikipedia.org/wiki/2026-27_J1_League",
+   "observacoes": "Clubes de 2026-27 (vigente em dez/2026): Mito, V-Varen Nagasaki e JEF United subiram; Yokohama FC, Shonan Bellmare e Albirex Niigata caíram em 2025."
+  },
+  {
+   "pais": "Japão",
+   "nome": "J2 League (Japão)",
+   "nivel": 2,
+   "clubes": [
+    "Albirex Niigata",
+    "Blaublitz Akita",
+    "Fujieda MYFC",
+    "Hokkaido Consadole Sapporo",
+    "FC Imabari",
+    "Iwaki FC",
+    "Júbilo Iwata",
+    "Kataller Toyama",
+    "Montedio Yamagata",
+    "Oita Trinita",
+    "RB Omiya Ardija",
+    "Sagan Tosu",
+    "Shonan Bellmare",
+    "Tegevajaro Miyazaki",
+    "Tochigi City",
+    "Tokushima Vortis",
+    "Vanraure Hachinohe",
+    "Vegalta Sendai",
+    "Ventforet Kofu",
+    "Yokohama FC"
+   ],
+   "formato": "20 clubes, turno e returno, 38 rodadas (2026-27, calendário set-mai).",
+   "acesso": "2 primeiros sobem direto à J1; 3º-6º disputam play-offs pela 3ª vaga.",
+   "rebaixamento": "3 últimos caem à J3.",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 0,
+    "afc_challenge_league": 0
+   },
+   "criterio_continental": "Sem vaga continental direta pela J2; vagas japonesas vêm da J1/Emperor's Cup.",
+   "fonte_url": "https://en.wikipedia.org/wiki/List_of_football_clubs_in_Japan",
+   "observacoes": "Tochigi City, Vanraure Hachinohe e Tegevajaro Miyazaki subiram da J3; Renofa Yamaguchi, Roasso Kumamoto e Ehime FC caíram à J3."
+  },
+  {
+   "pais": "Coreia do Sul",
+   "nome": "K League 1 (Coreia do Sul)",
+   "nivel": 1,
+   "clubes": [
+    "FC Anyang",
+    "Bucheon FC 1995",
+    "Daejeon Hana Citizen",
+    "Gangwon FC",
+    "Gimcheon Sangmu",
+    "Gwangju FC",
+    "Incheon United",
+    "Jeju SK",
+    "Jeonbuk Hyundai Motors",
+    "Pohang Steelers",
+    "FC Seoul",
+    "Ulsan HD"
+   ],
+   "formato": "12 clubes; temporada regular em turno triplo (33 rodadas) + split Final A/Final B (5 rodadas), 38 jogos (2026).",
+   "acesso": "— (divisão principal); sobe o campeão da K League 2 e há play-off de acesso/rebaixamento.",
+   "rebaixamento": "Último cai direto à K League 2; penúltimo disputa play-off (2026: Gimcheon Sangmu rebaixado segundo a fonte).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 3,
+    "afc_champions_league_two": 1,
+    "afc_challenge_league": 0
+   },
+   "criterio_continental": "2025-26: 3 vagas diretas à Elite e 1 na ACL Two (critério: posições da K League 1 anterior + Korean FA Cup, com redistribuição).",
+   "fonte_url": "https://en.wikipedia.org/wiki/2026_K_League_1",
+   "observacoes": "FC Seoul campeão de 2026 segundo a fonte; formato do split a reconfirmar se alterado em 2026."
+  },
+  {
+   "pais": "China",
+   "nome": "Chinese Super League (China)",
+   "nivel": 1,
+   "clubes": [
+    "Beijing Guoan",
+    "Chengdu Rongcheng",
+    "Chongqing Tonglianglong",
+    "Dalian Yingbo",
+    "Henan FC",
+    "Liaoning Tieren",
+    "Qingdao Hainiu",
+    "Qingdao West Coast",
+    "Shandong Taishan",
+    "Shanghai Port",
+    "Shanghai Shenhua",
+    "Shenzhen Peng City",
+    "Tianjin Jinmen Tiger",
+    "Wuhan Three Towns",
+    "Yunnan Yukun",
+    "Zhejiang FC"
+   ],
+   "formato": "16 clubes, turno e returno, 30 rodadas (2026, mar-nov).",
+   "acesso": "— (divisão principal); sobem 2 da China League One.",
+   "rebaixamento": "2 últimos caem à China League One (2026: Wuhan Three Towns e Qingdao Hainiu).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 3,
+    "afc_champions_league_two": 1,
+    "afc_challenge_league": 0
+   },
+   "criterio_continental": "2025-26: 2 vagas diretas à Elite + 1 preliminar (Chengdu Rongcheng, que avançou) e 1 na ACL Two (campeão da FA Cup ou redistribuição).",
+   "fonte_url": "https://en.wikipedia.org/wiki/2026_Chinese_Super_League",
+   "observacoes": "Dalian Yingbo campeão de 2026; vários clubes sofreram perda de pontos por sanções da CFA em 2026."
+  },
+  {
+   "pais": "Irã",
+   "nome": "Persian Gulf Pro League (Irã)",
+   "nivel": 1,
+   "clubes": [
+    "Aluminium Arak",
+    "Chadormalu",
+    "Esteghlal",
+    "Esteghlal Khuzestan",
+    "Fajr Sepasi",
+    "Foolad",
+    "Gol Gohar",
+    "Kheybar",
+    "Malavan",
+    "Mes Rafsanjan",
+    "Paykan",
+    "Persepolis",
+    "Sepahan",
+    "Shams Azar",
+    "Tractor",
+    "Zob Ahan"
+   ],
+   "formato": "16 clubes, turno e returno, 30 rodadas previstas; 2025-26 foi interrompida/abandonada por guerra, com clubes entre 21-23 jogos.",
+   "acesso": "— (divisão principal); sobem 2 da Azadegan League.",
+   "rebaixamento": "Rebaixamento 2025-26 incerto pelo abandono da temporada (fontes divergem sobre Zob Ahan/Mes Rafsanjan).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 2,
+    "afc_champions_league_two": 1,
+    "afc_challenge_league": 0
+   },
+   "criterio_continental": "2025-26: 1 vaga direta à Elite (Tractor) + 1 preliminar (Sepahan, que perdeu e caiu à ACL Two) e 1 vaga na ACL Two (Esteghlal).",
+   "fonte_url": "https://en.wikipedia.org/wiki/Template:2025%E2%80%9326_Persian_Gulf_Pro_League_table",
+   "observacoes": "LACUNA: campeão/rebaixados e vagas do ciclo seguinte sem confirmação oficial única após o abandono."
+  },
+  {
+   "pais": "Catar",
+   "nome": "Qatar Stars League (Catar)",
+   "nivel": 1,
+   "clubes": [
+    "Al Ahli",
+    "Al-Arabi",
+    "Al Duhail",
+    "Al-Gharafa",
+    "Al-Rayyan",
+    "Al Sadd",
+    "Al-Sailiya",
+    "Al Shahaniya",
+    "Al-Shamal",
+    "Al-Wakrah",
+    "Qatar SC",
+    "Umm Salal"
+   ],
+   "formato": "12 clubes, turno e returno, 22 rodadas (2025-26).",
+   "acesso": "— (divisão principal); sobe o campeão da Second Division.",
+   "rebaixamento": "Último cai direto; penúltimo disputa play-off contra o vice da 2ª divisão (2025-26: Umm Salal caiu; Al Shahaniya venceu o play-off).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 3,
+    "afc_champions_league_two": 1,
+    "afc_challenge_league": 0
+   },
+   "criterio_continental": "2025-26: 2 vagas diretas à Elite + 1 preliminar (Al Duhail, que avançou) e 1 na ACL Two; Emir Cup também gera vaga com redistribuição.",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Qatar_Stars_League",
+   "observacoes": "Al Sadd campeão 2025-26; liga suspensa de 1 a 11/mar/2026 por risco de ataques."
+  },
+  {
+   "pais": "Emirados Árabes Unidos",
+   "nome": "UAE Pro League (Emirados Árabes Unidos)",
+   "nivel": 1,
+   "clubes": [
+    "Ajman",
+    "Al Ain",
+    "Al Bataeh",
+    "Al Dhafra",
+    "Al Jazira",
+    "Al Nasr",
+    "Al Wahda",
+    "Al Wasl",
+    "Baniyas",
+    "Dibba Al-Fujairah",
+    "Kalba",
+    "Khor Fakkan",
+    "Shabab Al Ahli",
+    "Sharjah"
+   ],
+   "formato": "14 clubes, turno e returno, 26 rodadas (2025-26).",
+   "acesso": "— (divisão principal); sobem 2 da First Division.",
+   "rebaixamento": "2 últimos caem (2025-26: Al Bataeh e Dibba).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 3,
+    "afc_champions_league_two": 1,
+    "afc_challenge_league": 0
+   },
+   "criterio_continental": "2025-26: 2 vagas à Elite + vaga extra ligada ao título da ACL Two 2024-25 (Sharjah) e 1 vaga na ACL Two (Al Wasl); President's Cup entra na redistribuição.",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_UAE_Pro_League",
+   "observacoes": "Al Ain campeão invicto 2025-26."
+  },
+  {
+   "pais": "Uzbequistão",
+   "nome": "Uzbekistan Super League (Uzbequistão)",
+   "nivel": 1,
+   "clubes": [
+    "AGMK (OKMK)",
+    "Andijon",
+    "Bukhara",
+    "Bunyodkor",
+    "Dinamo Samarqand",
+    "Kokand 1912",
+    "Mash'al Mubarek",
+    "Nasaf",
+    "Navbahor",
+    "Neftchi Fergana",
+    "Pakhtakor",
+    "Qizilqum",
+    "Shurtan",
+    "Sogdiana",
+    "Surkhon Termez",
+    "Xorazm"
+   ],
+   "formato": "16 clubes, turno e returno, 30 rodadas (2025, ano civil).",
+   "acesso": "— (divisão principal); acesso da Pro League com play-offs de permanência.",
+   "rebaixamento": "Último cai direto e há play-offs de rebaixamento (2025: Shurtan caiu; Lokomotiv Tashkent voltou via play-offs).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 1,
+    "afc_champions_league_two": 1,
+    "afc_challenge_league": 0
+   },
+   "criterio_continental": "2025-26: 1 vaga direta à Elite (Nasaf) e 1 na ACL Two (Andijon).",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025_Uzbekistan_Super_League",
+   "observacoes": "Neftchi Fergana campeão de 2025."
+  },
+  {
+   "pais": "Austrália",
+   "nome": "A-League Men (Austrália)",
+   "nivel": 1,
+   "clubes": [
+    "Adelaide United",
+    "Auckland FC",
+    "Brisbane Roar",
+    "Central Coast Mariners",
+    "Macarthur FC",
+    "Melbourne City",
+    "Melbourne Victory",
+    "Newcastle Jets",
+    "Perth Glory",
+    "Sydney FC",
+    "Wellington Phoenix",
+    "Western Sydney Wanderers"
+   ],
+   "formato": "12 clubes, temporada regular de 26 rodadas; 6 primeiros às Finals Series (eliminatórias + Grand Final). Premier = 1º da fase regular; campeão = vencedor da Grand Final.",
+   "acesso": "Liga fechada (franquias), sem acesso.",
+   "rebaixamento": "Sem rebaixamento.",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 1,
+    "afc_champions_league_two": 1,
+    "afc_challenge_league": 0
+   },
+   "criterio_continental": "2025-26: 1 vaga direta à Elite (Melbourne City) e 1 na ACL Two (Macarthur FC). Auckland FC e Wellington Phoenix são neozelandeses e inelegíveis às vagas AFC pela Austrália.",
+   "fonte_url": "https://en.wikipedia.org/wiki/Template:2025%E2%80%9326_A-League_Men_table",
+   "observacoes": "2025-26: Newcastle Jets premier; Auckland FC campeão da Grand Final. Western United não disputou a temporada."
+  },
+  {
+   "pais": "Tailândia",
+   "nome": "Thai League 1 (Tailândia)",
+   "nivel": 1,
+   "clubes": [
+    "Ayutthaya United",
+    "Bangkok United",
+    "BG Pathum United",
+    "Buriram United",
+    "Chiangrai United",
+    "Chonburi",
+    "Kanchanaburi Power",
+    "Lamphun Warriors",
+    "Muangthong United",
+    "Nakhon Ratchasima",
+    "Port FC",
+    "PT Prachuap",
+    "Ratchaburi",
+    "Rayong",
+    "Sukhothai",
+    "Uthai Thani"
+   ],
+   "formato": "16 clubes, turno e returno, 30 rodadas (2025-26).",
+   "acesso": "— (divisão principal); sobem 2 direto da Thai League 2 + 1 via play-offs.",
+   "rebaixamento": "3 últimos caem à Thai League 2 (2025-26: Muangthong United, Nakhon Ratchasima e Kanchanaburi Power).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 2,
+    "afc_champions_league_two": 2,
+    "afc_challenge_league": 0
+   },
+   "criterio_continental": "2025-26: 1 vaga direta à Elite (Buriram) + 1 preliminar (Bangkok United, que perdeu e caiu à ACL Two) e 2 vagas na ACL Two.",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Thai_League_1",
+   "observacoes": "Buriram United campeão 2025-26."
+  },
+  {
+   "pais": "Malásia",
+   "nome": "Malaysia Super League (Malásia)",
+   "nivel": 1,
+   "clubes": [
+    "DPMM FC",
+    "Immigration FC",
+    "Johor Darul Ta'zim",
+    "Kelantan The Real Warriors",
+    "Kuala Lumpur City",
+    "Kuching City",
+    "Melaka FC",
+    "Negeri Sembilan",
+    "PDRM FC",
+    "Penang FC",
+    "Sabah FC",
+    "Selangor FC",
+    "Terengganu FC"
+   ],
+   "formato": "13 clubes, turno e returno, 24 jogos por clube (2025-26).",
+   "acesso": "Sem pirâmide automática: entrada por licenciamento/convite da MFL.",
+   "rebaixamento": "Sem rebaixamento automático confirmado (licenciamento).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 1,
+    "afc_champions_league_two": 1,
+    "afc_challenge_league": 0
+   },
+   "criterio_continental": "2025-26: 1 vaga direta à Elite (Johor Darul Ta'zim) e 1 na ACL Two (Selangor). DPMM FC é de Brunei, convidado, e inelegível às vagas AFC pela Malásia.",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025-26_Malaysia_Super_League",
+   "observacoes": "Johor Darul Ta'zim campeão 2025-26."
+  },
+  {
+   "pais": "Índia",
+   "nome": "Indian Super League (Índia)",
+   "nivel": 1,
+   "clubes": [
+    "Bengaluru FC",
+    "Chennaiyin FC",
+    "East Bengal",
+    "FC Goa",
+    "Inter Kashi",
+    "Jamshedpur FC",
+    "Kerala Blasters",
+    "Mohammedan SC",
+    "Mohun Bagan Super Giant",
+    "Mumbai City FC",
+    "NorthEast United",
+    "Odisha FC",
+    "Punjab FC",
+    "Sporting Club Delhi"
+   ],
+   "formato": "14 clubes; 2025-26 excepcionalmente curta: turno único, 13 jogos (fev-mai/2026).",
+   "acesso": "— (divisão principal); acesso a partir da I-League/IFL conforme licenciamento.",
+   "rebaixamento": "Último rebaixado à IFL/I-League segundo a fonte (2025-26: Mohammedan SC).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 2,
+    "afc_challenge_league": 0
+   },
+   "criterio_continental": "2025-26: 2 vagas na ACL Two, uma delas via preliminar (FC Goa avançou; Mohun Bagan entrou direto nos grupos).",
+   "fonte_url": "https://en.wikipedia.org/wiki/Template:2025%E2%80%9326_Indian_Super_League_points_table",
+   "observacoes": "East Bengal campeão 2025-26. Hyderabad FC virou Sporting Club Delhi; Inter Kashi promovido."
+  },
+  {
+   "pais": "Iraque",
+   "nome": "Iraq Stars League (Iraque)",
+   "nivel": 1,
+   "clubes": [
+    "Al-Gharraf",
+    "Al-Kahrabaa",
+    "Al-Karkh",
+    "Al-Karma",
+    "Al-Minaa",
+    "Al-Mosul",
+    "Al-Naft",
+    "Al-Najaf",
+    "Al-Qasim",
+    "Al-Quwa Al-Jawiya",
+    "Al-Shorta",
+    "Al-Talaba",
+    "Al-Zawraa",
+    "Amanat Baghdad",
+    "Diyala",
+    "Duhok",
+    "Erbil",
+    "Naft Maysan",
+    "Newroz",
+    "Zakho"
+   ],
+   "formato": "20 clubes, turno e returno, 38 rodadas (2025-26).",
+   "acesso": "— (divisão principal); sobem 2 da Premier Division League.",
+   "rebaixamento": "2 últimos caem direto e o 18º disputa play-off (2025-26: Al-Najaf e Al-Qasim caíram; Amanat Baghdad perdeu o play-off para o Karbala).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 1,
+    "afc_champions_league_two": 1,
+    "afc_challenge_league": 0
+   },
+   "criterio_continental": "2025-26: 1 vaga direta à Elite (Al-Shorta) e 1 na ACL Two (Al-Zawraa).",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Iraq_Stars_League",
+   "observacoes": "Al-Quwa Al-Jawiya campeão 2025-26."
+  },
+  {
+   "pais": "Jordânia",
+   "nome": "Jordanian Pro League (Jordânia)",
+   "nivel": 1,
+   "clubes": [
+    "Al-Ahli",
+    "Al-Baqa'a",
+    "Al-Faisaly",
+    "Al-Hussein",
+    "Al-Jazeera",
+    "Al-Ramtha",
+    "Al-Salt",
+    "Al-Sarhan",
+    "Al-Wehdat",
+    "Shabab Al-Ordon"
+   ],
+   "formato": "10 clubes, turno triplo, 27 rodadas (2025-26; redução de 12 para 10).",
+   "acesso": "— (divisão principal); sobem 2 da First Division.",
+   "rebaixamento": "2 últimos caem (2025-26: Al-Ahli e Al-Sarhan).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 2,
+    "afc_challenge_league": 0
+   },
+   "criterio_continental": "2025-26: 2 vagas na ACL Two (Al-Hussein e Al-Wehdat). Para 2026-27 a fonte indica preliminar da Elite ao campeão e ACL Two ao vice.",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Jordanian_Pro_League",
+   "observacoes": "Al-Hussein tricampeão 2025-26."
+  },
+  {
+   "pais": "Vietnã",
+   "nome": "V.League 1 (Vietnã)",
+   "nivel": 1,
+   "clubes": [
+    "Becamex Ho Chi Minh City",
+    "Cong An Hanoi",
+    "Cong An Ho Chi Minh City",
+    "Dong A Thanh Hoa",
+    "Haiphong FC",
+    "Hanoi FC",
+    "Hoang Anh Gia Lai",
+    "Hong Linh Ha Tinh",
+    "Ninh Binh FC",
+    "PVF-CAND",
+    "SHB Da Nang",
+    "Song Lam Nghe An",
+    "The Cong-Viettel",
+    "Thep Xanh Nam Dinh"
+   ],
+   "formato": "14 clubes, turno e returno, 26 rodadas (2025-26).",
+   "acesso": "— (divisão principal); sobe o campeão da V.League 2.",
+   "rebaixamento": "Último cai direto; penúltimo disputa play-off contra o vice da V.League 2 (2025-26: Becamex Ho Chi Minh City caiu; PVF-CAND foi ao play-off e consta rebaixado na tabela).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 2,
+    "afc_challenge_league": 0
+   },
+   "criterio_continental": "2025-26: 2 vagas na ACL Two (Cong An Hanoi e Nam Dinh). Para 2026-27: preliminar da Elite ao campeão e ACL Two ao vice, segundo a tabela.",
+   "fonte_url": "https://en.wikipedia.org/wiki/Template:2025%E2%80%9326_V.League_1_table",
+   "observacoes": "Cong An Hanoi campeão 2025-26."
+  },
+  {
+   "pais": "Indonésia",
+   "nome": "Super League (Indonésia)",
+   "nivel": 1,
+   "clubes": [
+    "Arema FC",
+    "Bali United",
+    "Bhayangkara FC",
+    "Borneo Samarinda",
+    "Dewa United",
+    "Madura United",
+    "Malut United",
+    "Persebaya Surabaya",
+    "Persib Bandung",
+    "Persija Jakarta",
+    "Persijap Jepara",
+    "Persik Kediri",
+    "Persis Solo",
+    "Persita Tangerang",
+    "PSBS Biak",
+    "PSIM Yogyakarta",
+    "PSM Makassar",
+    "Semen Padang"
+   ],
+   "formato": "18 clubes, turno e returno, 34 rodadas (2025-26; antiga Liga 1 renomeada Super League).",
+   "acesso": "— (divisão principal); sobem 3 da Championship (Liga 2).",
+   "rebaixamento": "3 últimos caem (2025-26: Persis Solo, Semen Padang e PSBS Biak).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 1,
+    "afc_challenge_league": 1
+   },
+   "criterio_continental": "2025-26: 1 vaga via preliminar da ACL Two (Persib Bandung, que avançou) e 1 direta na Challenge League (Dewa United).",
+   "fonte_url": "https://en.wikipedia.org/wiki/Template:2025%E2%80%9326_Super_League_(Indonesia)",
+   "observacoes": "Persib Bandung campeão 2025-26 no confronto direto sobre o Borneo Samarinda."
+  },
+  {
+   "pais": "Singapura",
+   "nome": "Singapore Premier League (Singapura)",
+   "nivel": 1,
+   "clubes": [
+    "Albirex Niigata (S)",
+    "Balestier Khalsa",
+    "BG Tampines Rovers",
+    "Geylang International",
+    "Hougang United",
+    "Lion City Sailors",
+    "Tanjong Pagar United",
+    "Young Lions"
+   ],
+   "formato": "8 clubes, turno triplo, 21 jogos por clube (2025-26).",
+   "acesso": "Liga fechada, sem acesso.",
+   "rebaixamento": "Sem rebaixamento.",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 2,
+    "afc_challenge_league": 0
+   },
+   "criterio_continental": "2025-26: 2 vagas na ACL Two (Lion City Sailors e Tampines Rovers; critério liga/copa com redistribuição).",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Singapore_Premier_League",
+   "observacoes": "Lion City Sailors campeão 2025-26; DPMM saiu para a liga malaia."
+  },
+  {
+   "pais": "Hong Kong",
+   "nome": "Hong Kong Premier League (Hong Kong)",
+   "nivel": 1,
+   "clubes": [
+    "BC Rangers",
+    "Eastern SC",
+    "Eastern District",
+    "Hong Kong FC",
+    "Kitchee",
+    "Kowloon City",
+    "Lee Man",
+    "North District",
+    "Southern District",
+    "Tai Po"
+   ],
+   "formato": "10 clubes; fase regular de 18 jogos + grupo do campeonato (5 primeiros) e grupo de classificação (5 últimos), total 22 (2025-26).",
+   "acesso": "Entrada por convite/licenciamento da HKFA.",
+   "rebaixamento": "Rebaixamento não automático; Hong Kong FC foi o último em 2025-26 (efetivação a confirmar).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 2,
+    "afc_challenge_league": 0
+   },
+   "criterio_continental": "2025-26: 2 vagas na ACL Two (Tai Po e Eastern).",
+   "fonte_url": "https://www.rsssf.org/tablesh/hk2026.html",
+   "observacoes": "Kitchee campeão 2025-26. Hong Kong é associação separada da China na AFC."
+  },
+  {
+   "pais": "Kuwait",
+   "nome": "Kuwaiti Premier League (Kuwait)",
+   "nivel": 1,
+   "clubes": [
+    "Al Arabi",
+    "Al-Fahaheel",
+    "Al-Jahra",
+    "Al-Nasr",
+    "Al-Qadsia",
+    "Al-Salmiya",
+    "Al-Shabab",
+    "Al-Tadamon",
+    "Kazma",
+    "Kuwait SC"
+   ],
+   "formato": "10 clubes; fase regular de 18 jogos, 6 primeiros ao grupo do título (total 23) e 4 últimos ao grupo de rebaixamento (2025-26).",
+   "acesso": "— (divisão principal); sobem os melhores da First Division.",
+   "rebaixamento": "Grupo inferior define rebaixamento à First Division (detalhe 2025-26 a confirmar).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 0,
+    "afc_challenge_league": 2
+   },
+   "criterio_continental": "2025-26: 2 vagas diretas na Challenge League (Kuwait SC e Al Arabi).",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Kuwaiti_Premier_League",
+   "observacoes": "Kuwait SC campeão invicto 2025-26 e campeão da Challenge League 2025-26; temporada suspensa e concluída em jul/2026."
+  },
+  {
+   "pais": "Bahrein",
+   "nome": "Bahraini Premier League (Bahrein)",
+   "nivel": 1,
+   "clubes": [
+    "A'Ali",
+    "Al-Ahli",
+    "Al-Budaiya",
+    "Al-Hidd",
+    "Al-Khaldiya",
+    "Al-Muharraq",
+    "Al-Najma",
+    "Al-Riffa",
+    "Al-Shabab",
+    "Bahrain SC",
+    "Malkiya",
+    "Sitra"
+   ],
+   "formato": "12 clubes, turno e returno, 22 rodadas (2025-26).",
+   "acesso": "— (divisão principal); sobem 2 direto da Second Division + play-offs.",
+   "rebaixamento": "11º e 12º caem direto; 9º e 10º vão aos play-offs de permanência (2025-26: Al-Shabab e Bahrain SC nos dois últimos lugares).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 2,
+    "afc_challenge_league": 0
+   },
+   "criterio_continental": "2025-26: 2 vagas na ACL Two (Al-Muharraq e Al-Khaldiya).",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Bahraini_Premier_League",
+   "observacoes": "Al-Muharraq campeão 2025-26."
+  },
+  {
+   "pais": "Omã",
+   "nome": "Oman Professional League (Omã)",
+   "nivel": 1,
+   "clubes": [
+    "Al-Khabourah",
+    "Al-Nahda",
+    "Al Nasr",
+    "Al-Rustaq",
+    "Al Seeb",
+    "Al-Shabab",
+    "Bahla",
+    "Dhofar",
+    "Ibri",
+    "Oman Club",
+    "Saham",
+    "Samail",
+    "Sohar",
+    "Sur"
+   ],
+   "formato": "14 clubes, turno e returno, 26 rodadas (2025-26).",
+   "acesso": "— (divisão principal); sobem os melhores da First Division.",
+   "rebaixamento": "Zona inferior rebaixa à First Division (2025-26: Ibri, Al-Khabourah e Al-Rustaq nos últimos lugares; nº exato/play-off a confirmar).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 1,
+    "afc_challenge_league": 2
+   },
+   "criterio_continental": "2025-26: 1 vaga via preliminar da ACL Two (Al Seeb, que perdeu e caiu à Challenge League) e 1 direta na Challenge League (Al-Shabab, campeão da copa).",
+   "fonte_url": "https://pitchsidelab.com/football/oman-professional-league/season/2025/",
+   "observacoes": "Al Seeb campeão 2025-26."
+  },
+  {
+   "pais": "Turcomenistão",
+   "nome": "Ýokary Liga (Turcomenistão)",
+   "nivel": 1,
+   "clubes": [
+    "Ahal",
+    "Altyn Asyr",
+    "Arkadag",
+    "Aşgabat",
+    "Köpetdag",
+    "Merw",
+    "Nebitçi",
+    "Şagadam"
+   ],
+   "formato": "8 clubes, turno quádruplo, 28 jogos por clube (2025, ano civil).",
+   "acesso": "— (divisão principal); acesso da Birinji Liga por convite/licenciamento.",
+   "rebaixamento": "Rebaixamento efetivo não confirmado (Merw foi o último em 2025).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 2,
+    "afc_challenge_league": 1
+   },
+   "criterio_continental": "2025-26: 2 vagas via preliminar da ACL Two (Arkadag avançou; Ahal perdeu e caiu à Challenge League) e 1 direta na Challenge League (Altyn Asyr).",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025_%C3%9Dokary_Liga",
+   "observacoes": "Arkadag campeão de 2025 com 28 vitórias em 28 jogos."
+  },
+  {
+   "pais": "Líbano",
+   "nome": "Lebanese Premier League (Líbano)",
+   "nivel": 1,
+   "clubes": [
+    "Ahed",
+    "Ansar",
+    "Bourj",
+    "Jwaya",
+    "Mabarra",
+    "Nejmeh",
+    "Racing Beirut",
+    "Riyadi Abbasiyah",
+    "Safa",
+    "Sagesse",
+    "Shabab Sahel",
+    "Tadamon Sour"
+   ],
+   "formato": "12 clubes; fase regular + grupos de campeonato e rebaixamento (2025-26).",
+   "acesso": "— (divisão principal); sobem 2 da Second Division.",
+   "rebaixamento": "Últimos do grupo de rebaixamento caem (2025-26: Bourj e Racing Beirut em situação extrema; punições/retiradas a confirmar).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 0,
+    "afc_challenge_league": 2
+   },
+   "criterio_continental": "2025-26: 2 vagas diretas na Challenge League (Ansar, campeão 2024-25, e Safa, vice).",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Lebanese_Premier_League",
+   "observacoes": "Ansar campeão 2025-26; temporada suspensa em mar/2026 por guerra, retomada em junho e concluída em 2/ago/2026."
+  },
+  {
+   "pais": "Síria",
+   "nome": "Syrian Premier League (Síria)",
+   "nivel": 1,
+   "clubes": [
+    "Al-Fotuwa",
+    "Al-Hurriya",
+    "Al-Ittihad Ahli Aleppo",
+    "Al-Jaish",
+    "Al-Karamah",
+    "Al-Shorta",
+    "Al-Shouleh",
+    "Al-Taliya",
+    "Al-Wahda",
+    "Damascus Al-Ahli",
+    "Homs Al Fidaa",
+    "Hutteen",
+    "Jableh",
+    "Khan Shaykhun",
+    "Omaya",
+    "Tishreen"
+   ],
+   "formato": "16 clubes, turno e returno, 30 rodadas (2025-26; expansão de 12 para 16 sem rebaixados da temporada anterior).",
+   "acesso": "— (divisão principal); sobem os melhores da First Division.",
+   "rebaixamento": "Últimos lugares rebaixam (2025-26: Omaya, Khan Shaykhun, Jableh e Al-Shouleh nos 4 últimos; nº exato a confirmar).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 0,
+    "afc_challenge_league": 2
+   },
+   "criterio_continental": "2025-26: 2 vagas via preliminar da Challenge League (Al-Karamah e Hutteen, ambos eliminados na preliminar).",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Syrian_Premier_League",
+   "observacoes": "Al-Ittihad Ahli Aleppo campeão 2025-26."
+  },
+  {
+   "pais": "Palestina",
+   "nome": "West Bank Premier League / Gaza Strip Premier League (Palestina)",
+   "nivel": 1,
+   "clubes": [],
+   "formato": "NÃO DISPUTADA em 2025-26: West Bank Premier League parada desde 2022-23 e Gaza Strip Premier League desde 2023, devido à guerra em Gaza.",
+   "acesso": "—",
+   "rebaixamento": "—",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 0,
+    "afc_challenge_league": 0
+   },
+   "criterio_continental": "Sem clubes palestinos nas competições AFC de clubes 2025-26 pesquisadas.",
+   "fonte_url": "https://en.wikipedia.org/wiki/West_Bank_Premier_League",
+   "observacoes": "LACUNA: sem liga disputada; clubes históricos não listados como atuais."
+  },
+  {
+   "pais": "Bangladesh",
+   "nome": "Bangladesh Football League (Bangladesh)",
+   "nivel": 1,
+   "clubes": [
+    "Arambagh KS",
+    "Bangladesh Police FC",
+    "Bashundhara Kings",
+    "Brothers Union",
+    "Dhaka Abahani",
+    "Fakirerpool YMC",
+    "Fortis FC",
+    "Mohammedan SC",
+    "PWD SC",
+    "Rahmatganj MFS"
+   ],
+   "formato": "10 clubes, turno e returno, 18 jogos (2025-26).",
+   "acesso": "— (divisão principal); sobem os melhores da Championship League.",
+   "rebaixamento": "2 últimos na zona de rebaixamento (Arambagh e Fakirerpool), mas fonte indica cancelamento do rebaixamento pela federação em ago/2026 — divergência anotada.",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 0,
+    "afc_challenge_league": 1
+   },
+   "criterio_continental": "2025-26: 1 vaga via preliminar da Challenge League (Bashundhara Kings, que avançou aos grupos).",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Bangladesh_Premier_League_(football)",
+   "observacoes": "Bashundhara Kings campeão 2025-26."
+  },
+  {
+   "pais": "Filipinas",
+   "nome": "Philippines Football League (Filipinas)",
+   "nivel": 1,
+   "clubes": [
+    "Aguilas-UMak",
+    "Don Bosco Garelli United",
+    "Dynamic Herb Cebu",
+    "Kaya FC-Iloilo",
+    "Maharlika Taguig",
+    "Manila Digger",
+    "One Taguig",
+    "Philippine Army",
+    "Stallion Laguna",
+    "Tuloy FC",
+    "Valenzuela PB-Mendiola"
+   ],
+   "formato": "11 clubes; fase regular de 20 jogos, 6 primeiros ao Championship Round e 5 últimos ao Classification Round, com turno interno extra (2025-26).",
+   "acesso": "Liga por licenciamento/convite.",
+   "rebaixamento": "Sem rebaixamento confirmado.",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 2,
+    "afc_challenge_league": 1
+   },
+   "criterio_continental": "2025-26: 1 vaga direta na ACL Two (Kaya FC-Iloilo) e 1 via preliminar (Manila Digger, que perdeu e caiu à Challenge League).",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Philippines_Football_League",
+   "observacoes": "Manila Digger campeão 2025-26."
+  },
+  {
+   "pais": "Camboja",
+   "nome": "Cambodian Premier League (Camboja)",
+   "nivel": 1,
+   "clubes": [
+    "Angkor Tiger",
+    "Boeung Ket",
+    "ISI Dangkor Senchey",
+    "Kirivong Sok Sen Chey",
+    "MOI Kompong Dewa",
+    "Nagaworld",
+    "Phnom Penh Crown",
+    "Police Commissary",
+    "Preah Khan Reach Svay Rieng",
+    "Tiffy Army",
+    "Visakha"
+   ],
+   "formato": "11 clubes; turno e returno (20 jogos), 6 primeiros ao Championship Round e demais ao Relegation Round (2025-26).",
+   "acesso": "— (divisão principal); acesso da Cambodian League 2 por licenciamento.",
+   "rebaixamento": "Últimos do Relegation Round caem (rebaixados 2025-26 a confirmar).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 0,
+    "afc_challenge_league": 2
+   },
+   "criterio_continental": "2025-26: 2 vagas diretas na Challenge League (Preah Khan Reach Svay Rieng e Phnom Penh Crown).",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Cambodian_Premier_League",
+   "observacoes": "Svay Rieng campeão 2025-26 e vice da Challenge League 2025-26."
+  },
+  {
+   "pais": "Mianmar",
+   "nome": "Myanmar National League (Mianmar)",
+   "nivel": 1,
+   "clubes": [
+    "Ayeyawady United",
+    "Dagon Port",
+    "Dagon Star United",
+    "Hantharwady United",
+    "ISPE",
+    "Mahar United",
+    "Rakhine United",
+    "Shan United",
+    "Thitsar Arman",
+    "Yadanarbon",
+    "Yangon United",
+    "Yarmanya United"
+   ],
+   "formato": "12 clubes, turno e returno, 22 rodadas (2025-26).",
+   "acesso": "— (divisão principal); sobe 1 da MNL-2.",
+   "rebaixamento": "2 últimos caem à MNL-2 (2025-26: Rakhine United e Yarmanya United).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 0,
+    "afc_challenge_league": 1
+   },
+   "criterio_continental": "2025-26: 1 vaga direta na Challenge League (Shan United).",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Myanmar_National_League",
+   "observacoes": "Shan United campeão 2025-26; Dagon Port consta dissolvido ao fim da temporada."
+  },
+  {
+   "pais": "Nepal",
+   "nome": "Martyr's Memorial A-Division League (Nepal)",
+   "nivel": 1,
+   "clubes": [],
+   "formato": "NÃO DISPUTADA regularmente: A-Division parada desde 2023 (Church Boys United campeão). A ANFA National League 2026 (17 equipes, turno único) começou em jan/2026, foi adiada em mar/2026 e ficou incompleta; FIFA suspendeu a ANFA em jun/2026 segundo a imprensa.",
+   "acesso": "—",
+   "rebaixamento": "—",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 0,
+    "afc_challenge_league": 0
+   },
+   "criterio_continental": "Sem representante nepalês confirmado nas competições AFC 2025-26; vaga preliminar da Challenge 2026-27 dependeria da National League interrompida.",
+   "fonte_url": "https://en.wikipedia.org/wiki/2026_ANFA_National_League",
+   "observacoes": "LACUNA: clubes da edição planejada/interrompida não listados como temporada disputada."
+  },
+  {
+   "pais": "Tajiquistão",
+   "nome": "Tajikistan Higher League (Tajiquistão)",
+   "nivel": 1,
+   "clubes": [
+    "Barkchi Hisor",
+    "CSKA Pamir",
+    "Eskhata",
+    "Hosilot Farkhor",
+    "Hulbuk",
+    "Istaravshan",
+    "Istiklol",
+    "Khujand",
+    "Panjshir",
+    "Ravshan Kulob",
+    "Regar-TadAZ",
+    "Vakhsh Bokhtar"
+   ],
+   "formato": "12 clubes, turno e returno, 22 rodadas (2025, ano civil).",
+   "acesso": "— (divisão principal); sobem os melhores da First League.",
+   "rebaixamento": "Últimos caem/play-off (2025: Hulbuk e Panjshir rebaixados).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 2,
+    "afc_challenge_league": 1
+   },
+   "criterio_continental": "2025-26: 1 vaga direta na ACL Two (Istiklol) e 1 via preliminar (Regar-TadAZ, que perdeu e caiu à Challenge League).",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025_Tajikistan_Higher_League",
+   "observacoes": "Istiklol campeão de 2025."
+  },
+  {
+   "pais": "Quirguistão",
+   "nome": "Kyrgyz Premier League (Quirguistão)",
+   "nivel": 1,
+   "clubes": [
+    "Abdysh-Ata",
+    "Alay Osh",
+    "Alga Bishkek",
+    "Asiagoal Bishkek",
+    "Bars Issyk-Kul",
+    "Bishkek City",
+    "Dordoi Bishkek",
+    "Ilbirs Bishkek",
+    "Kyrgyzaltyn",
+    "Muras United",
+    "Neftchi Kochkor-Ata",
+    "OshSU-Aldier",
+    "Ozgon",
+    "Talant"
+   ],
+   "formato": "14 clubes, turno e returno, 26 rodadas (2025; expansão de 10/12 para 14).",
+   "acesso": "— (divisão principal); acesso da Uluttuk Liga por licenciamento.",
+   "rebaixamento": "Último rebaixado (2025: Asiagoal Bishkek).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 0,
+    "afc_challenge_league": 2
+   },
+   "criterio_continental": "2025-26: 2 vagas na Challenge League (Abdysh-Ata via preliminar e Muras United direta).",
+   "fonte_url": "https://www.rsssf.org/tablesk/kyrg2025.html",
+   "observacoes": "Bars Issyk-Kul campeão de 2025."
+  },
+  {
+   "pais": "Afeganistão",
+   "nome": "Afghanistan Champions League (Afeganistão)",
+   "nivel": 1,
+   "clubes": [
+    "Abu Muslim",
+    "Aino Mina",
+    "Arman FC",
+    "Ettefaq Khanzada",
+    "Istiqlal",
+    "Jawanan Perouzi",
+    "Khurasan FC",
+    "Sarrafan",
+    "Sarsabz Yashlar",
+    "Sorkh Poshan"
+   ],
+   "formato": "10 clubes, turno único, 9 jogos (2025-26, nov-dez/2025).",
+   "acesso": "— (divisão principal); acesso das ligas provinciais.",
+   "rebaixamento": "2 últimos caem às ligas provinciais (2025-26: Jawanan Perouzi e Ettefaq Khanzada).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 0,
+    "afc_challenge_league": 0
+   },
+   "criterio_continental": "Sem representante confirmado nos grupos da Challenge 2025-26; campeão Abu Muslim indicado à preliminar da Challenge 2026-27.",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Afghanistan_Champions_League",
+   "observacoes": "Abu Muslim campeão invicto 2025-26."
+  },
+  {
+   "pais": "Maldivas",
+   "nome": "Dhivehi Premier League (Maldivas)",
+   "nivel": 1,
+   "clubes": [
+    "Buru Sports Club",
+    "Club Eagles",
+    "Club Green Streets",
+    "Club Valencia",
+    "Maziya S&RC",
+    "New Radiant",
+    "Odi Sports Club",
+    "TC Sports Club",
+    "United Victory",
+    "Victory Sports Club"
+   ],
+   "formato": "10 clubes, turno e returno, 18 rodadas (2025-26; primeira edição desde 2023).",
+   "acesso": "— (divisão principal); sobem os melhores da Second Division.",
+   "rebaixamento": "3 últimos caem e há play-off (2025-26: Green Streets, Valencia e United Victory caíram; TC Sports permaneceu via play-off).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 0,
+    "afc_challenge_league": 0
+   },
+   "criterio_continental": "Sem representante nos grupos da Challenge 2025-26; Maziya indicado ao play-off/preliminar da Challenge do ciclo seguinte.",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Dhivehi_Premier_League",
+   "observacoes": "Maziya campeão 2025-26."
+  },
+  {
+   "pais": "Butão",
+   "nome": "Bhutan Premier League (Butão)",
+   "nivel": 1,
+   "clubes": [
+    "BFF Academy U-19",
+    "Paro FC",
+    "Royal Thimphu College",
+    "Samtse FC",
+    "Southern City",
+    "Tensung FC",
+    "Thimphu City",
+    "Transport United",
+    "Tsirang FC",
+    "Ugyen Academy"
+   ],
+   "formato": "10 clubes, turno e returno, 18 rodadas (2025, ano civil).",
+   "acesso": "— (divisão principal); entrada via qualifiers regionais.",
+   "rebaixamento": "Últimos vão à requalificação (2025: Southern City e Samtse na zona; efetivação com mudanças posteriores segundo RSSSF).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 0,
+    "afc_challenge_league": 1
+   },
+   "criterio_continental": "2025-26: 1 vaga direta na Challenge League (Paro FC, sede de grupo).",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025_Bhutan_Premier_League",
+   "observacoes": "Paro FC campeão de 2025."
+  },
+  {
+   "pais": "Sri Lanka",
+   "nome": "Sri Lanka Super League (Sri Lanka)",
+   "nivel": 1,
+   "clubes": [
+    "Blue Eagles",
+    "Blue Star",
+    "Colombo FC",
+    "Defenders FC",
+    "Navy Sea Hawks",
+    "New Youngs",
+    "Ratnam SC",
+    "Red Star",
+    "Renown SC",
+    "Up Country Lions"
+   ],
+   "formato": "10 clubes; fase preliminar, 6 primeiros ao Super Six e 4 últimos ao grupo de rebaixamento (2026, a partir de jul/2026, após hiato de 5 anos).",
+   "acesso": "— (divisão principal).",
+   "rebaixamento": "Grupo inferior define rebaixamento (desfecho a confirmar).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 0,
+    "afc_challenge_league": 0
+   },
+   "criterio_continental": "Sem representante confirmado nas competições AFC 2025-26.",
+   "fonte_url": "https://en.wikipedia.org/wiki/2026_Sri_Lanka_Super_League",
+   "observacoes": "LACUNA: campeão final e vaga continental de 2026 não confirmados nas fontes abertas (Colombo liderava o Super Six em nov/2026)."
+  },
+  {
+   "pais": "Paquistão",
+   "nome": "Pakistan Premier League (Paquistão)",
+   "nivel": 1,
+   "clubes": [],
+   "formato": "NÃO DISPUTADA: última temporada completa em 2018-19 (KRL campeão); edição 2021-22 abandonada e anulada. Liga de franquias (PFL, lançada em 2024) não havia começado até out/2026; em 2026 a PFF anunciou campeonato distrital e planejava um National Club Championship.",
+   "acesso": "—",
+   "rebaixamento": "—",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 0,
+    "afc_challenge_league": 0
+   },
+   "criterio_continental": "Sem representante paquistanês nas competições AFC 2025-26.",
+   "fonte_url": "https://en.wikipedia.org/wiki/Pakistan_Premier_League",
+   "observacoes": "LACUNA: sem liga nacional disputada em 2025-26/2026."
+  },
+  {
+   "pais": "Taipé Chinês",
+   "nome": "Taiwan Football Premier League (Taipé Chinês)",
+   "nivel": 1,
+   "clubes": [
+    "Ming Chuan University",
+    "New Taipei Hang Yuan",
+    "Sunny Bank AC Taipei",
+    "Taichung Futuro",
+    "Taichung Rock",
+    "Tainan City TSG",
+    "Taipower",
+    "Tatung"
+   ],
+   "formato": "8 clubes, turno triplo, 21 jogos por clube (2025-26, ago/2025-mai/2026).",
+   "acesso": "— (divisão principal); sobe 1 da League 2.",
+   "rebaixamento": "Último cai à League 2 (2025-26: Ming Chuan University).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 0,
+    "afc_challenge_league": 2
+   },
+   "criterio_continental": "2025-26: 1 vaga direta na Challenge League (Tainan City). Para 2026-27 a tabela indica Tainan City e New Taipei Hang Yuan na preliminar da Challenge.",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Taiwan_Football_Premier_League",
+   "observacoes": "Tainan City TSG campeão 2025-26."
+  },
+  {
+   "pais": "Guam",
+   "nome": "Guam Soccer League / Budweiser G-League (Guam)",
+   "nivel": 1,
+   "clubes": [
+    "Bank of Guam Strykers",
+    "Guam Shipyard",
+    "NAPA Rovers",
+    "Quality Distributors",
+    "Sidekick SC",
+    "Southern Cobras",
+    "Southern Heat Omega",
+    "Wings FC"
+   ],
+   "formato": "8 clubes na Haya Division (elite), turno e returno de 14 jogos + play-offs (2025).",
+   "acesso": "Sobe 1 da Lagu Division.",
+   "rebaixamento": "Último sujeito a rebaixamento à Lagu Division (efetivação a confirmar).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 0,
+    "afc_challenge_league": 0
+   },
+   "criterio_continental": "Sem representante de Guam nas competições AFC de clubes 2025-26.",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025_Guam_Soccer_League",
+   "observacoes": "NAPA Rovers campeão de 2025; em 2026 o campeão foi o Wings FC segundo base de resultados (7 clubes na Haya)."
+  },
+  {
+   "pais": "Mongólia",
+   "nome": "Mongolian Premier League (Mongólia)",
+   "nivel": 1,
+   "clubes": [
+    "Bishrelt Khoromkhon",
+    "Central Stallions",
+    "Deren FC",
+    "FC Ulaanbaatar",
+    "Hunters FC",
+    "Khangarid FC",
+    "Khovd",
+    "Khovd Western",
+    "SP Falcons",
+    "Ulaangom City"
+   ],
+   "formato": "2025-26 conturbada: Erchim desistiu antes do início e o SP Falcons (atual campeão) abandonou no inverno com resultados anulados; 9 clubes concluíram a fase regular (16 jogos), 4 primeiros ao play-off do título e 5 últimos ao grupo inferior.",
+   "acesso": "Sobe o campeão da National First League (2026: WARD FC).",
+   "rebaixamento": "Último do grupo inferior ao play-off de permanência (Bishrelt Khoromkhon perdeu para o Erchim e caiu; SP Falcons consta rebaixado por desistência).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 0,
+    "afc_challenge_league": 2
+   },
+   "criterio_continental": "2025-26: SP Falcons nos grupos da Challenge League e Khangarid eliminado na preliminar.",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Mongolian_Premier_League",
+   "observacoes": "FC Ulaanbaatar campeão 2025-26; Central Stallions vice. Houve ainda liga interina em 2026 pela troca de calendário."
+  },
+  {
+   "pais": "Laos",
+   "nome": "Lao League 1 (Laos)",
+   "nivel": 1,
+   "clubes": [
+    "Army FC",
+    "BIS Master",
+    "Champasak Avenir",
+    "Ezra FC",
+    "Luang Prabang",
+    "Mazda GB",
+    "Namtha United",
+    "Salavan United",
+    "Savannakhet FC",
+    "Young Elephants"
+   ],
+   "formato": "10 clubes, turno e returno, 18 jogos (2025-26).",
+   "acesso": "— (divisão principal); sobem os melhores da Lao League 2.",
+   "rebaixamento": "Últimos sujeitos a rebaixamento (Savannakhet foi o último com 1 ponto; efetivação a confirmar).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 0,
+    "afc_challenge_league": 1
+   },
+   "criterio_continental": "2025-26: 1 vaga direta na Challenge League (Ezra FC).",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Lao_League_1",
+   "observacoes": "Ezra FC campeão 2025-26."
+  },
+  {
+   "pais": "Brunei",
+   "nome": "Brunei Super League (Brunei)",
+   "nivel": 1,
+   "clubes": [
+    "BSRC FC",
+    "Hawa FC",
+    "Indera SC",
+    "Jerudong FC",
+    "Kasuka FC",
+    "KB FC",
+    "Kota Ranger",
+    "Lun Bawang",
+    "MS ABDB",
+    "MS PPDB",
+    "Rimba Star",
+    "Wijaya FC"
+   ],
+   "formato": "12 clubes, turno único, 11 jogos por clube (2025-26, set/2025-abr/2026). O DPMM FC (principal clube do país) joga a liga da Malásia e não entrou nem com o time B nesta edição.",
+   "acesso": "Entrada por convite/licenciamento (Hawa FC convidado após vencer liga distrital).",
+   "rebaixamento": "Sem rebaixamento automático confirmado.",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 0,
+    "afc_challenge_league": 1
+   },
+   "criterio_continental": "2025-26: 1 vaga via preliminar da Challenge League (Kasuka FC, eliminado pelo Phnom Penh Crown).",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Brunei_Super_League",
+   "observacoes": "Indera SC campeão 2025-26; Kasuka consta como representante na Challenge do ciclo seguinte."
+  },
+  {
+   "pais": "Timor-Leste",
+   "nome": "Liga Futebol Timor-Leste Primeira Divisão (Timor-Leste)",
+   "nivel": 1,
+   "clubes": [
+    "Académica",
+    "AS Marca",
+    "Assalam FC",
+    "Benfica Laulara",
+    "Coração FC",
+    "DIT FC",
+    "Emmanuel FC",
+    "Karketu Dili",
+    "Ponta Leste",
+    "Porto Taibessi"
+   ],
+   "formato": "10 clubes, turno único, 9 jogos (2025, mai-ago). Em 2026 a liga seguiu com outra composição (Sport Laulara e Benfica campeão segundo base de resultados).",
+   "acesso": "Sobem 2 da Segunda Divisão.",
+   "rebaixamento": "2 últimos caem (2025: Académica e Ponta Leste).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 0,
+    "afc_challenge_league": 1
+   },
+   "criterio_continental": "Timor-Leste tem vaga de play-off/preliminar da Challenge League desde 2025-26 (Karketu Dili indicado); não chegou aos grupos.",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025_Liga_Futebol_Timor-Leste",
+   "observacoes": "Karketu Dili campeão de 2025."
+  },
+  {
+   "pais": "Macau",
+   "nome": "Liga de Elite (Macau)",
+   "nivel": 1,
+   "clubes": [
+    "Benfica de Macau",
+    "Chen Fung",
+    "Gala FC",
+    "GD Artilheiros",
+    "Gorilla of the Universe",
+    "Hang Sai",
+    "Macau Chiba",
+    "MUST IPO Elite",
+    "Shao Jiang",
+    "University of Macau"
+   ],
+   "formato": "10 clubes, turno e returno, 18 jogos (2026).",
+   "acesso": "Sobem 2 da Segunda Divisão.",
+   "rebaixamento": "Últimos caem à Segunda Divisão (2026: Artilheiros e University of Macau segundo retrospectiva da temporada).",
+   "vagas_continentais": {
+    "afc_champions_league_elite": 0,
+    "afc_champions_league_two": 0,
+    "afc_challenge_league": 0
+   },
+   "criterio_continental": "Sem representante de Macau nas competições AFC de clubes 2025-26.",
+   "fonte_url": "https://en.wikipedia.org/wiki/Liga_de_Elite",
+   "observacoes": "Shao Jiang campeão de 2026."
+  }
+ ],
+ "continentais": [
+  {
+   "nome": "AFC Champions League Elite",
+   "formato_real": "24 clubes na fase de liga (12 Oeste + 12 Leste): 11 diretos por região + 2 preliminares por região (vencedor entra na fase de liga, perdedor cai à ACL Two). Fase de liga em formato suíço regional (8 jogos); 8 primeiros de cada região às oitavas; fase final em Jeddah com quartas, semis e final em jogo único. 2025-26: Al-Ahli campeão sobre o Machida Zelvia (1-0 na prorrogação).",
+   "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_AFC_Champions_League_Elite",
+   "classificados_ciclo_atual": [
+    {
+     "clube": "Al-Ahli",
+     "pais": "Arábia Saudita",
+     "fase_entrada": "Fase de liga (direto)",
+     "criterio": "Campeão defensor da AFC Champions League Elite 2024-25 (vaga extra)"
+    },
+    {
+     "clube": "Al-Ittihad",
+     "pais": "Arábia Saudita",
+     "fase_entrada": "Fase de liga (direto)",
+     "criterio": "Campeão saudita e da King Cup 2024-25"
+    },
+    {
+     "clube": "Al-Hilal",
+     "pais": "Arábia Saudita",
+     "fase_entrada": "Fase de liga (direto)",
+     "criterio": "Vice-campeão saudita 2024-25"
+    },
+    {
+     "clube": "Shabab Al Ahli",
+     "pais": "Emirados Árabes Unidos",
+     "fase_entrada": "Fase de liga (direto)",
+     "criterio": "Campeão dos Emirados e da President's Cup 2024-25"
+    },
+    {
+     "clube": "Sharjah",
+     "pais": "Emirados Árabes Unidos",
+     "fase_entrada": "Fase de liga (direto)",
+     "criterio": "Vice dos Emirados e campeão da ACL Two 2024-25 (vaga extra)"
+    },
+    {
+     "clube": "Al Wahda",
+     "pais": "Emirados Árabes Unidos",
+     "fase_entrada": "Fase de liga (direto)",
+     "criterio": "3º colocado dos Emirados 2024-25 (redistribuição)"
+    },
+    {
+     "clube": "Al Sadd",
+     "pais": "Catar",
+     "fase_entrada": "Fase de liga (direto)",
+     "criterio": "Campeão do Catar 2024-25"
+    },
+    {
+     "clube": "Al-Gharafa",
+     "pais": "Catar",
+     "fase_entrada": "Fase de liga (direto)",
+     "criterio": "Campeão da Emir Cup 2025"
+    },
+    {
+     "clube": "Al Duhail",
+     "pais": "Catar",
+     "fase_entrada": "Preliminar → fase de liga",
+     "criterio": "Vaga preliminar do Catar; venceu o Sepahan na preliminar"
+    },
+    {
+     "clube": "Tractor",
+     "pais": "Irã",
+     "fase_entrada": "Fase de liga (direto)",
+     "criterio": "Campeão iraniano 2024-25"
+    },
+    {
+     "clube": "Sepahan",
+     "pais": "Irã",
+     "fase_entrada": "Preliminar (play-off)",
+     "criterio": "Vaga preliminar do Irã; perdeu para o Al Duhail e caiu à ACL Two"
+    },
+    {
+     "clube": "Nasaf",
+     "pais": "Uzbequistão",
+     "fase_entrada": "Fase de liga (direto)",
+     "criterio": "Vaga do Uzbequistão (campeão 2024)"
+    },
+    {
+     "clube": "Al-Shorta",
+     "pais": "Iraque",
+     "fase_entrada": "Fase de liga (direto)",
+     "criterio": "Vaga do Iraque (campeão 2024-25)"
+    },
+    {
+     "clube": "Vissel Kobe",
+     "pais": "Japão",
+     "fase_entrada": "Fase de liga (direto)",
+     "criterio": "Campeão japonês e da Emperor's Cup 2024"
+    },
+    {
+     "clube": "Sanfrecce Hiroshima",
+     "pais": "Japão",
+     "fase_entrada": "Fase de liga (direto)",
+     "criterio": "Vice-campeão japonês 2024"
+    },
+    {
+     "clube": "Machida Zelvia",
+     "pais": "Japão",
+     "fase_entrada": "Fase de liga (direto)",
+     "criterio": "3º colocado japonês 2024 (redistribuição)"
+    },
+    {
+     "clube": "Ulsan HD",
+     "pais": "Coreia do Sul",
+     "fase_entrada": "Fase de liga (direto)",
+     "criterio": "Campeão sul-coreano 2024"
+    },
+    {
+     "clube": "Gangwon FC",
+     "pais": "Coreia do Sul",
+     "fase_entrada": "Fase de liga (direto)",
+     "criterio": "Vice-campeão sul-coreano 2024"
+    },
+    {
+     "clube": "FC Seoul",
+     "pais": "Coreia do Sul",
+     "fase_entrada": "Fase de liga (direto)",
+     "criterio": "4º colocado sul-coreano 2024 (redistribuição; critério exato a confirmar)"
+    },
+    {
+     "clube": "Shanghai Port",
+     "pais": "China",
+     "fase_entrada": "Fase de liga (direto)",
+     "criterio": "Campeão chinês e da FA Cup 2024"
+    },
+    {
+     "clube": "Shanghai Shenhua",
+     "pais": "China",
+     "fase_entrada": "Fase de liga (direto)",
+     "criterio": "Vice-campeão chinês 2024"
+    },
+    {
+     "clube": "Chengdu Rongcheng",
+     "pais": "China",
+     "fase_entrada": "Preliminar → fase de liga",
+     "criterio": "Vaga preliminar da China; venceu o Bangkok United"
+    },
+    {
+     "clube": "Buriram United",
+     "pais": "Tailândia",
+     "fase_entrada": "Fase de liga (direto)",
+     "criterio": "Campeão tailandês e da FA Cup 2024-25"
+    },
+    {
+     "clube": "Bangkok United",
+     "pais": "Tailândia",
+     "fase_entrada": "Preliminar (play-off)",
+     "criterio": "Vaga preliminar da Tailândia; perdeu para o Chengdu e caiu à ACL Two"
+    },
+    {
+     "clube": "Melbourne City",
+     "pais": "Austrália",
+     "fase_entrada": "Fase de liga (direto)",
+     "criterio": "Vaga da Austrália (campeão da Grand Final 2024-25)"
+    },
+    {
+     "clube": "Johor Darul Ta'zim",
+     "pais": "Malásia",
+     "fase_entrada": "Fase de liga (direto)",
+     "criterio": "Campeão malaio 2024-25"
+    }
+   ]
+  },
+  {
+   "nome": "AFC Champions League Two",
+   "formato_real": "32 clubes na fase de grupos (16 Oeste + 16 Leste, 8 grupos de 4, turno e returno), incluindo os 2 perdedores das preliminares da Elite; 3 preliminares definiram as últimas vagas (perdedores caíram à Challenge League). 2 primeiros de cada grupo às oitavas; mata-mata regional em ida e volta até a final.",
+   "fonte_url": "https://www.the-afc.com/en/club/afc_champions_league_two.html/news/acltwo-hopefuls-discover-challengers",
+   "classificados_ciclo_atual": [
+    {
+     "clube": "Al Nassr",
+     "pais": "Arábia Saudita",
+     "fase_entrada": "Fase de grupos (direto)",
+     "criterio": "Vaga saudita na ACL Two (3º da liga 2024-25)"
+    },
+    {
+     "clube": "Al Wasl",
+     "pais": "Emirados Árabes Unidos",
+     "fase_entrada": "Fase de grupos (direto)",
+     "criterio": "Vaga dos Emirados na ACL Two"
+    },
+    {
+     "clube": "Al Ahli",
+     "pais": "Catar",
+     "fase_entrada": "Fase de grupos (direto)",
+     "criterio": "Vaga do Catar na ACL Two"
+    },
+    {
+     "clube": "Esteghlal",
+     "pais": "Irã",
+     "fase_entrada": "Fase de grupos (direto)",
+     "criterio": "Vaga do Irã na ACL Two (campeão da copa)"
+    },
+    {
+     "clube": "Sepahan",
+     "pais": "Irã",
+     "fase_entrada": "Fase de grupos (queda da preliminar da Elite)",
+     "criterio": "Perdeu a preliminar da Elite para o Al Duhail"
+    },
+    {
+     "clube": "Andijon",
+     "pais": "Uzbequistão",
+     "fase_entrada": "Fase de grupos (direto)",
+     "criterio": "Vaga do Uzbequistão na ACL Two (campeão da copa)"
+    },
+    {
+     "clube": "Al-Zawraa",
+     "pais": "Iraque",
+     "fase_entrada": "Fase de grupos (direto)",
+     "criterio": "Vaga do Iraque na ACL Two"
+    },
+    {
+     "clube": "Al-Hussein",
+     "pais": "Jordânia",
+     "fase_entrada": "Fase de grupos (direto)",
+     "criterio": "Campeão jordaniano 2024-25"
+    },
+    {
+     "clube": "Al-Wehdat",
+     "pais": "Jordânia",
+     "fase_entrada": "Fase de grupos (direto)",
+     "criterio": "Vaga jordaniana na ACL Two (copa/vice)"
+    },
+    {
+     "clube": "Al-Muharraq",
+     "pais": "Bahrein",
+     "fase_entrada": "Fase de grupos (direto)",
+     "criterio": "Campeão do Bahrein 2024-25"
+    },
+    {
+     "clube": "Al-Khaldiya",
+     "pais": "Bahrein",
+     "fase_entrada": "Fase de grupos (direto)",
+     "criterio": "Vice do Bahrein 2024-25"
+    },
+    {
+     "clube": "Arkadag",
+     "pais": "Turcomenistão",
+     "fase_entrada": "Preliminar → fase de grupos",
+     "criterio": "Venceu o Regar-TadAZ na preliminar da ACL Two"
+    },
+    {
+     "clube": "Ahal",
+     "pais": "Turcomenistão",
+     "fase_entrada": "Preliminar (play-off)",
+     "criterio": "Perdeu a preliminar para o Arkadag e caiu à Challenge League"
+    },
+    {
+     "clube": "Al Seeb",
+     "pais": "Omã",
+     "fase_entrada": "Preliminar (play-off)",
+     "criterio": "Perdeu a preliminar para o FC Goa e caiu à Challenge League"
+    },
+    {
+     "clube": "Istiklol",
+     "pais": "Tajiquistão",
+     "fase_entrada": "Fase de grupos (direto)",
+     "criterio": "Vaga do Tajiquistão na ACL Two"
+    },
+    {
+     "clube": "Regar-TadAZ",
+     "pais": "Tajiquistão",
+     "fase_entrada": "Preliminar (play-off)",
+     "criterio": "Perdeu a preliminar para o Arkadag e caiu à Challenge League"
+    },
+    {
+     "clube": "Mohun Bagan Super Giant",
+     "pais": "Índia",
+     "fase_entrada": "Fase de grupos (direto)",
+     "criterio": "Vaga indiana na ACL Two (campeão da ISL)"
+    },
+    {
+     "clube": "FC Goa",
+     "pais": "Índia",
+     "fase_entrada": "Preliminar → fase de grupos",
+     "criterio": "Venceu o Al Seeb na preliminar da ACL Two"
+    },
+    {
+     "clube": "Gamba Osaka",
+     "pais": "Japão",
+     "fase_entrada": "Fase de grupos (direto)",
+     "criterio": "Vaga japonesa na ACL Two"
+    },
+    {
+     "clube": "Pohang Steelers",
+     "pais": "Coreia do Sul",
+     "fase_entrada": "Fase de grupos (direto)",
+     "criterio": "Vaga sul-coreana na ACL Two"
+    },
+    {
+     "clube": "Beijing Guoan",
+     "pais": "China",
+     "fase_entrada": "Fase de grupos (direto)",
+     "criterio": "Vaga chinesa na ACL Two"
+    },
+    {
+     "clube": "Macarthur FC",
+     "pais": "Austrália",
+     "fase_entrada": "Fase de grupos (direto)",
+     "criterio": "Vaga australiana na ACL Two (campeão da Australia Cup)"
+    },
+    {
+     "clube": "Ratchaburi",
+     "pais": "Tailândia",
+     "fase_entrada": "Fase de grupos (direto)",
+     "criterio": "Vaga tailandesa na ACL Two"
+    },
+    {
+     "clube": "BG Pathum United",
+     "pais": "Tailândia",
+     "fase_entrada": "Fase de grupos (direto)",
+     "criterio": "Vaga tailandesa na ACL Two"
+    },
+    {
+     "clube": "Bangkok United",
+     "pais": "Tailândia",
+     "fase_entrada": "Fase de grupos (queda da preliminar da Elite)",
+     "criterio": "Perdeu a preliminar da Elite para o Chengdu Rongcheng"
+    },
+    {
+     "clube": "Selangor FC",
+     "pais": "Malásia",
+     "fase_entrada": "Fase de grupos (direto)",
+     "criterio": "Vaga malaia na ACL Two"
+    },
+    {
+     "clube": "Cong An Hanoi",
+     "pais": "Vietnã",
+     "fase_entrada": "Fase de grupos (direto)",
+     "criterio": "Vaga vietnamita na ACL Two (campeão da copa)"
+    },
+    {
+     "clube": "Nam Dinh",
+     "pais": "Vietnã",
+     "fase_entrada": "Fase de grupos (direto)",
+     "criterio": "Campeão vietnamita 2024-25"
+    },
+    {
+     "clube": "Persib Bandung",
+     "pais": "Indonésia",
+     "fase_entrada": "Preliminar → fase de grupos",
+     "criterio": "Venceu o Manila Digger na preliminar da ACL Two"
+    },
+    {
+     "clube": "Manila Digger",
+     "pais": "Filipinas",
+     "fase_entrada": "Preliminar (play-off)",
+     "criterio": "Perdeu a preliminar para o Persib e caiu à Challenge League"
+    },
+    {
+     "clube": "Kaya FC-Iloilo",
+     "pais": "Filipinas",
+     "fase_entrada": "Fase de grupos (direto)",
+     "criterio": "Vaga filipina na ACL Two"
+    },
+    {
+     "clube": "Lion City Sailors",
+     "pais": "Singapura",
+     "fase_entrada": "Fase de grupos (direto)",
+     "criterio": "Vaga de Singapura na ACL Two"
+    },
+    {
+     "clube": "Tampines Rovers",
+     "pais": "Singapura",
+     "fase_entrada": "Fase de grupos (direto)",
+     "criterio": "Vaga de Singapura na ACL Two"
+    },
+    {
+     "clube": "Tai Po",
+     "pais": "Hong Kong",
+     "fase_entrada": "Fase de grupos (direto)",
+     "criterio": "Vaga de Hong Kong na ACL Two"
+    },
+    {
+     "clube": "Eastern SC",
+     "pais": "Hong Kong",
+     "fase_entrada": "Fase de grupos (direto)",
+     "criterio": "Vaga de Hong Kong na ACL Two"
+    }
+   ]
+  },
+  {
+   "nome": "AFC Challenge League",
+   "formato_real": "20 clubes na fase de grupos (5 grupos de 4: 3 no Oeste, 2 no Leste), turno único em sedes centralizadas (25/out-1/nov/2025): 8 entradas diretas, 9 vencedores da preliminar (18 clubes) e 3 perdedores das preliminares da ACL Two. Quartas e semis em ida e volta; final em jogo único. 2025-26: Kuwait SC campeão sobre o Preah Khan Reach Svay Rieng (4-3 na prorrogação). Lista abaixo = fase de grupos; eliminados só na preliminar não listados.",
+   "fonte_url": "https://www.the-afc.com/en/club/afc_challenge_league.html/news/group-stage-showdowns-decided",
+   "classificados_ciclo_atual": [
+    {
+     "clube": "Altyn Asyr",
+     "pais": "Turcomenistão",
+     "fase_entrada": "Fase de grupos",
+     "criterio": "3º colocado turcomeno 2024 (vaga direta)"
+    },
+    {
+     "clube": "Al-Shabab",
+     "pais": "Omã",
+     "fase_entrada": "Fase de grupos",
+     "criterio": "Campeão da copa de Omã 2024-25 (via preliminar)"
+    },
+    {
+     "clube": "Paro FC",
+     "pais": "Butão",
+     "fase_entrada": "Fase de grupos (sede)",
+     "criterio": "Campeão do Butão 2024"
+    },
+    {
+     "clube": "Abdysh-Ata",
+     "pais": "Quirguistão",
+     "fase_entrada": "Fase de grupos",
+     "criterio": "Campeão quirguiz 2024 (via preliminar)"
+    },
+    {
+     "clube": "Al Seeb",
+     "pais": "Omã",
+     "fase_entrada": "Fase de grupos (queda da preliminar da ACL Two)",
+     "criterio": "Campeão de Omã 2024-25; perdeu a preliminar da ACL Two"
+    },
+    {
+     "clube": "Ansar",
+     "pais": "Líbano",
+     "fase_entrada": "Fase de grupos",
+     "criterio": "Campeão libanês 2024-25"
+    },
+    {
+     "clube": "Kuwait SC",
+     "pais": "Kuwait",
+     "fase_entrada": "Fase de grupos (sede)",
+     "criterio": "Campeão do Kuwait 2024-25"
+    },
+    {
+     "clube": "Bashundhara Kings",
+     "pais": "Bangladesh",
+     "fase_entrada": "Fase de grupos",
+     "criterio": "Via preliminar (venceu o Al-Karamah)"
+    },
+    {
+     "clube": "Regar-TadAZ",
+     "pais": "Tajiquistão",
+     "fase_entrada": "Fase de grupos (queda da preliminar da ACL Two)",
+     "criterio": "Perdeu a preliminar da ACL Two para o Arkadag"
+    },
+    {
+     "clube": "Safa",
+     "pais": "Líbano",
+     "fase_entrada": "Fase de grupos",
+     "criterio": "Vice-campeão libanês 2024-25"
+    },
+    {
+     "clube": "Al Arabi",
+     "pais": "Kuwait",
+     "fase_entrada": "Fase de grupos",
+     "criterio": "Vice-campeão do Kuwait 2024-25"
+    },
+    {
+     "clube": "Muras United",
+     "pais": "Quirguistão",
+     "fase_entrada": "Fase de grupos (sede)",
+     "criterio": "Vice-campeão quirguiz 2024"
+    },
+    {
+     "clube": "Manila Digger",
+     "pais": "Filipinas",
+     "fase_entrada": "Fase de grupos (queda da preliminar da ACL Two)",
+     "criterio": "Perdeu a preliminar da ACL Two para o Persib"
+    },
+    {
+     "clube": "Preah Khan Reach Svay Rieng",
+     "pais": "Camboja",
+     "fase_entrada": "Fase de grupos (sede)",
+     "criterio": "Campeão cambojano 2024-25"
+    },
+    {
+     "clube": "SP Falcons",
+     "pais": "Mongólia",
+     "fase_entrada": "Fase de grupos",
+     "criterio": "Campeão mongol 2024-25"
+    },
+    {
+     "clube": "Ezra FC",
+     "pais": "Laos",
+     "fase_entrada": "Fase de grupos",
+     "criterio": "Campeão laosiano 2024-25"
+    },
+    {
+     "clube": "Dewa United",
+     "pais": "Indonésia",
+     "fase_entrada": "Fase de grupos (sede)",
+     "criterio": "Vice-campeão indonésio 2024-25"
+    },
+    {
+     "clube": "Shan United",
+     "pais": "Mianmar",
+     "fase_entrada": "Fase de grupos",
+     "criterio": "Campeão de Mianmar 2024-25"
+    },
+    {
+     "clube": "Tainan City",
+     "pais": "Taipé Chinês",
+     "fase_entrada": "Fase de grupos",
+     "criterio": "Campeão taiwanês 2024"
+    },
+    {
+     "clube": "Phnom Penh Crown",
+     "pais": "Camboja",
+     "fase_entrada": "Fase de grupos",
+     "criterio": "Via preliminar (venceu o Kasuka FC por 6-0)"
+    }
+   ]
+  }
+ ]
+}

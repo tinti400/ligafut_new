@@ -1,0 +1,785 @@
+{
+  "continentais": [
+    {
+      "nome": "UEFA Champions League",
+      "confederacao": "UEFA",
+      "ciclo": "2025-26",
+      "formato_real": "Qualificação em ida e volta (Champions Path para campeões nacionais e League Path para não-campeões: 1ª, 2ª e 3ª pré-eliminatórias + play-offs; 29 vagas diretas e 7 via qualificação em 2025-26). Fase de liga suíça: 36 clubes numa tabela única, 8 jogos por clube contra 8 adversários diferentes (2 de cada um dos 4 potes, 4 em casa e 4 fora). 1º-8º direto às oitavas; 9º-24º aos play-offs do mata-mata (ida e volta, cabeças de chave 9º-16º decidem em casa); 25º-36º eliminados, sem queda para a Europa League. Oitavas, quartas e semifinais em ida e volta (sem gol fora de casa como critério; empate no agregado vai à prorrogação e pênaltis); final única em sede neutra predefinida. Campeão garante vaga na fase de liga da Champions seguinte se não se classificar pela liga.",
+      "classificados_ciclo_atual": [
+        {
+          "clube": "Paris Saint-Germain",
+          "pais": "França",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "campeão vigente da Champions League 2024-25 e 1º da Ligue 1 2024-25"
+        },
+        {
+          "clube": "Tottenham Hotspur",
+          "pais": "Inglaterra",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "campeão vigente da Europa League 2024-25"
+        },
+        {
+          "clube": "Liverpool",
+          "pais": "Inglaterra",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "1º da Premier League 2024-25"
+        },
+        {
+          "clube": "Arsenal",
+          "pais": "Inglaterra",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "2º da Premier League 2024-25"
+        },
+        {
+          "clube": "Manchester City",
+          "pais": "Inglaterra",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "3º da Premier League 2024-25"
+        },
+        {
+          "clube": "Chelsea",
+          "pais": "Inglaterra",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "4º da Premier League 2024-25"
+        },
+        {
+          "clube": "Newcastle United",
+          "pais": "Inglaterra",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "5º da Premier League 2024-25 (European Performance Spot da Inglaterra)"
+        },
+        {
+          "clube": "Napoli",
+          "pais": "Itália",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "1º da Serie A 2024-25"
+        },
+        {
+          "clube": "Inter",
+          "pais": "Itália",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "2º da Serie A 2024-25"
+        },
+        {
+          "clube": "Atalanta",
+          "pais": "Itália",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "3º da Serie A 2024-25"
+        },
+        {
+          "clube": "Juventus",
+          "pais": "Itália",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "4º da Serie A 2024-25"
+        },
+        {
+          "clube": "Barcelona",
+          "pais": "Espanha",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "1º da La Liga 2024-25"
+        },
+        {
+          "clube": "Real Madrid",
+          "pais": "Espanha",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "2º da La Liga 2024-25"
+        },
+        {
+          "clube": "Atlético de Madrid",
+          "pais": "Espanha",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "3º da La Liga 2024-25"
+        },
+        {
+          "clube": "Athletic Club",
+          "pais": "Espanha",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "4º da La Liga 2024-25"
+        },
+        {
+          "clube": "Villarreal",
+          "pais": "Espanha",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "5º da La Liga 2024-25 (European Performance Spot da Espanha)"
+        },
+        {
+          "clube": "Bayern München",
+          "pais": "Alemanha",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "1º da Bundesliga 2024-25"
+        },
+        {
+          "clube": "Bayer Leverkusen",
+          "pais": "Alemanha",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "2º da Bundesliga 2024-25"
+        },
+        {
+          "clube": "Eintracht Frankfurt",
+          "pais": "Alemanha",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "3º da Bundesliga 2024-25"
+        },
+        {
+          "clube": "Borussia Dortmund",
+          "pais": "Alemanha",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "4º da Bundesliga 2024-25"
+        },
+        {
+          "clube": "Olympique de Marseille",
+          "pais": "França",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "2º da Ligue 1 2024-25"
+        },
+        {
+          "clube": "AS Monaco",
+          "pais": "França",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "3º da Ligue 1 2024-25"
+        },
+        {
+          "clube": "PSV Eindhoven",
+          "pais": "Holanda",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "1º da Eredivisie 2024-25"
+        },
+        {
+          "clube": "Ajax",
+          "pais": "Holanda",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "2º da Eredivisie 2024-25"
+        },
+        {
+          "clube": "Sporting CP",
+          "pais": "Portugal",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "1º da Primeira Liga 2024-25"
+        },
+        {
+          "clube": "Union Saint-Gilloise",
+          "pais": "Bélgica",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "1º da liga belga 2024-25"
+        },
+        {
+          "clube": "Galatasaray",
+          "pais": "Turquia",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "1º da liga turca 2024-25"
+        },
+        {
+          "clube": "Slavia Praha",
+          "pais": "Tchéquia",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "1º da liga tcheca 2024-25"
+        },
+        {
+          "clube": "Olympiacos",
+          "pais": "Grécia",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "1º da liga grega 2024-25"
+        },
+        {
+          "clube": "Bodø/Glimt",
+          "pais": "Noruega",
+          "fase_entrada": "fase de liga (via play-off, Champions Path; entrou nos play-offs da qualificação)",
+          "criterio": "campeão norueguês 2024; venceu Sturm Graz nos play-offs"
+        },
+        {
+          "clube": "Benfica",
+          "pais": "Portugal",
+          "fase_entrada": "fase de liga (via play-off, League Path; entrou na 3ª pré-eliminatória)",
+          "criterio": "2º da Primeira Liga 2024-25; venceu Fenerbahçe nos play-offs"
+        },
+        {
+          "clube": "Club Brugge",
+          "pais": "Bélgica",
+          "fase_entrada": "fase de liga (via play-off, League Path; entrou na 3ª pré-eliminatória)",
+          "criterio": "2º da liga belga 2024-25; venceu Rangers nos play-offs"
+        },
+        {
+          "clube": "FC Copenhagen",
+          "pais": "Dinamarca",
+          "fase_entrada": "fase de liga (via play-off, Champions Path; entrou na 2ª pré-eliminatória)",
+          "criterio": "campeão dinamarquês 2024-25; venceu Basel nos play-offs"
+        },
+        {
+          "clube": "Pafos FC",
+          "pais": "Chipre",
+          "fase_entrada": "fase de liga (via play-off, Champions Path; entrou na 2ª pré-eliminatória)",
+          "criterio": "campeão cipriota 2024-25; venceu Crvena Zvezda nos play-offs"
+        },
+        {
+          "clube": "Qarabağ FK",
+          "pais": "Azerbaijão",
+          "fase_entrada": "fase de liga (via play-off, Champions Path; entrou na 2ª pré-eliminatória)",
+          "criterio": "campeão azerbaijano 2024-25; venceu Ferencváros nos play-offs"
+        },
+        {
+          "clube": "FC Kairat Almaty",
+          "pais": "Cazaquistão",
+          "fase_entrada": "fase de liga (via play-off, Champions Path; entrou na 1ª pré-eliminatória)",
+          "criterio": "campeão cazaque 2024; venceu Celtic nos play-offs (pênaltis)"
+        },
+        {
+          "clube": "Celtic",
+          "pais": "Escócia",
+          "fase_entrada": "play-offs da qualificação, Champions Path (eliminado; caiu para a fase de liga da Europa League)",
+          "criterio": "campeão escocês 2024-25; perdeu para o Kairat nos play-offs"
+        },
+        {
+          "clube": "FC Basel",
+          "pais": "Suíça",
+          "fase_entrada": "play-offs da qualificação, Champions Path (eliminado; caiu para a fase de liga da Europa League)",
+          "criterio": "campeão suíço 2024-25; perdeu para o Copenhagen nos play-offs"
+        },
+        {
+          "clube": "Sturm Graz",
+          "pais": "Áustria",
+          "fase_entrada": "play-offs da qualificação, Champions Path (eliminado; caiu para a fase de liga da Europa League)",
+          "criterio": "campeão austríaco 2024-25; perdeu para o Bodø/Glimt nos play-offs"
+        },
+        {
+          "clube": "Crvena Zvezda",
+          "pais": "Sérvia",
+          "fase_entrada": "play-offs da qualificação, Champions Path (eliminado; caiu para a fase de liga da Europa League; entrou na 2ª pré-eliminatória)",
+          "criterio": "campeão sérvio 2024-25; perdeu para o Pafos nos play-offs"
+        },
+        {
+          "clube": "Ferencváros",
+          "pais": "Hungria",
+          "fase_entrada": "play-offs da qualificação, Champions Path (eliminado; caiu para a fase de liga da Europa League; entrou na 2ª pré-eliminatória)",
+          "criterio": "campeão húngaro 2024-25; perdeu para o Qarabağ nos play-offs"
+        },
+        {
+          "clube": "Fenerbahçe",
+          "pais": "Turquia",
+          "fase_entrada": "play-offs da qualificação, League Path (eliminado; caiu para a fase de liga da Europa League; entrou na 3ª pré-eliminatória)",
+          "criterio": "2º da liga turca 2024-25; perdeu para o Benfica nos play-offs"
+        },
+        {
+          "clube": "Rangers",
+          "pais": "Escócia",
+          "fase_entrada": "play-offs da qualificação, League Path (eliminado; caiu para a fase de liga da Europa League; entrou na 2ª pré-eliminatória)",
+          "criterio": "2º da liga escocesa 2024-25; perdeu para o Club Brugge nos play-offs"
+        }
+      ]
+    },
+    {
+      "nome": "UEFA Europa League",
+      "confederacao": "UEFA",
+      "ciclo": "2025-26",
+      "formato_real": "Qualificação em ida e volta (Champions Path e Main Path: 1ª, 2ª e 3ª pré-eliminatórias + play-offs), recebendo perdedores das fases qualificatórias/play-offs da Champions League; ninguém entra direto sem passar pela lista de acesso (em 2025-26, 24 entraram direto na fase de liga por posição/copa nacional ou queda da Champions e 12 vieram dos play-offs). Fase de liga suíça: 36 clubes numa tabela única, 8 jogos por clube contra 8 adversários diferentes (2 de cada um dos 4 potes, 4 em casa e 4 fora). 1º-8º direto às oitavas; 9º-24º aos play-offs do mata-mata (ida e volta); 25º-36º eliminados, sem queda para a Conference League. Oitavas, quartas e semifinais em ida e volta (sem gol fora; prorrogação e pênaltis se empatar o agregado); final única em sede neutra predefinida. Campeão garante vaga na fase de liga da Champions League seguinte.",
+      "classificados_ciclo_atual": [
+        {
+          "clube": "Aston Villa",
+          "pais": "Inglaterra",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "6º da Premier League 2024-25"
+        },
+        {
+          "clube": "Nottingham Forest",
+          "pais": "Inglaterra",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "7º da Premier League 2024-25; vaga originalmente da Conference League, promovida à Europa League na troca com o Crystal Palace por regra de multipropriedade (UEFA, jul/2025)"
+        },
+        {
+          "clube": "Bologna",
+          "pais": "Itália",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "campeão da Coppa Italia 2024-25"
+        },
+        {
+          "clube": "AS Roma",
+          "pais": "Itália",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "5º da Serie A 2024-25"
+        },
+        {
+          "clube": "Real Betis",
+          "pais": "Espanha",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "6º da La Liga 2024-25"
+        },
+        {
+          "clube": "Celta de Vigo",
+          "pais": "Espanha",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "7º da La Liga 2024-25"
+        },
+        {
+          "clube": "VfB Stuttgart",
+          "pais": "Alemanha",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "campeão da DFB-Pokal 2024-25"
+        },
+        {
+          "clube": "SC Freiburg",
+          "pais": "Alemanha",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "5º da Bundesliga 2024-25"
+        },
+        {
+          "clube": "LOSC Lille",
+          "pais": "França",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "5º da Ligue 1 2024-25"
+        },
+        {
+          "clube": "Olympique Lyonnais",
+          "pais": "França",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "6º da Ligue 1 2024-25"
+        },
+        {
+          "clube": "Go Ahead Eagles",
+          "pais": "Holanda",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "campeão da KNVB Cup 2024-25"
+        },
+        {
+          "clube": "FC Porto",
+          "pais": "Portugal",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "3º da Primeira Liga 2024-25"
+        },
+        {
+          "clube": "GNK Dinamo Zagreb",
+          "pais": "Croácia",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "2º da liga croata 2024-25"
+        },
+        {
+          "clube": "Celtic",
+          "pais": "Escócia",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "campeão escocês 2024-25; perdedor dos play-offs da Champions League (Champions Path)"
+        },
+        {
+          "clube": "FC Basel",
+          "pais": "Suíça",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "campeão suíço 2024-25; perdedor dos play-offs da Champions League (Champions Path)"
+        },
+        {
+          "clube": "Sturm Graz",
+          "pais": "Áustria",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "campeão austríaco 2024-25; perdedor dos play-offs da Champions League (Champions Path)"
+        },
+        {
+          "clube": "Crvena Zvezda",
+          "pais": "Sérvia",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "campeão sérvio 2024-25; perdedor dos play-offs da Champions League (Champions Path)"
+        },
+        {
+          "clube": "Ferencváros",
+          "pais": "Hungria",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "campeão húngaro 2024-25; perdedor dos play-offs da Champions League (Champions Path)"
+        },
+        {
+          "clube": "Fenerbahçe",
+          "pais": "Turquia",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "2º da liga turca 2024-25; perdedor dos play-offs da Champions League (League Path)"
+        },
+        {
+          "clube": "Rangers",
+          "pais": "Escócia",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "2º da liga escocesa 2024-25; perdedor dos play-offs da Champions League (League Path)"
+        },
+        {
+          "clube": "OGC Nice",
+          "pais": "França",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "4º da Ligue 1 2024-25; perdedor da 3ª pré-eliminatória da Champions League (League Path)"
+        },
+        {
+          "clube": "Feyenoord",
+          "pais": "Holanda",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "3º da Eredivisie 2024-25; perdedor da 3ª pré-eliminatória da Champions League (League Path)"
+        },
+        {
+          "clube": "FC Viktoria Plzeň",
+          "pais": "Tchéquia",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "2º da liga tcheca 2024-25; perdedor da 3ª pré-eliminatória da Champions League (League Path)"
+        },
+        {
+          "clube": "FC Salzburg",
+          "pais": "Áustria",
+          "fase_entrada": "fase de liga (direto)",
+          "criterio": "2º da liga austríaca 2024-25; perdedor da 3ª pré-eliminatória da Champions League (League Path)"
+        },
+        {
+          "clube": "KRC Genk",
+          "pais": "Bélgica",
+          "fase_entrada": "fase de liga (via play-off; entrou nos play-offs da qualificação)",
+          "criterio": "3º da liga belga 2024-25"
+        },
+        {
+          "clube": "BSC Young Boys",
+          "pais": "Suíça",
+          "fase_entrada": "fase de liga (via play-off; entrou nos play-offs da qualificação)",
+          "criterio": "3º da liga suíça 2024-25"
+        },
+        {
+          "clube": "Maccabi Tel-Aviv",
+          "pais": "Israel",
+          "fase_entrada": "fase de liga (via play-off; caiu da Champions League na 2ª pré-eliminatória para a 3ª pré-eliminatória da Europa League, Champions Path)",
+          "criterio": "campeão israelense 2024-25"
+        },
+        {
+          "clube": "PFC Ludogorets Razgrad",
+          "pais": "Bulgária",
+          "fase_entrada": "fase de liga (via play-off; caiu da Champions League na 3ª pré-eliminatória para os play-offs da Europa League)",
+          "criterio": "campeão búlgaro 2024-25"
+        },
+        {
+          "clube": "FCSB",
+          "pais": "Romênia",
+          "fase_entrada": "fase de liga (via play-off; caiu da Champions League na 2ª pré-eliminatória para a 3ª pré-eliminatória da Europa League, Champions Path)",
+          "criterio": "campeão romeno 2024-25"
+        },
+        {
+          "clube": "FC Midtjylland",
+          "pais": "Dinamarca",
+          "fase_entrada": "fase de liga (via play-off; entrou na 2ª pré-eliminatória)",
+          "criterio": "2º da liga dinamarquesa 2024-25"
+        },
+        {
+          "clube": "SC Braga",
+          "pais": "Portugal",
+          "fase_entrada": "fase de liga (via play-off; entrou na 2ª pré-eliminatória)",
+          "criterio": "4º da Primeira Liga 2024-25"
+        },
+        {
+          "clube": "FC Utrecht",
+          "pais": "Holanda",
+          "fase_entrada": "fase de liga (via play-off; entrou na 2ª pré-eliminatória)",
+          "criterio": "4º da Eredivisie 2024-25"
+        },
+        {
+          "clube": "PAOK FC",
+          "pais": "Grécia",
+          "fase_entrada": "fase de liga (via play-off; entrou na 3ª pré-eliminatória, Main Path)",
+          "criterio": "3º da liga grega 2024-25"
+        },
+        {
+          "clube": "Panathinaikos",
+          "pais": "Grécia",
+          "fase_entrada": "fase de liga (via play-off; caiu da Champions League na 2ª pré-eliminatória para a 3ª pré-eliminatória da Europa League, Main Path)",
+          "criterio": "2º da liga grega 2024-25"
+        },
+        {
+          "clube": "SK Brann",
+          "pais": "Noruega",
+          "fase_entrada": "fase de liga (via play-off; caiu da Champions League na 2ª pré-eliminatória para a 3ª pré-eliminatória da Europa League, Main Path)",
+          "criterio": "2º da liga norueguesa 2024"
+        },
+        {
+          "clube": "Malmö FF",
+          "pais": "Suécia",
+          "fase_entrada": "fase de liga (via play-off; caiu da Champions League na 3ª pré-eliminatória para os play-offs da Europa League)",
+          "criterio": "campeão sueco 2024"
+        }
+      ]
+    },
+    {
+      "nome": "UEFA Conference League",
+      "confederacao": "UEFA",
+      "ciclo": "2025-26",
+      "formato_real": "Nenhuma vaga direta na fase de liga: os 36 vêm da qualificação (24 vencedores dos play-offs — 5 do Champions Path e 19 do Main Path — mais 12 perdedores dos play-offs da Europa League). Qualificação em ida e volta (Champions Path e Main Path: 1ª, 2ª e 3ª pré-eliminatórias + play-offs), recebendo perdedores da Champions League e da Europa League. Fase de liga suíça: 36 clubes numa tabela única, 6 jogos por clube contra 6 adversários diferentes (1 de cada um dos 6 potes, 3 em casa e 3 fora). 1º-8º direto às oitavas; 9º-24º aos play-offs do mata-mata (ida e volta); 25º-36º eliminados. Oitavas, quartas e semifinais em ida e volta (sem gol fora; prorrogação e pênaltis se empatar o agregado); final única em sede neutra predefinida. Campeão garante vaga na fase de liga da Europa League seguinte se não se classificar para Champions/Europa pela liga.",
+      "classificados_ciclo_atual": [
+        {
+          "clube": "Samsunspor",
+          "pais": "Turquia",
+          "fase_entrada": "fase de liga (perdedor dos play-offs da Europa League)",
+          "criterio": "3º da liga turca 2024-25; entrou nos play-offs da Europa League"
+        },
+        {
+          "clube": "SK Sigma Olomouc",
+          "pais": "Tchéquia",
+          "fase_entrada": "fase de liga (perdedor dos play-offs da Europa League)",
+          "criterio": "campeão da copa tcheca 2024-25; entrou nos play-offs da Europa League"
+        },
+        {
+          "clube": "Aberdeen FC",
+          "pais": "Escócia",
+          "fase_entrada": "fase de liga (perdedor dos play-offs da Europa League)",
+          "criterio": "campeão da Scottish Cup 2024-25; entrou nos play-offs da Europa League"
+        },
+        {
+          "clube": "Dynamo Kyiv",
+          "pais": "Ucrânia",
+          "fase_entrada": "fase de liga (perdedor dos play-offs da Europa League)",
+          "criterio": "campeão ucraniano 2024-25; caiu da Champions League na 2ª pré-eliminatória"
+        },
+        {
+          "clube": "HNK Rijeka",
+          "pais": "Croácia",
+          "fase_entrada": "fase de liga (perdedor dos play-offs da Europa League)",
+          "criterio": "campeão croata 2024-25; caiu da Champions League na 2ª pré-eliminatória"
+        },
+        {
+          "clube": "Lech Poznań",
+          "pais": "Polônia",
+          "fase_entrada": "fase de liga (perdedor dos play-offs da Europa League)",
+          "criterio": "campeão polonês 2024-25; caiu da Champions League na 2ª pré-eliminatória"
+        },
+        {
+          "clube": "AEK Larnaca",
+          "pais": "Chipre",
+          "fase_entrada": "fase de liga (perdedor dos play-offs da Europa League)",
+          "criterio": "campeão da copa cipriota 2024-25; entrou na 1ª pré-eliminatória da Europa League"
+        },
+        {
+          "clube": "Slovan Bratislava",
+          "pais": "Eslováquia",
+          "fase_entrada": "fase de liga (perdedor dos play-offs da Europa League)",
+          "criterio": "campeão eslovaco 2024-25; caiu da Champions League na 2ª pré-eliminatória"
+        },
+        {
+          "clube": "KuPS Kuopio",
+          "pais": "Finlândia",
+          "fase_entrada": "fase de liga (perdedor dos play-offs da Europa League)",
+          "criterio": "campeão finlandês 2024; caiu da Champions League na 2ª pré-eliminatória"
+        },
+        {
+          "clube": "Zrinjski Mostar",
+          "pais": "Bósnia e Herzegovina",
+          "fase_entrada": "fase de liga (perdedor dos play-offs da Europa League)",
+          "criterio": "campeão bósnio 2024-25; caiu da Champions League na 2ª pré-eliminatória"
+        },
+        {
+          "clube": "KF Shkëndija",
+          "pais": "Macedônia do Norte",
+          "fase_entrada": "fase de liga (perdedor dos play-offs da Europa League)",
+          "criterio": "campeão macedônio 2024-25; caiu da Champions League na 2ª pré-eliminatória"
+        },
+        {
+          "clube": "Lincoln Red Imps",
+          "pais": "Gibraltar",
+          "fase_entrada": "fase de liga (perdedor dos play-offs da Europa League)",
+          "criterio": "campeão de Gibraltar 2024-25; caiu da Champions League na 2ª pré-eliminatória"
+        },
+        {
+          "clube": "FC Drita",
+          "pais": "Kosovo",
+          "fase_entrada": "fase de liga (via play-off, Champions Path)",
+          "criterio": "campeão kosovar 2024-25; caiu da Champions League e depois da 3ª pré-eliminatória da Europa League (Champions Path)"
+        },
+        {
+          "clube": "Shelbourne FC",
+          "pais": "Irlanda",
+          "fase_entrada": "fase de liga (via play-off, Champions Path)",
+          "criterio": "campeão irlandês 2024; caiu da Champions League e depois da 3ª pré-eliminatória da Europa League (Champions Path)"
+        },
+        {
+          "clube": "FC Noah",
+          "pais": "Armênia",
+          "fase_entrada": "fase de liga (via play-off, Champions Path)",
+          "criterio": "campeão armênio 2024-25; caiu da Champions League e depois da 3ª pré-eliminatória da Europa League (Champions Path)"
+        },
+        {
+          "clube": "Breiðablik",
+          "pais": "Islândia",
+          "fase_entrada": "fase de liga (via play-off, Champions Path)",
+          "criterio": "campeão islandês 2024; caiu da Champions League e depois da 3ª pré-eliminatória da Europa League (Champions Path)"
+        },
+        {
+          "clube": "Hamrun Spartans",
+          "pais": "Malta",
+          "fase_entrada": "fase de liga (via play-off, Champions Path)",
+          "criterio": "campeão maltês 2024-25; caiu da Champions League e depois da 3ª pré-eliminatória da Europa League (Champions Path)"
+        },
+        {
+          "clube": "Crystal Palace",
+          "pais": "Inglaterra",
+          "fase_entrada": "fase de liga (via play-off, Main Path; entrou nos play-offs da qualificação)",
+          "criterio": "campeão da FA Cup 2024-25; vaga original da Europa League rebaixada à Conference League por regra de multipropriedade com o Lyon (UEFA, jul/2025), em troca com o Nottingham Forest"
+        },
+        {
+          "clube": "ACF Fiorentina",
+          "pais": "Itália",
+          "fase_entrada": "fase de liga (via play-off, Main Path; entrou nos play-offs da qualificação)",
+          "criterio": "6º da Serie A 2024-25"
+        },
+        {
+          "clube": "Rayo Vallecano",
+          "pais": "Espanha",
+          "fase_entrada": "fase de liga (via play-off, Main Path; entrou nos play-offs da qualificação)",
+          "criterio": "8º da La Liga 2024-25"
+        },
+        {
+          "clube": "1. FSV Mainz 05",
+          "pais": "Alemanha",
+          "fase_entrada": "fase de liga (via play-off, Main Path; entrou nos play-offs da qualificação)",
+          "criterio": "6º da Bundesliga 2024-25"
+        },
+        {
+          "clube": "RC Strasbourg Alsace",
+          "pais": "França",
+          "fase_entrada": "fase de liga (via play-off, Main Path; entrou nos play-offs da qualificação)",
+          "criterio": "7º da Ligue 1 2024-25"
+        },
+        {
+          "clube": "Shakhtar Donetsk",
+          "pais": "Ucrânia",
+          "fase_entrada": "fase de liga (via play-off, Main Path; caiu da 3ª pré-eliminatória da Europa League)",
+          "criterio": "campeão da copa ucraniana 2024-25; entrou na 1ª pré-eliminatória da Europa League"
+        },
+        {
+          "clube": "Legia Warszawa",
+          "pais": "Polônia",
+          "fase_entrada": "fase de liga (via play-off, Main Path; caiu da 3ª pré-eliminatória da Europa League)",
+          "criterio": "campeão da copa polonesa 2024-25; entrou na 1ª pré-eliminatória da Europa League"
+        },
+        {
+          "clube": "BK Häcken",
+          "pais": "Suécia",
+          "fase_entrada": "fase de liga (via play-off, Main Path; caiu da 3ª pré-eliminatória da Europa League)",
+          "criterio": "campeão da copa sueca 2024-25; entrou na 1ª pré-eliminatória da Europa League"
+        },
+        {
+          "clube": "NK Celje",
+          "pais": "Eslovênia",
+          "fase_entrada": "fase de liga (via play-off, Main Path; caiu da 3ª pré-eliminatória da Europa League)",
+          "criterio": "campeão da copa eslovena 2024-25; entrou na 1ª pré-eliminatória da Europa League"
+        },
+        {
+          "clube": "AZ Alkmaar",
+          "pais": "Holanda",
+          "fase_entrada": "fase de liga (via play-off, Main Path; entrou na 2ª pré-eliminatória)",
+          "criterio": "vencedor dos play-offs da Eredivisie 2024-25 pela vaga europeia"
+        },
+        {
+          "clube": "Sparta Praha",
+          "pais": "Tchéquia",
+          "fase_entrada": "fase de liga (via play-off, Main Path; entrou na 2ª pré-eliminatória)",
+          "criterio": "4º da liga tcheca 2024-25"
+        },
+        {
+          "clube": "FC Lausanne-Sport",
+          "pais": "Suíça",
+          "fase_entrada": "fase de liga (via play-off, Main Path; entrou na 2ª pré-eliminatória)",
+          "criterio": "5º da liga suíça 2024-25"
+        },
+        {
+          "clube": "SK Rapid Wien",
+          "pais": "Áustria",
+          "fase_entrada": "fase de liga (via play-off, Main Path; entrou na 2ª pré-eliminatória)",
+          "criterio": "vencedor dos play-offs da liga austríaca 2024-25 pela vaga na Conference League"
+        },
+        {
+          "clube": "AEK Athens",
+          "pais": "Grécia",
+          "fase_entrada": "fase de liga (via play-off, Main Path; entrou na 2ª pré-eliminatória)",
+          "criterio": "4º da liga grega 2024-25"
+        },
+        {
+          "clube": "Raków Częstochowa",
+          "pais": "Polônia",
+          "fase_entrada": "fase de liga (via play-off, Main Path; entrou na 2ª pré-eliminatória)",
+          "criterio": "2º da liga polonesa 2024-25"
+        },
+        {
+          "clube": "Jagiellonia Białystok",
+          "pais": "Polônia",
+          "fase_entrada": "fase de liga (via play-off, Main Path; entrou na 2ª pré-eliminatória)",
+          "criterio": "3º da liga polonesa 2024-25"
+        },
+        {
+          "clube": "Omonoia Nicosia",
+          "pais": "Chipre",
+          "fase_entrada": "fase de liga (via play-off, Main Path; entrou na 2ª pré-eliminatória)",
+          "criterio": "3º da liga cipriota 2024-25"
+        },
+        {
+          "clube": "Universitatea Craiova",
+          "pais": "Romênia",
+          "fase_entrada": "fase de liga (via play-off, Main Path; entrou na 2ª pré-eliminatória)",
+          "criterio": "3º da liga romena 2024-25"
+        },
+        {
+          "clube": "Shamrock Rovers",
+          "pais": "Irlanda",
+          "fase_entrada": "fase de liga (via play-off, Main Path; entrou na 2ª pré-eliminatória)",
+          "criterio": "2º da liga irlandesa 2024"
+        }
+      ]
+    },
+    {
+      "nome": "UEFA Super Cup (Supercopa da UEFA)",
+      "confederacao": "UEFA",
+      "ciclo": "2025",
+      "formato_real": "Jogo único em sede neutra predefinida, no início da temporada europeia, entre o campeão vigente da Champions League e o campeão vigente da Europa League. 90 minutos; empate vai direto aos pênaltis, sem prorrogação.",
+      "classificados_ciclo_atual": [
+        {
+          "clube": "Paris Saint-Germain",
+          "pais": "França",
+          "fase_entrada": "final única",
+          "criterio": "campeão da Champions League 2024-25"
+        },
+        {
+          "clube": "Tottenham Hotspur",
+          "pais": "Inglaterra",
+          "fase_entrada": "final única",
+          "criterio": "campeão da Europa League 2024-25"
+        }
+      ]
+    }
+  ],
+  "intercontinental": {
+    "nome": "FIFA Intercontinental Cup",
+    "formato_real": "Torneio anual da FIFA, mata-mata de jogo único com os 6 campeões continentais vigentes (AFC Champions League Elite, CAF Champions League, Concacaf Champions Cup, Copa Libertadores/CONMEBOL, campeão da OFC e UEFA Champions League). O campeão da Champions League (UEFA) entra direto na final. Empate no tempo normal: prorrogação e, se persistir, pênaltis. As fases iniciais são sediadas por um dos clubes (país mais bem colocado no ranking FIFA de seleções) e as fases finais (Derbi das Américas, Challenger e final) em sede neutra definida pela FIFA (Catar nas edições recentes).",
+    "chaveamento": [
+      {
+        "etapa": "1ª fase — FIFA African-Asian-Pacific Cup play-off",
+        "confronto": "campeão da OFC x campeão da AFC ou da CAF (alternando a cada ano; o outro, AFC ou CAF, recebe bye)",
+        "sede": "casa do clube do país mais bem ranqueado no ranking FIFA masculino"
+      },
+      {
+        "etapa": "2ª fase — FIFA African-Asian-Pacific Cup",
+        "confronto": "vencedor da 1ª fase x campeão restante da AFC/CAF (que teve bye)",
+        "sede": "casa do clube do país mais bem ranqueado no ranking FIFA masculino"
+      },
+      {
+        "etapa": "2ª fase (paralela) — FIFA Derby of the Americas (Derbi das Américas)",
+        "confronto": "campeão da Copa Libertadores (CONMEBOL) x campeão da Concacaf Champions Cup",
+        "sede": "neutra (fases finais)"
+      },
+      {
+        "etapa": "Play-off — FIFA Challenger Cup",
+        "confronto": "vencedor da African-Asian-Pacific Cup x vencedor do Derbi das Américas",
+        "sede": "neutra (fases finais)"
+      },
+      {
+        "etapa": "Final — FIFA Intercontinental Cup",
+        "confronto": "vencedor da Challenger Cup x campeão da UEFA Champions League (bye direto à final)",
+        "sede": "neutra (fases finais)"
+      }
+    ],
+    "participantes_criterio": "1 vaga por confederação, sempre o campeão continental vigente: UEFA (Champions League), CONMEBOL (Libertadores), Concacaf (Champions Cup), CAF (Champions League), AFC (Champions League Elite) e OFC (Champions League da OFC; a partir de 2026, o campeão da OFC Professional League). Troféus intermediários são entregues aos vencedores da African-Asian-Pacific Cup, do Derbi das Américas e da Challenger Cup."
+  },
+  "mundial_clubes": {
+    "nome": "Copa do Mundo de Clubes da FIFA (32 clubes)",
+    "formato_real": "Quadrienal, 32 clubes: 8 grupos de 4 em turno único (3 jogos por clube); 1º e 2º de cada grupo avançam às oitavas. Mata-mata em jogo único (oitavas, quartas, semifinais e final), sem disputa de 3º lugar — 63 jogos no total. Empate no mata-mata: prorrogação e pênaltis.",
+    "vagas_por_confederacao": {
+      "UEFA": 12,
+      "CONMEBOL": 6,
+      "Concacaf": 4,
+      "AFC": 4,
+      "CAF": 4,
+      "OFC": 1,
+      "anfitriao": 1
+    },
+    "criterios": "Ciclo de 4 anos anterior ao torneio (para 2029: campeões continentais de 2025 a 2028; na UEFA, temporadas 2024-25 a 2027-28). UEFA: 4 campeões da Champions League do ciclo + 8 melhores no ranking UEFA de clubes de 4 anos entre os elegíveis. CONMEBOL: 4 campeões da Libertadores do ciclo + 2 melhores no ranking CONMEBOL de 4 anos. Concacaf, AFC e CAF: 4 vagas cada, prioritariamente os 4 campeões continentais do ciclo. OFC: 1 vaga pelo desempenho/ranking entre os campeões da OFC no ciclo. Anfitrião: 1 vaga da associação-sede, definida pela FIFA. Se um clube vencer mais de uma vez a competição continental no ciclo, a vaga excedente vai ao ranking de 4 anos da confederação.",
+    "limite_por_pais": "Máximo de 2 clubes por país, salvo se mais de 2 clubes do mesmo país forem campeões continentais no ciclo (nesse caso, todos os campeões entram)."
+  }
+}

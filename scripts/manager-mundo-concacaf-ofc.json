@@ -1,0 +1,1842 @@
+{
+  "nota": "Pesquisa web em 28/12/2026. Base: última temporada completa/confirmada nas fontes (2025-26 ou 2026 na maioria; Liga MX já 2026-27). Vagas continentais = vagas DIRETAS da liga no ciclo 2025->2026; bônus de Central American Cup (Costa Rica/Nicarágua) varia por ano. Lacunas marcadas no texto - nada inventado. Canadá: CPL fora do escopo de ligas pedido, mas seus 2 classificados constam na Champions Cup. Austrália: South Melbourne joga a OFC Pro League como convidado expatriado (AFC).",
+  "confederacoes": [
+    {
+      "confederacao": "Concacaf",
+      "ligas": [
+        {
+          "pais": "México",
+          "nome": "Liga MX (México)",
+          "nivel": 1,
+          "clubes": [
+            "América",
+            "Atlante",
+            "Atlas",
+            "Atlético San Luis",
+            "Cruz Azul",
+            "Guadalajara",
+            "Juárez",
+            "León",
+            "Monterrey",
+            "Necaxa",
+            "Pachuca",
+            "Puebla",
+            "Querétaro",
+            "Santos Laguna",
+            "Tijuana",
+            "Tigres UANL",
+            "Toluca",
+            "Pumas UNAM"
+          ],
+          "formato": "18 clubes (2026-27; Atlante tomou o lugar do Mazatlán). Dois torneios/ano (Apertura jul-dez, Clausura jan-mai), turno único de 17 rodadas cada + Liguilla mata-mata ida/volta (8 clubes; play-in usado até 2025, retirado no Clausura 2026).",
+          "acesso": "Sem acesso esportivo: promoção/rebaixamento suspensos desde 2020 (CAS/FMF mantiveram; entrada só por compra/transferência de franquia, ex. Atlante).",
+          "rebaixamento": "Sem rebaixamento desde 2020 (suspenso).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 6,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "6 vagas diretas Champions Cup: campeões e vices de Apertura/Clausura + melhores da tabela geral da temporada (2026: América, Monterrey, Toluca-campeão de maior pontuação com bye às oitavas, Cruz Azul, Tigres, Pumas). Clubes também disputam Leagues Cup (3 vagas à Champions Cup no ciclo 2025).",
+          "fonte_url": "https://en.wikipedia.org/wiki/Liga_MX"
+        },
+        {
+          "pais": "México",
+          "nome": "Liga de Expansión MX (México)",
+          "nivel": 2,
+          "clubes": [
+            "Atlante",
+            "Atlético La Paz",
+            "Atlético Morelia",
+            "Cancún FC",
+            "Correcaminos UAT",
+            "Dorados de Sinaloa",
+            "Irapuato",
+            "Jaiba Brava",
+            "Leones Negros UdeG",
+            "Mineros de Zacatecas",
+            "Alebrijes de Oaxaca",
+            "Tapatío",
+            "Tepatitlán FC",
+            "Tlaxcala FC",
+            "Venados FC"
+          ],
+          "formato": "15 clubes em 2025-26 (lista-base; Atlante saiu para a Liga MX em 2026-27). Apertura e Clausura, turno único (14 rodadas) + liguilla de 8.",
+          "acesso": "Sem acesso à Liga MX enquanto durar a suspensão da promoção (desde 2020); Irapuato e Jaiba Brava atuaram como convidados em 2025-26.",
+          "rebaixamento": "Sem rebaixamento esportivo confirmado (franquias em hiato por decisão dos donos, ex. Celaya/Cimarrones em 2025-26).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Sem vaga continental direta.",
+          "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Liga_de_Expansi%C3%B3n_MX_season"
+        },
+        {
+          "pais": "Estados Unidos/Canadá",
+          "nome": "Major League Soccer (Estados Unidos/Canadá)",
+          "nivel": 1,
+          "clubes": [
+            "Atlanta United FC",
+            "Austin FC",
+            "Charlotte FC",
+            "Chicago Fire FC",
+            "Colorado Rapids",
+            "Columbus Crew",
+            "FC Cincinnati",
+            "FC Dallas",
+            "D.C. United",
+            "Houston Dynamo FC",
+            "Inter Miami CF",
+            "LA Galaxy",
+            "Los Angeles FC",
+            "Minnesota United FC",
+            "Nashville SC",
+            "New England Revolution",
+            "New York City FC",
+            "New York Red Bulls",
+            "Orlando City SC",
+            "Philadelphia Union",
+            "Portland Timbers",
+            "Real Salt Lake",
+            "San Diego FC",
+            "San Jose Earthquakes",
+            "Seattle Sounders FC",
+            "Sporting Kansas City",
+            "St. Louis City SC",
+            "CF Montréal",
+            "Toronto FC",
+            "Vancouver Whitecaps FC"
+          ],
+          "formato": "30 clubes (27 EUA + 3 Canadá), Conferências Leste/Oeste de 15. Temporada regular de 34 jogos (2026, fev-nov); playoffs com 9 por conferência (wild card 8ºx9º, 1ª rodada melhor-de-3, depois jogo único até a MLS Cup). Mudança para calendário jul-mai anunciada a partir de 2027-28.",
+          "acesso": "Liga fechada (franquias/expansão); sem acesso da USL.",
+          "rebaixamento": "Sem rebaixamento (liga fechada).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 6,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Vagas Champions Cup via MLS (2026: 6, incl. vaga diferida - campeão MLS Cup com bye às oitavas, Supporters' Shield, campeão da outra conferência e próximos melhores do Shield), mais Leagues Cup (campeão com bye, 2º e 3º) e U.S. Open Cup (1, clube dos EUA). Clubes canadenses também via Canadian Championship (1) e Canadian Premier League tem 2 vagas próprias (fora do escopo de ligas, ver continentais).",
+          "fonte_url": "https://en.wikipedia.org/wiki/Major_League_Soccer"
+        },
+        {
+          "pais": "Estados Unidos",
+          "nome": "USL Championship (Estados Unidos)",
+          "nivel": 2,
+          "clubes": [
+            "Birmingham Legion FC",
+            "Brooklyn FC",
+            "Charleston Battery",
+            "Detroit City FC",
+            "Hartford Athletic",
+            "Indy Eleven",
+            "Loudoun United FC",
+            "Louisville City FC",
+            "Miami FC",
+            "Pittsburgh Riverhounds SC",
+            "Rhode Island FC",
+            "Sporting Club Jacksonville",
+            "Tampa Bay Rowdies",
+            "Colorado Springs Switchbacks FC",
+            "El Paso Locomotive FC",
+            "Las Vegas Lights FC",
+            "Lexington SC",
+            "Monterey Bay FC",
+            "New Mexico United",
+            "Oakland Roots SC",
+            "Orange County SC",
+            "Phoenix Rising FC",
+            "Sacramento Republic FC",
+            "San Antonio FC",
+            "FC Tulsa"
+          ],
+          "formato": "25 clubes em 2026 (13 Leste, 12 Oeste), 30 jogos de temporada regular + playoffs mata-mata jogo único com 8 por conferência.",
+          "acesso": "Sem acesso à MLS (pirâmides separadas); USL anunciou sistema próprio com promoção/rebaixamento a partir de 2028 (USL Premier/USL League One) - não vigente em 2026.",
+          "rebaixamento": "Sem rebaixamento em 2026.",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Sem vaga continental direta pela liga (clubes dos EUA podem chegar via U.S. Open Cup, 1 vaga à Champions Cup).",
+          "fonte_url": "https://www.uslchampionship.com/news_article/show/1351433"
+        },
+        {
+          "pais": "Costa Rica",
+          "nome": "Liga FPD / Primera División (Costa Rica)",
+          "nivel": 1,
+          "clubes": [
+            "Alajuelense",
+            "Cartaginés",
+            "Guadalupe",
+            "Herediano",
+            "Municipal Liberia",
+            "Municipal Pérez Zeledón",
+            "Puntarenas FC",
+            "San Carlos",
+            "Saprissa",
+            "Sporting FC"
+          ],
+          "formato": "10 clubes. Apertura e Clausura, cada um com fase regular e playoffs/liguilla (detalhe varia por temporada). Fase regular de 18 rodadas por torneio (2025-26) e semifinais/final entre os 4 primeiros.",
+          "acesso": "Campeão da Liga de Ascenso (2ª divisão) sobe.",
+          "rebaixamento": "Último da tabela agregada rebaixa à Liga de Ascenso.",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 4
+          },
+          "criterio_continental": "Central American Cup: 3 vagas-base +1 de bônus em 2025 (associação do finalista anterior) = 4 (campeões Apertura/Clausura + melhores da agregada). Semifinalistas/play-in da Central American Cup vão à Champions Cup (campeão com bye).",
+          "fonte_url": "https://en.wikipedia.org/wiki/Liga_FPD"
+        },
+        {
+          "pais": "Honduras",
+          "nome": "Liga Nacional (Honduras)",
+          "nivel": 1,
+          "clubes": [
+            "Atlético Choloma",
+            "Génesis",
+            "Juticalpa",
+            "Marathón",
+            "Motagua",
+            "Olancho FC",
+            "Olimpia",
+            "Platense",
+            "Real España",
+            "Lobos UPNFM",
+            "Victoria"
+          ],
+          "formato": "11 clubes na lista 2026 Apertura da fonte (2025-26 teve também Policía Nacional nas tabelas - divergência registrada). Apertura e Clausura, cada um com fase regular e playoffs/liguilla (detalhe varia por temporada). Em 2025-26: fase regular de 20 rodadas + triangulares e final.",
+          "acesso": "Campeão da Liga de Ascenso sobe.",
+          "rebaixamento": "Último da tabela agregada rebaixa à Liga de Ascenso.",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 3
+          },
+          "criterio_continental": "3 vagas Central American Cup (campeões Apertura/Clausura + melhor da agregada não classificado).",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_CONCACAF_countries"
+        },
+        {
+          "pais": "Guatemala",
+          "nome": "Liga Nacional / Liga Bantrab (Guatemala)",
+          "nivel": 1,
+          "clubes": [
+            "Achuapa",
+            "Antigua GFC",
+            "Atlético Mictlán",
+            "Aurora",
+            "Cobán Imperial",
+            "Comunicaciones",
+            "Guastatoya",
+            "Malacateco",
+            "Marquense",
+            "Mixco",
+            "Municipal",
+            "Xelajú"
+          ],
+          "formato": "12 clubes. Apertura e Clausura, cada um com fase regular e playoffs/liguilla (detalhe varia por temporada). Fase regular de 22 rodadas por torneio + quartas/semifinais/final (8 classificados).",
+          "acesso": "Promovidos da Liga Primera División (2ª) sobem (2 em 2025-26).",
+          "rebaixamento": "Últimos da tabela agregada rebaixam à Primera División (2 vagas em regra).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 3
+          },
+          "criterio_continental": "3 vagas Central American Cup (campeões Apertura/Clausura + melhor da agregada).",
+          "fonte_url": "https://en.wikipedia.org/wiki/Liga_Bantrab"
+        },
+        {
+          "pais": "El Salvador",
+          "nome": "Primera División (El Salvador)",
+          "nivel": 1,
+          "clubes": [
+            "Águila",
+            "Alianza",
+            "Cacahuatique",
+            "FAS",
+            "Luis Ángel Firpo",
+            "Fuerte San Francisco",
+            "Hércules",
+            "Inter FA",
+            "Isidro Metapán",
+            "Municipal Limeño",
+            "Platense",
+            "Zacatecoluca FC"
+          ],
+          "formato": "12 clubes em 2025-26. Apertura e Clausura, cada um com fase regular e playoffs/liguilla (detalhe varia por temporada). 22 rodadas por torneio (ida/volta) + quartas/semifinais/final.",
+          "acesso": "Campeão da Segunda División sobe (Zacatecoluca em 2025-26); vagas também mudaram por compra/cessão de franquia (Hércules/Inter FA).",
+          "rebaixamento": "Último da agregada rebaixa (Zacatecoluca em 2025-26).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 3
+          },
+          "criterio_continental": "3 vagas Central American Cup (campeões Apertura/Clausura + melhor da agregada).",
+          "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Primera_Divisi%C3%B3n_de_El_Salvador"
+        },
+        {
+          "pais": "Panamá",
+          "nome": "Liga Panameña de Fútbol - LPF (Panamá)",
+          "nivel": 1,
+          "clubes": [
+            "Alianza FC",
+            "Árabe Unido",
+            "Atlético Nacional",
+            "CA Independiente",
+            "Plaza Amador",
+            "Herrera FC",
+            "San Francisco FC",
+            "Sporting San Miguelito",
+            "Tauro FC",
+            "UMECIT FC",
+            "Universitario",
+            "Veraguas United"
+          ],
+          "formato": "12 clubes (lista 2025 da fonte; temporadas recentes tiveram trocas - ex. Costa del Este/União Coclé/Atlético Chiriquí em outras listas: lacuna de elenco exato 2026). Apertura/Clausura com Conferências Leste/Oeste de 6 + playoffs.",
+          "acesso": "Acesso via LPF Liga Prom (2ª divisão) - critério detalhado não confirmado (lacuna).",
+          "rebaixamento": "Rebaixamento à Liga Prom existe na estrutura, mas aplicação recente não confirmada na fonte (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 3
+          },
+          "criterio_continental": "3 vagas Central American Cup (campeões Apertura/Clausura + melhor da agregada).",
+          "fonte_url": "https://en.wikipedia.org/wiki/Liga_LPF"
+        },
+        {
+          "pais": "Nicarágua",
+          "nome": "Liga Primera (Nicarágua)",
+          "nivel": 1,
+          "clubes": [
+            "ART Jalapa",
+            "Diriangén",
+            "Indígenas de Matagalpa",
+            "Managua FC",
+            "Rancho Santana",
+            "Real Estelí",
+            "Real Madriz",
+            "CS Sébaco",
+            "UNAN Managua",
+            "Walter Ferretti"
+          ],
+          "formato": "10 clubes em 2025-26. Apertura e Clausura, cada um com fase regular e playoffs/liguilla (detalhe varia por temporada). 18 rodadas por torneio + repechaje/semifinais/final (6 classificados à fase final).",
+          "acesso": "Campeão da Segunda División sobe (Real Madriz em 2025-26); 9º da agregada disputa playoff de permanência.",
+          "rebaixamento": "Último da agregada rebaixa (Real Madriz em 2025-26).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 3
+          },
+          "criterio_continental": "Central American Cup: 2 vagas-base +1 de bônus em 2025 = 3 (campeões Apertura/Clausura + melhor da agregada).",
+          "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Liga_Primera"
+        },
+        {
+          "pais": "Jamaica",
+          "nome": "Jamaica Premier League (Jamaica)",
+          "nivel": 1,
+          "clubes": [
+            "Arnett Gardens",
+            "Cavalier",
+            "Chapelton Maroons",
+            "Dunbeholden",
+            "Harbour View",
+            "Molynes United",
+            "Montego Bay United",
+            "Mount Pleasant",
+            "Portmore United",
+            "Racing United",
+            "Spanish Town Police",
+            "Tivoli Gardens",
+            "Treasure Beach",
+            "Waterhouse"
+          ],
+          "formato": "14 clubes em 2025-26, fase regular longa (39 jogos) + playoffs com os 6 primeiros (quartas/semifinais/final e disputa de 3º).",
+          "acesso": "2 promovidos da 2ª divisão (JFF Championship/Tier 2).",
+          "rebaixamento": "2 últimos rebaixam (Harbour View e Spanish Town Police em 2025-26).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 2,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "2 vagas diretas Caribbean Cup (campeão e vice/1º e 2º da JPL); 3º colocado vai ao CFU Club Shield.",
+          "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Jamaica_Premier_League"
+        },
+        {
+          "pais": "Haiti",
+          "nome": "Ligue Haïtienne (Haiti)",
+          "nivel": 1,
+          "clubes": [
+            "América des Cayes",
+            "Baltimore SC",
+            "AS Capoise",
+            "Cavaly AS",
+            "Cosmopolites SC",
+            "Don Bosco FC",
+            "FICA",
+            "Juventus des Cayes",
+            "Ouanaminthe FC",
+            "Racing FC (Gonaïves)",
+            "Racing Club Haïtien",
+            "Real Hope FA",
+            "Tempête FC",
+            "Violette AC"
+          ],
+          "formato": "14 clubes em 2025-26 em formato regionalizado por segurança (grupos Grand Nord/Grand Sud, Série d'Ouverture e de Clôture + playoff). Formato instável desde o hiato de 3 anos - tratar como provisório.",
+          "acesso": "Promoção/rebaixamento com a Division 2 previstos, aplicação recente não confirmada (lacuna).",
+          "rebaixamento": "Idem acesso (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 1,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "1 vaga direta Caribbean Cup (campeão do campeonato especial D1; reduzido de 2 para 1 em 2025); outro clube haitiano pode ir ao CFU Club Shield (ex. Capoise, 3º em 2025).",
+          "fonte_url": "https://en.wikipedia.org/wiki/Ligue_Ha%C3%AFtienne"
+        },
+        {
+          "pais": "República Dominicana",
+          "nome": "Liga Dominicana de Fútbol - LDF (República Dominicana)",
+          "nivel": 1,
+          "clubes": [
+            "Atlántico FC",
+            "Atlético Pantoja",
+            "Atlético San Cristóbal",
+            "Atlético Vega Real",
+            "Cibao FC",
+            "Delfines del Este FC",
+            "Jarabacoa FC",
+            "Moca FC",
+            "O&M FC",
+            "Salcedo FC"
+          ],
+          "formato": "10 clubes em 2025-26 (Atlético San Cristóbal expulso/sancionado pela FIFA em nov/2025 e fora de 2026-27). Fase regular 18 rodadas + Liguilla de 6 + semifinais/final.",
+          "acesso": "Acesso via LDF Expansión/Serie B - critério detalhado não confirmado (lacuna).",
+          "rebaixamento": "Sem rebaixamento esportivo regular confirmado; San Cristóbal foi rebaixado por sanção FIFA.",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 2,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "2 vagas diretas Caribbean Cup (campeão e vice da LDF); clube adicional pode ir ao CFU Club Shield via Copa Dominicana (ex. Moca em 2025).",
+          "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Liga_Dominicana_de_F%C3%BAtbol"
+        },
+        {
+          "pais": "Trinidad e Tobago",
+          "nome": "TT Premier Football League (Trinidad e Tobago)",
+          "nivel": 1,
+          "clubes": [
+            "AC Port of Spain",
+            "Central FC",
+            "Club Sando",
+            "Defence Force",
+            "Eagles FC",
+            "La Horquetta Rangers",
+            "Morvant Caledonia United",
+            "1976 FC Phoenix",
+            "Point Fortin Civic",
+            "Police FC",
+            "Prison Service FC",
+            "San Juan Jabloteh"
+          ],
+          "formato": "12 clubes (Tier 1) em 2025-26, turno e returno (22 rodadas), campeão por pontos corridos (sem playoff de título nas tabelas consultadas).",
+          "acesso": "Acesso via Tier 2 da TTPFL - critério detalhado não confirmado (lacuna).",
+          "rebaixamento": "Rebaixamento ao Tier 2 previsto na estrutura; aplicação 2025-26 não confirmada (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 2,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "2 vagas diretas Caribbean Cup (campeão e vice); 3º e 4º vão ao CFU Club Shield (Police e AC Port of Spain em 2025).",
+          "fonte_url": "https://SocaWarriors.net/tt-premier-league/26680-champions-defence-force-beaten-again.html"
+        },
+        {
+          "pais": "Cuba",
+          "nome": "Campeonato Nacional / Liga Nacional (Cuba)",
+          "nivel": 1,
+          "clubes": [
+            "FC Artemisa",
+            "FC Camagüey",
+            "FC Ciego de Ávila",
+            "FC Cienfuegos",
+            "CF Granma",
+            "FC Guantánamo",
+            "FC Holguín",
+            "FC Isla de la Juventud",
+            "FC La Habana",
+            "FC Las Tunas",
+            "FC Matanzas",
+            "FC Mayabeque",
+            "FC Pinar del Río",
+            "FC Sancti Spíritus",
+            "FC Santiago de Cuba",
+            "FC Villa Clara"
+          ],
+          "formato": "16 equipes provinciais em 2025: Apertura em 4 grupos regionais de 4 (jogos dentro do grupo) + Clausura com os classificados e final. Temporada 2025 atrasou pelo furacão Melissa.",
+          "acesso": "Sem acesso/rebaixamento: equipes são representações provinciais fixas (1 por província + Isla de la Juventud).",
+          "rebaixamento": "Sem rebaixamento (equipes provinciais fixas).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Sem vaga direta Caribbean Cup/Champions Cup; Cuba não constou entre os 24 do CFU Club Shield 2025 (lacuna: critério de indicação cubana não confirmado).",
+          "fonte_url": "https://en.wikipedia.org/wiki/2025_Liga_Nacional_de_Cuba"
+        },
+        {
+          "pais": "Porto Rico",
+          "nome": "Liga Puerto Rico Pro (Porto Rico)",
+          "nivel": 1,
+          "clubes": [
+            "Academia Quintana",
+            "Caguas Sporting FC",
+            "DS Edusoccer",
+            "EF Taurinos de Cayey",
+            "Guayama FC",
+            "Guaynabo FC",
+            "FC Mayagüez",
+            "Metropolitan FA",
+            "Ponce FC",
+            "Puerto Rico Surf SC",
+            "San Juan FC"
+          ],
+          "formato": "11 clubes em 2025-26 (10 no Apertura, Guaynabo entrou no Clausura). Apertura e Clausura em turno/returno + playoffs; SuperCopa entre campeões define vaga ao Shield.",
+          "acesso": "Sem pirâmide de acesso/rebaixamento confirmada (lacuna); entradas por expansão/adesão.",
+          "rebaixamento": "Sem rebaixamento confirmado (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Sem vaga direta: campeão nacional disputa o CFU Club Shield (24 clubes em 2025); campeão e vice do Shield avançam à Concacaf Caribbean Cup, cujos finalistas e 3º colocado vão à Champions Cup.",
+          "fonte_url": "https://en.wikipedia.org/wiki/2025%E2%80%9326_Liga_Puerto_Rico_Pro_season"
+        },
+        {
+          "pais": "Belize",
+          "nome": "Premier League of Belize (Belize)",
+          "nivel": 1,
+          "clubes": [
+            "Belmopan FC/Bandits",
+            "Benque Viejo United",
+            "Napoles FC",
+            "Port Layola",
+            "Progresso FC",
+            "Verdes FC",
+            "Wagiya SC"
+          ],
+          "formato": "7 clubes em 2025-26. Opening e Closing, fase regular (12 jogos) + playoffs (semifinais/final).",
+          "acesso": "Sem acesso/rebaixamento confirmado (lacuna; clubes entram/saem por adesão).",
+          "rebaixamento": "Sem rebaixamento confirmado (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 1
+          },
+          "criterio_continental": "1 vaga Central American Cup (campeão do torneio com melhor campanha agregada; Verdes em 2025).",
+          "fonte_url": "https://en.wikipedia.org/wiki/Premier_League_of_Belize"
+        },
+        {
+          "pais": "Suriname",
+          "nome": "Suriname Major League (Suriname)",
+          "nivel": 1,
+          "clubes": [
+            "SV Broki",
+            "SV Flora",
+            "Inter Moengotapoe",
+            "Inter Wanica",
+            "SV Leo Victor",
+            "SV Notch",
+            "PVV",
+            "SV Robinhood",
+            "SV Transvaal",
+            "SV Voorwaarts"
+          ],
+          "formato": "10 clubes (2025/2025-26), fase regular ida/volta (18 rodadas) + rodada de campeonato entre os melhores.",
+          "acesso": "Sem promoção da SVB Eerste Divisie em 2025 (liga mantida com 10); critério futuro não confirmado (lacuna).",
+          "rebaixamento": "Sem rebaixamento em 2025.",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 1,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "1 vaga direta Caribbean Cup desde 2025 (campeão da Major League); vice pode ir ao CFU Club Shield (Transvaal em 2025).",
+          "fonte_url": "https://en.wikipedia.org/wiki/2025_Suriname_Major_League"
+        },
+        {
+          "pais": "Guiana",
+          "nome": "GFF Elite League (Guiana)",
+          "nivel": 1,
+          "clubes": [
+            "Ann's Grove United",
+            "Den Amstel",
+            "Fruta Conquerors",
+            "Guyana Defence Force",
+            "Guyana Police Force",
+            "Mainstay Goldstar",
+            "Monedderlust",
+            "Santos",
+            "Slingerz",
+            "Western Tigers"
+          ],
+          "formato": "10 clubes (lista 2025 da fonte). Formato detalhado não confirmado na fonte (lacuna).",
+          "acesso": "Não confirmado (lacuna).",
+          "rebaixamento": "Não confirmado (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Sem vaga direta: campeão nacional disputa o CFU Club Shield (24 clubes em 2025); campeão e vice do Shield avançam à Concacaf Caribbean Cup, cujos finalistas e 3º colocado vão à Champions Cup.",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_CONCACAF_countries"
+        },
+        {
+          "pais": "Curaçao",
+          "nome": "Curaçao Promé Divishon / Sekshon Pagá (Curaçao)",
+          "nivel": 1,
+          "clubes": [
+            "Atlétiko Saliña",
+            "SV Barber",
+            "Centro Dominguito",
+            "Inter Willemstad",
+            "Jong Colombia",
+            "Jong Holland",
+            "Scherpenheuvel",
+            "SUBT",
+            "UNDEBA",
+            "Victory Boys"
+          ],
+          "formato": "10 clubes em 2025-26 (Sekshon Pagá). Formato detalhado não confirmado na fonte (lacuna).",
+          "acesso": "Não confirmado (lacuna).",
+          "rebaixamento": "Não confirmado (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Sem vaga direta: campeão nacional disputa o CFU Club Shield (24 clubes em 2025); campeão e vice do Shield avançam à Concacaf Caribbean Cup, cujos finalistas e 3º colocado vão à Champions Cup. Curaçao não constou na lista de 24 do Shield 2025 consultada (lacuna).",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_CONCACAF_countries"
+        },
+        {
+          "pais": "Martinica",
+          "nome": "Championnat National (Martinica)",
+          "nivel": 1,
+          "clubes": [
+            "Aiglon du Lamentin",
+            "Club Colonial",
+            "Club Franciscain",
+            "Club Péléen",
+            "Emulation",
+            "Espoir Sainte-Luce",
+            "Golden Lion",
+            "Golden Star",
+            "Inter de Sainte-Anne",
+            "Morne-des-Esses",
+            "Saint-Joseph",
+            "Samaritaine",
+            "Trénelle",
+            "US Robert"
+          ],
+          "formato": "14 clubes em 2025-26. Liga local de departamento francês (não membro FIFA, membro Concacaf). Formato detalhado não confirmado (lacuna).",
+          "acesso": "Não confirmado (lacuna).",
+          "rebaixamento": "Não confirmado (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Sem vaga direta: campeão nacional disputa o CFU Club Shield (24 clubes em 2025); campeão e vice do Shield avançam à Concacaf Caribbean Cup, cujos finalistas e 3º colocado vão à Champions Cup.",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_CONCACAF_countries"
+        },
+        {
+          "pais": "Guadalupe",
+          "nome": "Division d'Honneur (Guadalupe)",
+          "nivel": 1,
+          "clubes": [
+            "Arsenal",
+            "Baie-Mahault",
+            "CERFA",
+            "Club Amical Marquisat",
+            "Dynamo Le Moule",
+            "AS Gosier",
+            "Gourbeyrienne",
+            "Jeunesse Evolution",
+            "L'Etoile de Morne-à-l'Eau",
+            "La Gauloise",
+            "Le Moule",
+            "CS Moulien",
+            "Siroco",
+            "Stade Lamentinois"
+          ],
+          "formato": "14 clubes em 2025-26. Liga local de departamento francês (não membro FIFA, membro Concacaf). Formato detalhado não confirmado (lacuna).",
+          "acesso": "Não confirmado (lacuna).",
+          "rebaixamento": "Não confirmado (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Sem vaga direta: campeão nacional disputa o CFU Club Shield (24 clubes em 2025); campeão e vice do Shield avançam à Concacaf Caribbean Cup, cujos finalistas e 3º colocado vão à Champions Cup. Guadalupe não constou na lista de 24 do Shield 2025 consultada (lacuna).",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_CONCACAF_countries"
+        },
+        {
+          "pais": "Guiana Francesa",
+          "nome": "Championnat National / Régional 1 (Guiana Francesa)",
+          "nivel": 1,
+          "clubes": [
+            "Agouado",
+            "Aigles d'Or de Mana",
+            "Armire",
+            "Cosma Foot",
+            "CSCC",
+            "Étoile Matoury",
+            "Grand Santi",
+            "Karib",
+            "Le Geldar",
+            "Loyola",
+            "Matoury",
+            "Olympique de Cayenne",
+            "Rémire",
+            "Sinnamary"
+          ],
+          "formato": "14 clubes em 2025-26. Liga local de departamento francês (não membro FIFA, membro Concacaf). Formato detalhado não confirmado (lacuna).",
+          "acesso": "Não confirmado (lacuna).",
+          "rebaixamento": "Não confirmado (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Sem vaga direta: campeão nacional disputa o CFU Club Shield (24 clubes em 2025); campeão e vice do Shield avançam à Concacaf Caribbean Cup, cujos finalistas e 3º colocado vão à Champions Cup.",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_CONCACAF_countries"
+        },
+        {
+          "pais": "Bermudas",
+          "nome": "Bermuda Premier Division (Bermudas)",
+          "nivel": 1,
+          "clubes": [
+            "Boulevard Blazers",
+            "Dandy Town Hornets",
+            "Devonshire Colts",
+            "Devonshire Cougars",
+            "North Village Rams",
+            "Paget Lions",
+            "PHC Zebras",
+            "St. George's Colts",
+            "X-Roads Warriors",
+            "Young Men's Social Club"
+          ],
+          "formato": "10 clubes em 2025-26. Formato detalhado não confirmado (lacuna).",
+          "acesso": "Não confirmado (lacuna).",
+          "rebaixamento": "Não confirmado (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Sem vaga direta: campeão nacional disputa o CFU Club Shield (24 clubes em 2025); campeão e vice do Shield avançam à Concacaf Caribbean Cup, cujos finalistas e 3º colocado vão à Champions Cup. Bermudas não constou na lista de 24 do Shield 2025 consultada (lacuna).",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_CONCACAF_countries"
+        },
+        {
+          "pais": "Bahamas",
+          "nome": "BFA Senior League (Bahamas)",
+          "nivel": 1,
+          "clubes": [
+            "Baha Juniors",
+            "Bears FC",
+            "Cavalier FC",
+            "Dynamos",
+            "Future Stars",
+            "Gladiators",
+            "Inter Nassau",
+            "Renegades",
+            "University of the Bahamas",
+            "United FC",
+            "Western Warriors"
+          ],
+          "formato": "11 clubes em 2025-26, todos em New Providence. Formato detalhado não confirmado (lacuna).",
+          "acesso": "Não confirmado (lacuna).",
+          "rebaixamento": "Não confirmado (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Sem vaga direta: campeão nacional disputa o CFU Club Shield (24 clubes em 2025); campeão e vice do Shield avançam à Concacaf Caribbean Cup, cujos finalistas e 3º colocado vão à Champions Cup. Bahamas não constou na lista de 24 do Shield 2025 consultada (lacuna).",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_CONCACAF_countries"
+        },
+        {
+          "pais": "Barbados",
+          "nome": "Barbados Premier League (Barbados)",
+          "nivel": 1,
+          "clubes": [
+            "Bagatelle",
+            "Britton's Hill United",
+            "Ellerton",
+            "Kickstart Rush",
+            "Paradise",
+            "Pride of Gall Hill",
+            "St. Andrew Lions",
+            "UWI Blackbirds",
+            "Weymouth Wales",
+            "Wotton"
+          ],
+          "formato": "10 clubes (lista 2026 da fonte). Formato detalhado não confirmado (lacuna).",
+          "acesso": "Não confirmado (lacuna).",
+          "rebaixamento": "Não confirmado (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Sem vaga direta: campeão nacional disputa o CFU Club Shield (24 clubes em 2025); campeão e vice do Shield avançam à Concacaf Caribbean Cup, cujos finalistas e 3º colocado vão à Champions Cup.",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_CONCACAF_countries"
+        },
+        {
+          "pais": "Antígua e Barbuda",
+          "nome": "Antigua and Barbuda Premier Division (Antígua e Barbuda)",
+          "nivel": 1,
+          "clubes": [
+            "All Saints United",
+            "Attacking Saints",
+            "Aston Villa",
+            "Garden Stars",
+            "Green City",
+            "Grenades",
+            "Jennings United",
+            "John Hughes",
+            "Old Road",
+            "Ottos Rangers",
+            "Pigotts Bullets",
+            "Potters Tigers"
+          ],
+          "formato": "12 clubes em 2025-26. Formato detalhado não confirmado (lacuna).",
+          "acesso": "Não confirmado (lacuna).",
+          "rebaixamento": "Não confirmado (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Sem vaga direta: campeão nacional disputa o CFU Club Shield (24 clubes em 2025); campeão e vice do Shield avançam à Concacaf Caribbean Cup, cujos finalistas e 3º colocado vão à Champions Cup.",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_CONCACAF_countries"
+        },
+        {
+          "pais": "São Cristóvão e Nevis",
+          "nome": "SKNFA Premier League (São Cristóvão e Nevis)",
+          "nivel": 1,
+          "clubes": [
+            "Bath United",
+            "Cayon Rockets",
+            "Conaree FC",
+            "Dieppe Bay Eagles",
+            "Newtown United",
+            "Sandy Point FC",
+            "St Paul's United",
+            "St Peter's FC",
+            "United Old Road Jets",
+            "Village Superstars"
+          ],
+          "formato": "10 clubes (lista 2026 da fonte). Formato detalhado não confirmado (lacuna).",
+          "acesso": "Não confirmado (lacuna).",
+          "rebaixamento": "Não confirmado (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Sem vaga direta: campeão nacional disputa o CFU Club Shield (24 clubes em 2025); campeão e vice do Shield avançam à Concacaf Caribbean Cup, cujos finalistas e 3º colocado vão à Champions Cup.",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_CONCACAF_countries"
+        },
+        {
+          "pais": "Santa Lúcia",
+          "nome": "SLFA First Division / Semi-Professional League (Santa Lúcia)",
+          "nivel": 1,
+          "clubes": [
+            "1987 All Stars",
+            "B1 FC",
+            "BAYS FC",
+            "El Niños FC",
+            "GMC United",
+            "Monchy United",
+            "Northern United All Stars",
+            "Platinum FC",
+            "Uptown Rebels SC",
+            "Victory Eagles SC"
+          ],
+          "formato": "LACUNA: lista de clubes é da temporada 2023 da fonte; em 2024 o representante no Shield foi o La Clery, campeão da nova Semi-Professional League - elenco atual não confirmado.",
+          "acesso": "Não confirmado (lacuna).",
+          "rebaixamento": "Não confirmado (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Sem vaga direta: campeão nacional disputa o CFU Club Shield (24 clubes em 2025); campeão e vice do Shield avançam à Concacaf Caribbean Cup, cujos finalistas e 3º colocado vão à Champions Cup.",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_CONCACAF_countries"
+        },
+        {
+          "pais": "Granada",
+          "nome": "GFA Premier League (Granada)",
+          "nivel": 1,
+          "clubes": [
+            "Camerhogne",
+            "Hard Rock",
+            "Honved",
+            "Hurricanes",
+            "Paradise International",
+            "Queens Park Rangers",
+            "SAB Spartans",
+            "St. Andrew's FL",
+            "St. David's",
+            "St. John's"
+          ],
+          "formato": "10 clubes (lista 2026 da fonte). Formato detalhado não confirmado (lacuna).",
+          "acesso": "Não confirmado (lacuna).",
+          "rebaixamento": "Não confirmado (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Sem vaga direta: campeão nacional disputa o CFU Club Shield (24 clubes em 2025); campeão e vice do Shield avançam à Concacaf Caribbean Cup, cujos finalistas e 3º colocado vão à Champions Cup.",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_CONCACAF_countries"
+        },
+        {
+          "pais": "Dominica",
+          "nome": "Dominica Premier League (Dominica)",
+          "nivel": 1,
+          "clubes": [
+            "Bath Estate",
+            "Dublanc FC",
+            "Harlem United",
+            "Mahaut Soca Strikers",
+            "Middleham United",
+            "Mighty Avengers",
+            "Portsmouth Bombers",
+            "Pointe Michel",
+            "South East",
+            "WE United"
+          ],
+          "formato": "10 clubes (lista 2026 da fonte). Formato detalhado não confirmado (lacuna).",
+          "acesso": "Não confirmado (lacuna).",
+          "rebaixamento": "Não confirmado (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Sem vaga direta: campeão nacional disputa o CFU Club Shield (24 clubes em 2025); campeão e vice do Shield avançam à Concacaf Caribbean Cup, cujos finalistas e 3º colocado vão à Champions Cup.",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_CONCACAF_countries"
+        },
+        {
+          "pais": "São Vicente e Granadinas",
+          "nome": "SVG National Championship (São Vicente e Granadinas)",
+          "nivel": 1,
+          "clubes": [
+            "Avenues United",
+            "Awesome FC",
+            "BESCO Pastures",
+            "Camdonia Chelsea",
+            "Hope International",
+            "JaBell FC",
+            "Layou FC",
+            "North Leeward Predators",
+            "Sion Hill",
+            "SV United"
+          ],
+          "formato": "10 clubes em 2024-25 (lista mais recente da fonte). Formato detalhado não confirmado (lacuna).",
+          "acesso": "Não confirmado (lacuna).",
+          "rebaixamento": "Não confirmado (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Sem vaga direta: campeão nacional disputa o CFU Club Shield (24 clubes em 2025); campeão e vice do Shield avançam à Concacaf Caribbean Cup, cujos finalistas e 3º colocado vão à Champions Cup. Não constou na lista de 24 do Shield 2025 consultada (lacuna).",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_CONCACAF_countries"
+        },
+        {
+          "pais": "Ilhas Virgens Britânicas",
+          "nome": "BVIFA National Football League (Ilhas Virgens Britânicas)",
+          "nivel": 1,
+          "clubes": [
+            "Avengers",
+            "Islanders",
+            "Lion Heart",
+            "Old Madrid",
+            "One Love United",
+            "Panthers",
+            "Positive FC",
+            "Rebels",
+            "Sugar Boys",
+            "Virgin Gorda United",
+            "Wolues"
+          ],
+          "formato": "11 clubes em 2025-26. Formato detalhado não confirmado (lacuna).",
+          "acesso": "Não confirmado (lacuna).",
+          "rebaixamento": "Não confirmado (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Sem vaga direta: campeão nacional disputa o CFU Club Shield (24 clubes em 2025); campeão e vice do Shield avançam à Concacaf Caribbean Cup, cujos finalistas e 3º colocado vão à Champions Cup.",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_CONCACAF_countries"
+        },
+        {
+          "pais": "Ilhas Virgens Americanas",
+          "nome": "St. Croix Soccer League + St. Thomas League (Ilhas Virgens Americanas)",
+          "nivel": 1,
+          "clubes": [
+            "CAPA",
+            "Helenites",
+            "Prankton SC",
+            "Rovers FC",
+            "Castaways SC",
+            "Massey SA",
+            "New Vibes",
+            "Raymix"
+          ],
+          "formato": "Duas ligas insulares (St. Croix e St. Thomas, lista 2025); campeão nacional sai de torneio com os 2 melhores de cada liga (USVISF Premier League).",
+          "acesso": "Sem acesso/rebaixamento entre ilhas (ligas paralelas).",
+          "rebaixamento": "Sem rebaixamento confirmado (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Sem vaga direta: campeão nacional disputa o CFU Club Shield (24 clubes em 2025); campeão e vice do Shield avançam à Concacaf Caribbean Cup, cujos finalistas e 3º colocado vão à Champions Cup.",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_CONCACAF_countries"
+        },
+        {
+          "pais": "Aruba",
+          "nome": "Aruban Division di Honor (Aruba)",
+          "nivel": 1,
+          "clubes": [
+            "SV Britannia",
+            "Bubali",
+            "Dakota",
+            "Estrella",
+            "La Fama",
+            "Nacional",
+            "Racing Club Aruba",
+            "Real Koyari",
+            "River Plate Aruba",
+            "Sporting Aruba"
+          ],
+          "formato": "10 clubes em 2025-26. Formato detalhado não confirmado (lacuna).",
+          "acesso": "Não confirmado (lacuna).",
+          "rebaixamento": "Não confirmado (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Sem vaga direta: campeão nacional disputa o CFU Club Shield (24 clubes em 2025); campeão e vice do Shield avançam à Concacaf Caribbean Cup, cujos finalistas e 3º colocado vão à Champions Cup.",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_CONCACAF_countries"
+        },
+        {
+          "pais": "Ilhas Cayman",
+          "nome": "Cayman Islands Premier League (Ilhas Cayman)",
+          "nivel": 1,
+          "clubes": [
+            "345 FC",
+            "Academy SC",
+            "Bodden Town",
+            "Cayman Athletic",
+            "Cayman Brac",
+            "East End United",
+            "Elite SC",
+            "Future SC",
+            "Latinos FC",
+            "Scholars International",
+            "Sunset FC",
+            "Tigers FC"
+          ],
+          "formato": "12 clubes em 2025-26. Formato detalhado não confirmado (lacuna).",
+          "acesso": "Não confirmado (lacuna).",
+          "rebaixamento": "Não confirmado (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Sem vaga direta: campeão nacional disputa o CFU Club Shield (24 clubes em 2025); campeão e vice do Shield avançam à Concacaf Caribbean Cup, cujos finalistas e 3º colocado vão à Champions Cup.",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_CONCACAF_countries"
+        },
+        {
+          "pais": "Turks e Caicos",
+          "nome": "Provo Premier League (Turks e Caicos)",
+          "nivel": 1,
+          "clubes": [
+            "Academy Eagles",
+            "Beaches FC",
+            "Cheshire Hall",
+            "Provo United",
+            "SWA Sharks",
+            "Teachers FC",
+            "Teachers FC Young Strikers"
+          ],
+          "formato": "7 clubes em 2025-26, todos em Providenciales. Formato detalhado não confirmado (lacuna).",
+          "acesso": "Não confirmado (lacuna).",
+          "rebaixamento": "Não confirmado (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Sem vaga direta: campeão nacional disputa o CFU Club Shield (24 clubes em 2025); campeão e vice do Shield avançam à Concacaf Caribbean Cup, cujos finalistas e 3º colocado vão à Champions Cup.",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_CONCACAF_countries"
+        },
+        {
+          "pais": "Anguilla",
+          "nome": "AFA Football League (Anguilla)",
+          "nivel": 1,
+          "clubes": [
+            "Attackers",
+            "Diamond FC",
+            "Doc's United",
+            "Eagle Claw",
+            "East Enders",
+            "Lymers",
+            "Roaring Lions",
+            "Spartan FC",
+            "Uprising FC",
+            "West End Predators"
+          ],
+          "formato": "10 clubes (lista 2026 da fonte). Formato detalhado não confirmado (lacuna).",
+          "acesso": "Não confirmado (lacuna).",
+          "rebaixamento": "Não confirmado (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Sem vaga direta: campeão nacional disputa o CFU Club Shield (24 clubes em 2025); campeão e vice do Shield avançam à Concacaf Caribbean Cup, cujos finalistas e 3º colocado vão à Champions Cup.",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_CONCACAF_countries"
+        },
+        {
+          "pais": "Montserrat",
+          "nome": "Montserrat Championship (Montserrat)",
+          "nivel": 1,
+          "clubes": [
+            "Bata Falcons",
+            "Elberton",
+            "Ideal",
+            "Jolly Rodger",
+            "Little Bay",
+            "Montserrat Volcano Observatory Tremors",
+            "PC United",
+            "Royal Montserrat Police Force",
+            "Saint John's"
+          ],
+          "formato": "LACUNA GRAVE: lista mais recente da fonte é de 2016; campeonato teve edições irregulares/interrompidas e elenco atual não foi confirmado.",
+          "acesso": "Não confirmado (lacuna).",
+          "rebaixamento": "Não confirmado (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Sem vaga direta; Montserrat não constou no CFU Club Shield 2025 (lacuna).",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_CONCACAF_countries"
+        },
+        {
+          "pais": "Bonaire",
+          "nome": "Bonaire League (Bonaire)",
+          "nivel": 1,
+          "clubes": [
+            "Arriba Perú",
+            "Atlétiko Flamingo",
+            "Atlétiko Tera Corá",
+            "Estrellas",
+            "Independiente Bonaire",
+            "Juventus Bonaire",
+            "Real Rincon",
+            "Uruguay",
+            "Vespo",
+            "Vitesse",
+            "Young Boys"
+          ],
+          "formato": "11 clubes em 2025-26. Formato detalhado não confirmado (lacuna).",
+          "acesso": "Não confirmado (lacuna).",
+          "rebaixamento": "Não confirmado (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Sem vaga direta: campeão nacional disputa o CFU Club Shield (24 clubes em 2025); campeão e vice do Shield avançam à Concacaf Caribbean Cup, cujos finalistas e 3º colocado vão à Champions Cup.",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_CONCACAF_countries"
+        },
+        {
+          "pais": "Sint Maarten",
+          "nome": "Sint Maarten Premier League (Sint Maarten)",
+          "nivel": 1,
+          "clubes": [
+            "758 Boyz",
+            "Belvedere FC",
+            "Oualichi SA",
+            "SCSA Eagles",
+            "FC Soualiga",
+            "United Superstars"
+          ],
+          "formato": "6 clubes em 2024-25 (lista mais recente da fonte). Formato detalhado não confirmado (lacuna).",
+          "acesso": "Não confirmado (lacuna).",
+          "rebaixamento": "Não confirmado (lacuna).",
+          "vagas_continentais": {
+            "concacaf_champions_cup": 0,
+            "concacaf_caribbean_cup": 0,
+            "concacaf_central_american_cup": 0
+          },
+          "criterio_continental": "Sem vaga direta: campeão nacional disputa o CFU Club Shield (24 clubes em 2025); campeão e vice do Shield avançam à Concacaf Caribbean Cup, cujos finalistas e 3º colocado vão à Champions Cup.",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_CONCACAF_countries"
+        }
+      ],
+      "continentais": [
+        {
+          "nome": "Concacaf Champions Cup",
+          "formato_real": "27 clubes, mata-mata direto em 5 fases (fev-mai/2026): 22 entram na Primeira fase e 5 têm bye às oitavas (campeões de Leagues Cup, Central American Cup, Caribbean Cup, MLS Cup e campeão da Liga MX de maior pontuação). Ida/volta até as semifinais, final em jogo único. Vagas: Liga MX 6, MLS 6, Leagues Cup 2 (+1 diferida), U.S. Open Cup 1, Canadian Championship 1, CPL 2, Central American Cup 6, Caribbean Cup 3. Campeão vai ao Mundial de Clubes FIFA 2029 e à Copa Intercontinental FIFA.",
+          "fonte_url": "https://www.concacaf.com/news/detalles-clave-y-equipos-clasificados-a-la-copa-de-campeones-de-la-concacaf-2026",
+          "classificados_ciclo_atual": [
+            {
+              "clube": "Vancouver FC",
+              "pais": "Canadá",
+              "fase_entrada": "Primeira fase",
+              "criterio": "Canadian Championship 2025: vaga do campeão Vancouver Whitecaps diferida ao vice, pois Whitecaps entrou via MLS"
+            },
+            {
+              "clube": "Mount Pleasant FA",
+              "pais": "Jamaica",
+              "fase_entrada": "Oitavas de final",
+              "criterio": "Campeão Concacaf Caribbean Cup 2025 (bye)"
+            },
+            {
+              "clube": "O&M FC",
+              "pais": "República Dominicana",
+              "fase_entrada": "Primeira fase",
+              "criterio": "Vice Concacaf Caribbean Cup 2025"
+            },
+            {
+              "clube": "Defence Force FC",
+              "pais": "Trinidad e Tobago",
+              "fase_entrada": "Primeira fase",
+              "criterio": "3º lugar Concacaf Caribbean Cup 2025"
+            },
+            {
+              "clube": "LD Alajuelense",
+              "pais": "Costa Rica",
+              "fase_entrada": "Oitavas de final",
+              "criterio": "Campeão Concacaf Central American Cup 2025 (bye)"
+            },
+            {
+              "clube": "Real CD España",
+              "pais": "Honduras",
+              "fase_entrada": "Primeira fase",
+              "criterio": "Semifinalista Central American Cup 2025"
+            },
+            {
+              "clube": "Club Xelajú MC",
+              "pais": "Guatemala",
+              "fase_entrada": "Primeira fase",
+              "criterio": "Semifinalista Central American Cup 2025"
+            },
+            {
+              "clube": "Club Olimpia",
+              "pais": "Honduras",
+              "fase_entrada": "Primeira fase",
+              "criterio": "Semifinalista Central American Cup 2025"
+            },
+            {
+              "clube": "CS Cartaginés",
+              "pais": "Costa Rica",
+              "fase_entrada": "Primeira fase",
+              "criterio": "Vencedor do play-in Central American Cup 2025"
+            },
+            {
+              "clube": "Sporting San Miguelito",
+              "pais": "Panamá",
+              "fase_entrada": "Primeira fase",
+              "criterio": "Vencedor do play-in Central American Cup 2025"
+            },
+            {
+              "clube": "Forge FC",
+              "pais": "Canadá",
+              "fase_entrada": "Primeira fase",
+              "criterio": "Canadian Premier League Shield 2025 (melhor da temporada regular da CPL, liga fora do escopo pedido)"
+            },
+            {
+              "clube": "Atlético Ottawa",
+              "pais": "Canadá",
+              "fase_entrada": "Primeira fase",
+              "criterio": "Campeão Canadian Premier League 2025 (liga fora do escopo pedido)"
+            },
+            {
+              "clube": "Seattle Sounders FC",
+              "pais": "Estados Unidos",
+              "fase_entrada": "Oitavas de final",
+              "criterio": "Campeão Leagues Cup 2025 (bye)"
+            },
+            {
+              "clube": "LA Galaxy",
+              "pais": "Estados Unidos",
+              "fase_entrada": "Primeira fase",
+              "criterio": "3º lugar Leagues Cup 2025"
+            },
+            {
+              "clube": "Club América",
+              "pais": "México",
+              "fase_entrada": "Primeira fase",
+              "criterio": "Campeão Liga MX Apertura 2024"
+            },
+            {
+              "clube": "CF Monterrey",
+              "pais": "México",
+              "fase_entrada": "Primeira fase",
+              "criterio": "Vice Liga MX Apertura 2024"
+            },
+            {
+              "clube": "Deportivo Toluca FC",
+              "pais": "México",
+              "fase_entrada": "Oitavas de final",
+              "criterio": "Campeão Liga MX Clausura 2025 e campeão de maior pontuação da temporada (bye)"
+            },
+            {
+              "clube": "Cruz Azul",
+              "pais": "México",
+              "fase_entrada": "Primeira fase",
+              "criterio": "Melhor clube da tabela geral Liga MX 2024-25 não classificado"
+            },
+            {
+              "clube": "Tigres UANL",
+              "pais": "México",
+              "fase_entrada": "Primeira fase",
+              "criterio": "Próximo melhor da tabela geral Liga MX 2024-25"
+            },
+            {
+              "clube": "Pumas UNAM",
+              "pais": "México",
+              "fase_entrada": "Primeira fase",
+              "criterio": "Próximo melhor da tabela geral Liga MX 2024-25"
+            },
+            {
+              "clube": "Inter Miami CF",
+              "pais": "Estados Unidos",
+              "fase_entrada": "Oitavas de final",
+              "criterio": "Campeão MLS Cup 2025 (bye; vaga da Leagues Cup diferida ao LAFC)"
+            },
+            {
+              "clube": "Philadelphia Union",
+              "pais": "Estados Unidos",
+              "fase_entrada": "Primeira fase",
+              "criterio": "Supporters' Shield MLS 2025"
+            },
+            {
+              "clube": "San Diego FC",
+              "pais": "Estados Unidos",
+              "fase_entrada": "Primeira fase",
+              "criterio": "Campeão da conferência oposta à do Shield (Oeste) MLS 2025"
+            },
+            {
+              "clube": "FC Cincinnati",
+              "pais": "Estados Unidos",
+              "fase_entrada": "Primeira fase",
+              "criterio": "Próximo melhor do Supporters' Shield MLS 2025"
+            },
+            {
+              "clube": "Vancouver Whitecaps FC",
+              "pais": "Canadá",
+              "fase_entrada": "Primeira fase",
+              "criterio": "Próximo melhor do Supporters' Shield MLS 2025"
+            },
+            {
+              "clube": "Los Angeles FC",
+              "pais": "Estados Unidos",
+              "fase_entrada": "Primeira fase",
+              "criterio": "Vaga diferida da Leagues Cup (próximo melhor do Shield)"
+            },
+            {
+              "clube": "Nashville SC",
+              "pais": "Estados Unidos",
+              "fase_entrada": "Primeira fase",
+              "criterio": "Campeão U.S. Open Cup 2025"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "confederacao": "OFC",
+      "ligas": [
+        {
+          "pais": "Nova Zelândia",
+          "nome": "National League Championship (Nova Zelândia)",
+          "nivel": 1,
+          "clubes": [
+            "Auckland City",
+            "Auckland FC Reserves",
+            "Auckland United",
+            "Birkenhead United",
+            "Christchurch United",
+            "Coastal Spirit",
+            "Miramar Rangers",
+            "Wellington Olympic",
+            "Wellington Phoenix Reserves",
+            "Western Springs",
+            "Western Suburbs"
+          ],
+          "formato": "Fase nacional com 11 clubes em 2025 (lista-base): classificam-se 4 da Northern League + Auckland FC Reserves, 3 da Central League + Wellington Phoenix Reserves e 2 da Southern League; turno único (10 jogos) e Grand Final entre os 2 primeiros. Ligas regionais (Northern/Central/Southern) são o nível de acesso.",
+          "acesso": "Classificação anual via ligas regionais Northern/Central/Southern (sem promoção permanente).",
+          "rebaixamento": "Sem rebaixamento da fase nacional; clubes voltam às ligas regionais no ano seguinte. Reservas de Auckland FC/Wellington Phoenix têm vaga automática.",
+          "vagas_continentais": {
+            "ofc_champions_league": 1,
+            "ofc_pro_league": 0
+          },
+          "criterio_continental": "1 vaga à fase de grupos da OFC Champions League (campeão nacional; em edições anteriores houve playoff nacional entre os 2 melhores - em 2026 a vaga foi direta ao 1º colocado). Auckland City representou a NZ em 2026. Clubes profissionais da NZ na OFC Pro League são Auckland FC e South Island United (seleção/licenciamento, não vaga esportiva da National League).",
+          "fonte_url": "https://en.wikipedia.org/wiki/2025_New_Zealand_National_League"
+        },
+        {
+          "pais": "Nova Zelândia",
+          "nome": "A-League - clubes neozelandeses (Nova Zelândia)",
+          "nivel": 1,
+          "clubes": [
+            "Auckland FC",
+            "Wellington Phoenix"
+          ],
+          "formato": "Clubes neozelandeses que jogam a A-League australiana (liga da AFC/Austrália, fora da OFC): temporada regular + finals series na Austrália. Não disputam a National League com o time principal (só reservas).",
+          "acesso": "Sem acesso/rebaixamento (liga fechada australiana).",
+          "rebaixamento": "Sem rebaixamento.",
+          "vagas_continentais": {
+            "ofc_champions_league": 0,
+            "ofc_pro_league": 0
+          },
+          "criterio_continental": "Sem vaga à OFC Champions League pela A-League. Auckland FC também joga a OFC Pro League (clube selecionado). Wellington Phoenix não está na OFC Pro League 2026.",
+          "fonte_url": "https://en.wikipedia.org/wiki/New_Zealand_National_League"
+        },
+        {
+          "pais": "Fiji",
+          "nome": "Fiji Premier League (Fiji)",
+          "nivel": 1,
+          "clubes": [
+            "Ba FC",
+            "Labasa FC",
+            "Lautoka FC",
+            "Nadi FC",
+            "Nadroga FC",
+            "Nasinu FC",
+            "Navua FC",
+            "Rewa FC",
+            "Suva FC",
+            "Tailevu Naitasiri FC"
+          ],
+          "formato": "10 clubes (lista 2024 da fonte, a mais recente consultada - lacuna de elenco 2025/26), turno e returno (18 rodadas).",
+          "acesso": "Não confirmado na fonte consultada (lacuna)",
+          "rebaixamento": "Último rebaixa (Tailevu Naitasiri em 2024, segundo a tabela da fonte).",
+          "vagas_continentais": {
+            "ofc_champions_league": 1,
+            "ofc_pro_league": 1
+          },
+          "criterio_continental": "1 vaga à fase de grupos da OFC Champions League (campeão nacional; em edições anteriores houve playoff nacional entre os 2 melhores - em 2026 a vaga foi direta ao 1º colocado). Rewa representou Fiji em 2026. Bula FC (clube novo criado para a OFC Pro League) é o representante fijiano na Pro League, não o campeão da Premier League.",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_OFC_countries"
+        },
+        {
+          "pais": "Ilhas Salomão",
+          "nome": "Solomon Islands S-League (Ilhas Salomão)",
+          "nivel": 1,
+          "clubes": [
+            "Central Coast FC",
+            "Henderson Eels",
+            "Honiara City FC",
+            "Juniper Tree FC",
+            "Kossa FC",
+            "Laugu United",
+            "Marist FC",
+            "Real Kakamora FC",
+            "Solomon Warriors",
+            "SOSA FC",
+            "Southern United",
+            "Waneagu United"
+          ],
+          "formato": "12 clubes (lista 2024 da fonte - lacuna de elenco 2025/26), turno e returno (22 rodadas), todos de Honiara.",
+          "acesso": "Não confirmado na fonte consultada (lacuna)",
+          "rebaixamento": "Não confirmado na fonte consultada (lacuna)",
+          "vagas_continentais": {
+            "ofc_champions_league": 1,
+            "ofc_pro_league": 1
+          },
+          "criterio_continental": "1 vaga à fase de grupos da OFC Champions League (campeão nacional; em edições anteriores houve playoff nacional entre os 2 melhores - em 2026 a vaga foi direta ao 1º colocado). Central Coast representou o país em 2026. Solomon Kings (clube novo) é o representante na OFC Pro League.",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_OFC_countries"
+        },
+        {
+          "pais": "Taiti (Polinésia Francesa)",
+          "nome": "Tahiti Ligue 1 (Taiti)",
+          "nivel": 1,
+          "clubes": [
+            "AS Central Sport",
+            "AS Dragon",
+            "AS Manu-Ura",
+            "AS Mira",
+            "AS Pirae",
+            "AS Pueu",
+            "AS Taiarapu",
+            "AS Tamarii Punaruu",
+            "AS Tefana",
+            "AS Vénus"
+          ],
+          "formato": "10 clubes em 2024-25. Formato detalhado não confirmado (lacuna).",
+          "acesso": "Não confirmado na fonte consultada (lacuna)",
+          "rebaixamento": "Não confirmado na fonte consultada (lacuna)",
+          "vagas_continentais": {
+            "ofc_champions_league": 1,
+            "ofc_pro_league": 1
+          },
+          "criterio_continental": "1 vaga à fase de grupos da OFC Champions League (campeão nacional; em edições anteriores houve playoff nacional entre os 2 melhores - em 2026 a vaga foi direta ao 1º colocado). AS Vénus representou o Taiti em 2026. Tahiti United (clube novo) é o representante na OFC Pro League.",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_OFC_countries"
+        },
+        {
+          "pais": "Nova Caledônia",
+          "nome": "New Caledonia Super Ligue (Nova Caledônia)",
+          "nivel": 1,
+          "clubes": [
+            "AS Kunié",
+            "AS Lössi",
+            "AS Magenta",
+            "AS Mont-Dore",
+            "AS Tiga Sport",
+            "ASC Gaïca",
+            "CA Saint-Louis",
+            "Hienghène Sport",
+            "Horizon Patho",
+            "SC Ne Drehu"
+          ],
+          "formato": "10 clubes (lista 2024 da fonte - lacuna de elenco 2025/26). Formato detalhado não confirmado (lacuna).",
+          "acesso": "Não confirmado na fonte consultada (lacuna)",
+          "rebaixamento": "Não confirmado na fonte consultada (lacuna)",
+          "vagas_continentais": {
+            "ofc_champions_league": 1,
+            "ofc_pro_league": 0
+          },
+          "criterio_continental": "1 vaga à fase de grupos da OFC Champions League (campeão nacional; em edições anteriores houve playoff nacional entre os 2 melhores - em 2026 a vaga foi direta ao 1º colocado). Tiga Sport representou a Nova Caledônia em 2026. Sem clube na OFC Pro League 2026.",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_OFC_countries"
+        },
+        {
+          "pais": "Papua-Nova Guiné",
+          "nome": "PNG Premier Soccer League (Papua-Nova Guiné)",
+          "nivel": 1,
+          "clubes": [
+            "Admiralty Islands FC",
+            "Hekari United",
+            "Lae City FC",
+            "Lae City Dwellers",
+            "Morobe Wawens",
+            "Port Moresby Strikers",
+            "PRK Gulf Komara",
+            "United Highlands FC"
+          ],
+          "formato": "8 clubes (lista 2024 da fonte - lacuna de elenco 2025/26), 14 rodadas na tabela consultada.",
+          "acesso": "Não confirmado na fonte consultada (lacuna)",
+          "rebaixamento": "Não confirmado na fonte consultada (lacuna)",
+          "vagas_continentais": {
+            "ofc_champions_league": 1,
+            "ofc_pro_league": 1
+          },
+          "criterio_continental": "1 vaga à fase de grupos da OFC Champions League (campeão nacional; em edições anteriores houve playoff nacional entre os 2 melhores - em 2026 a vaga foi direta ao 1º colocado). Lae City (vencedor da temporada regular) representou PNG em 2026. PNG Hekari (Hekari United rebatizado) joga a OFC Pro League.",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_OFC_countries"
+        },
+        {
+          "pais": "Vanuatu",
+          "nome": "Port Vila Football League / VFF Champions League (Vanuatu)",
+          "nivel": 1,
+          "clubes": [
+            "ABM Galaxy FC",
+            "Ifira Black Bird FC",
+            "Mauriki FC",
+            "Naka FC",
+            "North Efate United FC",
+            "Tupuji Imere FC"
+          ],
+          "formato": "Estrutura dupla: Port Vila Football League (6 clubes na lista 2024) e VFF Champions League nacional com campeões das associações provinciais (Classic, Matevulu, Police, Rainbow, Red Star, Tanabululuana etc.). Elenco/formato 2025-26 não confirmado (lacuna).",
+          "acesso": "Não confirmado na fonte consultada (lacuna)",
+          "rebaixamento": "Não confirmado na fonte consultada (lacuna)",
+          "vagas_continentais": {
+            "ofc_champions_league": 1,
+            "ofc_pro_league": 1
+          },
+          "criterio_continental": "1 vaga à fase de grupos da OFC Champions League (campeão nacional; em edições anteriores houve playoff nacional entre os 2 melhores - em 2026 a vaga foi direta ao 1º colocado). Galaxy representou Vanuatu em 2026 (Ifira Black Bird em 2025). Vanuatu United (clube novo) é o representante na OFC Pro League.",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_OFC_countries"
+        },
+        {
+          "pais": "Samoa",
+          "nome": "Samoa National League (Samoa)",
+          "nivel": 1,
+          "clubes": [
+            "Brothers United FC",
+            "Faatoia United FC",
+            "Lepea FC",
+            "Lotopa SC",
+            "Lupe o le Soaga",
+            "Moata'a FC",
+            "Vaipuna SC",
+            "Vaitele-Uta FC",
+            "Vaivase-Tai FC"
+          ],
+          "formato": "9 clubes (lista 2024 da fonte - lacuna de elenco 2025/26). Formato detalhado não confirmado (lacuna).",
+          "acesso": "Não confirmado na fonte consultada (lacuna)",
+          "rebaixamento": "Não confirmado na fonte consultada (lacuna)",
+          "vagas_continentais": {
+            "ofc_champions_league": 1,
+            "ofc_pro_league": 0
+          },
+          "criterio_continental": "1 vaga à fase preliminar/qualificatória da OFC Champions League; só o vencedor do grupo preliminar avança à fase de grupos. Vaivase-Tai foi o representante no preliminar 2026.",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_OFC_countries"
+        },
+        {
+          "pais": "Tonga",
+          "nome": "Tonga Major League (Tonga)",
+          "nivel": 1,
+          "clubes": [
+            "Folaha FC",
+            "Lavengatonga FC",
+            "Lotoha'apai United",
+            "Marist FC",
+            "Navutoka FC",
+            "Nukuhetulu FC",
+            "Popua FC",
+            "Veitongo FC"
+          ],
+          "formato": "8 clubes (lista 2023 da fonte - lacuna de elenco atual). Formato detalhado não confirmado (lacuna). Tonga não enviou clube ao preliminar da OFC CL 2025, mas enviou em 2026.",
+          "acesso": "Não confirmado na fonte consultada (lacuna)",
+          "rebaixamento": "Não confirmado na fonte consultada (lacuna)",
+          "vagas_continentais": {
+            "ofc_champions_league": 1,
+            "ofc_pro_league": 0
+          },
+          "criterio_continental": "1 vaga à fase preliminar/qualificatória da OFC Champions League; só o vencedor do grupo preliminar avança à fase de grupos. Nukuhetulu foi o representante no preliminar 2026.",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_OFC_countries"
+        },
+        {
+          "pais": "Ilhas Cook",
+          "nome": "Cook Islands Round Cup (Ilhas Cook)",
+          "nivel": 1,
+          "clubes": [
+            "Avatiu FC",
+            "Matavera FC",
+            "Nikao Sokattack FC",
+            "Puaikura FC",
+            "Titikaveka FC",
+            "Tupapa Maraerenga FC"
+          ],
+          "formato": "6 clubes (lista 2026 da fonte). Formato detalhado não confirmado (lacuna).",
+          "acesso": "Não confirmado na fonte consultada (lacuna)",
+          "rebaixamento": "Não confirmado na fonte consultada (lacuna)",
+          "vagas_continentais": {
+            "ofc_champions_league": 1,
+            "ofc_pro_league": 0
+          },
+          "criterio_continental": "1 vaga à fase preliminar/qualificatória da OFC Champions League; só o vencedor do grupo preliminar avança à fase de grupos. Tupapa Maraerenga venceu o preliminar e jogou a fase de grupos em 2026.",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_OFC_countries"
+        },
+        {
+          "pais": "Samoa Americana",
+          "nome": "FFAS Senior League (Samoa Americana)",
+          "nivel": 1,
+          "clubes": [
+            "Black Roses FC",
+            "Green Bay FC",
+            "Ilaoa and To'omata FC",
+            "Lion Heart FC",
+            "Pago Youth FC",
+            "PanSa East FC",
+            "Royal Puma FC",
+            "Tafuna Jets FC",
+            "Tupulaga Fagasa FC",
+            "Utulei Youth FC",
+            "Vaiala Tongan FC"
+          ],
+          "formato": "11 clubes (lista 2024 da fonte - lacuna de elenco 2025/26). Formato detalhado não confirmado (lacuna).",
+          "acesso": "Não confirmado na fonte consultada (lacuna)",
+          "rebaixamento": "Não confirmado na fonte consultada (lacuna)",
+          "vagas_continentais": {
+            "ofc_champions_league": 1,
+            "ofc_pro_league": 0
+          },
+          "criterio_continental": "1 vaga à fase preliminar/qualificatória da OFC Champions League; só o vencedor do grupo preliminar avança à fase de grupos. Pago Youth foi o representante no preliminar 2026 (Royal Puma em 2025).",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_OFC_countries"
+        },
+        {
+          "pais": "Kiribati",
+          "nome": "KIFF Pro League (Kiribati)",
+          "nivel": 1,
+          "clubes": [
+            "Rainbow FC",
+            "Tekinati FC",
+            "Tentanini FC",
+            "Goodlife FC",
+            "Liema FC",
+            "Eita FC",
+            "Teaoraereke FC",
+            "Waterfront FC"
+          ],
+          "formato": "8 clubes (lista 2026 da fonte). Kiribati é membro associado da OFC (não FIFA). Formato detalhado não confirmado (lacuna).",
+          "acesso": "Não confirmado na fonte consultada (lacuna)",
+          "rebaixamento": "Não confirmado na fonte consultada (lacuna)",
+          "vagas_continentais": {
+            "ofc_champions_league": 0,
+            "ofc_pro_league": 0
+          },
+          "criterio_continental": "Sem vaga à OFC Champions League nem à OFC Pro League (membro associado, fora das 11 associações plenas do torneio).",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_OFC_countries"
+        },
+        {
+          "pais": "Tuvalu",
+          "nome": "Tuvalu A-Division (Tuvalu)",
+          "nivel": 1,
+          "clubes": [
+            "Manu Laeva",
+            "FC Ha'apai United",
+            "Nauti FC",
+            "Tamanuku FC",
+            "Tofaga FC",
+            "Vaoloa FC"
+          ],
+          "formato": "6 clubes por ilha (lista 2023 da fonte - lacuna de elenco atual). Tuvalu é membro associado da OFC (não FIFA).",
+          "acesso": "Não confirmado na fonte consultada (lacuna)",
+          "rebaixamento": "Não confirmado na fonte consultada (lacuna)",
+          "vagas_continentais": {
+            "ofc_champions_league": 0,
+            "ofc_pro_league": 0
+          },
+          "criterio_continental": "Sem vaga à OFC Champions League nem à OFC Pro League (membro associado).",
+          "fonte_url": "https://en.wikipedia.org/wiki/List_of_top-division_football_clubs_in_OFC_countries"
+        }
+      ],
+      "continentais": [
+        {
+          "nome": "OFC Champions League",
+          "formato_real": "OFC Men's Champions League 2026: 11 clubes das 11 associações plenas. Preliminar com Samoa Americana, Ilhas Cook, Samoa e Tonga (grupo único, vencedor avança); fase de grupos com 8 (7 vagas diretas: Fiji, Nova Caledônia, Nova Zelândia, PNG, Ilhas Salomão, Taiti, Vanuatu + vencedor do preliminar) em 2 grupos de 4, sede única; semifinais e final em jogo único. Desde 2026 o campeão NÃO vai mais ao Mundial/Intercontinental FIFA - a vaga passou ao campeão da OFC Pro League.",
+          "fonte_url": "https://en.wikipedia.org/wiki/2026_OFC_Champions_League",
+          "classificados_ciclo_atual": [
+            {
+              "clube": "Rewa FC",
+              "pais": "Fiji",
+              "fase_entrada": "Fase de grupos",
+              "criterio": "1º colocado/campeão nacional (anfitrião)"
+            },
+            {
+              "clube": "AS Tiga Sport",
+              "pais": "Nova Caledônia",
+              "fase_entrada": "Fase de grupos",
+              "criterio": "1º colocado/campeão nacional"
+            },
+            {
+              "clube": "Auckland City",
+              "pais": "Nova Zelândia",
+              "fase_entrada": "Fase de grupos",
+              "criterio": "1º colocado/campeão nacional"
+            },
+            {
+              "clube": "Lae City FC",
+              "pais": "Papua-Nova Guiné",
+              "fase_entrada": "Fase de grupos",
+              "criterio": "Vencedor da temporada regular nacional"
+            },
+            {
+              "clube": "Central Coast FC",
+              "pais": "Ilhas Salomão",
+              "fase_entrada": "Fase de grupos",
+              "criterio": "1º colocado/campeão nacional"
+            },
+            {
+              "clube": "AS Vénus",
+              "pais": "Taiti (Polinésia Francesa)",
+              "fase_entrada": "Fase de grupos",
+              "criterio": "1º colocado/campeão nacional"
+            },
+            {
+              "clube": "Galaxy FC",
+              "pais": "Vanuatu",
+              "fase_entrada": "Fase de grupos",
+              "criterio": "1º colocado/campeão nacional"
+            },
+            {
+              "clube": "Pago Youth FC",
+              "pais": "Samoa Americana",
+              "fase_entrada": "Fase preliminar",
+              "criterio": "Representante nacional (2º colocado segundo a fonte)"
+            },
+            {
+              "clube": "Tupapa Maraerenga FC",
+              "pais": "Ilhas Cook",
+              "fase_entrada": "Fase preliminar (venceu e foi aos grupos)",
+              "criterio": "Campeão nacional"
+            },
+            {
+              "clube": "Vaivase-Tai FC",
+              "pais": "Samoa",
+              "fase_entrada": "Fase preliminar",
+              "criterio": "Representante nacional (3º colocado segundo a fonte; anfitrião do preliminar)"
+            },
+            {
+              "clube": "Nukuhetulu FC",
+              "pais": "Tonga",
+              "fase_entrada": "Fase preliminar",
+              "criterio": "1º colocado/campeão nacional"
+            }
+          ]
+        },
+        {
+          "nome": "OFC Pro League",
+          "formato_real": "OFC Professional League, inaugural em 2026 (17/jan-24/mai): 8 clubes selecionados por licenciamento (não por classificação esportiva), formato de circuito por sedes na Oceania. Fase 1: turno e returno (14 jogos/clube) em 5 rodadas-circuito; fase 2: grupos Leaders (top 4) e Challengers (bottom 4), playoff pela última vaga de semifinal, semifinais e final em jogo único. Campeão (Auckland FC em 2026) vai à Copa Intercontinental FIFA e define o representante da Oceania no Mundial de Clubes. Mesmos 8 clubes aprovados para 2027.",
+          "fonte_url": "https://en.wikipedia.org/wiki/2026_OFC_Professional_League",
+          "classificados_ciclo_atual": [
+            {
+              "clube": "Auckland FC",
+              "pais": "Nova Zelândia",
+              "fase_entrada": "Fase de liga (circuito)",
+              "criterio": "Clube selecionado/licenciado (clube da A-League)"
+            },
+            {
+              "clube": "South Island United",
+              "pais": "Nova Zelândia",
+              "fase_entrada": "Fase de liga (circuito)",
+              "criterio": "Clube selecionado/licenciado (criado pelo Christchurch United)"
+            },
+            {
+              "clube": "Bula FC",
+              "pais": "Fiji",
+              "fase_entrada": "Fase de liga (circuito)",
+              "criterio": "Clube novo criado/selecionado para a liga"
+            },
+            {
+              "clube": "PNG Hekari",
+              "pais": "Papua-Nova Guiné",
+              "fase_entrada": "Fase de liga (circuito)",
+              "criterio": "Clube selecionado/licenciado (Hekari United rebatizado)"
+            },
+            {
+              "clube": "Solomon Kings FC",
+              "pais": "Ilhas Salomão",
+              "fase_entrada": "Fase de liga (circuito)",
+              "criterio": "Clube novo criado/selecionado para a liga"
+            },
+            {
+              "clube": "Tahiti United",
+              "pais": "Taiti (Polinésia Francesa)",
+              "fase_entrada": "Fase de liga (circuito)",
+              "criterio": "Clube novo criado/selecionado para a liga"
+            },
+            {
+              "clube": "Vanuatu United FC",
+              "pais": "Vanuatu",
+              "fase_entrada": "Fase de liga (circuito)",
+              "criterio": "Clube novo criado/selecionado para a liga"
+            },
+            {
+              "clube": "South Melbourne FC",
+              "pais": "Austrália",
+              "fase_entrada": "Fase de liga (circuito)",
+              "criterio": "Clube australiano (AFC) selecionado como membro expatriado - fora da OFC"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
