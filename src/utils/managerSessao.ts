@@ -7,6 +7,7 @@ export type SessaoManager = {
   manager_usuario_id: string
   usuario: string
   nome: string
+  nome_exibicao?: string
   papel_manager: 'tecnico' | 'admin_manager'
   precisa_trocar_senha?: boolean
 }
@@ -27,6 +28,7 @@ export function lerSessaoManager(): SessaoManager | null {
       manager_usuario_id: String(s.manager_usuario_id),
       usuario: String(s.usuario).toLowerCase(),
       nome: s.nome || s.usuario,
+      nome_exibicao: s.nome_exibicao || (s.nome || s.usuario || '').split(' ')[0],
       papel_manager: s.papel_manager === 'admin_manager' ? 'admin_manager' : 'tecnico',
       precisa_trocar_senha: s.precisa_trocar_senha === true,
     }
