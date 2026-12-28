@@ -461,7 +461,7 @@ export default function ManagerPage() {
           </div>
           <div className="ml-auto text-right text-sm font-bold text-white/70">
             <p>Universo {universo?.nome || 'Brasil'} · Temporada {universo?.temporada || 2026}</p>
-            <p>Rodada {ultimaRodada} · {clubes.length} clubes · {elencos.filter((j) => j.origem_tipo === 'clube_real').length} de {elencos.length} jogadores do próprio clube · {clubes.filter((c) => c.dono_manager_id).length} com técnico humano</p>
+            <p>Rodada {ultimaRodada} · {clubes.length} clubes · {elencos.filter((j) => j.origem_tipo === 'clube_real').length} de {elencos.length} jogadores do próprio clube · {elencos.filter((j) => j.imagem_url).length} com foto · {clubes.filter((c) => c.dono_manager_id).length} com técnico humano</p>
           </div>
         </header>
 

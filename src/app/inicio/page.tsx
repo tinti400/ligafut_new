@@ -157,7 +157,7 @@ export default function InicioPage() {
                 <div>
                   <h2 className="text-2xl font-black italic leading-none">ProLiga Manager</h2>
                   <p className="mt-2 text-sm font-bold leading-relaxed text-white/70">
-                    Simulação estilo Brasfoot: assuma um clube do Brasil e comande sem console.
+                    Simulação estilo Brasfoot, universo separado com login próprio: assuma um clube do Brasil e comande sem console.
                   </p>
                   <span className="mt-3 inline-block rounded-full bg-sky-400 px-4 py-2 text-sm font-black text-black transition group-hover:brightness-110">
                     Assumir um clube →
