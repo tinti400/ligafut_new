@@ -57,7 +57,7 @@ export default function ManagerPage() {
   const [divisao, setDivisao] = useState<string>('A')
   const [aba, setAba] = useState<'calendario' | 'tabela' | 'rodada' | 'clubes' | 'elenco' | 'artilharia' | 'transferencias' | 'universo' | 'clube'>('calendario')
   const [clubePaginaId, setClubePaginaId] = useState<string>('')
-  const [secaoClube, setSecaoClube] = useState<'inicio' | 'escalacao' | 'elenco' | 'calendario' | 'transferencias'>('inicio')
+  const [secaoClube, setSecaoClube] = useState<'inicio' | 'escalacao' | 'elenco' | 'tatica' | 'financas' | 'estadio' | 'transferencias' | 'tabela' | 'calendario'>('inicio')
   const [escFormacao, setEscFormacao] = useState('4-4-2')
   const [escTatica, setEscTatica] = useState('equilibrada')
   const [escTitulares, setEscTitulares] = useState<(string | null)[]>([])
@@ -159,7 +159,7 @@ export default function ManagerPage() {
       setClubePaginaId(clubeParam)
       setClubeElencoId(clubeParam)
       setAba('clube')
-      if (secaoParam && ['inicio', 'escalacao', 'elenco', 'calendario', 'transferencias'].includes(secaoParam)) {
+      if (secaoParam && ['inicio', 'escalacao', 'elenco', 'tatica', 'financas', 'estadio', 'transferencias', 'tabela', 'calendario'].includes(secaoParam)) {
         setSecaoClube(secaoParam as typeof secaoClube)
       }
     }
@@ -1282,118 +1282,435 @@ export default function ManagerPage() {
     )
   }
 
+  // ---- Página do clube estilo Brasfoot clássico ----
+  // Menu lateral de ícones, cabeçalho denso do clube, próximo jogo em
+  // destaque e central de notícias/resumo da rodada. Visual de manager
+  // clássico (painéis retos, números tabulares), legível no celular e
+  // com a identidade visual de cada clube.
+  const barraMoral = (rotulo: string, valor: number) => (
+    <div>
+      <div className="flex items-baseline justify-between text-[11px] font-black uppercase tracking-wider text-white/60">
+        <span>{rotulo}</span>
+        <span className="tabular-nums text-white">{valor}</span>
+      </div>
+      <div className="mt-1 h-2 overflow-hidden rounded-sm bg-white/10 ring-1 ring-white/15">
+        <div className={`h-full ${valor >= 65 ? 'bg-emerald-400' : valor >= 45 ? 'bg-yellow-300' : 'bg-red-400'}`}
+          style={{ width: `${Math.max(0, Math.min(100, valor))}%` }} />
+      </div>
+    </div>
+  )
+
+  const renderTaticaDoClube = (clube: ClubeManagerRow) => {
+    const souTecnico = meuClube?.id === clube.id
+    const efeitos: Record<string, string> = {
+      defensiva: 'Fecha a casinha: sofre menos gols, mas cria menos chances.',
+      equilibrada: 'Sem exagero dos dois lados: ataque e defesa no mesmo peso.',
+      ofensiva: 'Time pra frente: marca mais, mas deixa espaço atrás.',
+      pressao_total: 'Pressão o jogo todo: sufoca o adversário e vaza mais no contra-ataque.',
+    }
+    return (
+      <div className="border border-white/15 bg-black/50 p-4 sm:p-5">
+        <h3 className="text-lg font-black uppercase italic tracking-wide">🎯 Tática · {clube.nome}</h3>
+        <p className="mt-1 text-sm font-bold text-white/60">
+          {clube.formacao} · {TATICAS.find(([v]) => v === clube.tatica)?.[1] || clube.tatica}
+          {clube.dono_manager_id ? ` · técnico ${clube.dono_usuario}` : ' · 🤖 a máquina escolhe pela força e moral'}
+        </p>
+        <p className="mt-2 text-sm font-bold leading-relaxed text-white/70">{efeitos[clube.tatica] || ''}</p>
+        {souTecnico ? (
+          <>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <label className="text-xs font-black uppercase tracking-widest text-white/55">
+                Formação
+                <select value={clube.formacao} onChange={(e) => salvarTatica('formacao', e.target.value)}
+                  className="mt-1 w-full rounded-md bg-[#0a2418] p-3 text-base font-black text-white ring-1 ring-white/20">
+                  {FORMACOES.map((f) => <option key={f} value={f}>{f}</option>)}
+                </select>
+              </label>
+              <label className="text-xs font-black uppercase tracking-widest text-white/55">
+                Postura
+                <select value={clube.tatica} onChange={(e) => salvarTatica('tatica', e.target.value)}
+                  className="mt-1 w-full rounded-md bg-[#0a2418] p-3 text-base font-black text-white ring-1 ring-white/20">
+                  {TATICAS.map(([v, rotulo]) => <option key={v} value={v}>{rotulo}</option>)}
+                </select>
+              </label>
+            </div>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              {TATICAS.map(([v, rotulo]) => (
+                <button key={v} onClick={() => salvarTatica('tatica', v)}
+                  className={`border px-3 py-2.5 text-left text-sm font-black ${clube.tatica === v ? 'border-emerald-300 bg-emerald-400/20 text-emerald-100' : 'border-white/15 bg-white/5 text-white/70'}`}>
+                  {rotulo}
+                  <span className="block text-xs font-bold text-white/50">{efeitos[v]}</span>
+                </button>
+              ))}
+            </div>
+            <p className="mt-3 text-xs font-bold text-white/50">
+              Trocou a formação? Confere os 11 na Escalação — a simulação usa o time escalado lá.
+            </p>
+          </>
+        ) : (
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            {FORMACOES.map((f) => (
+              <p key={f} className={`border px-3 py-2 text-sm font-black tabular-nums ${clube.formacao === f ? 'border-emerald-300 bg-emerald-400/20' : 'border-white/10 bg-white/5 text-white/50'}`}>
+                {f}{clube.formacao === f ? ' · em uso' : ''}
+              </p>
+            ))}
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  const renderFinancasDoClube = (clube: ClubeManagerRow) => {
+    const elenco = elencoDoClube(clube.id)
+    const valorElenco = elenco.reduce((s, j) => s + Number(j.valor || 0), 0)
+    const folha = elenco.reduce((s, j) => s + Number(j.salario || 0), 0)
+    const maisCaros = [...elenco].sort((a, b) => Number(b.valor || 0) - Number(a.valor || 0)).slice(0, 5)
+    const pendentes = propostas.filter((pr) => pr.status === 'pendente' &&
+      (pr.clube_comprador_id === clube.id || pr.clube_vendedor_id === clube.id))
+    return (
+      <div className="space-y-3">
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+          {[
+            ['💰 Caixa', `R$ ${Number(clube.caixa).toFixed(1)} mi`],
+            ['👥 Valor do elenco', `R$ ${valorElenco.toFixed(0)} mi`],
+            ['🧾 Folha salarial', `R$ ${folha.toFixed(1)} mi`],
+            ['🪟 Janela', janelaAberta ? 'Aberta' : 'Fechada'],
+          ].map(([rotulo, valor]) => (
+            <div key={rotulo} className="border border-white/15 bg-black/50 p-3">
+              <p className="text-[11px] font-black uppercase tracking-wider text-white/50">{rotulo}</p>
+              <p className="mt-1 text-lg font-black tabular-nums">{valor}</p>
+            </div>
+          ))}
+        </div>
+        <div className="border border-white/15 bg-black/50 p-4 sm:p-5">
+          <h3 className="text-lg font-black uppercase italic tracking-wide">💵 Finanças · {clube.nome}</h3>
+          <p className="mt-1 text-sm font-bold leading-relaxed text-white/60">
+            Premiação por jogo e bilheteria entram no caixa a cada rodada; salário é 0,75% do valor de
+            mercado de cada jogador. {pendentes.length > 0
+              ? `${pendentes.length} proposta(s) pendente(s) envolvendo o clube.`
+              : 'Nenhuma proposta pendente envolvendo o clube.'}
+          </p>
+          <h4 className="mt-4 text-sm font-black uppercase tracking-wider text-white/60">Jogadores mais valiosos</h4>
+          <div className="mt-2 divide-y divide-white/10 border border-white/10">
+            {maisCaros.map((j) => (
+              <p key={j.id} className="flex items-center gap-2 bg-white/[0.03] px-3 py-2 text-sm font-bold">
+                <span className="w-12 shrink-0 text-xs font-black text-emerald-300">{j.posicao}</span>
+                <span className="min-w-0 truncate font-black">{j.nome}</span>
+                <span className="ml-auto shrink-0 tabular-nums text-white/70">
+                  R$ {Number(j.valor || 0).toFixed(0)} mi · salário R$ {Number(j.salario || 0).toFixed(2)} mi
+                </span>
+              </p>
+            ))}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  const renderEstadioDoClube = (clube: ClubeManagerRow) => {
+    // Estimativa do universo (sem nome real inventado): capacidade pela
+    // divisão e força, público pela moral da torcida e fase do clube.
+    const base: Record<string, number> = { A: 42000, B: 30000, C: 20000, D: 14000, SEM: 9000 }
+    const capacidade = Math.round(((base[clube.divisao] || 12000) * (0.75 + clube.forca / 200)) / 100) * 100
+    const ocupacao = Math.max(18, Math.min(96, Math.round(clube.moral_torcida * 0.85 + (clube.forca - 65))))
+    const publico = Math.round(capacidade * ocupacao / 100)
+    const precoMedio = clube.divisao === 'A' ? 70 : clube.divisao === 'B' ? 50 : clube.divisao === 'C' ? 35 : 25
+    const renda = Math.min(8, publico * precoMedio / 1_000_000)
+    return (
+      <div className="space-y-3">
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+          {[
+            ['🏟️ Capacidade', `${capacidade.toLocaleString('pt-BR')} lugares`],
+            ['🎟️ Público esperado', `${publico.toLocaleString('pt-BR')} (${ocupacao}%)`],
+            ['💵 Ingresso médio', `R$ ${precoMedio}`],
+            ['💰 Bilheteria estimada', `R$ ${renda.toFixed(2)} mi/jogo`],
+          ].map(([rotulo, valor]) => (
+            <div key={rotulo} className="border border-white/15 bg-black/50 p-3">
+              <p className="text-[11px] font-black uppercase tracking-wider text-white/50">{rotulo}</p>
+              <p className="mt-1 text-lg font-black tabular-nums">{valor}</p>
+            </div>
+          ))}
+        </div>
+        <div className="border border-white/15 bg-black/50 p-4 sm:p-5">
+          <h3 className="text-lg font-black uppercase italic tracking-wide">🏟️ Estádio do {clube.nome}</h3>
+          <div className="mt-3 space-y-3">
+            {barraMoral('Moral da torcida', clube.moral_torcida)}
+            {barraMoral('Ocupação esperada', ocupacao)}
+          </div>
+          <p className="mt-3 text-sm font-bold leading-relaxed text-white/60">
+            Torcida empolgada lota e empurra o time em casa; moral baixa esvazia a arquibancada e a
+            bilheteria cai junto. Valores estimados pelo universo a partir de divisão, força e moral —
+            teto de bilheteria de R$ 8 mi por jogo.
+          </p>
+          <p className="mt-2 text-sm font-black">⚽ Próximo jogo em casa/fora: <span className="text-emerald-300">{proximoJogoDoClube(clube)}</span></p>
+        </div>
+      </div>
+    )
+  }
+
+  const renderTabelaDoClube = (clube: ClubeManagerRow) => {
+    const estadual = clube.divisao === 'SEM'
+    const uf = ufDoClube(clube)
+    const participantes = estadual
+      ? clubes.filter((c) => ufDoClube(c) === uf)
+      : clubes.filter((c) => c.divisao === clube.divisao)
+    const tab = tabelaManager(participantes, estadual
+      ? jogos.filter((j) => j.competicao === ESTADUAL_POR_UF[uf])
+      : jogos.filter((j) => j.competicao === 'liga' && j.divisao === clube.divisao))
+    return (
+      <div className="border border-white/15 bg-black/50 p-4 sm:p-5">
+        <h3 className="text-lg font-black uppercase italic tracking-wide">
+          🏆 {estadual ? ESTADUAL_POR_UF[uf] : NOME_DIVISAO[clube.divisao]}
+        </h3>
+        <p className="mt-1 text-sm font-bold text-white/60">
+          {posicaoDoClube(clube)}{estadual
+            ? ' · clube sem divisão nacional: a vaga na Série D sai da campanha no estadual'
+            : ' · 4 sobem, 4 caem'}
+        </p>
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full min-w-[520px] text-sm font-bold tabular-nums">
+            <thead>
+              <tr className="border-b border-white/20 text-left text-[11px] uppercase tracking-wider text-white/50">
+                <th className="py-2 pr-2">#</th><th className="py-2 pr-2">Clube</th>
+                <th className="py-2 pr-2 text-center">P</th><th className="py-2 pr-2 text-center">J</th>
+                <th className="py-2 pr-2 text-center">V</th><th className="py-2 pr-2 text-center">E</th>
+                <th className="py-2 pr-2 text-center">D</th><th className="py-2 pr-2 text-center">GP</th>
+                <th className="py-2 pr-2 text-center">GC</th><th className="py-2 text-center">SG</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tab.map((l, i) => {
+                const c = clubes.find((x) => x.id === l.clube_id)
+                const eu = l.clube_id === clube.id
+                const zona = !estadual && (i < 4 ? 'border-l-4 border-l-emerald-400' : i >= tab.length - 4 ? 'border-l-4 border-l-red-400' : 'border-l-4 border-l-transparent')
+                return (
+                  <tr key={l.clube_id} className={`border-b border-white/5 ${eu ? 'bg-emerald-400/15 text-emerald-100' : ''} ${zona}`}>
+                    <td className="py-1.5 pl-2 pr-2 font-black">{i + 1}</td>
+                    <td className="py-1.5 pr-2">
+                      <button onClick={() => c && abrirClube(c, 'inicio')}
+                        className="flex items-center gap-2 font-black hover:text-emerald-300">
+                        <EscudoClube clube={l.nome} className="h-6 w-6 shrink-0" />
+                        <span className="truncate">{l.nome}</span>
+                        {c?.dono_manager_id ? <span title="Técnico humano">🧠</span> : null}
+                      </button>
+                    </td>
+                    <td className="py-1.5 pr-2 text-center font-black">{l.pontos}</td>
+                    <td className="py-1.5 pr-2 text-center">{l.jogos}</td>
+                    <td className="py-1.5 pr-2 text-center">{l.vitorias}</td>
+                    <td className="py-1.5 pr-2 text-center">{l.empates}</td>
+                    <td className="py-1.5 pr-2 text-center">{l.derrotas}</td>
+                    <td className="py-1.5 pr-2 text-center">{l.gols_pro}</td>
+                    <td className="py-1.5 pr-2 text-center">{l.gols_contra}</td>
+                    <td className="py-1.5 text-center">{l.saldo}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    )
+  }
+
   const renderPaginaClube = (clube: ClubeManagerRow) => {
     const elenco = elencoDoClube(clube.id)
+    const identidade = identidadeDoClube(clube.nome)
     const ultimos = jogos
       .filter((j) => j.mandante_id === clube.id || j.visitante_id === clube.id)
       .slice(-5).reverse()
     const artilheiros = [...elenco].filter((j) => j.gols_temporada > 0)
       .sort((a, b) => b.gols_temporada - a.gols_temporada).slice(0, 5)
-    const secoes: [typeof secaoClube, string][] = [
-      ['inicio', '🏠 Início'], ['escalacao', '📋 Escalação'], ['elenco', '👥 Elenco'],
-      ['calendario', '📅 Calendário'], ['transferencias', '💸 Transferências'],
+    const noticias = eventos.filter((ev) => ev.clube_id === clube.id).slice(0, 6)
+    const souTecnico = meuClube?.id === clube.id
+    const menu: [typeof secaoClube, string, string][] = [
+      ['inicio', '🏠', 'Início'], ['elenco', '👥', 'Elenco'], ['escalacao', '📋', 'Escalação'],
+      ['tatica', '🎯', 'Tática'], ['financas', '💵', 'Finanças'], ['estadio', '🏟️', 'Estádio'],
+      ['transferencias', '💸', 'Transferências'], ['tabela', '🏆', 'Tabela'], ['calendario', '📅', 'Calendário'],
     ]
+    const irPara = (v: typeof secaoClube) => {
+      setSecaoClube(v)
+      window.history.replaceState(null, '', `/manager?clube=${clube.id}&secao=${v}`)
+    }
     return (
-      <section className="mt-4 space-y-4">
-        <CabecalhoClube pagina="Página do clube" clubeNome={clube.nome}
-          tecnico={clube.dono_manager_id ? clube.dono_usuario : 'Simulação'} identidadeLocal
-          subtitulo={`${posicaoDoClube(clube)} · Força ${clube.forca} · Caixa R$ ${Number(clube.caixa).toFixed(0)} mi · Torcida ${clube.moral_torcida} · Elenco ${clube.moral_elenco} · ${clube.formacao} · ${TATICAS.find(([v]) => v === clube.tatica)?.[1] || clube.tatica}`}>
-          <div className="flex flex-wrap gap-2">
-            <button onClick={() => { setAba('clubes'); window.history.replaceState(null, '', '/manager') }}
-              className="rounded-full bg-white/10 px-4 py-2 text-sm font-black ring-1 ring-white/25">
-              ← Todos os clubes
-            </button>
-            {meuClube?.id === clube.id && (
-              <button onClick={sairDoClube} disabled={ocupado}
-                className="rounded-full bg-white/10 px-4 py-2 text-sm font-black ring-1 ring-white/25">
-                Deixar o clube
-              </button>
-            )}
-            {!clube.dono_manager_id && clube.aberto_humano && !meuClube && (
-              <button onClick={() => assumir(clube)} disabled={ocupado}
-                className="rounded-full bg-emerald-400 px-4 py-2 text-sm font-black text-black disabled:opacity-50">
-                Assumir clube
-              </button>
-            )}
+      <section className="mt-4 overflow-hidden border border-white/20 bg-[#062015] shadow-2xl">
+        {/* Cabeçalho Brasfoot: escudo, divisão, caixa, morais */}
+        <header className="relative border-b-4 px-4 py-4 sm:px-5"
+          style={{ borderColor: identidade.primaria, background: `linear-gradient(100deg, ${identidade.primaria}59, rgba(0,0,0,0.72) 62%)` }}>
+          <div aria-hidden className="absolute inset-x-0 top-0 flex h-1.5">
+            <span className="flex-1" style={{ background: identidade.primaria }} />
+            <span className="w-1/4 bg-white/85" />
+            <span className="w-1/5" style={{ background: identidade.secundaria }} />
           </div>
-        </CabecalhoClube>
-
-        <nav className="flex flex-wrap gap-2">
-          {secoes.map(([v, rotulo]) => (
-            <button key={v}
-              onClick={() => {
-                setSecaoClube(v)
-                window.history.replaceState(null, '', `/manager?clube=${clube.id}&secao=${v}`)
-              }}
-              className={`rounded-full px-5 py-2.5 font-black ring-1 ${secaoClube === v ? 'bg-emerald-400 text-black ring-emerald-300' : 'bg-white/10 ring-white/20'}`}>
-              {rotulo}
-            </button>
-          ))}
-        </nav>
-
-        {secaoClube === 'inicio' && (
-          <div className="space-y-4">
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                ['🏆 Posição', posicaoDoClube(clube)],
-                ['💪 Força', `${clube.forca} (média dos 11)`],
-                ['💰 Caixa', `R$ ${Number(clube.caixa).toFixed(0)} mi`],
-                ['❤️ Moral', `Torcida ${clube.moral_torcida} · Elenco ${clube.moral_elenco}`],
-                ['📋 Formação', `${clube.formacao} · ${TATICAS.find(([v]) => v === clube.tatica)?.[1] || clube.tatica}`],
-                ['🧠 Técnico', clube.dono_manager_id ? (clube.dono_usuario || 'Humano') : '🤖 Simulação'],
-                ['👥 Elenco', `${elenco.length} jogadores reais · ${elenco.filter((j) => j.imagem_url).length} com foto`],
-                ['⚽ Próximo jogo', proximoJogoDoClube(clube)],
-              ].map(([rotulo, valor]) => (
-                <div key={rotulo} className="rounded-2xl bg-black/45 p-4 ring-1 ring-white/15">
-                  <p className="text-[11px] font-black uppercase tracking-widest text-white/50">{rotulo}</p>
-                  <p className="mt-1 font-black leading-snug">{valor}</p>
-                </div>
-              ))}
+          <div className="flex flex-wrap items-center gap-4">
+            <EscudoClube clube={clube.nome} className="h-20 w-20 shrink-0 sm:h-24 sm:w-24" />
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-black uppercase tracking-[0.25em] text-white/60">
+                {NOME_DIVISAO[clube.divisao]} · Temporada {universo?.temporada} · {faseInfo.nome}
+              </p>
+              <h2 className="truncate text-3xl font-black uppercase italic leading-none tracking-tight sm:text-4xl">{clube.nome}</h2>
+              {identidade.lema && <p className="mt-1 truncate text-sm font-bold italic text-white/70">“{identidade.lema}”</p>}
+              <p className="mt-1 text-sm font-black">
+                {posicaoDoClube(clube)} · Força <span className="tabular-nums">{clube.forca}</span> · {clube.formacao} · {TATICAS.find(([v]) => v === clube.tatica)?.[1] || clube.tatica}
+              </p>
+              <p className="text-xs font-bold text-white/60">
+                Técnico: {clube.dono_manager_id ? clube.dono_usuario || 'humano' : '🤖 Simulação'}
+                {souTecnico ? ' · é você, professor' : ''}
+              </p>
             </div>
-            <div className="grid gap-4 lg:grid-cols-2">
-              <div className="rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-white/15">
-                <h3 className="text-xl font-black italic">⚽ Últimos jogos</h3>
-                {ultimos.length === 0
-                  ? <p className="mt-2 text-sm font-bold text-white/55">Nenhum jogo ainda — a temporada abre pelos estaduais.</p>
-                  : <div className="mt-3 grid gap-2">
-                      {ultimos.map((j) => (
-                        <p key={j.id} className="rounded-2xl bg-white/5 px-4 py-3 text-sm font-bold ring-1 ring-white/10">
-                          <span className="text-white/50">{j.competicao === 'liga' ? NOME_DIVISAO[j.divisao || ''] : j.competicao} · rodada {j.rodada}</span>
-                          <span className="block font-black">
-                            {nomeClube(j.mandante_id)} {j.gols_mandante} × {j.gols_visitante} {nomeClube(j.visitante_id)}
-                          </span>
-                        </p>
-                      ))}
-                    </div>}
+            <div className="grid w-full grid-cols-2 gap-x-5 gap-y-2 sm:w-64">
+              <div>
+                <p className="text-[11px] font-black uppercase tracking-wider text-white/60">💰 Caixa</p>
+                <p className="text-xl font-black tabular-nums">R$ {Number(clube.caixa).toFixed(1)} mi</p>
               </div>
-              <div className="rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-white/15">
-                <h3 className="text-xl font-black italic">👟 Artilheiros do clube</h3>
-                {artilheiros.length === 0
-                  ? <p className="mt-2 text-sm font-bold text-white/55">Nenhum gol na temporada ainda.</p>
-                  : <div className="mt-3 grid gap-2">
-                      {artilheiros.map((j, i) => (
-                        <p key={j.id} className="flex items-center gap-3 rounded-2xl bg-white/5 px-4 py-3 text-sm font-bold ring-1 ring-white/10">
-                          <span className="font-black text-emerald-300">{i + 1}º</span>
-                          <span className="min-w-0 truncate font-black">{j.nome} <span className="text-white/50">· {j.posicao} {j.overall}</span></span>
-                          <span className="ml-auto rounded-full bg-emerald-400 px-3 py-1 font-black text-black">⚽ {j.gols_temporada}</span>
-                        </p>
-                      ))}
-                    </div>}
-                <button onClick={() => {
-                    setSecaoClube('escalacao')
-                    window.history.replaceState(null, '', `/manager?clube=${clube.id}&secao=escalacao`)
-                  }}
-                  className="mt-4 rounded-full bg-emerald-400 px-5 py-2.5 font-black text-black">
-                  📋 {meuClube?.id === clube.id ? 'Montar tua escalação' : 'Ver a escalação'}
+              <div>
+                <p className="text-[11px] font-black uppercase tracking-wider text-white/60">👥 Elenco</p>
+                <p className="text-xl font-black tabular-nums">{elenco.length} jog.</p>
+              </div>
+              {barraMoral('❤️ Torcida', clube.moral_torcida)}
+              {barraMoral('🧠 Moral elenco', clube.moral_elenco)}
+            </div>
+          </div>
+          {/* Próximo jogo em destaque */}
+          <div className="mt-4 flex flex-wrap items-center gap-3 border border-white/20 bg-black/60 px-4 py-3">
+            <span className="bg-yellow-300 px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-black">Próximo jogo</span>
+            <p className="min-w-0 flex-1 font-black leading-snug">{proximoJogoDoClube(clube)}</p>
+            {souTecnico && rodadaSimultanea && estadoDaRodada === 'aguardando' && (
+              <span className="text-xs font-black text-yellow-200">
+                ⏱️ Rodada aberta · faltam {formatarTempoRestante(tempoRestanteMs(rodadaSimultanea.prazo_em, agoraTick))}
+                {euConfirmei ? ' · ✅ pronto confirmado' : ' · confirma o pronto na Escalação'}
+              </span>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <button onClick={() => { setAba('clubes'); window.history.replaceState(null, '', '/manager') }}
+                className="border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-black">
+                ← Clubes
+              </button>
+              {souTecnico && (
+                <button onClick={sairDoClube} disabled={ocupado}
+                  className="border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-black">
+                  Deixar o clube
                 </button>
-              </div>
+              )}
+              {!clube.dono_manager_id && clube.aberto_humano && !meuClube && (
+                <button onClick={() => assumir(clube)} disabled={ocupado}
+                  className="bg-emerald-400 px-3 py-1.5 text-xs font-black text-black disabled:opacity-50">
+                  Assumir clube
+                </button>
+              )}
             </div>
           </div>
-        )}
-        {secaoClube === 'escalacao' && renderEscalacaoDoClube(clube)}
-        {secaoClube === 'elenco' && renderElencoClube(clube, true)}
-        {secaoClube === 'calendario' && renderCalendarioDoClube(clube)}
-        {secaoClube === 'transferencias' && renderTransferenciasDoClube(clube)}
+        </header>
+
+        <div className="grid sm:grid-cols-[172px_minmax(0,1fr)]">
+          {/* Menu lateral de ícones (rolável no celular) */}
+          <nav aria-label="Menu do clube"
+            className="flex gap-1 overflow-x-auto border-b border-white/15 bg-black/60 p-2 sm:sticky sm:top-0 sm:flex-col sm:overflow-visible sm:border-b-0 sm:border-r sm:p-3">
+            {menu.map(([v, icone, rotulo]) => (
+              <button key={v} onClick={() => irPara(v)} aria-current={secaoClube === v ? 'page' : undefined}
+                className={`flex shrink-0 items-center gap-2.5 border px-3 py-2.5 text-left text-sm font-black uppercase tracking-wide sm:w-full ${
+                  secaoClube === v
+                    ? 'border-emerald-300 bg-emerald-400 text-black'
+                    : 'border-white/10 bg-white/[0.04] text-white/75 hover:bg-white/10 hover:text-white'}`}>
+                <span aria-hidden className="text-base leading-none">{icone}</span>
+                <span>{rotulo}</span>
+              </button>
+            ))}
+            <div className="mt-1 hidden border border-white/10 bg-white/[0.03] p-3 text-xs font-bold leading-relaxed text-white/55 sm:block">
+              {faseInfo.nome} ({faseInfo.periodo}) · rodada {faseAtual === 'estadual' ? rodadaFase : ultimaRodada}
+              <span className="mt-1 block">Janela de transferências: {janelaAberta ? '🟢 aberta' : '🔴 fechada'}</span>
+            </div>
+          </nav>
+
+          <div className="min-w-0 space-y-3 p-3 sm:p-4">
+            {secaoClube === 'inicio' && (
+              <>
+                {/* Central de notícias / resumo da rodada */}
+                <div className="border border-white/15 bg-black/50 p-4 sm:p-5">
+                  <h3 className="text-lg font-black uppercase italic tracking-wide">📰 Notícias do {clube.nome}</h3>
+                  {ultimaRodadaSimulada?.jornal && (
+                    <p className="mt-2 border-l-4 border-yellow-300 bg-white/[0.04] px-3 py-2 text-sm font-bold leading-relaxed text-white/85">
+                      {ultimaRodadaSimulada.jornal}
+                    </p>
+                  )}
+                  {noticias.length === 0 && !ultimaRodadaSimulada?.jornal
+                    ? <p className="mt-2 text-sm font-bold text-white/55">
+                        Pré-temporada: a bola rola primeiro pelos estaduais. Escala o time, confere a tabela
+                        e fica de olho na janela de transferências.
+                      </p>
+                    : <div className="mt-2 divide-y divide-white/10">
+                        {noticias.map((ev) => (
+                          <p key={ev.id} className="py-2 text-sm font-bold leading-relaxed text-white/80">
+                            {ev.descricao}
+                            <span className="block text-xs font-bold text-white/40">
+                              {new Date(ev.created_at).toLocaleString('pt-BR')}
+                            </span>
+                          </p>
+                        ))}
+                      </div>}
+                </div>
+                <div className="grid gap-3 lg:grid-cols-2">
+                  <div className="border border-white/15 bg-black/50 p-4 sm:p-5">
+                    <h3 className="text-lg font-black uppercase italic tracking-wide">⚽ Últimos jogos</h3>
+                    {ultimos.length === 0
+                      ? <p className="mt-2 text-sm font-bold text-white/55">Nenhum jogo ainda — a temporada abre pelos estaduais.</p>
+                      : <div className="mt-2 divide-y divide-white/10">
+                          {ultimos.map((j) => (
+                            <p key={j.id} className="py-2 text-sm font-bold">
+                              <span className="text-xs uppercase tracking-wide text-white/45">
+                                {j.competicao === 'liga' ? NOME_DIVISAO[j.divisao || ''] : j.competicao} · rodada {j.rodada}
+                              </span>
+                              <span className="flex items-center gap-2 font-black">
+                                <EscudoClube clube={nomeClube(j.mandante_id)} className="h-6 w-6 shrink-0" />
+                                <span className="min-w-0 truncate">{nomeClube(j.mandante_id)}</span>
+                                <span className="shrink-0 tabular-nums">{j.gols_mandante} × {j.gols_visitante}</span>
+                                <span className="min-w-0 truncate">{nomeClube(j.visitante_id)}</span>
+                                <EscudoClube clube={nomeClube(j.visitante_id)} className="h-6 w-6 shrink-0" />
+                              </span>
+                            </p>
+                          ))}
+                        </div>}
+                  </div>
+                  <div className="border border-white/15 bg-black/50 p-4 sm:p-5">
+                    <h3 className="text-lg font-black uppercase italic tracking-wide">👟 Artilheiros do clube</h3>
+                    {artilheiros.length === 0
+                      ? <p className="mt-2 text-sm font-bold text-white/55">Nenhum gol na temporada ainda.</p>
+                      : <div className="mt-2 divide-y divide-white/10">
+                          {artilheiros.map((j, i) => (
+                            <p key={j.id} className="flex items-center gap-2 py-2 text-sm font-bold">
+                              <span className="font-black tabular-nums text-emerald-300">{i + 1}º</span>
+                              <span className="min-w-0 truncate font-black">{j.nome} <span className="text-white/50">· {j.posicao} {j.overall}</span></span>
+                              <span className="ml-auto shrink-0 bg-emerald-400 px-2.5 py-0.5 font-black tabular-nums text-black">⚽ {j.gols_temporada}</span>
+                            </p>
+                          ))}
+                        </div>}
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      <button onClick={() => irPara('escalacao')}
+                        className="bg-emerald-400 px-4 py-2 text-sm font-black text-black">
+                        📋 {souTecnico ? 'Montar tua escalação' : 'Ver a escalação'}
+                      </button>
+                      <button onClick={() => irPara('tabela')}
+                        className="border border-white/25 bg-white/10 px-4 py-2 text-sm font-black">
+                        🏆 Tabela
+                      </button>
+                      <button onClick={() => irPara('calendario')}
+                        className="border border-white/25 bg-white/10 px-4 py-2 text-sm font-black">
+                        📅 Calendário
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+            {secaoClube === 'escalacao' && renderEscalacaoDoClube(clube)}
+            {secaoClube === 'elenco' && renderElencoClube(clube, true)}
+            {secaoClube === 'tatica' && renderTaticaDoClube(clube)}
+            {secaoClube === 'financas' && renderFinancasDoClube(clube)}
+            {secaoClube === 'estadio' && renderEstadioDoClube(clube)}
+            {secaoClube === 'transferencias' && renderTransferenciasDoClube(clube)}
+            {secaoClube === 'tabela' && renderTabelaDoClube(clube)}
+            {secaoClube === 'calendario' && renderCalendarioDoClube(clube)}
+          </div>
+        </div>
       </section>
     )
   }
