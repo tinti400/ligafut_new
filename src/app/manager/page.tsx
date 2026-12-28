@@ -19,7 +19,9 @@ import {
 import { precoJustoVendedor, valorMercadoManager } from '@/utils/managerTransferencias'
 import {
   calendarioDoClube, estadualDoClube, ufDoClube, vagasSerieD,
-  FASES_CALENDARIO, ESTADUAL_POR_UF,
+  FASES_CALENDARIO, ESTADUAL_POR_UF, competicaoRegionalDoClube,
+  divisaoRegionalDoClube, nomesDivisoesRegionais, regulamentoRegional,
+  ehCompeticaoEstadual, movimentoRegional, qtdDivisoesRegionais,
 } from '@/utils/managerCalendario'
 import {
   simularJogo, gerarRodada, tabelaManager, acessoRebaixamento,
@@ -274,17 +276,22 @@ export default function ManagerPage() {
   const ehAdminLiga = ehAdmin || (!!sessao && universo?.criado_por_manager === sessao.manager_usuario_id)
   const ligasResumidas = resumirLigas(ligas, clubesResumo, sessao?.manager_usuario_id)
   const { minhas: minhasLigas, outras: outrasLigas } = separarLigas(ligasResumidas)
-  const podeCriarLiga = ehAdmin || !!sessao?.quer_adm_liga
+  const podeCriarLiga = !!sessao // todo usuário pode criar a própria liga
   const faseAtual = universo?.fase_atual || 'estadual'
   const rodadaFase = universo?.rodada_fase || 0
   const faseInfo = FASES_CALENDARIO.find((f) => f.id === faseAtual) || FASES_CALENDARIO[0]
   const clubeCalendario = clubes.find((c) => c.id === clubeElencoId) || meuClube || clubes.find((c) => c.nome === 'Palmeiras') || clubes[0] || null
   const calendarioMeuClube = clubeCalendario ? calendarioDoClube(clubeCalendario, clubes) : []
   const clubesUf = clubes.filter((c) => ufDoClube(c) === ufCalendario)
-  const tabelaEstadualUf = tabelaManager(clubesUf,
-    jogos.filter((j) => j.competicao === ESTADUAL_POR_UF[ufCalendario]))
+  const divisoesRegionaisUf = nomesDivisoesRegionais(ufCalendario, clubesUf.length)
+  const tabelasRegionaisUf = divisoesRegionaisUf.map((nomeComp, i) => ({
+    nome: nomeComp, nivel: i + 1,
+    tabela: tabelaManager(
+      clubesUf.filter((c) => divisaoRegionalDoClube(c, clubes) === i + 1),
+      jogos.filter((j) => j.competicao === nomeComp || (i === 0 && j.competicao === ESTADUAL_POR_UF[ufCalendario]))),
+  }))
   const tabelaEstadualGeral = tabelaManager(clubes,
-    jogos.filter((j) => Object.values(ESTADUAL_POR_UF).includes(j.competicao)))
+    jogos.filter((j) => ehCompeticaoEstadual(j.competicao)))
   const classificadosSerieD = vagasSerieD(clubes, tabelaEstadualGeral)
   const clubesHumanos = clubes.filter((c) => c.dono_manager_id)
   const confirmadosIds = new Set(confirmacoes.map((c) => c.clube_id))
@@ -731,14 +738,16 @@ export default function ManagerPage() {
       const rodada = rodadaFase + 1
       const porUf = new Map<string, ClubeManagerRow[]>()
       for (const c of clubes) {
-        const uf = ufDoClube(c)
-        porUf.set(uf, [...(porUf.get(uf) || []), c])
+        const chave = `${ufDoClube(c)}-${divisaoRegionalDoClube(c, clubes)}`
+        porUf.set(chave, [...(porUf.get(chave) || []), c])
       }
-      for (const [uf, doEstado] of porUf) {
-        const ordenados = [...doEstado].sort((a, b) => b.forca - a.forca)
+      for (const [chave, doGrupo] of porUf) {
+        const uf = chave.split('-')[0]
+        const ordenados = [...doGrupo].sort((a, b) => b.forca - a.forca)
         for (const { mandante, visitante } of gerarRodada(ordenados, rodada)) {
-          registrar(ESTADUAL_POR_UF[uf] || 'Estadual', uf, rodada, mandante, visitante)
+          registrar(competicaoRegionalDoClube(mandante, clubes), chave, rodada, mandante, visitante)
         }
+        void uf
       }
       const fimEstadual = rodada >= 7
       if (!(await gravarSimulacao(novosJogos, atualizacoes, golsPorJogador, eliminados, campeoes))) {
@@ -751,7 +760,7 @@ export default function ManagerPage() {
       ).eq('id', universo.id)
       descricao = fimEstadual
         ? `Estaduais encerrados (${novosJogos.length} jogos na rodada final). Agora começa o calendário nacional: Brasileiro, Copa do Brasil e continentais. Clube sem divisão para por aqui e espera a vaga na Série D pela campanha no regional.`
-        : `Rodada ${rodada} dos estaduais simulada: ${novosJogos.length} jogos em ${porUf.size} estados — Paulistão, Carioca, Mineiro e todos os regionais juntos, como em janeiro.`
+        : `Rodada ${rodada} dos estaduais simulada: ${novosJogos.length} jogos em ${porUf.size} divisões regionais — Paulistão, Carioca, Mineiro e todos os regionais juntos, como em janeiro.`
       setAba('calendario')
     } else {
       const rodada = universo.rodada_atual + 1
@@ -832,10 +841,29 @@ export default function ManagerPage() {
     })
     // Vagas na Série D pelo estadual: melhores sem divisão, 1 por estado primeiro.
     for (const id of classificadosSerieD) nova[id] = 'D'
-    const clubesNovaTemporada = clubes.map((c) => ({ ...c, divisao: nova[c.id] || c.divisao }))
+    // Acesso/rebaixamento regional (2 sobem, 2 caem entre divisões vizinhas)
+    const novaRegional: Record<string, number> = {}
+    for (const c of clubes) novaRegional[c.id] = divisaoRegionalDoClube(c, clubes)
+    for (const uf of Object.keys(ESTADUAL_POR_UF)) {
+      const doEstado = clubes.filter((c) => ufDoClube(c) === uf)
+      const qtd = qtdDivisoesRegionais(uf, doEstado.length)
+      for (let nivel = 1; nivel <= qtd; nivel++) {
+        const nomeComp = nomesDivisoesRegionais(uf, doEstado.length)[nivel - 1]
+        const tab = tabelaManager(
+          doEstado.filter((c) => divisaoRegionalDoClube(c, clubes) === nivel),
+          jogos.filter((j) => j.competicao === nomeComp))
+        tab.forEach((l, i) => {
+          const mov = movimentoRegional(nivel, qtd, i + 1, tab.length)
+          if (mov === 'acesso') novaRegional[l.clube_id] = nivel - 1
+          if (mov === 'rebaixamento') novaRegional[l.clube_id] = nivel + 1
+        })
+      }
+    }
+    const clubesNovaTemporada = clubes.map((c) => ({ ...c, divisao: nova[c.id] || c.divisao, divisao_regional: novaRegional[c.id] }))
     await Promise.all(clubes.map((c) =>
       supabaseManager.from('manager_clubes').update({
-        divisao: nova[c.id] || c.divisao, moral_torcida: 50, moral_elenco: 50,
+        divisao: nova[c.id] || c.divisao, divisao_regional: novaRegional[c.id],
+        moral_torcida: 50, moral_elenco: 50,
       }).eq('id', c.id)
     ))
     await supabaseManager.from('manager_elencos')
@@ -1051,7 +1079,7 @@ export default function ManagerPage() {
     const uf = ufDoClube(clube)
     const tab = tabelaManager(
       clubes.filter((c) => ufDoClube(c) === uf),
-      jogos.filter((j) => j.competicao === ESTADUAL_POR_UF[uf]))
+      jogos.filter((j) => j.competicao === competicaoRegionalDoClube(clube, clubes) || j.competicao === ESTADUAL_POR_UF[uf]))
     const i = tab.findIndex((l) => l.clube_id === clube.id)
     return i >= 0 ? `${i + 1}º no ${ESTADUAL_POR_UF[uf]}` : 'Sem divisão nacional'
   }
@@ -1549,7 +1577,7 @@ export default function ManagerPage() {
       ? clubes.filter((c) => ufDoClube(c) === uf)
       : clubes.filter((c) => c.divisao === clube.divisao)
     const tab = tabelaManager(participantes, estadual
-      ? jogos.filter((j) => j.competicao === ESTADUAL_POR_UF[uf])
+      ? jogos.filter((j) => j.competicao === competicaoRegionalDoClube(clube, clubes) || j.competicao === ESTADUAL_POR_UF[uf])
       : jogos.filter((j) => j.competicao === 'liga' && j.divisao === clube.divisao))
     return (
       <div className="border border-white/15 bg-black/50 p-4 sm:p-5">
@@ -1828,7 +1856,7 @@ export default function ManagerPage() {
           </div>
 
           <div className="mt-14 text-center sm:mt-20">
-            <p className="text-5xl" aria-hidden>🧠</p>
+            <div aria-hidden className="mx-auto grid h-20 w-20 place-items-center rounded-[1.75rem] bg-gradient-to-br from-emerald-300 to-emerald-600 text-4xl shadow-2xl shadow-emerald-500/40 ring-1 ring-emerald-200/60">⚽</div>
             <h1 className="mt-3 text-5xl font-black italic leading-none tracking-tight">
               ProLiga <span className="text-emerald-300">Manager</span>
             </h1>
@@ -1890,8 +1918,8 @@ export default function ManagerPage() {
                       onChange={(e) => setAuthQuerAdm(e.target.checked)}
                       className="mt-1 h-4 w-4 accent-yellow-300" />
                     <span className="text-sm font-bold leading-snug">
-                      👑 Quero ser ADM da minha própria liga
-                      <span className="block text-xs font-bold text-white/50">Você cria teu universo, abre a rodada e administra — e continua podendo jogar como técnico nas outras ligas.</span>
+                      👑 Já quero criar minha liga ao entrar
+                      <span className="block text-xs font-bold text-white/50">Todo usuário pode criar liga depois, com amigos ou sozinho contra a máquina. Marcando aqui, você já cai direto na criação.</span>
                     </span>
                   </label>
                 )}
@@ -1931,7 +1959,7 @@ export default function ManagerPage() {
   // ---- Pós-login: escolher a liga (Minhas ligas + outras existentes) ----
   if (telaLigas) {
     const cardLiga = (liga: (typeof ligasResumidas)[number]) => (
-      <article key={liga.id} className="rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-white/15">
+      <article key={liga.id} className="rounded-[1.75rem] bg-gradient-to-br from-white/[0.09] to-black/55 p-5 shadow-xl shadow-black/40 ring-1 ring-white/15 transition hover:ring-emerald-300/50">
         <div className="flex flex-wrap items-start gap-3">
           <div className="min-w-0">
             <h3 className="text-xl font-black italic">{liga.nome}</h3>
@@ -1955,8 +1983,7 @@ export default function ManagerPage() {
       </article>
     )
     return (
-      <main className="min-h-screen bg-[#04140d] text-white">
-        <div className="mx-auto w-full max-w-4xl px-4 pb-16 pt-5 sm:px-6">
+      <main className="relative min-h-screen overflow-hidden bg-[#03120b] text-white"><div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse 90% 50% at 50% -10%, rgba(52,211,153,0.25), transparent 60%), linear-gradient(180deg,#04140d,#020c07)' }} /><div className="relative mx-auto w-full max-w-4xl px-4 pb-16 pt-5 sm:px-6">
           <header className="flex flex-wrap items-center gap-x-4 gap-y-3">
             <Link href="/inicio" className="rounded-full bg-white/10 px-4 py-2 text-sm font-black ring-1 ring-white/20">← Início</Link>
             <div className="min-w-0">
@@ -1996,10 +2023,10 @@ export default function ManagerPage() {
               : <div className="mt-3 grid gap-3">{outrasLigas.map(cardLiga)}</div>}
           </section>
 
-          {podeCriarLiga ? (
-            <section className="mt-8 rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-yellow-300/45">
-              <h2 className="text-lg font-black italic">👑 Criar minha liga</h2>
-              <p className="mt-1 text-sm font-bold text-white/60">Nasce com os 100 clubes reais, elencos completos e calendário real (estaduais primeiro). Você administra a rodada, a janela e os clubes abertos.</p>
+          {podeCriarLiga && (
+            <section className="mt-8 overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-yellow-300/20 via-black/55 to-emerald-400/10 p-5 shadow-2xl shadow-black/50 ring-1 ring-yellow-300/45">
+              <h2 className="text-xl font-black italic">👑 Criar minha liga</h2>
+              <p className="mt-1 text-sm font-bold leading-relaxed text-white/70">Todo usuário pode criar a própria liga — pra jogar <b className="text-white">com amigos</b> ou <b className="text-white">sozinho contra a máquina</b>. Nasce com os 100 clubes reais, elencos completos, regionais com divisões de acesso e calendário real. Você é o ADM dela.</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <input value={nomeNovaLiga} onChange={(e) => setNomeNovaLiga(e.target.value)}
                   placeholder="Nome da liga — ex.: Liga dos Amigos"
@@ -2010,10 +2037,6 @@ export default function ManagerPage() {
                 </button>
               </div>
             </section>
-          ) : (
-            <p className="mt-8 text-center text-xs font-bold text-white/45">
-              Quer administrar tua própria liga? No cadastro do Manager marca “Quero ser ADM da minha própria liga”.
-            </p>
           )}
         </div>
       </main>
@@ -2299,7 +2322,7 @@ export default function ManagerPage() {
 
             <div className="rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-white/15">
               <div className="flex flex-wrap items-center gap-3">
-                <h3 className="text-xl font-black italic">🏆 {ESTADUAL_POR_UF[ufCalendario]} · tabela do regional</h3>
+                <h3 className="text-xl font-black italic">🏆 {ESTADUAL_POR_UF[ufCalendario]} · divisões de acesso</h3>
                 <select value={ufCalendario} onChange={(e) => setUfCalendario(e.target.value)}
                   className="ml-auto rounded-xl bg-[#0a2418] p-3 font-black ring-1 ring-white/20">
                   {Object.entries(ESTADUAL_POR_UF).map(([uf, nome]) => (
@@ -2307,29 +2330,36 @@ export default function ManagerPage() {
                   ))}
                 </select>
               </div>
+              <p className="mt-2 text-xs font-bold leading-relaxed text-white/55">{regulamentoRegional(ufCalendario, clubesUf.length)}</p>
               {clubesUf.length < 2
-                ? <p className="mt-3 text-sm font-bold text-white/55">
-                    Só {clubesUf[0]?.nome || 'um clube'} deste estado está no universo — sem adversário regional,
-                    ele espera a vaga nacional pelo critério federativo.
-                  </p>
-                : <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                    {tabelaEstadualUf.map((l, i) => {
-                      const clube = clubes.find((c) => c.id === l.clube_id)
-                      const vagaD = classificadosSerieD.includes(l.clube_id)
-                      return (
-                        <div key={l.clube_id} className="flex items-center gap-3 rounded-2xl bg-white/5 px-4 py-2.5 ring-1 ring-white/10">
-                          <span className="font-black text-emerald-300">{i + 1}º</span>
-                          <EscudoClube clube={l.nome} className="h-8 w-8 shrink-0" />
-                          <span className="min-w-0 truncate font-black">{l.nome}
-                            <span className="block text-[11px] font-bold text-white/50">
-                              {clube?.divisao === 'SEM' ? 'Sem divisão nacional' : NOME_DIVISAO[clube?.divisao || '']}
-                              {vagaD ? ' · ⬆️ na zona da vaga pra Série D' : ''}
-                            </span>
-                          </span>
-                          <span className="ml-auto font-black">{l.pontos} pts</span>
+                ? <p className="mt-3 text-sm font-bold text-white/55">Só {clubesUf[0]?.nome || 'um clube'} deste estado está no universo — sem adversário regional, ele espera a vaga nacional pelo critério federativo.</p>
+                : <div className="mt-4 grid gap-4">
+                    {tabelasRegionaisUf.map(({ nome, nivel, tabela: tab }) => (
+                      <div key={nome}>
+                        <h4 className="text-sm font-black uppercase tracking-wide text-emerald-300">{nome}</h4>
+                        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                          {tab.map((l, i) => {
+                            const clube = clubes.find((c) => c.id === l.clube_id)
+                            const vagaD = classificadosSerieD.includes(l.clube_id)
+                            const mov = movimentoRegional(nivel, divisoesRegionaisUf.length, i + 1, tab.length)
+                            return (
+                              <div key={l.clube_id} className={`flex items-center gap-3 rounded-2xl bg-white/5 px-4 py-2.5 ring-1 ${mov === 'acesso' ? 'ring-emerald-300/60' : mov === 'rebaixamento' ? 'ring-red-400/60' : 'ring-white/10'}`}>
+                                <span className="font-black text-emerald-300">{i + 1}º</span>
+                                <EscudoClube clube={l.nome} className="h-8 w-8 shrink-0" />
+                                <span className="min-w-0 truncate font-black">{l.nome}
+                                  <span className="block text-[11px] font-bold text-white/50">
+                                    {clube?.divisao === 'SEM' ? 'Sem divisão nacional' : NOME_DIVISAO[clube?.divisao || '']}
+                                    {mov === 'acesso' ? ' · ⬆️ zona de acesso' : mov === 'rebaixamento' ? ' · ⬇️ zona de rebaixamento' : ''}
+                                    {vagaD ? ' · ⬆️ vaga pra Série D' : ''}
+                                  </span>
+                                </span>
+                                <span className="ml-auto font-black">{l.pontos} pts</span>
+                              </div>
+                            )
+                          })}
                         </div>
-                      )
-                    })}
+                      </div>
+                    ))}
                   </div>}
               <p className="mt-3 text-xs font-bold leading-relaxed text-white/50">
                 Acesso à Série D pelo critério da vida real: as 4 vagas vão pros clubes sem divisão com melhor
