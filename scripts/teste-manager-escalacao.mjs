@@ -22,6 +22,7 @@ try {
 const {
   slotsDaFormacao, penalidadePosicao, compativel, overallEfetivo,
   validarEscalacao, forcaDaEscalacao, autoEscalar, escalacaoSalva, MAX_RESERVAS,
+  validarSubstituicoes, filtrarSubstituicoesValidas, MAX_SUBSTITUICOES,
 } = mod
 
 let ok = 0
@@ -137,6 +138,37 @@ t('escalacaoSalva sem posição gravada ainda fecha XI válido', () => {
   const legado = elenco.map((j, i) => ({ ...j, titular: i % 2 === 0, reserva: i % 2 === 1 }))
   const lida = escalacaoSalva(legado, '5-3-2')
   assert.equal(validarEscalacao(legado, lida).ok, true, validarEscalacao(legado, lida).erros.join('; '))
+})
+
+t('substituições planejadas: valida sai titular, entra banco, minuto e teto', () => {
+  const esc = autoEscalar(elenco, '4-4-2')
+  const sai = esc.titulares.find(Boolean)
+  const entra = esc.reservas[0]
+  assert.equal(validarSubstituicoes(elenco, esc,
+    [{ sai_id: sai, entra_id: entra, minuto: 60 }]).ok, true)
+  // quem sai tem que ser titular
+  assert.equal(validarSubstituicoes(elenco, esc,
+    [{ sai_id: entra, entra_id: esc.reservas[1], minuto: 60 }]).ok, false)
+  // quem entra tem que estar no banco
+  const fora = elenco.find((j) => !esc.titulares.includes(j.id) && !esc.reservas.includes(j.id))
+  if (fora) {
+    assert.equal(validarSubstituicoes(elenco, esc,
+      [{ sai_id: sai, entra_id: fora.id, minuto: 60 }]).ok, false)
+  }
+  // minuto fora da faixa e repetição
+  assert.equal(validarSubstituicoes(elenco, esc,
+    [{ sai_id: sai, entra_id: entra, minuto: 0 }]).ok, false)
+  assert.equal(validarSubstituicoes(elenco, esc, [
+    { sai_id: sai, entra_id: entra, minuto: 60 },
+    { sai_id: sai, entra_id: esc.reservas[1], minuto: 70 },
+  ]).ok, false)
+  // filtro descarta o que a escalação não sustenta
+  const filtradas = filtrarSubstituicoesValidas(elenco, esc, [
+    { sai_id: sai, entra_id: entra, minuto: 60 },
+    { sai_id: entra, entra_id: esc.reservas[1], minuto: 70 },
+  ])
+  assert.equal(filtradas.length, 1)
+  assert.equal(MAX_SUBSTITUICOES, 5)
 })
 
 console.log(`\n${ok} testes de escalação passaram`)
