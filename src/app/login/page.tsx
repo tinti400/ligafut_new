@@ -37,6 +37,7 @@ export default function LoginPage() {
 
   const [usuario, setUsuario] = useState('')
   const [nome, setNome] = useState('')
+  const [nomeExibicao, setNomeExibicao] = useState('')
   const [contato, setContato] = useState('')
   const [senha, setSenha] = useState('')
   const [novaSenha, setNovaSenha] = useState('')
@@ -128,6 +129,7 @@ export default function LoginPage() {
         p_nome: nome.trim(),
         p_senha: senha.trim(),
         p_contato: contato.trim() || null,
+        p_nome_exibicao: nomeExibicao.trim() || null,
       })
       if (error || !data?.ok)
         return alert(ERROS[data?.erro] || '❌ Não foi possível criar sua conta agora.')
@@ -240,9 +242,19 @@ export default function LoginPage() {
           : tela === 'trocar-obrigatoria'
             ? 'Crie sua nova senha'
             : 'Qual clube você quer comandar?'
+  const retornoBruto = (() => {
+    try { return new URLSearchParams(window.location.search).get('returnTo') || '' } catch { return '' }
+  })()
+  const modoDestino = retornoBruto.startsWith('/torneios')
+    ? 'Torneios Rápidos'
+    : retornoBruto.startsWith('/sou-jogador')
+      ? 'Master Liga'
+      : null
   const subtitulo =
     tela === 'login'
-      ? 'Entre para gerenciar seu clube, elenco e mercado.'
+      ? modoDestino
+        ? `Entre para jogar na ${modoDestino}.`
+        : 'Entre para gerenciar seu clube, elenco e mercado.'
       : tela === 'cadastro'
         ? 'Seu login fica vinculado ao clube quando o administrador aceitar você numa liga.'
         : tela === 'trocar'
@@ -306,6 +318,14 @@ export default function LoginPage() {
                     placeholder="Seu nome (como o admin vai te ver)"
                     value={nome}
                     onChange={(e) => setNome(e.target.value)}
+                    onKeyDown={executarEnter}
+                    className={input}
+                  />
+                  <input
+                    type="text"
+                    placeholder="Como quer ser chamado? (ex.: Brunão)"
+                    value={nomeExibicao}
+                    onChange={(e) => setNomeExibicao(e.target.value)}
                     onKeyDown={executarEnter}
                     className={input}
                   />
@@ -444,12 +464,16 @@ export default function LoginPage() {
             </Link>
           </div>
 
-          <div className="mt-6 rounded-2xl border border-white/10 bg-black/25 px-4 py-3">
-            <p className="text-[11px] leading-relaxed text-white/55 text-center">
-              {tela === 'trocar-obrigatoria'
-                ? 'A senha temporária vale por 72 horas e deixa de funcionar assim que você salvar a nova senha.'
-                : 'Jogador novo cria a conta, solicita acesso na vitrine e o administrador linka o login dele a um clube da liga. Depois é só entrar e cair no painel.'}
+          {tela === 'trocar-obrigatoria' && (
+            <p className="mt-6 text-center text-[11px] leading-relaxed text-white/55">
+              A senha temporária vale por 72 horas e deixa de funcionar assim que você salvar a nova senha.
             </p>
+          )}
+          <div className="mt-6 text-center">
+            <Link href="/administrador"
+              className="rounded-full bg-black/35 px-4 py-2 text-xs font-black text-yellow-200/90 ring-1 ring-yellow-300/40 transition hover:bg-yellow-300 hover:text-black">
+              Quero virar ADM e criar minhas ligas
+            </Link>
           </div>
         </div>
       </section>
