@@ -18,7 +18,7 @@ const {
   agruparJogosAoVivo, gruposDoUsuario, separarGruposAoVivo,
   filtrarGruposPorBusca, placarParcial, eventosAoVivo,
   tabelaAoVivo, rotuloRelogio, eventoNotificaGol, eventosPorJogo,
-  placarDosEventos, estadoRelogioAoVivo, avancarMinutoAoVivo,
+  placarDosEventos, estadoRelogioAoVivo, avancarMinutoAoVivo, notificacoesDoLado, notificacoesDoJogo,
 } = await import(pathToFileURL(arquivo).href)
 
 let ok = 0
@@ -206,5 +206,31 @@ t('velocidades 1x/2x/4x avançam o relógio no ritmo certo', () => {
   assert.equal(avancarMinutoAoVivo(89, 10, 4), 90)
   assert.equal(avancarMinutoAoVivo(30, -5, 1), 30)
 })
+
+t('notificação embaixo de cada escudo: gol/cartão/sub do lado certo', () => {
+  const j = jogo({
+    artilheiros: [
+      { clube_id: 'pal', nome: 'Flaco', minuto: 12, cenario: 'penalti' },
+      { clube_id: 'fla', nome: 'Arrascaeta', minuto: 30, cenario: 'falta' },
+      { clube_id: 'pal', nome: 'Estêvão', minuto: 70, cenario: 'contra_ataque' },
+    ],
+    eventos_partida: [
+      { tipo: 'cartao_amarelo', clube_id: 'pal', jogador_id: 'x', nome: 'Aníbal', minuto: 20 },
+      { tipo: 'cartao_vermelho', clube_id: 'fla', jogador_id: 'y', nome: 'Léo Pereira', minuto: 55, segundo_amarelo: true },
+      { tipo: 'substituicao', clube_id: 'pal', jogador_id: 'z', nome: 'Rony', minuto: 65, sai_nome: 'Flaco', entra_nome: 'Rony' },
+    ],
+  })
+  const pal = notificacoesDoLado(j, 'pal', 90)
+  const fla = notificacoesDoLado(j, 'fla', 90)
+  assert.deepEqual(pal.map((n) => n.tipo), ['gol', 'cartao_amarelo', 'substituicao', 'gol'])
+  assert.ok(pal[0].texto.includes('de pênalti'))
+  assert.deepEqual(fla.map((n) => n.tipo), ['gol', 'cartao_vermelho'])
+  assert.ok(fla[0].texto.includes('de falta'))
+  assert.ok(fla[1].texto.includes('2º amarelo'))
+  // até o minuto da exibição: aos 25' só gol de pênalti e amarelo do Palmeiras
+  assert.equal(notificacoesDoLado(j, 'pal', 25).length, 2)
+  assert.equal(notificacoesDoJogo(j).length, 6)
+})
+
 
 console.log(`\n${ok} testes passaram`)

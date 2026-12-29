@@ -22,7 +22,8 @@ import EscudoClube from '@/components/EscudoClube'
 import {
   MINUTO_FINAL, eventosAoVivo, eventosPorJogo, placarDosEventos,
   tabelaAoVivo, rotuloRelogio, filtrarGruposPorBusca, eventoNotificaGol,
-  estadoRelogioAoVivo, avancarMinutoAoVivo,
+  estadoRelogioAoVivo, avancarMinutoAoVivo, notificacoesDoLado,
+  ROTULO_CENARIO,
   type GrupoAoVivo, type JogoAoVivo,
 } from '@/utils/managerRodadaAoVivo'
 
@@ -273,7 +274,9 @@ export default function RodadaAoVivoManager({
 
         {ultimoEvento && minuto - ultimoEvento.minuto < 4 && !acabou && (
           <p className="mt-3 rounded-[1.5rem] bg-emerald-400 px-5 py-3 text-center text-lg font-black text-black">
-            ⚽ GOOOL do {nomeClube(ultimoEvento.gol.clube_id)}! {ultimoEvento.gol.nome} aos {ultimoEvento.minuto}&apos; —
+            ⚽ GOOOL do {nomeClube(ultimoEvento.gol.clube_id)}!
+            {ultimoEvento.gol.cenario ? ` ${ROTULO_CENARIO[ultimoEvento.gol.cenario] || ultimoEvento.gol.cenario}` : ''}
+            {' '}— {ultimoEvento.gol.narracao || `${ultimoEvento.gol.nome} aos ${ultimoEvento.minuto}'`}
             {' '}{nomeClube(ultimoEvento.jogo.mandante_id)} {ultimoEvento.placar_mandante} × {ultimoEvento.placar_visitante} {nomeClube(ultimoEvento.jogo.visitante_id)}
           </p>
         )}
@@ -291,24 +294,40 @@ export default function RodadaAoVivoManager({
                 <article key={jogo.id || `${jogo.mandante_id}-${jogo.visitante_id}-${i}`}
                   className={`rounded-2xl px-4 py-3 ring-1 transition-colors ${golRecente && !acabou ? 'bg-emerald-400/25 ring-emerald-300' : meuJogo ? 'bg-emerald-400/10 ring-emerald-300/60' : 'bg-black/45 ring-white/12'}`}>
                   {meuJogo && <p className="mb-1 text-[11px] font-black uppercase tracking-widest text-emerald-300">⭐ Teu jogo</p>}
-                  <div className="flex items-center justify-between gap-2 font-black">
-                    <span className="flex min-w-0 items-center gap-2">
-                      <EscudoClube clube={nomeClube(jogo.mandante_id)} className="h-9 w-9 shrink-0" />
-                      <span className="truncate">{nomeClube(jogo.mandante_id)}</span>
-                    </span>
+                  {/* Notificação embaixo de cada escudo (Bruno, 2026-12-29):
+                      gol/cartão/substituição do mandante embaixo do escudo
+                      dele; do visitante, embaixo do escudo visitante. */}
+                  <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-2 font-black">
+                    <div className="min-w-0">
+                      <span className="flex min-w-0 items-center gap-2">
+                        <EscudoClube clube={nomeClube(jogo.mandante_id)} className="h-9 w-9 shrink-0" />
+                        <span className="truncate">{nomeClube(jogo.mandante_id)}</span>
+                      </span>
+                      <ul className="mt-1.5 grid gap-0.5 text-xs font-bold leading-relaxed text-white/70">
+                        {notificacoesDoLado(jogo, jogo.mandante_id, minuto).map((n, k) => (
+                          <li key={k} className={n.tipo === 'cartao_vermelho' ? 'text-red-300' : n.tipo === 'gol' ? 'text-emerald-200' : ''}>
+                            {n.texto}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                     <span className="shrink-0 rounded-full bg-emerald-400 px-3 py-1 tabular-nums text-black">
                       {parcial.gols_mandante} × {parcial.gols_visitante}
                     </span>
-                    <span className="flex min-w-0 items-center justify-end gap-2 text-right">
-                      <span className="truncate">{nomeClube(jogo.visitante_id)}</span>
-                      <EscudoClube clube={nomeClube(jogo.visitante_id)} className="h-9 w-9 shrink-0" />
-                    </span>
+                    <div className="min-w-0 text-right">
+                      <span className="flex min-w-0 items-center justify-end gap-2">
+                        <span className="truncate">{nomeClube(jogo.visitante_id)}</span>
+                        <EscudoClube clube={nomeClube(jogo.visitante_id)} className="h-9 w-9 shrink-0" />
+                      </span>
+                      <ul className="mt-1.5 grid gap-0.5 text-xs font-bold leading-relaxed text-white/70">
+                        {notificacoesDoLado(jogo, jogo.visitante_id, minuto).map((n, k) => (
+                          <li key={k} className={n.tipo === 'cartao_vermelho' ? 'text-red-300' : n.tipo === 'gol' ? 'text-emerald-200' : ''}>
+                            {n.texto}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
-                  {golsJogo.length > 0 && (
-                    <p className="mt-1.5 text-xs font-bold leading-relaxed text-white/65">
-                      ⚽ {golsJogo.map((e) => `${e.gol.nome} ${e.minuto}' (${nomeClube(e.gol.clube_id)})`).join(' · ')}
-                    </p>
-                  )}
                   {acabou && jogo.vencedor_penaltis_id && (
                     <p className="mt-1.5 text-xs font-black text-amber-200">
                       🥅 {nomeClube(jogo.vencedor_penaltis_id)} venceu nos pênaltis
@@ -368,7 +387,8 @@ export default function RodadaAoVivoManager({
                 : <ul className="grid gap-1.5 text-sm font-bold">
                     {[...eventosAteAgora].reverse().slice(0, 30).map((e, i) => (
                       <li key={`${e.minuto}-${e.gol.nome}-${i}`} className="rounded-xl bg-white/5 px-3 py-2 ring-1 ring-white/10">
-                        <span className="text-emerald-300">{e.minuto}&apos;</span> {e.gol.nome} ({nomeClube(e.gol.clube_id)}) —
+                        <span className="text-emerald-300">{e.minuto}&apos;</span> {e.gol.nome} ({nomeClube(e.gol.clube_id)})
+                        {e.gol.cenario ? ` · ${ROTULO_CENARIO[e.gol.cenario] || e.gol.cenario}` : ''} —
                         {' '}{nomeClube(e.jogo.mandante_id)} {e.placar_mandante} × {e.placar_visitante} {nomeClube(e.jogo.visitante_id)}
                       </li>
                     ))}

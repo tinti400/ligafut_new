@@ -10,6 +10,30 @@ export type GolAoVivo = {
   nome: string
   posicao?: string
   minuto: number
+  cenario?: string
+  narracao?: string
+}
+
+/** Cartão/substituição gravado em manager_jogos.eventos_partida. */
+export type EventoPartidaAoVivo = {
+  tipo: 'cartao_amarelo' | 'cartao_vermelho' | 'substituicao'
+  clube_id: string
+  jogador_id: string
+  nome: string
+  posicao?: string
+  minuto: number
+  segundo_amarelo?: boolean
+  sai_nome?: string
+  entra_nome?: string
+}
+
+export const ROTULO_CENARIO: Record<string, string> = {
+  jogada: 'jogada trabalhada',
+  contra_ataque: 'contra-ataque',
+  cabeca: 'de cabeça',
+  penalti: 'de pênalti',
+  falta: 'de falta',
+  escanteio: 'de escanteio',
 }
 
 export type JogoAoVivo = {
@@ -22,6 +46,7 @@ export type JogoAoVivo = {
   gols_mandante: number | null
   gols_visitante: number | null
   artilheiros?: GolAoVivo[] | null
+  eventos_partida?: EventoPartidaAoVivo[] | null
   vencedor_penaltis_id?: string | null
 }
 
@@ -388,4 +413,47 @@ export function placarDosEventos(
     else gv++
   }
   return { gols_mandante: gm, gols_visitante: gv }
+}
+
+/** Notificação de partida exibida embaixo do escudo do clube (Bruno,
+ * 2026-12-29): gol, cartão e substituição do mandante ficam embaixo do
+ * escudo do mandante; os do visitante, embaixo do escudo visitante. */
+export type NotificacaoPartida = {
+  tipo: 'gol' | 'cartao_amarelo' | 'cartao_vermelho' | 'substituicao'
+  clube_id: string
+  minuto: number
+  texto: string
+}
+
+export function notificacoesDoJogo(jogo: JogoAoVivo): NotificacaoPartida[] {
+  const gols = [
+    ...golsDoLado(jogo, jogo.mandante_id, jogo.gols_mandante || 0),
+    ...golsDoLado(jogo, jogo.visitante_id, jogo.gols_visitante || 0),
+  ].map((g): NotificacaoPartida => ({
+    tipo: 'gol',
+    clube_id: g.clube_id,
+    minuto: g.minuto,
+    texto: `⚽ ${g.nome} ${g.minuto}'${g.cenario ? ` (${ROTULO_CENARIO[g.cenario] || g.cenario})` : ''}`,
+  }))
+  const outros = (jogo.eventos_partida || []).map((e): NotificacaoPartida => ({
+    tipo: e.tipo,
+    clube_id: e.clube_id,
+    minuto: e.minuto,
+    texto: e.tipo === 'cartao_amarelo'
+      ? `🟨 ${e.nome} ${e.minuto}'`
+      : e.tipo === 'cartao_vermelho'
+        ? `🟥 ${e.nome} ${e.minuto}'${e.segundo_amarelo ? ' (2º amarelo)' : ''}`
+        : `🔁 ${e.entra_nome || e.nome} entra · ${e.sai_nome || ''} sai ${e.minuto}'`,
+  }))
+  return [...gols, ...outros].sort((a, b) => a.minuto - b.minuto)
+}
+
+/** Notificações de um lado do jogo até o minuto da exibição. */
+export function notificacoesDoLado(
+  jogo: JogoAoVivo,
+  clubeId: string,
+  minuto: number
+): NotificacaoPartida[] {
+  return notificacoesDoJogo(jogo)
+    .filter((n) => n.clube_id === clubeId && n.minuto <= minuto)
 }

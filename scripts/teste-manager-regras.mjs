@@ -1,5 +1,5 @@
 // Testes do motor ProLiga Manager. Rodar: node scripts/teste-manager-regras.mjs
-import { simularJogo, gerarRodada, tabelaManager, acessoRebaixamento, moralPosJogo, premiacaoJogo, forcaDoElenco, sortearArtilheiros } from '../src/utils/managerRegras.ts'
+import { simularJogo, gerarRodada, tabelaManager, acessoRebaixamento, moralPosJogo, premiacaoJogo, forcaDoElenco, sortearArtilheiros, sortearCenarioGol, sortearCartoes, simularPartida, ROTULO_CENARIO_GOL } from '../src/utils/managerRegras.ts'
 
 let falhas = 0
 const confere = (nome, ok) => { console.log(`${ok ? '✅' : '❌'} ${nome}`); if (!ok) falhas++ }
@@ -86,6 +86,52 @@ confere('substituição: quem saiu não marca depois dos 60',
   golsSub.every((g) => g.jogador_id !== 't9' || g.minuto < 60))
 confere('substituição: quem entrou só marca dos 60 em diante',
   golsSub.every((g) => g.jogador_id !== 'b1' || g.minuto >= 60))
+
+// Cenários de gol (Bruno, 2026-12-29): pênalti, falta, escanteio…
+let semente4 = 99
+const rand4 = () => { semente4 = (semente4 * 1103515245 + 12345) % 2147483648; return semente4 / 2147483648 }
+const cenarios = new Set()
+for (let i = 0; i < 600; i++) {
+  const c = sortearCenarioGol('Craque', rand4)
+  cenarios.add(c.cenario)
+  if (!ROTULO_CENARIO_GOL[c.cenario] || !c.narracao.includes('Craque')) break
+}
+confere('cenários: todos os 6 aparecem com narração', cenarios.size === 6)
+confere('gol sorteado já vem com cenário e narração',
+  sortearArtilheiros(elenco, 50, rand4).every((g) => g.cenario && g.narracao))
+
+// Cartões: amarelos existem, segundo amarelo vira vermelho, expulso
+// não recebe mais cartão nem marca gol depois da expulsão.
+let amarelosTot = 0, vermelhosTot = 0, segundoAmarelo = 0
+for (let i = 0; i < 300; i++) {
+  const cartoes = sortearCartoes(elenco, rand4, [], 'pressao_total')
+  amarelosTot += cartoes.filter((c) => c.tipo === 'cartao_amarelo').length
+  vermelhosTot += cartoes.filter((c) => c.tipo === 'cartao_vermelho').length
+  segundoAmarelo += cartoes.filter((c) => c.segundo_amarelo).length
+  const expulsos = cartoes.filter((c) => c.tipo === 'cartao_vermelho')
+  for (const exp of expulsos) {
+    const depois = cartoes.filter((c) => c.jogador_id === exp.jogador_id && c.minuto > exp.minuto)
+    if (depois.length) throw new Error('expulso recebeu cartão depois')
+  }
+}
+confere(`cartões: amarelos frequentes (${amarelosTot}/300 jogos)`, amarelosTot > 300)
+confere(`cartões: vermelho existe mas é raro (${vermelhosTot}/300, 2º amarelo ${segundoAmarelo})`,
+  vermelhosTot > 0 && vermelhosTot < 150)
+const golsExpulso = sortearArtilheiros(elenco, 500, rand4, [], [{ jogador_id: 't9', minuto: 30 }])
+confere('expulso não marca depois da expulsão',
+  golsExpulso.every((g) => g.jogador_id !== 't9' || g.minuto < 30))
+
+// Partida completa: eventos de cartão/substituição e placar coerente
+const elencoV = elenco.map((j) => ({ ...j, id: 'v' + j.id, clube_id: 'b' }))
+const partida = simularPartida(clube('a', 80), clube('b', 75), elenco, elencoV,
+  [{ sai_id: 't9', entra_id: 'b1', minuto: 60 }], [], rand4)
+confere('partida: artilheiros batem com o placar',
+  partida.artilheiros.length === partida.gols_mandante + partida.gols_visitante)
+confere('partida: substituição vira evento',
+  partida.eventos.some((e) => e.tipo === 'substituicao' && e.entra_id === 'b1' && e.sai_id === 't9'))
+confere('partida: eventos ordenados por minuto',
+  partida.eventos.every((e, i, arr) => i === 0 || arr[i - 1].minuto <= e.minuto))
+
 
 console.log(falhas ? `\n${falhas} falha(s)` : '\nTodos os testes passaram')
 process.exit(falhas ? 1 : 0)

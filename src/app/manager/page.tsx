@@ -8,7 +8,7 @@ import Link from 'next/link'
 import CardJogador from '@/components/CardJogador'
 import CabecalhoClube from '@/components/CabecalhoClube'
 import RodadaAoVivoManager, { type GrupoExibicaoAoVivo } from '@/components/RodadaAoVivoManager'
-import { separarGruposAoVivo, type JogoAoVivo } from '@/utils/managerRodadaAoVivo'
+import { separarGruposAoVivo, notificacoesDoLado, type JogoAoVivo } from '@/utils/managerRodadaAoVivo'
 import EscudoClube from '@/components/EscudoClube'
 import { identidadeDoClube } from '@/utils/identidadeClube'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -34,8 +34,8 @@ import {
   ehCompeticaoEstadual, movimentoRegional, qtdDivisoesRegionais,
 } from '@/utils/managerCalendario'
 import {
-  simularJogo, gerarRodada, tabelaManager, acessoRebaixamento,
-  moralPosJogo, premiacaoJogo, forcaDoElenco, sortearArtilheiros, DIVISOES, NOME_DIVISAO,
+  gerarRodada, tabelaManager, acessoRebaixamento,
+  moralPosJogo, premiacaoJogo, forcaDoElenco, simularPartida, DIVISOES, NOME_DIVISAO,
 } from '@/utils/managerRegras'
 import { lerSessaoManager, salvarSessaoManager, limparSessaoManager, ehAdminManager, type SessaoManager } from '@/utils/managerSessao'
 import {
@@ -117,6 +117,9 @@ export default function ManagerPage() {
   const [escReservas, setEscReservas] = useState<string[]>([])
   const [escSubstituicoes, setEscSubstituicoes] = useState<SubstituicaoPlanejada[]>([])
   const [filtroCompeticaoTabela, setFiltroCompeticaoTabela] = useState<string>('liga')
+  // Divisão estadual escolhida no filtro (Paulistão A1/A2/A3…): nunca
+  // consolidado de todas as divisões (Bruno, 2026-12-29).
+  const [divisaoEstadualFiltro, setDivisaoEstadualFiltro] = useState<string>('')
   const escCarregadaPara = useRef<string>('')
   const [busca, setBusca] = useState('')
   const [propostas, setPropostas] = useState<PropostaManagerRow[]>([])
@@ -1253,6 +1256,25 @@ export default function ManagerPage() {
     const campeoes: { clube_id: string; competicao: string }[] = []
     const transferidos: { clube_id: string; fase_entrada: string }[] = []
 
+    // Suspensão simples (Bruno, 2026-12-29): vermelho suspende na
+    // próxima partida da mesma competição. Último jogo de cada clube
+    // em cada competição, uma passada só.
+    const ultimoJogoComp = new Map<string, JogoManagerRow>()
+    for (const j of jogos) {
+      for (const clubeId of [j.mandante_id, j.visitante_id]) {
+        const chave = `${j.competicao}|${clubeId}`
+        const atual = ultimoJogoComp.get(chave)
+        if (!atual || j.rodada > atual.rodada) ultimoJogoComp.set(chave, j)
+      }
+    }
+    const suspensosDe = (competicao: string, clubeId: string, rodadaJogo: number) => {
+      const ultimo = ultimoJogoComp.get(`${competicao}|${clubeId}`)
+      if (!ultimo || ultimo.rodada >= rodadaJogo) return new Set<string>()
+      return new Set((ultimo.eventos_partida || [])
+        .filter((e) => e.tipo === 'cartao_vermelho' && e.clube_id === clubeId)
+        .map((e) => e.jogador_id))
+    }
+
     const registrar = (
       competicao: string, divisaoJogo: string | null, rodadaJogo: number,
       mandante: ClubeManagerRow, visitante: ClubeManagerRow,
@@ -1261,12 +1283,25 @@ export default function ManagerPage() {
       if (mandante.id === visitante.id) {
         return { gols_mandante: 0, gols_visitante: 0, vencedor_penaltis_id: null }
       }
-      const elencoM = elencoEfetivoDe(mandante)
-      const elencoV = elencoEfetivoDe(visitante)
-      const placar = simularJogo(
+      const suspM = suspensosDe(competicao, mandante.id, rodadaJogo)
+      const suspV = suspensosDe(competicao, visitante.id, rodadaJogo)
+      const elencoM = elencoEfetivoDe(mandante).filter((j) => !suspM.has(j.id))
+      const elencoV = elencoEfetivoDe(visitante).filter((j) => !suspV.has(j.id))
+      const subsDe = (clube: ClubeManagerRow) => {
+        const conf = confirmacoesPorClube.get(clube.id)
+        return (conf?.substituicoes || clube.substituicoes || []) as SubstituicaoPlanejada[]
+      }
+      // Partida completa: cenários de gol, cartões com um a menos
+      // rendendo menos, substituições — tudo vira notificação ao vivo.
+      const partida = simularPartida(
         { ...escalacaoDe(mandante), forca: forcaEfetivaDe(mandante, elencoM) },
-        { ...escalacaoDe(visitante), forca: forcaEfetivaDe(visitante, elencoV) }
+        { ...escalacaoDe(visitante), forca: forcaEfetivaDe(visitante, elencoV) },
+        elencoM, elencoV, subsDe(mandante), subsDe(visitante)
       )
+      const placar = {
+        gols_mandante: partida.gols_mandante,
+        gols_visitante: partida.gols_visitante,
+      }
       // Mata-mata decisivo empatado no agregado: pênaltis, sem adulterar
       // o placar — vencedor registrado à parte (regulamento: sem gol fora).
       let vencedorPenaltisId: string | null = null
@@ -1290,14 +1325,7 @@ export default function ManagerPage() {
               ? mandante.id : visitante.id
         }
       }
-      const subsDe = (clube: ClubeManagerRow) => {
-        const conf = confirmacoesPorClube.get(clube.id)
-        return (conf?.substituicoes || clube.substituicoes || []) as SubstituicaoPlanejada[]
-      }
-      const artilheiros = [
-        ...sortearArtilheiros(elencoM, placar.gols_mandante, Math.random, subsDe(mandante)),
-        ...sortearArtilheiros(elencoV, placar.gols_visitante, Math.random, subsDe(visitante)),
-      ].sort((a, b) => a.minuto - b.minuto)
+      const artilheiros = partida.artilheiros
       for (const gol of artilheiros) {
         golsPorJogador.set(gol.jogador_id, (golsPorJogador.get(gol.jogador_id) || 0) + 1)
       }
@@ -1310,6 +1338,7 @@ export default function ManagerPage() {
         temporada: universo.temporada, rodada: rodadaJogo,
         mandante_id: mandante.id, visitante_id: visitante.id,
         gols_mandante: placar.gols_mandante, gols_visitante: placar.gols_visitante, artilheiros,
+        eventos_partida: partida.eventos,
         vencedor_penaltis_id: vencedorPenaltisId,
       })
       const resM = placar.gols_mandante > placar.gols_visitante ? 'vitoria' : placar.gols_mandante === placar.gols_visitante ? 'empate' : 'derrota'
@@ -2863,6 +2892,24 @@ export default function ManagerPage() {
   const estadualFiltro = meuClube
     ? ESTADUAL_POR_UF[ufDoClube(meuClube)] || 'Paulistão'
     : 'Paulistão'
+  // Divisões do estadual do filtro: Paulista → Série A1, A2, A3
+  // separadas, idem pra todo estadual com mais de uma divisão.
+  const ufEstadualFiltro = meuClube ? ufDoClube(meuClube) : 'SP'
+  const clubesUfFiltro = clubes.filter((c) => ufDoClube(c) === ufEstadualFiltro)
+  const divisoesEstaduaisFiltro = nomesDivisoesRegionais(ufEstadualFiltro, clubesUfFiltro.length)
+  const divisaoEstadualAtual = divisoesEstaduaisFiltro.includes(divisaoEstadualFiltro)
+    ? divisaoEstadualFiltro
+    : (meuClube && divisoesEstaduaisFiltro.includes(competicaoRegionalDoClube(meuClube, clubes))
+      ? competicaoRegionalDoClube(meuClube, clubes)
+      : divisoesEstaduaisFiltro[0])
+  const nivelEstadualAtual = divisoesEstaduaisFiltro.indexOf(divisaoEstadualAtual) + 1
+  const participantesEstadualAtual = clubesUfFiltro
+    .filter((c) => divisaoRegionalDoClube(c, clubes) === nivelEstadualAtual)
+  const rotuloDivisaoEstadual = (nomeComp: string) => {
+    const sufixo = nomeComp.replace(estadualFiltro, '').trim()
+    if (!sufixo) return nomeComp
+    return /^A\d/.test(sufixo) ? `Série ${sufixo}` : sufixo
+  }
   const opcoesFiltroCompeticao = useMemo(() => {
     const base: [string, string][] = [
       ['liga', '🇧🇷 Brasileiro / ligas'],
@@ -2875,6 +2922,8 @@ export default function ManagerPage() {
     ]
     const vistos = new Set(base.map(([v]) => v))
     for (const cc of clubeCompeticoes) {
+      // Divisão estadual entra pelo subfiltro A1/A2/A3, não como chip solto.
+      if (ehCompeticaoEstadual(cc.competicao)) continue
       if (!vistos.has(cc.competicao)) {
         vistos.add(cc.competicao)
         base.push([cc.competicao, `🏆 ${cc.competicao}`])
@@ -2884,29 +2933,57 @@ export default function ManagerPage() {
   }, [clubeCompeticoes, estadualFiltro])
 
   const renderFiltroCompeticoes = () => (
-    <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar tabela por competição">
-      {opcoesFiltroCompeticao.map(([valor, rotulo]) => (
-        <button key={valor} onClick={() => setFiltroCompeticaoTabela(valor)}
-          aria-pressed={filtroCompeticaoTabela === valor}
-          className={`rounded-full px-4 py-2 text-sm font-black ring-1 ${
-            filtroCompeticaoTabela === valor
-              ? 'bg-emerald-400 text-black ring-emerald-300'
-              : 'bg-white/10 ring-white/20'}`}>
-          {rotulo}
-        </button>
-      ))}
+    <div>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar tabela por competição">
+        {opcoesFiltroCompeticao.map(([valor, rotulo]) => (
+          <button key={valor} onClick={() => setFiltroCompeticaoTabela(valor)}
+            aria-pressed={filtroCompeticaoTabela === valor}
+            className={`rounded-full px-4 py-2 text-sm font-black ring-1 ${
+              filtroCompeticaoTabela === valor
+                ? 'bg-emerald-400 text-black ring-emerald-300'
+                : 'bg-white/10 ring-white/20'}`}>
+            {rotulo}
+          </button>
+        ))}
+      </div>
+      {filtroCompeticaoTabela === estadualFiltro && divisoesEstaduaisFiltro.length > 1 && (
+        <div className="mt-2 flex flex-wrap items-center gap-2" role="group"
+          aria-label={`Filtrar ${estadualFiltro} por divisão`}>
+          <span className="text-xs font-black uppercase tracking-widest text-emerald-300">
+            {estadualFiltro === 'Paulistão' ? 'Paulista' : estadualFiltro}:
+          </span>
+          {divisoesEstaduaisFiltro.map((nomeComp) => (
+            <button key={nomeComp} onClick={() => setDivisaoEstadualFiltro(nomeComp)}
+              aria-pressed={divisaoEstadualAtual === nomeComp}
+              className={`rounded-full px-4 py-2 text-sm font-black ring-1 ${
+                divisaoEstadualAtual === nomeComp
+                  ? 'bg-white text-black ring-white'
+                  : 'bg-white/10 ring-white/20'}`}>
+              {rotuloDivisaoEstadual(nomeComp)}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   )
 
   // Tabela de uma competição específica (mata-mata/grupos/continental):
   // classificação pelos jogos da competição + inscritos e status.
-  const renderTabelaDaCompeticao = (competicao: string, destaqueClubeId?: string) => {
+  const renderTabelaDaCompeticao = (
+    competicao: string,
+    destaqueClubeId?: string,
+    opcoes: { legado?: string; participantesBase?: ClubeManagerRow[] } = {}
+  ) => {
+    // Competição exata, nunca consolidado de divisões (Bruno,
+    // 2026-12-29): Paulistão A1 não mistura A2/A3. `legado` cobre jogo
+    // antigo gravado só com o nome base do estadual na 1ª divisão.
     const jogosComp = jogos.filter((j) =>
-      j.competicao === competicao || j.competicao.startsWith(`${competicao} `))
+      j.competicao === competicao || (opcoes.legado && j.competicao === opcoes.legado))
     const inscritos = clubeCompeticoes.filter((cc) => cc.competicao === competicao)
     const ids = new Set<string>()
     for (const j of jogosComp) { ids.add(j.mandante_id); ids.add(j.visitante_id) }
     for (const cc of inscritos) ids.add(cc.clube_id)
+    for (const c of opcoes.participantesBase || []) ids.add(c.id)
     const participantes = [...ids]
       .map((id) => clubesPorId.get(id))
       .filter((c): c is ClubeManagerRow => !!c)
@@ -2985,30 +3062,46 @@ export default function ManagerPage() {
     )
   }
 
+  // Filtro atual resolvido: estadual vira a divisão escolhida
+  // (Série A1/A2/A3), nunca o consolidado das divisões.
+  const competicaoFiltroAtual = filtroCompeticaoTabela === estadualFiltro
+    ? divisaoEstadualAtual
+    : filtroCompeticaoTabela
+  const renderTabelaFiltroAtual = (destaqueClubeId?: string) =>
+    renderTabelaDaCompeticao(competicaoFiltroAtual, destaqueClubeId,
+      filtroCompeticaoTabela === estadualFiltro
+        ? {
+            legado: nivelEstadualAtual === 1 ? estadualFiltro : undefined,
+            participantesBase: participantesEstadualAtual,
+          }
+        : {})
+
   const renderTabelaDoClube = (clube: ClubeManagerRow) => {
     const estadual = clube.divisao === 'SEM'
     const uf = ufDoClube(clube)
+    const nivelClube = divisaoRegionalDoClube(clube, clubes)
     const participantes = estadual
-      ? clubes.filter((c) => ufDoClube(c) === uf)
+      ? clubes.filter((c) => ufDoClube(c) === uf && divisaoRegionalDoClube(c, clubes) === nivelClube)
       : clubes.filter((c) => c.divisao === clube.divisao)
     const tab = tabelaManager(participantes, estadual
-      ? jogos.filter((j) => j.competicao === competicaoRegionalDoClube(clube, clubes) || j.competicao === ESTADUAL_POR_UF[uf])
+      ? jogos.filter((j) => j.competicao === competicaoRegionalDoClube(clube, clubes) ||
+          (nivelClube === 1 && j.competicao === ESTADUAL_POR_UF[uf]))
       : jogos.filter((j) => j.competicao === 'liga' && j.divisao === clube.divisao))
     if (filtroCompeticaoTabela !== 'liga') {
       return (
         <div className="border border-white/15 bg-black/50 p-4 sm:p-5">
           <h3 className="text-lg font-black uppercase italic tracking-wide">
-            🏆 {filtroCompeticaoTabela}
+            🏆 {competicaoFiltroAtual}
           </h3>
           <div className="mt-3">{renderFiltroCompeticoes()}</div>
-          {renderTabelaDaCompeticao(filtroCompeticaoTabela, clube.id)}
+          {renderTabelaFiltroAtual(clube.id)}
         </div>
       )
     }
     return (
       <div className="border border-white/15 bg-black/50 p-4 sm:p-5">
         <h3 className="text-lg font-black uppercase italic tracking-wide">
-          🏆 {estadual ? ESTADUAL_POR_UF[uf] : NOME_DIVISAO[clube.divisao]}
+          🏆 {estadual ? competicaoRegionalDoClube(clube, clubes) : NOME_DIVISAO[clube.divisao]}
         </h3>
         <div className="mt-3">{renderFiltroCompeticoes()}</div>
         <p className="mt-1 text-sm font-bold text-white/60">
@@ -4190,8 +4283,8 @@ export default function ManagerPage() {
 
         {aba === 'tabela' && filtroCompeticaoTabela !== 'liga' && (
           <section className="mt-4 overflow-x-auto rounded-[1.75rem] bg-black/45 p-4 ring-1 ring-white/15">
-            <h2 className="mb-3 text-2xl font-black italic">🏆 {filtroCompeticaoTabela}</h2>
-            {renderTabelaDaCompeticao(filtroCompeticaoTabela, meuClube?.id)}
+            <h2 className="mb-3 text-2xl font-black italic">🏆 {competicaoFiltroAtual}</h2>
+            {renderTabelaFiltroAtual(meuClube?.id)}
           </section>
         )}
         {aba === 'tabela' && filtroCompeticaoTabela === 'liga' && (
@@ -4269,16 +4362,26 @@ export default function ManagerPage() {
               : <div className="mt-4 grid gap-2 sm:grid-cols-2">
                   {jogosUltima.map((j) => (
                     <div key={j.id} className="rounded-2xl bg-white/5 px-4 py-3 ring-1 ring-white/10">
-                      <div className="flex items-center justify-between font-black">
-                        <span className="flex items-center gap-2"><EscudoClube clube={nomeClube(j.mandante_id)} className="h-9 w-9" />{nomeClube(j.mandante_id)}</span>
+                      {/* Eventos embaixo de cada escudo, igual ao ao vivo. */}
+                      <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-2 font-black">
+                        <div className="min-w-0">
+                          <span className="flex items-center gap-2"><EscudoClube clube={nomeClube(j.mandante_id)} className="h-9 w-9 shrink-0" /><span className="truncate">{nomeClube(j.mandante_id)}</span></span>
+                          <ul className="mt-1.5 grid gap-0.5 text-xs font-bold leading-relaxed text-white/65">
+                            {notificacoesDoLado(j as unknown as JogoAoVivo, j.mandante_id, 90).map((n, k) => (
+                              <li key={k} className={n.tipo === 'cartao_vermelho' ? 'text-red-300' : n.tipo === 'gol' ? 'text-emerald-200' : ''}>{n.texto}</li>
+                            ))}
+                          </ul>
+                        </div>
                         <span className="rounded-full bg-emerald-400 px-3 py-1 text-black">{j.gols_mandante} × {j.gols_visitante}</span>
-                        <span className="flex items-center gap-2">{nomeClube(j.visitante_id)}<EscudoClube clube={nomeClube(j.visitante_id)} className="h-9 w-9" /></span>
+                        <div className="min-w-0 text-right">
+                          <span className="flex items-center justify-end gap-2"><span className="truncate">{nomeClube(j.visitante_id)}</span><EscudoClube clube={nomeClube(j.visitante_id)} className="h-9 w-9 shrink-0" /></span>
+                          <ul className="mt-1.5 grid gap-0.5 text-xs font-bold leading-relaxed text-white/65">
+                            {notificacoesDoLado(j as unknown as JogoAoVivo, j.visitante_id, 90).map((n, k) => (
+                              <li key={k} className={n.tipo === 'cartao_vermelho' ? 'text-red-300' : n.tipo === 'gol' ? 'text-emerald-200' : ''}>{n.texto}</li>
+                            ))}
+                          </ul>
+                        </div>
                       </div>
-                      {!!j.artilheiros?.length && (
-                        <p className="mt-2 text-xs font-bold leading-relaxed text-white/60">
-                          ⚽ {j.artilheiros.map((g) => `${g.nome} ${g.minuto}' (${nomeClube(g.clube_id)})`).join(' · ')}
-                        </p>
-                      )}
                     </div>
                   ))}
                 </div>}

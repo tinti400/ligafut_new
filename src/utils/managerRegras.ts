@@ -34,6 +34,87 @@ export type GolManager = {
   nome: string
   posicao: string
   minuto: number
+  /** Cenário do gol (Bruno, 2026-12-29): pênalti, falta, escanteio… */
+  cenario?: CenarioGol
+  narracao?: string
+}
+
+export type CenarioGol =
+  | 'jogada' | 'contra_ataque' | 'cabeca' | 'penalti' | 'falta' | 'escanteio'
+
+export const ROTULO_CENARIO_GOL: Record<CenarioGol, string> = {
+  jogada: 'jogada trabalhada',
+  contra_ataque: 'contra-ataque',
+  cabeca: 'de cabeça',
+  penalti: 'de pênalti',
+  falta: 'de falta',
+  escanteio: 'de escanteio',
+}
+
+const CENARIOS_GOL: [CenarioGol, number][] = [
+  ['jogada', 0.42], ['contra_ataque', 0.16], ['cabeca', 0.14],
+  ['escanteio', 0.09], ['penalti', 0.11], ['falta', 0.08],
+]
+
+const NARRACAO_GOL: Record<CenarioGol, string[]> = {
+  jogada: [
+    'troca de passes até a área e {nome} manda pra rede!',
+    '{nome} recebe na entrada da área e bate colocado, sem chance pro goleiro!',
+    'jogada trabalhada, bola no pé de {nome} e é gol!',
+  ],
+  contra_ataque: [
+    'contra-ataque fulminante e {nome} sai na cara do gol pra marcar!',
+    'roubada de bola, arrancada e {nome} completa o contra-ataque!',
+  ],
+  cabeca: [
+    'cruzamento na área e {nome} sobe mais que todo mundo, de cabeça!',
+    '{nome} testa firme no canto e amplia!',
+  ],
+  penalti: [
+    'pênalti! {nome} bate firme no canto e converte!',
+    'na marca da cal, {nome} desloca o goleiro e marca de pênalti!',
+  ],
+  falta: [
+    'falta na entrada da área e {nome} bate por cima da barreira, no ângulo!',
+    '{nome} cobra a falta com categoria e manda no canto!',
+  ],
+  escanteio: [
+    'escanteio cobrado na área e {nome} aparece pra empurrar pra rede!',
+    'bola levantada do escanteio, bate-rebate e {nome} marca!',
+  ],
+}
+
+/** Cenário + narração de um gol, sorteados com pesos realistas. */
+export function sortearCenarioGol(
+  nome: string,
+  rand: () => number = Math.random
+): { cenario: CenarioGol; narracao: string } {
+  let sorteio = rand()
+  let cenario: CenarioGol = 'jogada'
+  for (const [c, peso] of CENARIOS_GOL) {
+    sorteio -= peso
+    if (sorteio <= 0) { cenario = c; break }
+  }
+  const opcoes = NARRACAO_GOL[cenario]
+  const narracao = opcoes[Math.floor(rand() * opcoes.length) % opcoes.length]
+    .replace('{nome}', nome)
+  return { cenario, narracao }
+}
+
+/** Evento de partida além do gol: cartão ou substituição. */
+export type EventoPartidaManager = {
+  tipo: 'cartao_amarelo' | 'cartao_vermelho' | 'substituicao'
+  clube_id: string
+  jogador_id: string
+  nome: string
+  posicao?: string
+  minuto: number
+  /** Vermelho por segundo amarelo. */
+  segundo_amarelo?: boolean
+  sai_id?: string
+  sai_nome?: string
+  entra_id?: string
+  entra_nome?: string
 }
 
 /**
@@ -77,11 +158,14 @@ export type SubstituicaoSimulacao = { sai_id: string; entra_id: string; minuto: 
  * minuto pode marcar: quem saiu não marca depois, quem entrou só
  * marca depois de entrar (e com peso de titular). rand injetável.
  */
+export type ExpulsoSimulacao = { jogador_id: string; minuto: number }
+
 export function sortearArtilheiros(
   elenco: JogadorManager[],
   gols: number,
   rand: () => number = Math.random,
-  substituicoes: SubstituicaoSimulacao[] = []
+  substituicoes: SubstituicaoSimulacao[] = [],
+  expulsos: ExpulsoSimulacao[] = []
 ): GolManager[] {
   if (!elenco.length || gols <= 0) return []
   const marcados: GolManager[] = []
@@ -92,6 +176,10 @@ export function sortearArtilheiros(
       for (const sub of substituicoes) {
         if (sub.sai_id === j.id && minuto >= sub.minuto) fator = 0
         if (sub.entra_id === j.id) fator = minuto >= sub.minuto ? 1 : 0
+      }
+      // Expulso não marca depois da expulsão.
+      for (const exp of expulsos) {
+        if (exp.jogador_id === j.id && minuto >= exp.minuto) fator = 0
       }
       return (PESO_GOL[j.posicao] ?? 2) *
         Math.max(0.2, (Number(j.overall) - 60) / 15) * fator
@@ -104,12 +192,15 @@ export function sortearArtilheiros(
       sorteio -= pesos[k]
       if (sorteio <= 0) { escolhido = elenco[k]; break }
     }
+    const { cenario, narracao } = sortearCenarioGol(escolhido.nome, rand)
     marcados.push({
       jogador_id: escolhido.id,
       clube_id: escolhido.clube_id,
       nome: escolhido.nome,
       posicao: escolhido.posicao,
       minuto,
+      cenario,
+      narracao,
     })
   }
   return marcados.sort((a, b) => a.minuto - b.minuto)
@@ -148,7 +239,8 @@ function poisson(lambda: number, rand: () => number): number {
 function esperadoGols(
   ataque: ClubeManager,
   defesa: ClubeManager,
-  mandante: boolean
+  mandante: boolean,
+  multiplicador = 1
 ): number {
   const diffForca = (Number(ataque.forca) - Number(defesa.forca)) * 0.055
   const moral =
@@ -158,7 +250,7 @@ function esperadoGols(
     (DEFESA[defesa.tatica || 'equilibrada'] ?? 0) * -1 +
     (FORMACAO_ATAQUE[ataque.formacao || '4-4-2'] ?? 0)
   const base = 1.32 + (mandante ? 0.28 : 0)
-  return Math.min(4.2, Math.max(0.15, base + diffForca + moral + tatica))
+  return Math.min(4.2, Math.max(0.15, (base + diffForca + moral + tatica) * multiplicador))
 }
 
 /** Simula um jogo. rand injetável pra teste determinístico. */
@@ -171,6 +263,158 @@ export function simularJogo(
     gols_mandante: poisson(esperadoGols(mandante, visitante, true), rand),
     gols_visitante: poisson(esperadoGols(visitante, mandante, false), rand),
   }
+}
+
+const PESO_CARTAO: Record<string, number> = {
+  VOL: 10, ZAG: 8, LD: 7, LE: 7, MC: 6, MEI: 4, PE: 3, PD: 3, ATA: 3, GOL: 0.5,
+}
+const AMARELOS_ESPERADOS: Record<string, number> = {
+  defensiva: 1.5, equilibrada: 1.7, ofensiva: 1.9, pressao_total: 2.3,
+}
+
+/**
+ * Cartões de um time (Bruno, 2026-12-29): amarelos por Poisson conforme
+ * a tática (pressão total bate mais), segundo amarelo vira vermelho e
+ * há vermelho direto raro (~3,5% por time). Só quem está em campo no
+ * minuto recebe: titular, quem já entrou, nunca quem saiu ou foi expulso.
+ */
+export function sortearCartoes(
+  elenco: JogadorManager[],
+  rand: () => number = Math.random,
+  substituicoes: SubstituicaoSimulacao[] = [],
+  tatica?: string | null
+): EventoPartidaManager[] {
+  if (!elenco.length) return []
+  const eventos: EventoPartidaManager[] = []
+  const amarelos = new Map<string, number>()
+  const expulsos = new Set<string>()
+  const emCampo = (j: JogadorManager, minuto: number) => {
+    if (expulsos.has(j.id)) return false
+    let dentro = !!j.titular
+    for (const sub of substituicoes) {
+      if (sub.sai_id === j.id && minuto >= sub.minuto) dentro = false
+      if (sub.entra_id === j.id) dentro = minuto >= sub.minuto
+    }
+    return dentro
+  }
+  const escolher = (minuto: number): JogadorManager | null => {
+    // Quem já tem amarelo joga mais cauteloso e o árbitro evita o
+    // segundo: peso bem menor, vermelho continua raro como na vida real.
+    const pesos = elenco.map((j) =>
+      emCampo(j, minuto)
+        ? (PESO_CARTAO[j.posicao] ?? 4) * (amarelos.has(j.id) ? 0.22 : 1)
+        : 0)
+    const total = pesos.reduce((s, p) => s + p, 0)
+    if (total <= 0) return null
+    let sorteio = rand() * total
+    for (let k = 0; k < elenco.length; k++) {
+      sorteio -= pesos[k]
+      if (sorteio <= 0) return elenco[k]
+    }
+    return elenco[elenco.length - 1]
+  }
+  const qtdAmarelos = Math.min(6, poisson(AMARELOS_ESPERADOS[tatica || 'equilibrada'] ?? 1.9, rand))
+  const minutos = Array.from({ length: qtdAmarelos }, () => 1 + Math.floor(rand() * 90))
+    .sort((a, b) => a - b)
+  for (const minuto of minutos) {
+    const jogador = escolher(minuto)
+    if (!jogador) continue
+    eventos.push({
+      tipo: 'cartao_amarelo', clube_id: jogador.clube_id,
+      jogador_id: jogador.id, nome: jogador.nome,
+      posicao: jogador.posicao, minuto,
+    })
+    const total = (amarelos.get(jogador.id) || 0) + 1
+    amarelos.set(jogador.id, total)
+    if (total >= 2) {
+      expulsos.add(jogador.id)
+      eventos.push({
+        tipo: 'cartao_vermelho', clube_id: jogador.clube_id,
+        jogador_id: jogador.id, nome: jogador.nome,
+        posicao: jogador.posicao, minuto, segundo_amarelo: true,
+      })
+    }
+  }
+  // Vermelho direto: falta dura, ~3,5% por time por jogo.
+  if (rand() < 0.035) {
+    const minuto = 1 + Math.floor(rand() * 90)
+    const jogador = escolher(minuto)
+    if (jogador) {
+      expulsos.add(jogador.id)
+      eventos.push({
+        tipo: 'cartao_vermelho', clube_id: jogador.clube_id,
+        jogador_id: jogador.id, nome: jogador.nome,
+        posicao: jogador.posicao, minuto,
+      })
+    }
+  }
+  return eventos.sort((a, b) => a.minuto - b.minuto)
+}
+
+/**
+ * Partida completa: cartões primeiro (expulsão muda o jogo), placar com
+ * um a menos rendendo menos pelo tempo restante, artilheiros com
+ * cenário e eventos (cartões + substituições válidas) pra exibição.
+ * Expulso fica suspenso na próxima partida da mesma competição —
+ * quem aplica a suspensão é quem registra (page.tsx).
+ */
+export function simularPartida(
+  mandante: ClubeManager,
+  visitante: ClubeManager,
+  elencoM: JogadorManager[],
+  elencoV: JogadorManager[],
+  subsM: SubstituicaoSimulacao[] = [],
+  subsV: SubstituicaoSimulacao[] = [],
+  rand: () => number = Math.random
+): {
+  gols_mandante: number
+  gols_visitante: number
+  artilheiros: GolManager[]
+  eventos: EventoPartidaManager[]
+} {
+  const cartoesM = sortearCartoes(elencoM, rand, subsM, mandante.tatica)
+  const cartoesV = sortearCartoes(elencoV, rand, subsV, visitante.tatica)
+  const expulsosDe = (cartoes: EventoPartidaManager[]): ExpulsoSimulacao[] =>
+    cartoes.filter((c) => c.tipo === 'cartao_vermelho')
+      .map((c) => ({ jogador_id: c.jogador_id, minuto: c.minuto }))
+  const expM = expulsosDe(cartoesM)
+  const expV = expulsosDe(cartoesV)
+  // Um a menos: rende menos e o adversário rende mais, proporcional
+  // ao tempo que falta depois da expulsão.
+  const pesoExpulsao = (expulsos: ExpulsoSimulacao[]) =>
+    expulsos.reduce((s, e) => s + (90 - e.minuto) / 90, 0)
+  const multM = Math.max(0.35, 1 - 0.35 * pesoExpulsao(expM) + 0.25 * pesoExpulsao(expV))
+  const multV = Math.max(0.35, 1 - 0.35 * pesoExpulsao(expV) + 0.25 * pesoExpulsao(expM))
+  const gols_mandante = poisson(esperadoGols(mandante, visitante, true, multM), rand)
+  const gols_visitante = poisson(esperadoGols(visitante, mandante, false, multV), rand)
+  const artilheiros = [
+    ...sortearArtilheiros(elencoM, gols_mandante, rand, subsM, expM),
+    ...sortearArtilheiros(elencoV, gols_visitante, rand, subsV, expV),
+  ].sort((a, b) => a.minuto - b.minuto)
+  const eventosSub = (
+    elenco: JogadorManager[],
+    subs: SubstituicaoSimulacao[],
+    expulsos: ExpulsoSimulacao[]
+  ): EventoPartidaManager[] => subs.flatMap((sub) => {
+    const sai = elenco.find((j) => j.id === sub.sai_id)
+    const entra = elenco.find((j) => j.id === sub.entra_id)
+    if (!sai || !entra) return []
+    // Quem foi expulso antes não é substituído depois.
+    if (expulsos.some((e) => e.jogador_id === sai.id && e.minuto < sub.minuto)) return []
+    return [{
+      tipo: 'substituicao' as const, clube_id: entra.clube_id,
+      jogador_id: entra.id, nome: entra.nome, posicao: entra.posicao,
+      minuto: sub.minuto,
+      sai_id: sai.id, sai_nome: sai.nome,
+      entra_id: entra.id, entra_nome: entra.nome,
+    }]
+  })
+  const eventos = [
+    ...cartoesM, ...cartoesV,
+    ...eventosSub(elencoM, subsM, expM),
+    ...eventosSub(elencoV, subsV, expV),
+  ].sort((a, b) => a.minuto - b.minuto)
+  return { gols_mandante, gols_visitante, artilheiros, eventos }
 }
 
 /**

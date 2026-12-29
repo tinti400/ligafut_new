@@ -124,7 +124,16 @@ export type JogoManagerRow = {
   visitante_id: string
   gols_mandante: number | null
   gols_visitante: number | null
-  artilheiros?: { jogador_id: string; clube_id: string; nome: string; posicao: string; minuto: number }[] | null
+  artilheiros?: {
+    jogador_id: string; clube_id: string; nome: string; posicao: string
+    minuto: number; cenario?: string; narracao?: string
+  }[] | null
+  eventos_partida?: {
+    tipo: 'cartao_amarelo' | 'cartao_vermelho' | 'substituicao'
+    clube_id: string; jogador_id: string; nome: string; posicao?: string
+    minuto: number; segundo_amarelo?: boolean
+    sai_nome?: string; entra_nome?: string
+  }[] | null
   status: string
   vencedor_penaltis_id?: string | null
 }
@@ -226,6 +235,7 @@ export function decodificarPacoteUniverso(bruto: any): PacoteUniverso | null {
     mandante_id: idClube(j[4]), visitante_id: idClube(j[5]),
     gols_mandante: j[6], gols_visitante: j[7],
     vencedor_penaltis_id: j[8], artilheiros: j[9] || [], status: j[10],
+    eventos_partida: j[11] || [],
   }))
   const elencos: ElencoManagerRow[] = (bruto.elencos || []).map((e: any[]) => ({
     id: e[0], universo_id: universo.id, clube_id: idClube(e[1]),
