@@ -260,4 +260,31 @@ t('eventos do minuto e acumulados em ordem, placar coerente', () => {
   assert.deepEqual(minutos, [...minutos].sort((a, b) => a - b))
 })
 
+t('campinho: posição escalada preservada e substituto herda o slot', () => {
+  const estado = criarPartidaAoVivo({
+    mandante: clube('casa', 75, { formacao: '4-3-3' }),
+    visitante: clube('fora', 75, { formacao: '4-4-2' }),
+    elencoMandante: elenco('casa').map((j) => j.id === 'casa-t10'
+      ? { ...j, posicao_escalacao: 'ATA' } : j),
+    elencoVisitante: elenco('fora'),
+  })
+  assert.equal(
+    estado.mandante.jogadores.find((j) => j.id === 'casa-t10').posicao_escalacao,
+    'ATA')
+  const troca = substituicao(estado, 'casa', 'casa-t10', 'casa-b0')
+  assert.equal(troca.ok, true)
+  assert.equal(
+    troca.estado.mandante.jogadores.find((j) => j.id === 'casa-b0').posicao_escalacao,
+    'ATA')
+  // posse/bola sempre dentro do campo e com narração
+  let atual = estado
+  const rand = randSemeado(31415)
+  while (!atual.encerrada) {
+    atual = avancarMinuto(atual, rand).estado
+    assert.ok(atual.posse.x >= 0 && atual.posse.x <= 100)
+    assert.ok(atual.posse.y >= 0 && atual.posse.y <= 100)
+    assert.ok(atual.posse.narracao.length > 5)
+  }
+})
+
 console.log(`\n${ok} testes passaram`)

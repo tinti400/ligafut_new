@@ -36,6 +36,8 @@ export type JogadorPartidaAoVivo = {
   clube_id: string
   nome: string
   posicao: string
+  /** Slot da formação em que foi escalado; substituto herda o slot. */
+  posicao_escalacao?: string | null
   overall: number
   /** 0-100; cai a cada minuto jogado, banco não perde. */
   energia: number
@@ -262,6 +264,7 @@ function montarLado(
       clube_id: j.clube_id || clube.id,
       nome: j.nome,
       posicao: j.posicao,
+      posicao_escalacao: j.posicao_escalacao || null,
       overall: Number(j.overall),
       energia: Math.min(100, Math.max(0, Number(j.energia ?? 100))),
       em_campo: idsEmCampo.has(j.id),
@@ -571,6 +574,7 @@ export function substituicao(
   sai.saiu = true
   sai.saiu_minuto = minutoEfetivo
   entra.em_campo = true
+  entra.posicao_escalacao = sai.posicao_escalacao || sai.posicao
   entra.entrou_minuto = minutoEfetivo
   lado.substituicoes_usadas++
   const evento: EventoPartidaManager = {

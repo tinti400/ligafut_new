@@ -18,7 +18,7 @@ const {
   agruparJogosAoVivo, gruposDoUsuario, separarGruposAoVivo,
   filtrarGruposPorBusca, placarParcial, eventosAoVivo,
   tabelaAoVivo, rotuloRelogio, eventoNotificaGol, eventosPorJogo,
-  placarDosEventos, estadoRelogioAoVivo, avancarMinutoAoVivo, notificacoesDoLado, notificacoesDoJogo,
+  placarDosEventos, estadoRelogioAoVivo, avancarMinutoAoVivo, notificacoesDoLado, notificacoesDoJogo, selecionarJogosCompeticaoAoVivo,
 } = await import(pathToFileURL(arquivo).href)
 
 let ok = 0
@@ -232,5 +232,34 @@ t('notificação embaixo de cada escudo: gol/cartão/sub do lado certo', () => {
   assert.equal(notificacoesDoJogo(j).length, 6)
 })
 
+
+t('lista do ao vivo: todos os jogos do campeonato, meu primeiro, com fallback', () => {
+  const jogos = [
+    jogo({ competicao: 'Paulista Série A1', divisao: 'SP-1', rodada: 8, mandante_id: 'cap', visitante_id: 'pal' }),
+    jogo({ competicao: 'Paulista Série A1', divisao: 'SP-1', rodada: 8, mandante_id: 'cor', visitante_id: 'san' }),
+    jogo({ competicao: 'Paulista Série A1', divisao: 'SP-1', rodada: 8, mandante_id: 'sao', visitante_id: 'mir' }),
+    jogo({ competicao: 'Paulista Série A2', divisao: 'SP-2', rodada: 8, mandante_id: 'a', visitante_id: 'b' }),
+    jogo({ competicao: 'Paulista Série A1', divisao: 'SP-1', rodada: 7, mandante_id: 'x', visitante_id: 'y' }),
+  ]
+  const lista = selecionarJogosCompeticaoAoVivo(jogos, {
+    competicao: 'Paulista Série A1', divisao: 'SP-1', rodada: 8,
+    mandanteId: 'cap', visitanteId: 'pal', meuClubeId: 'pal',
+  })
+  assert.equal(lista.length, 3)
+  assert.equal(lista[0].mandante_id, 'cap')
+  // divisão que não casa não pode esconder o campeonato inteiro
+  const fallback = selecionarJogosCompeticaoAoVivo(jogos, {
+    competicao: 'Paulista Série A1', divisao: 'A1', rodada: 8,
+    mandanteId: 'cap', visitanteId: 'pal', meuClubeId: 'pal',
+  })
+  assert.equal(fallback.length, 3)
+  // meu confronto entra mesmo se ainda não veio na lista provisória
+  const semMeu = selecionarJogosCompeticaoAoVivo(jogos.slice(1, 3), {
+    competicao: 'Paulista Série A1', divisao: 'SP-1', rodada: 8,
+    mandanteId: 'cap', visitanteId: 'pal', meuClubeId: 'pal',
+  })
+  assert.equal(semMeu.length, 3)
+  assert.equal(semMeu[0].visitante_id, 'pal')
+})
 
 console.log(`\n${ok} testes passaram`)

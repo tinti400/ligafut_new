@@ -71,6 +71,76 @@ export function coordenadasCampinho(formacao: string): { x: number; y: number }[
 
 export const MAX_RESERVAS = 12
 
+export type JogadorCampinho = {
+  id: string
+  nome: string
+  posicao: string
+  posicao_escalacao?: string | null
+  overall?: number
+}
+
+export type JogadorPosicionadoCampinho<T extends JogadorCampinho = JogadorCampinho> = {
+  jogador: T
+  slot: SlotEscalacao
+  x: number
+  y: number
+}
+
+/**
+ * Encaixa quem está em campo nos slots reais da formação. A posição
+ * salva na escalação manda; depois vem a posição natural, a compatível
+ * com menor improvisação e, por último, qualquer slot livre. Assim o
+ * campinho ao vivo mostra os dois times no desenho certo, sem depender
+ * da ordem em que o elenco veio do banco.
+ */
+export function posicionarJogadoresCampinho<T extends JogadorCampinho>(
+  jogadores: T[],
+  formacao: string
+): JogadorPosicionadoCampinho<T>[] {
+  const slots = slotsDaFormacao(formacao)
+  const coords = coordenadasCampinho(formacao)
+  const livres = new Set(slots.map((_, i) => i))
+  const resultado = new Map<string, JogadorPosicionadoCampinho<T>>()
+  const colocar = (jogador: T, indice: number) => {
+    livres.delete(indice)
+    resultado.set(jogador.id, {
+      jogador, slot: slots[indice], x: coords[indice].x, y: coords[indice].y,
+    })
+  }
+  const tentar = (
+    jogador: T,
+    aceita: (slot: SlotEscalacao) => boolean
+  ) => {
+    if (resultado.has(jogador.id)) return
+    const indice = [...livres].sort((a, b) => a - b)
+      .find((i) => aceita(slots[i]))
+    if (indice != null) colocar(jogador, indice)
+  }
+  for (const jogador of jogadores) {
+    if (jogador.posicao_escalacao) {
+      tentar(jogador, (slot) => slot.posicao === jogador.posicao_escalacao)
+    }
+  }
+  for (const jogador of jogadores) {
+    tentar(jogador, (slot) => slot.posicao === jogador.posicao)
+  }
+  for (const jogador of [...jogadores].sort(
+    (a, b) => Number(b.overall || 0) - Number(a.overall || 0))) {
+    if (resultado.has(jogador.id)) continue
+    const indice = [...livres].sort((a, b) =>
+      (penalidadePosicao(jogador.posicao, slots[a].posicao) ?? 99) -
+      (penalidadePosicao(jogador.posicao, slots[b].posicao) ?? 99) || a - b)[0]
+    if (indice != null &&
+        penalidadePosicao(jogador.posicao, slots[indice].posicao) !== null) {
+      colocar(jogador, indice)
+    }
+  }
+  for (const jogador of jogadores) tentar(jogador, () => true)
+  return jogadores
+    .map((jogador) => resultado.get(jogador.id))
+    .filter((item): item is JogadorPosicionadoCampinho<T> => !!item)
+}
+
 export function slotsDaFormacao(formacao: string): SlotEscalacao[] {
   const posicoes = SLOTS_FORMACAO[formacao] || SLOTS_FORMACAO['4-4-2']
   const contagem: Record<string, number> = {}

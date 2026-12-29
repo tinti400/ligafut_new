@@ -22,12 +22,12 @@ import {
   type LadoPartidaAoVivo,
 } from '@/utils/managerPartidaAoVivo'
 import { ehCraque, mediaOverallElenco, corEnergia } from '@/utils/managerEnergia'
-import { coordenadasCampinho, slotsDaFormacao } from '@/utils/managerEscalacao'
+import { posicionarJogadoresCampinho } from '@/utils/managerEscalacao'
 import { identidadeDoClube } from '@/utils/identidadeClube'
 import { tocarSomGol, somEstaMudo, definirMudo, type TipoSomGol } from '@/utils/managerSomGol'
 import type { ClubeManagerRow, ElencoManagerRow } from '@/utils/managerClient'
 import type { GolManager, EventoPartidaManager } from '@/utils/managerRegras'
-import type { JogoAoVivo } from '@/utils/managerRodadaAoVivo'
+import { notificacoesDoLado, selecionarJogosCompeticaoAoVivo, type JogoAoVivo } from '@/utils/managerRodadaAoVivo'
 
 export type ResultadoPartidaAoVivoReal = {
   gols_mandante: number
@@ -68,7 +68,10 @@ export default function PartidaAoVivoManager({
     elencoMandante: elencoMandante.map((j) => ({ ...j, energia: j.energia ?? 100 })),
     elencoVisitante: elencoVisitante.map((j) => ({ ...j, energia: j.energia ?? 100 })),
   }))
+  // Bruno reprovou abrir direto no campinho: a tela principal é a
+  // lista de jogos do campeonato; o campinho só abre no clique.
   const [vista, setVista] = useState<'lista' | 'partida'>('lista')
+  const [tickVisual, setTickVisual] = useState(0)
   const [velocidade, setVelocidade] = useState(1)
   const [pausadoManual, setPausadoManual] = useState(false)
   const [saiId, setSaiId] = useState<string | null>(null)
@@ -86,6 +89,15 @@ export default function PartidaAoVivoManager({
   // Tempo pausa na página da partida (substituir com calma) e no
   // pause manual solo. Fechar a página volta o relógio.
   const pausado = vista === 'partida' || (solo && pausadoManual)
+
+  // Movimento visual do campinho: mesmo com o relógio pausado pra
+  // substituir, jogadores e bola continuam se mexendo em volta das
+  // posições. Isto não avança minuto nem muda o resultado.
+  useEffect(() => {
+    if (vista !== 'partida' || estado.encerrada) return
+    const timer = setInterval(() => setTickVisual((t) => t + 1), 650)
+    return () => clearInterval(timer)
+  }, [vista, estado.encerrada])
 
   const meuLado = estado.mandante.clube.id === meuClubeId ? estado.mandante : estado.visitante
   const rivalLado = estado.mandante.clube.id === meuClubeId ? estado.visitante : estado.mandante
@@ -124,7 +136,7 @@ export default function PartidaAoVivoManager({
           linhas.push(`🩹 ${ev.minuto}' ${ev.evento.narracao || `${ev.evento.nome} se machuca!`}`)
         } else if (ev.tipo === 'cartao_amarelo' || ev.tipo === 'cartao_vermelho') {
           linhas.push(`${ev.tipo === 'cartao_vermelho' ? '🟥' : '🟨'} ${ev.minuto}' ${ev.evento.nome} (${nomeDoClube(ev.clube_id)})`)
-        } else if (ev.tipo === 'posse' && ev.minuto % 3 === 0) {
+        } else if (ev.tipo === 'posse') {
           linhas.push(`${ev.minuto}' ${ev.narracao}`)
         }
       }
@@ -229,72 +241,88 @@ export default function PartidaAoVivoManager({
       .filter((g) => g.clube_id === clubeId && g.minuto <= estado.minuto).length
     return { gm: contar(jogo.mandante_id), gv: contar(jogo.visitante_id) }
   }
-  const jogosLista = listaJogos.length ? listaJogos : [{
-    competicao, rodada: 0,
-    mandante_id: estado.mandante.clube.id, visitante_id: estado.visitante.clube.id,
-    gols_mandante: null, gols_visitante: null, artilheiros: [], eventos_partida: [],
-  } as JogoAoVivo]
+  const jogosLista = useMemo(() => {
+    const meuNaLista = listaJogos.find((j) =>
+      j.mandante_id === estado.mandante.clube.id &&
+      j.visitante_id === estado.visitante.clube.id)
+    return selecionarJogosCompeticaoAoVivo(listaJogos, {
+      competicao,
+      divisao: meuNaLista?.divisao || null,
+      rodada: meuNaLista?.rodada ?? null,
+      mandanteId: estado.mandante.clube.id,
+      visitanteId: estado.visitante.clube.id,
+      meuClubeId,
+    })
+  }, [listaJogos, competicao, estado.mandante.clube.id,
+    estado.visitante.clube.id, meuClubeId])
 
   // Campinho dos dois times: mandante embaixo atacando pra cima,
   // visitante em cima atacando pra baixo. Jogador se move em volta
   // da posição; o time sobe com a posse no ataque e recua defendendo.
   const renderLadoCampinho = (lado: LadoPartidaAoVivo, ehMandante: boolean) => {
     const formacao = lado.clube.formacao || '4-4-2'
-    const coords = coordenadasCampinho(formacao)
-    const slots = slotsDaFormacao(formacao)
     const emCampo = lado.jogadores.filter((j) => j.em_campo)
-    // Ordena em campo pelos slots da formação (posição certa de cada um).
-    const ordenados = [...emCampo].sort((a, b) => {
-      const ia = slots.findIndex((s) => s.posicao === a.posicao)
-      const ib = slots.findIndex((s) => s.posicao === b.posicao)
-      return ia - ib
-    })
+    const posicionados = posicionarJogadoresCampinho(emCampo, formacao)
     const comPosse = estado.posse.clube_id === lado.clube.id
     const avanco = comPosse
-      ? (estado.posse.zona === 'ataque' ? 4 : estado.posse.zona === 'meio' ? 1.5 : -1)
-      : -2.5
-    const media = ehMandante === (estado.mandante.clube.id === meuClubeId)
-      ? mediaMeuElenco : mediaRivalElenco
+      ? (estado.posse.zona === 'ataque' ? 5 : estado.posse.zona === 'meio' ? 2 : -1)
+      : -3
+    const media = lado.clube.id === meuClubeId ? mediaMeuElenco : mediaRivalElenco
     const identidade = identidadeDoClube(lado.clube.nome)
-    return ordenados.map((j, i) => {
-      const base = coords[i] || { x: 50, y: 50 }
-      // Mandante: metade de baixo (y 52–96); visitante espelhado no topo.
-      let x = ehMandante ? base.x : 100 - base.x
-      let y = ehMandante ? 52 + (base.y / 100) * 44 : 48 - (base.y / 100) * 44
-      // Sobe/recua conforme a posse + vagabundagem natural por minuto.
-      const direcao = ehMandante ? -1 : 1
-      y += direcao * avanco
-      const semente = (j.id.charCodeAt(0) + j.id.charCodeAt(j.id.length - 1) + estado.minuto * 7) % 11
-      x += (semente - 5) * 0.55
-      y += ((semente * 3) % 7 - 3) * 0.5
-      x = Math.max(4, Math.min(96, x))
-      y = Math.max(3, Math.min(97, y))
+    return posicionados.map(({ jogador: j, slot, x: baseX, y: baseY }) => {
+      // Mandante defende embaixo e ataca pra cima; visitante, o inverso.
+      // Cada um fica na sua metade, mas a linha inteira sobe/recua com
+      // a posse e cada jogador oscila em volta do slot (movimento vivo
+      // mesmo com o relógio pausado pra substituição).
+      let x = ehMandante ? baseX : 100 - baseX
+      let y = ehMandante ? 52 + (baseY / 100) * 43 : 48 - (baseY / 100) * 43
+      y += (ehMandante ? -1 : 1) * avanco
+      const hash = [...j.id].reduce((acc, ch) => acc + ch.charCodeAt(0), 0)
+      const fase = hash * 0.37 + tickVisual * 0.85 + estado.minuto * 0.21
+      x += Math.sin(fase) * 1.35
+      y += Math.cos(fase * 0.83) * 1.05
+      x = Math.max(5, Math.min(95, x))
+      y = Math.max(4, Math.min(96, y))
       const meu = j.clube_id === meuClubeId
       const selecionado = saiId === j.id
       return (
         <button key={j.id} type="button"
           onClick={() => clicarEmCampo(j)}
           disabled={!meu || estado.encerrada}
-          aria-label={`${j.nome}, ${j.posicao}, overall ${j.overall}${j.machucado ? ', machucado' : ''}`}
-          className="absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center transition-all duration-1000 ease-in-out"
+          aria-label={`${j.nome}, ${slot.rotulo}, overall ${j.overall}${j.machucado ? ', machucado' : ''}`}
+          title={`${j.nome} · ${slot.rotulo} · OVR ${j.overall}`}
+          className="absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center transition-all duration-700 ease-in-out disabled:cursor-default"
           style={{ left: `${x}%`, top: `${y}%` }}>
-          <span className={`flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-black text-white ring-2 sm:h-8 sm:w-8 ${
-            selecionado ? 'bg-yellow-300 text-black ring-yellow-100'
-              : j.machucado ? 'bg-red-500 ring-red-200' : 'ring-white/70'}`}
-            style={selecionado || j.machucado ? undefined : { backgroundColor: identidade.primaria }}>
-            {j.posicao}
+          <span className={`flex h-8 w-8 items-center justify-center rounded-full text-[10px] font-black text-white shadow-lg sm:h-9 sm:w-9 ${
+            selecionado ? 'bg-yellow-300 text-black' : j.machucado ? 'bg-red-500' : ''}`}
+            style={selecionado || j.machucado ? {
+              boxShadow: '0 0 0 2px rgba(255,255,255,.9), 0 4px 10px rgba(0,0,0,.45)',
+            } : {
+              backgroundColor: identidade.primaria,
+              boxShadow: `0 0 0 2px ${identidade.secundaria}, 0 0 0 3px rgba(255,255,255,.75), 0 4px 10px rgba(0,0,0,.45)`,
+            }}>
+            {slot.posicao}
           </span>
-          <span className="mt-0.5 max-w-20 truncate rounded bg-black/65 px-1 text-[9px] font-black leading-tight text-white sm:text-[10px]">
+          <span className="mt-0.5 max-w-[5.5rem] truncate rounded-md bg-black/75 px-1.5 py-px text-[9px] font-black leading-tight text-white shadow sm:text-[10px]">
             {ehCraque(j.overall, media) ? '⭐' : ''}{nomeCurto(j.nome)}
             {j.amarelos > 0 ? ' 🟨' : ''}{j.machucado ? ' 🩹' : ''}
           </span>
-          <span className="block h-1 w-10 overflow-hidden rounded-full bg-black/60">
+          <span className="mt-px block h-1 w-10 overflow-hidden rounded-full bg-black/65 ring-1 ring-white/25">
             <span className={`block h-full bg-gradient-to-r ${corEnergia(j.energia)}`}
               style={{ width: `${j.energia}%` }} />
           </span>
         </button>
       )
     })
+  }
+
+  // Bola visual: acompanha a posse do motor e passeia em volta dela,
+  // inclusive na página pausada de substituição.
+  const bolaVisual = {
+    x: Math.max(4, Math.min(96,
+      estado.posse.x + Math.sin(tickVisual * 0.9) * 3.2)),
+    y: Math.max(4, Math.min(96,
+      estado.posse.y + Math.cos(tickVisual * 0.75) * 2.4)),
   }
 
   const identidadeComemoracao = comemoracao ? identidadeDoClube(comemoracao.nome) : null
@@ -400,25 +428,46 @@ export default function PartidaAoVivoManager({
           <>
             {/* Tela principal: jogos do campeonato do técnico */}
             <section className="mt-4 grid gap-2" aria-label={`Jogos do ${competicao}`}>
-              <h3 className="text-sm font-black uppercase tracking-widest text-emerald-300">
-                🏟️ {competicao} · rodada ao vivo
-              </h3>
+              <div className="flex flex-wrap items-end justify-between gap-2">
+                <h3 className="text-sm font-black uppercase tracking-widest text-emerald-300">
+                  🏟️ {competicao} · rodada ao vivo
+                </h3>
+                <p className="text-xs font-bold text-white/55">
+                  {jogosLista.length} jogo{jogosLista.length === 1 ? '' : 's'} do campeonato · placar andando
+                </p>
+              </div>
               {jogosLista.map((jogo, i) => {
                 const parcial = parcialLista(jogo)
                 const meuJogo = jogo.mandante_id === meuClubeId || jogo.visitante_id === meuClubeId
+                const notasMandante = meuJogo
+                  ? eventosDoLado(jogo.mandante_id).map((e) => e.texto)
+                  : notificacoesDoLado(jogo, jogo.mandante_id, estado.minuto).map((n) => n.texto)
+                const notasVisitante = meuJogo
+                  ? eventosDoLado(jogo.visitante_id).map((e) => e.texto)
+                  : notificacoesDoLado(jogo, jogo.visitante_id, estado.minuto).map((n) => n.texto)
                 const conteudo = (
-                  <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 font-black">
-                    <span className="flex min-w-0 items-center gap-2">
-                      <EscudoClube clube={nomeDoClube(jogo.mandante_id)} className="h-9 w-9 shrink-0" />
-                      <span className="truncate">{nomeDoClube(jogo.mandante_id)}</span>
-                    </span>
+                  <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-2 font-black">
+                    <div className="min-w-0">
+                      <span className="flex min-w-0 items-center gap-2">
+                        <EscudoClube clube={nomeDoClube(jogo.mandante_id)} className="h-9 w-9 shrink-0" />
+                        <span className="truncate">{nomeDoClube(jogo.mandante_id)}</span>
+                      </span>
+                      <ul className="mt-1 grid gap-0.5 text-xs font-bold text-white/70">
+                        {notasMandante.map((texto, k) => <li key={k} className="truncate">{texto}</li>)}
+                      </ul>
+                    </div>
                     <span className="shrink-0 rounded-full bg-emerald-400 px-3 py-1 tabular-nums text-black">
                       {parcial.gm} × {parcial.gv}
                     </span>
-                    <span className="flex min-w-0 items-center justify-end gap-2">
-                      <span className="truncate">{nomeDoClube(jogo.visitante_id)}</span>
-                      <EscudoClube clube={nomeDoClube(jogo.visitante_id)} className="h-9 w-9 shrink-0" />
-                    </span>
+                    <div className="min-w-0 text-right">
+                      <span className="flex min-w-0 items-center justify-end gap-2">
+                        <span className="truncate">{nomeDoClube(jogo.visitante_id)}</span>
+                        <EscudoClube clube={nomeDoClube(jogo.visitante_id)} className="h-9 w-9 shrink-0" />
+                      </span>
+                      <ul className="mt-1 grid gap-0.5 text-xs font-bold text-white/70">
+                        {notasVisitante.map((texto, k) => <li key={k} className="truncate">{texto}</li>)}
+                      </ul>
+                    </div>
                   </div>
                 )
                 return meuJogo ? (
@@ -458,25 +507,52 @@ export default function PartidaAoVivoManager({
               </p>
             )}
             <div className="mt-4 grid items-start gap-3 lg:grid-cols-[1.6fr_1fr]">
-              <div className="relative h-[620px] overflow-hidden rounded-[1.75rem] bg-gradient-to-b from-emerald-800 via-emerald-900 to-emerald-950 ring-1 ring-emerald-300/35"
+              <div className="relative h-[640px] overflow-hidden rounded-[1.75rem] shadow-2xl ring-1 ring-emerald-200/40 sm:h-[680px]"
+                style={{
+                  background:
+                    'repeating-linear-gradient(to bottom, #15803d 0 56px, #166534 56px 112px)',
+                  boxShadow: 'inset 0 0 70px rgba(0,0,0,.5)',
+                }}
                 aria-label={`Campinho ao vivo: ${estado.mandante.clube.nome} contra ${estado.visitante.clube.nome}`}>
-                <div aria-hidden className="absolute inset-3 rounded-xl border-2 border-white/30" />
-                <div aria-hidden className="absolute left-3 right-3 top-1/2 border-t-2 border-white/30" />
-                <div aria-hidden className="absolute left-1/2 top-1/2 h-28 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/30" />
-                <div aria-hidden className="absolute left-1/2 top-3 h-16 w-52 -translate-x-1/2 border-2 border-t-0 border-white/30" />
-                <div aria-hidden className="absolute bottom-3 left-1/2 h-16 w-52 -translate-x-1/2 border-2 border-b-0 border-white/30" />
-                <p className="absolute left-1/2 top-1 z-0 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/55 px-3 py-1 text-[11px] font-black text-white">
+                {/* Linhas do campo */}
+                <div aria-hidden className="absolute inset-3 rounded-md border-2 border-white/75" />
+                <div aria-hidden className="absolute left-3 right-3 top-1/2 border-t-2 border-white/75" />
+                <div aria-hidden className="absolute left-1/2 top-1/2 h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/75" />
+                <div aria-hidden className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/85" />
+                {/* Áreas de cima (visitante defende) */}
+                <div aria-hidden className="absolute left-1/2 top-3 h-[17%] w-[58%] -translate-x-1/2 border-2 border-t-0 border-white/75" />
+                <div aria-hidden className="absolute left-1/2 top-3 h-[7%] w-[28%] -translate-x-1/2 border-2 border-t-0 border-white/75" />
+                <div aria-hidden className="absolute left-1/2 top-[13%] h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-white/85" />
+                <div aria-hidden className="absolute left-1/2 top-[17%] h-10 w-24 -translate-x-1/2 rounded-b-full border-2 border-t-0 border-white/60" />
+                <div aria-hidden className="absolute left-1/2 top-1 h-2.5 w-16 -translate-x-1/2 rounded-b bg-white/85 ring-1 ring-black/30" />
+                {/* Áreas de baixo (mandante defende) */}
+                <div aria-hidden className="absolute bottom-3 left-1/2 h-[17%] w-[58%] -translate-x-1/2 border-2 border-b-0 border-white/75" />
+                <div aria-hidden className="absolute bottom-3 left-1/2 h-[7%] w-[28%] -translate-x-1/2 border-2 border-b-0 border-white/75" />
+                <div aria-hidden className="absolute bottom-[13%] left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-white/85" />
+                <div aria-hidden className="absolute bottom-[17%] left-1/2 h-10 w-24 -translate-x-1/2 rounded-t-full border-2 border-b-0 border-white/60" />
+                <div aria-hidden className="absolute bottom-1 left-1/2 h-2.5 w-16 -translate-x-1/2 rounded-t bg-white/85 ring-1 ring-black/30" />
+                {/* Escanteios */}
+                <div aria-hidden className="absolute left-3 top-3 h-5 w-5 rounded-br-full border-b-2 border-r-2 border-white/60" />
+                <div aria-hidden className="absolute right-3 top-3 h-5 w-5 rounded-bl-full border-b-2 border-l-2 border-white/60" />
+                <div aria-hidden className="absolute bottom-3 left-3 h-5 w-5 rounded-tr-full border-r-2 border-t-2 border-white/60" />
+                <div aria-hidden className="absolute bottom-3 right-3 h-5 w-5 rounded-tl-full border-l-2 border-t-2 border-white/60" />
+                {/* Identificação dos dois times, um em cada metade */}
+                <p className="absolute left-1/2 top-4 z-20 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-black/70 px-3 py-1 text-[11px] font-black text-white ring-1 ring-white/30">
+                  <EscudoClube clube={estado.visitante.clube.nome} className="h-5 w-5" />
                   {estado.visitante.clube.nome} · {estado.visitante.clube.formacao || '4-4-2'}
+                  {estado.posse.clube_id === estado.visitante.clube.id ? ' · ⚽' : ''}
                 </p>
-                <p className="absolute bottom-1 left-1/2 z-0 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/55 px-3 py-1 text-[11px] font-black text-white">
+                <p className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-black/70 px-3 py-1 text-[11px] font-black text-white ring-1 ring-white/30">
+                  <EscudoClube clube={estado.mandante.clube.nome} className="h-5 w-5" />
                   {estado.mandante.clube.nome} · {estado.mandante.clube.formacao || '4-4-2'}
+                  {estado.posse.clube_id === estado.mandante.clube.id ? ' · ⚽' : ''}
                 </p>
                 {renderLadoCampinho(estado.visitante, false)}
                 {renderLadoCampinho(estado.mandante, true)}
-                {/* Bolinha conforme a posse */}
+                {/* Bolinha andando conforme a posse */}
                 <span aria-hidden
-                  className="absolute z-20 flex h-5 w-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[11px] shadow-[0_0_14px_rgba(255,255,255,0.9)] ring-2 ring-black/40 transition-all duration-1000 ease-in-out"
-                  style={{ left: `${estado.posse.x}%`, top: `${estado.posse.y}%` }}>
+                  className="absolute z-30 flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[13px] shadow-[0_0_18px_rgba(255,255,255,0.95)] ring-2 ring-black/50 transition-all duration-700 ease-in-out"
+                  style={{ left: `${bolaVisual.x}%`, top: `${bolaVisual.y}%` }}>
                   ⚽
                 </span>
               </div>

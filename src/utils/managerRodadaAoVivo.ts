@@ -57,6 +57,55 @@ export type JogoAoVivo = {
 export const MINUTO_FINAL = 90
 
 /**
+ * Lista principal do ao vivo real: todos os jogos da competição e
+ * divisão do técnico naquela rodada, com o jogo dele primeiro. Se a
+ * divisão gravada não casar (rótulo antigo/nulo), cai pra competição
+ * inteira da rodada em vez de mostrar só o jogo dele; e o confronto
+ * dele entra sempre, mesmo se ainda não estiver na lista provisória.
+ */
+export function selecionarJogosCompeticaoAoVivo(
+  jogos: JogoAoVivo[],
+  alvo: {
+    competicao: string
+    divisao?: string | null
+    rodada?: number | null
+    mandanteId: string
+    visitanteId: string
+    meuClubeId?: string | null
+  }
+): JogoAoVivo[] {
+  const mesmaRodada = (j: JogoAoVivo) =>
+    alvo.rodada == null || j.rodada === alvo.rodada
+  let lista = jogos.filter((j) =>
+    j.competicao === alvo.competicao && mesmaRodada(j) &&
+    (j.divisao || null) === (alvo.divisao || null))
+  if (lista.length < 2) {
+    lista = jogos.filter((j) => j.competicao === alvo.competicao && mesmaRodada(j))
+  }
+  const chave = (j: JogoAoVivo) => `${j.mandante_id}|${j.visitante_id}`
+  const unicos = new Map<string, JogoAoVivo>()
+  for (const jogo of lista) if (!unicos.has(chave(jogo))) unicos.set(chave(jogo), jogo)
+  const meu = [...unicos.values()].find((j) =>
+    j.mandante_id === alvo.mandanteId && j.visitante_id === alvo.visitanteId)
+  if (!meu) {
+    unicos.set(`${alvo.mandanteId}|${alvo.visitanteId}`, {
+      competicao: alvo.competicao,
+      divisao: alvo.divisao || null,
+      rodada: alvo.rodada || 0,
+      mandante_id: alvo.mandanteId,
+      visitante_id: alvo.visitanteId,
+      gols_mandante: null,
+      gols_visitante: null,
+      artilheiros: [],
+      eventos_partida: [],
+    })
+  }
+  const ehMeu = (j: JogoAoVivo) => !!alvo.meuClubeId &&
+    (j.mandante_id === alvo.meuClubeId || j.visitante_id === alvo.meuClubeId)
+  return [...unicos.values()].sort((a, b) => Number(ehMeu(b)) - Number(ehMeu(a)))
+}
+
+/**
  * Relógio da exibição. Solo/replay sempre começa do 0' e anda no
  * ritmo da velocidade (1x = 1 minuto de jogo por segundo real, 90
  * minutos em ~90s). Compartilhado (2+ online) segue o instante do

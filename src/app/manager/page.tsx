@@ -17,7 +17,7 @@ import {
 import {
   filtrarJogadoresTransferencia, enriquecerJogadoresTransferencia,
 } from '@/utils/managerBuscaTransferencias'
-import { separarGruposAoVivo, notificacoesDoLado, type JogoAoVivo } from '@/utils/managerRodadaAoVivo'
+import { separarGruposAoVivo, notificacoesDoLado, selecionarJogosCompeticaoAoVivo, type JogoAoVivo } from '@/utils/managerRodadaAoVivo'
 import EscudoClube from '@/components/EscudoClube'
 import { identidadeDoClube } from '@/utils/identidadeClube'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -1752,10 +1752,18 @@ export default function ManagerPage() {
             mandante: escalacaoDe(pend.mandante) as ClubeManagerRow,
             visitante: escalacaoDe(pend.visitante) as ClubeManagerRow,
             elencoMandante: pend.elencoM, elencoVisitante: pend.elencoV,
-            listaJogos: novosJogos
-              .filter((j) => j.competicao === pend.competicao &&
-                (j.divisao || null) === pend.divisaoJogo)
-              .map((j) => j as unknown as JogoAoVivo),
+            // Tela principal do ao vivo: TODOS os jogos do campeonato
+            // dele nesta rodada (com fallback se a divisão não casar),
+            // não só o confronto dele.
+            listaJogos: selecionarJogosCompeticaoAoVivo(
+              novosJogos as unknown as JogoAoVivo[], {
+                competicao: pend.competicao,
+                divisao: pend.divisaoJogo,
+                rodada: pend.rodadaJogo,
+                mandanteId: pend.mandante.id,
+                visitanteId: pend.visitante.id,
+                meuClubeId: meuClube?.id || null,
+              }),
             resolver,
           })
         })

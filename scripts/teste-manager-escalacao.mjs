@@ -23,7 +23,7 @@ const {
   slotsDaFormacao, penalidadePosicao, compativel, overallEfetivo,
   validarEscalacao, forcaDaEscalacao, autoEscalar, escalacaoSalva, MAX_RESERVAS,
   validarSubstituicoes, filtrarSubstituicoesValidas, MAX_SUBSTITUICOES,
-  FORMACOES_MANAGER, coordenadasCampinho, trocarTitularReserva,
+  FORMACOES_MANAGER, coordenadasCampinho, trocarTitularReserva, posicionarJogadoresCampinho,
 } = mod
 
 let ok = 0
@@ -216,5 +216,23 @@ t('troca titular x reserva clicando: entra, sai pro banco, incompatível não tr
   assert.equal(trocarTitularReserva(elenco, esc, slotAta, titularAntes), null)
 })
 
+
+t('campinho ao vivo: 11 encaixados nos slots, posição salva manda', () => {
+  const esc = autoEscalar(elenco, '4-3-3')
+  const slots = slotsDaFormacao('4-3-3')
+  const titulares = esc.titulares.map((id, i) => ({
+    ...elenco.find((j) => j.id === id), posicao_escalacao: slots[i].posicao,
+  })).reverse() // ordem do banco não pode bagunçar o desenho
+  const posicionados = posicionarJogadoresCampinho(titulares, '4-3-3')
+  assert.equal(posicionados.length, 11)
+  assert.equal(new Set(posicionados.map((p) => p.slot.rotulo)).size, 11)
+  for (const p of posicionados) {
+    assert.equal(p.slot.posicao, p.jogador.posicao_escalacao)
+    assert.ok(p.x > 0 && p.x < 100 && p.y > 0 && p.y < 100)
+  }
+  assert.equal(posicionados.find((p) => p.slot.posicao === 'GOL').y, 92)
+  assert.ok(posicionados.filter((p) => p.slot.setor === 'ATA')
+    .every((p) => p.y < 20))
+})
 
 console.log(`\n${ok} testes de escalação passaram`)
