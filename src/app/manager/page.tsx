@@ -192,19 +192,28 @@ export default function ManagerPage() {
         }
         if (acabou) break
       }
-      return todos
+      // Ordem instável entre páginas paralelas já duplicou clube na
+      // memória (time contra si mesmo, fixture duplicada): dedupe por id.
+      const vistos = new Set<string>()
+      return todos.filter((linha) => {
+        const id = (linha as { id?: string }).id
+        if (!id) return true
+        if (vistos.has(id)) return false
+        vistos.add(id)
+        return true
+      })
     }
     const [{ data: comps }, cls, jgs, todos] = await Promise.all([
       supabaseManager.from('manager_competicoes').select('*').eq('universo_id', u.id).order('ordem'),
       paginar<ClubeManagerRow>((de) => supabaseManager.from('manager_clubes')
         .select('*').eq('universo_id', u.id)
-        .order('forca', { ascending: false }).range(de, de + 999) as never),
+        .order('forca', { ascending: false }).order('id').range(de, de + 999) as never),
       paginar<JogoManagerRow>((de) => supabaseManager.from('manager_jogos')
         .select('*').eq('universo_id', u.id).eq('temporada', u.temporada)
-        .order('rodada').range(de, de + 999) as never),
+        .order('rodada').order('id').range(de, de + 999) as never),
       paginar<ElencoManagerRow>((de) => supabaseManager.from('manager_elencos')
         .select('*').eq('universo_id', u.id)
-        .order('overall', { ascending: false }).range(de, de + 999) as never),
+        .order('overall', { ascending: false }).order('id').range(de, de + 999) as never),
     ])
     setCompeticoes((comps as CompeticaoManager[]) || [])
     setClubes(cls)
@@ -221,12 +230,12 @@ export default function ManagerPage() {
     const ccs = await paginar<ClubeCompeticaoManagerRow>((de) =>
       supabaseManager.from('manager_clube_competicoes')
         .select('*').eq('universo_id', u.id).eq('temporada', u.temporada)
-        .range(de, de + 999) as never)
+        .order('id').range(de, de + 999) as never)
     setClubeCompeticoes(ccs)
     setEventos((evts as EventoManagerRow[]) || [])
     const dirs = await paginar<DireitoManagerRow>((de) =>
       supabaseManager.from('manager_direitos')
-        .select('*').eq('universo_id', u.id).range(de, de + 999) as never)
+        .select('*').eq('universo_id', u.id).order('id').range(de, de + 999) as never)
     setDireitos(dirs)
     const { data: agenda } = await supabaseManager.from('manager_calendario_anual')
       .select('*').eq('universo_id', u.id).eq('temporada', u.temporada)
@@ -1096,6 +1105,9 @@ export default function ManagerPage() {
       mandante: ClubeManagerRow, visitante: ClubeManagerRow,
       opcoes: { decisivo?: boolean } = {}
     ) => {
+      if (mandante.id === visitante.id) {
+        return { gols_mandante: 0, gols_visitante: 0, vencedor_penaltis_id: null }
+      }
       const elencoM = elencoEfetivoDe(mandante)
       const elencoV = elencoEfetivoDe(visitante)
       const placar = simularJogo(
@@ -1452,9 +1464,25 @@ export default function ManagerPage() {
     transferidos: { clube_id: string; fase_entrada: string }[] = []
   ): Promise<boolean> {
     if (!universo) return false
-    for (let i = 0; i < novosJogos.length; i += 500) {
+    // Gravação idempotente: simulação abandonada pode ter gravado parte
+    // da rodada; na retomada, fixture repetida é ignorada em vez de
+    // derrubar a rodada inteira com duplicate key.
+    const chaveJogo = (j: Record<string, unknown>) =>
+      [j.universo_id, j.competicao, j.temporada, j.rodada, j.mandante_id, j.visitante_id].join('|')
+    const vistos = new Set<string>()
+    const jogosUnicos = novosJogos.filter((j) => {
+      const chave = chaveJogo(j)
+      if (vistos.has(chave)) return false
+      vistos.add(chave)
+      return true
+    })
+    for (let i = 0; i < jogosUnicos.length; i += 500) {
       const { error } = await supabaseManager
-        .from('manager_jogos').insert(novosJogos.slice(i, i + 500))
+        .from('manager_jogos')
+        .upsert(jogosUnicos.slice(i, i + 500), {
+          onConflict: 'universo_id,competicao,temporada,rodada,mandante_id,visitante_id',
+          ignoreDuplicates: true,
+        })
       if (error) { setMsg('Erro ao gravar a rodada: ' + error.message); return false }
     }
     const loteClubes = [...atualizacoes.entries()].map(([id, dados]) => ({ id, ...dados }))
