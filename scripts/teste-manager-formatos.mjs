@@ -4,6 +4,7 @@
 import {
   formatoEstadual, confrontosEstadual, campeaoEstadual, finalistasEstadual,
   confrontosCopaBrasil, participantesCopa, zonaBrasileirao,
+  etapaPendenteEstadual, faseEstadualDoJogoReal,
   RODADAS_ESTADUAL,
 } from '../src/utils/managerFormatos.ts'
 import { tabelaManager } from '../src/utils/managerRegras.ts'
@@ -90,6 +91,45 @@ for (const [uf, nivel] of [['CE', 3], ['GO', 3]]) {
     jogos7.length > 0 &&
     jogos7.every((j) => j.mandante_id && j.visitante_id && j.mandante_id !== j.visitante_id) &&
     !!campeaoEstadual(jogos7, f7))
+}
+
+// Liga Tinti 2026-12-29: quartas empatadas sem pênaltis gravados
+// (São Paulo 3x3 Mirassol) travavam semi/final pra sempre. O bracket
+// avança quem decidiu em casa e a semi atrasada joga na rodada 13,
+// final ida/volta nas seguintes — fluxo completo até o campeão.
+{
+  const clubes = Array.from({ length: 16 }, (_, i) => clube('lt' + i, 'LT ' + i, 'A', 85 - i))
+  const formato = formatoEstadual('SP', 1, 16)
+  const jogos = []
+  const jogar = (rodada, empateSemPenaltis = false) => {
+    for (const conf of confrontosEstadual(clubes, jogos, formato, rodada)) {
+      jogos.push({
+        competicao: 'Paulistão A1', divisao: 'SP-1', rodada,
+        mandante_id: conf.mandante_id, visitante_id: conf.visitante_id,
+        gols_mandante: empateSemPenaltis ? 3 : 2,
+        gols_visitante: empateSemPenaltis ? 3 : 0,
+        vencedor_penaltis_id: null,
+      })
+    }
+  }
+  for (let r = 1; r <= 8; r++) jogar(r)
+  jogar(9, true) // quartas todas 3x3 sem pênaltis gravados
+  confere('quartas empatadas sem pênaltis: semi é a etapa pendente',
+    etapaPendenteEstadual(clubes, jogos, formato) === 'semifinal')
+  // Rodadas 10–12 passaram sem semi (estado real da Liga Tinti):
+  confere('semi atrasada gera na rodada 13, não some',
+    confrontosEstadual(clubes, jogos, formato, 13).length === 2 &&
+    confrontosEstadual(clubes, jogos, formato, 13)[0].fase === 'semifinal')
+  jogar(13); jogar(14); jogar(15)
+  confere('final ida/volta atrasadas coroam campeão',
+    jogos.filter((j) => j.rodada === 14).length === 1 &&
+    jogos.filter((j) => j.rodada === 15).length === 1 &&
+    !!campeaoEstadual(jogos, formato) &&
+    finalistasEstadual(jogos, formato).length === 2)
+  confere('fase real do jogo atrasado: 13 semi, 14/15 final ida/volta',
+    faseEstadualDoJogoReal(formato, jogos, 13) === 'semifinal' &&
+    faseEstadualDoJogoReal(formato, jogos, 14) === 'final-ida' &&
+    faseEstadualDoJogoReal(formato, jogos, 15) === 'final-volta')
 }
 
 // --- Copa do Brasil: 100 clubes, fases até o campeão ---

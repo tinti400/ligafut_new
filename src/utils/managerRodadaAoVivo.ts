@@ -209,7 +209,8 @@ export function gruposDoUsuario(
 export function separarGruposAoVivo(
   jogos: JogoAoVivo[],
   clubesOnlineIds: Iterable<string>,
-  meuClubeId: string | null
+  meuClubeId: string | null,
+  competicaoPreferida?: string | null
 ): { online: GrupoAoVivo[]; universo: GrupoAoVivo[] } {
   const onlineIds = new Set(clubesOnlineIds)
   if (meuClubeId) onlineIds.add(meuClubeId) // quem está vendo está online
@@ -226,9 +227,17 @@ export function separarGruposAoVivo(
   const grupos = agruparJogosAoVivo(jogos)
   const online = grupos.filter(temOnline).sort(ordenar)
   const universo = grupos.filter((g) => !temOnline(g)).sort(ordenar)
-  // Sem nenhum online detectado (presença ainda carregando/replay),
-  // cai no maior grupo pra tela nunca abrir vazia.
-  if (!online.length && universo.length) online.push(universo.shift()!)
+  // Sem jogo de time online nesta data (clube do técnico sem jogo,
+  // presença carregando/replay): abre na competição do clube dele
+  // naquela data, nunca no maior grupo do universo — foi assim que
+  // a Champions League abriu no lugar do Paulistão (Liga Tinti,
+  // 2026-12-29). Só sem competição preferida cai no maior grupo.
+  if (!online.length && universo.length) {
+    const i = competicaoPreferida
+      ? universo.findIndex((g) => g.competicao === competicaoPreferida)
+      : -1
+    online.push(universo.splice(i >= 0 ? i : 0, 1)[0])
+  }
   return { online, universo }
 }
 

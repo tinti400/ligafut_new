@@ -152,6 +152,18 @@ t('sem online detectado, tela abre no maior grupo e resto pesquisável', () => {
   assert.equal(universo.length, 1)
 })
 
+t('sem jogo do meu clube, ao vivo abre na competição dele, não na Champions', () => {
+  const jogos = [
+    ...Array.from({ length: 18 }, (_, i) => jogo({
+      competicao: 'Champions League', divisao: 'fase-liga-2',
+      mandante_id: 'ucl' + i, visitante_id: 'uclx' + i,
+    })),
+    jogo({ competicao: 'Paulistão A1', divisao: 'SP-1', mandante_id: 'cor', visitante_id: 'san' }),
+  ]
+  const { online } = separarGruposAoVivo(jogos, [], 'pal', 'Paulistão A1')
+  assert.equal(online[0].competicao, 'Paulistão A1')
+})
+
 t('notificação de gol só de clube com técnico online', () => {
   const eventos = eventosAoVivo([jogo()])
   const golPal = eventos.find((e) => e.gol.clube_id === 'pal')

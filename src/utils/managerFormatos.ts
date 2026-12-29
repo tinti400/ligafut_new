@@ -319,7 +319,9 @@ export function chaveamentoEstadual<T extends ClubeManager>(
 }
 
 /** Vencedor de um confronto (agregado ida/volta; empate no agregado = pênaltis registrados). */
-export function vencedorConfronto(jogos: JogoFormato[]): string | null {
+export function vencedorConfronto(
+  jogos: JogoFormato[], opcoes: { decisivoCompleto?: boolean } = {}
+): string | null {
   const validos = jogos.filter((j) => j.gols_mandante != null && j.gols_visitante != null)
   if (!validos.length) return null
   const [a, b] = [validos[0].mandante_id, validos[0].visitante_id]
@@ -330,15 +332,30 @@ export function vencedorConfronto(jogos: JogoFormato[]): string | null {
   }
   if (ga !== gb) return ga > gb ? a : b
   const penaltis = validos.find((j) => j.vencedor_penaltis_id)
-  return penaltis?.vencedor_penaltis_id || null
+  if (penaltis?.vencedor_penaltis_id) return penaltis.vencedor_penaltis_id
+  // Confronto decisivo completo empatado sem pênaltis gravados (bug
+  // da Liga Tinti, 2026-12-29: São Paulo 3x3 Mirassol nas quartas do
+  // Paulistão e Avenida 0x0 Monsoon no Gauchão travaram semi/final):
+  // quem decidiu em casa (melhor campanha) avança nos pênaltis.
+  // Nunca deixa o bracket sem vencedor.
+  if (opcoes.decisivoCompleto) {
+    const ultimo = [...validos].sort((x, y) => (x.rodada || 0) - (y.rodada || 0)).pop()
+    return ultimo?.mandante_id || null
+  }
+  return null
 }
 
 const chavePar = (x: string, y: string) => [x, y].sort().join('|')
 
 /** Vencedores de uma etapa, na ordem do bracket (pares como foram gerados). */
-export function vencedoresDaEtapa(pares: [string, string][], jogos: JogoFormato[]): (string | null)[] {
+export function vencedoresDaEtapa(
+  pares: [string, string][], jogos: JogoFormato[],
+  opcoes: { decisivoCompleto?: boolean } = {}
+): (string | null)[] {
   return pares.map(([x, y]) =>
-    vencedorConfronto(jogos.filter((j) => chavePar(j.mandante_id, j.visitante_id) === chavePar(x, y))))
+    vencedorConfronto(
+      jogos.filter((j) => chavePar(j.mandante_id, j.visitante_id) === chavePar(x, y)),
+      opcoes))
 }
 
 /**
@@ -346,63 +363,128 @@ export function vencedoresDaEtapa(pares: [string, string][], jogos: JogoFormato[
  * nas rodadas 1–6, depois quartas/semi/final conforme a federação.
  * `jogosPrevios` são os jogos já simulados desta competição na temporada.
  */
-export function confrontosEstadual<T extends ClubeManager>(
-  clubes: T[], jogosPrevios: JogoFormato[], f: FormatoEstadual, rodada: number
-): Confronto[] {
-  if (clubes.length < 2 || rodada > RODADAS_ESTADUAL) return []
-  if (rodada <= f.rodadasClassificatoria) {
-    return confrontosClassificatoria(clubes, rodada, f)
-  }
-  const etapa = etapasEstadual(f).find((e) => e.rodada === rodada)
-  if (!etapa) return []
-  const nomeEtapa = etapa.fase.replace(/-(ida|volta)$/, '')
+type AlvoMataMata = {
+  pares: [string, string][]
+  fase: string
+  rodadaPrevista: number
+  decisivo: boolean
+  final: boolean
+}
+
+/**
+ * Próxima perna do mata-mata ainda não jogada, reconstruindo o
+ * bracket pelos pares já jogados (não pela rodada gravada). Se uma
+ * etapa ficou pra trás — semi/final do Paulistão A1 na Liga Tinti
+ * nunca geraram porque um empate de quartas ficou sem pênaltis —
+ * ela é a alvo da próxima data: mata-mata atrasado joga, nunca some
+ * nem pula pra outra competição.
+ */
+function alvoMataMataEstadual<T extends ClubeManager>(
+  clubes: T[], jogosPrevios: JogoFormato[], f: FormatoEstadual
+): AlvoMataMata | null {
   const jogosClass = jogosPrevios.filter((j) => (j.rodada || 0) <= f.rodadasClassificatoria)
   const chave = chaveamentoEstadual(clubes, jogosClass, f)
+  if (!chave.length) return null
   // Divisão pequena: chave já é semifinal (2 pares) ou final (1 par);
   // as etapas anteriores ficam vazias e o jogo cai na etapa certa.
   const etapaInicial = chave.length === 4 ? 'quartas' : chave.length === 2 ? 'semifinal' : 'final'
   const ordem = ['quartas', 'semifinal', 'final']
-  if (ordem.indexOf(nomeEtapa) < ordem.indexOf(etapaInicial)) return []
-
-  // Reconstrói o bracket: pares da etapa atual a partir dos vencedores.
+  const jogosMata = jogosPrevios.filter((j) => (j.rodada || 0) > f.rodadasClassificatoria)
   let pares = chave
-  for (const nome of ordem.slice(ordem.indexOf(etapaInicial), ordem.indexOf(nomeEtapa))) {
-    const rodadasEtapa = etapasEstadual(f).filter((e) => e.fase.replace(/-(ida|volta)$/, '') === nome)
-    const jogosEtapa = jogosPrevios.filter((j) => rodadasEtapa.some((e) => e.rodada === j.rodada))
-    const vencedores = vencedoresDaEtapa(pares, jogosEtapa)
-    if (vencedores.some((v) => !v)) return []
+  for (const nome of ordem.slice(ordem.indexOf(etapaInicial))) {
+    const pernas = etapasEstadual(f)
+      .filter((e) => e.fase.replace(/-(ida|volta)$/, '') === nome)
+    if (!pernas.length) continue
+    const chavesPares = new Set(pares.map(([x, y]) => chavePar(x, y)))
+    const jogosEtapa = jogosMata.filter((j) =>
+      chavesPares.has(chavePar(j.mandante_id, j.visitante_id)))
+    const esperado = pares.length * pernas.length
+    if (jogosEtapa.length < esperado) {
+      const perna = pernas[Math.min(pernas.length - 1,
+        Math.floor(jogosEtapa.length / Math.max(1, pares.length)))]
+      return {
+        pares, fase: perna.fase, rodadaPrevista: perna.rodada,
+        decisivo: perna.decisivo, final: nome === 'final',
+      }
+    }
+    const vencedores = vencedoresDaEtapa(pares, jogosEtapa, { decisivoCompleto: true })
+    if (vencedores.some((v) => !v)) return null
+    if (nome === 'final') return null // campeão já saiu
     pares = []
     for (let i = 0; i + 1 < vencedores.length; i += 2) {
       pares.push([vencedores[i]!, vencedores[i + 1]!])
     }
+    if (!pares.length) return null
   }
-  const volta = etapa.fase.endsWith('-volta')
-  return pares.map(([x, y]) => ({
+  return null
+}
+
+/** Fase do mata-mata estadual ainda pendente ('semifinal', 'final-ida'…), ou null. */
+export function etapaPendenteEstadual<T extends ClubeManager>(
+  clubes: T[], jogosPrevios: JogoFormato[], f: FormatoEstadual
+): string | null {
+  return alvoMataMataEstadual(clubes, jogosPrevios, f)?.fase || null
+}
+
+/**
+ * Fase real de um jogo estadual já gravado: mata-mata atrasado cai
+ * em rodada além da prevista (semi na rodada 13), então a fase sai
+ * da ordem das rodadas de mata-mata jogadas, não do número.
+ */
+export function faseEstadualDoJogoReal(
+  f: FormatoEstadual, jogosCompeticao: JogoFormato[], rodada: number
+): string {
+  if (rodada <= f.rodadasClassificatoria) return 'classificatoria'
+  const pernas = etapasEstadual(f)
+  const rodadasMata = [...new Set(jogosCompeticao
+    .map((j) => j.rodada || 0)
+    .filter((r) => r > f.rodadasClassificatoria))].sort((a, b) => a - b)
+  // Só remapeia quando a primeira rodada de mata-mata é a prevista
+  // (divisão pequena começa direto na semi, fora da primeira perna).
+  if (rodadasMata.length && pernas.length && rodadasMata[0] === pernas[0].rodada) {
+    const i = rodadasMata.indexOf(rodada)
+    if (i >= 0 && pernas[i]) return pernas[i].fase
+  }
+  return faseEstadualDaRodada(f, rodada)
+}
+
+export function confrontosEstadual<T extends ClubeManager>(
+  clubes: T[], jogosPrevios: JogoFormato[], f: FormatoEstadual, rodada: number
+): Confronto[] {
+  if (clubes.length < 2 || rodada > RODADAS_ESTADUAL + 6) return []
+  if (rodada <= f.rodadasClassificatoria) {
+    return confrontosClassificatoria(clubes, rodada, f)
+  }
+  const alvo = alvoMataMataEstadual(clubes, jogosPrevios, f)
+  if (!alvo || rodada < alvo.rodadaPrevista) return []
+  const nomeEtapa = alvo.fase.replace(/-(ida|volta)$/, '')
+  const volta = alvo.fase.endsWith('-volta')
+  return alvo.pares.map(([x, y]) => ({
     // Melhor campanha (primeiro do par) decide em casa: jogo único e volta.
-    mandante_id: volta || etapa.fase === nomeEtapa ? x : y,
-    visitante_id: volta || etapa.fase === nomeEtapa ? y : x,
-    fase: etapa.fase,
-    decisivo: etapa.decisivo,
-    final: nomeEtapa === 'final',
+    mandante_id: volta || alvo.fase === nomeEtapa ? x : y,
+    visitante_id: volta || alvo.fase === nomeEtapa ? y : x,
+    fase: alvo.fase,
+    decisivo: alvo.decisivo,
+    final: alvo.final,
   }))
 }
 
 /** Finalistas do estadual (pra acesso nas divisões de acesso) e campeão, se já houve final. */
 export function finalistasEstadual(jogosPrevios: JogoFormato[], f: FormatoEstadual): string[] {
-  const rodadasFinal = etapasEstadual(f).filter((e) => e.fase.startsWith('final')).map((e) => e.rodada)
-  const jogosFinal = jogosPrevios.filter((j) => rodadasFinal.includes(j.rodada || 0))
+  const jogosFinal = jogosPrevios.filter((j) =>
+    faseEstadualDoJogoReal(f, jogosPrevios, j.rodada || 0).startsWith('final'))
   const ids = new Set<string>()
   for (const j of jogosFinal) { ids.add(j.mandante_id); ids.add(j.visitante_id) }
   return [...ids]
 }
 
 export function campeaoEstadual(jogosPrevios: JogoFormato[], f: FormatoEstadual): string | null {
-  const rodadasFinal = etapasEstadual(f).filter((e) => e.fase.startsWith('final')).map((e) => e.rodada)
-  const jogosFinal = jogosPrevios.filter((j) => rodadasFinal.includes(j.rodada || 0))
+  const jogosFinal = jogosPrevios.filter((j) =>
+    faseEstadualDoJogoReal(f, jogosPrevios, j.rodada || 0).startsWith('final'))
   if (!jogosFinal.length) return null
   const esperado = f.final === 'unica' ? 1 : 2
   if (jogosFinal.length < esperado) return null
-  return vencedorConfronto(jogosFinal)
+  return vencedorConfronto(jogosFinal, { decisivoCompleto: true })
 }
 
 // ---------------------------------------------------------------- Copa do Brasil

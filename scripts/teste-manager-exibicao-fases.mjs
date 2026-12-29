@@ -96,6 +96,31 @@ confere('jogos do estadual filtram por faixa de rodada',
     { divisao: 'SP-1', rodada: 3, mandante_id: 'a', visitante_id: 'b', gols_mandante: 1, gols_visitante: 1 },
   ]).length === 1)
 
+// Mata-mata atrasado (Liga Tinti): quartas na 9, semi na 13, final
+// 14/15 — seções pegam os jogos reais, nada de semi/final vazias.
+const jogosAtrasados = [9, 13, 14, 15].map((rodada) => ({
+  divisao: 'SP-1', rodada, mandante_id: 'a', visitante_id: 'b',
+  gols_mandante: 1, gols_visitante: 0,
+}))
+const paulistaAtrasado = secoesDaCompeticao('Paulistão A1', jogosAtrasados, {
+  estadual: {
+    rodadasClassificatoria: 8, grupos: false,
+    etapasMataMata: [
+      { fase: 'quartas', rodada: 9 }, { fase: 'semifinal', rodada: 10 },
+      { fase: 'final-ida', rodada: 11 }, { fase: 'final-volta', rodada: 12 },
+    ],
+  },
+})
+confere('semi/final atrasadas aparecem nas seções certas',
+  jogosDaSecao(paulistaAtrasado[2], jogosAtrasados)[0]?.rodada === 13 &&
+  jogosDaSecao(paulistaAtrasado[3], jogosAtrasados).length === 2)
+// Confronto único empatado sem pênaltis gravados: vencedor consistente.
+const empateSemPenaltis = agruparConfrontos([
+  { divisao: 'SP-1', rodada: 9, mandante_id: 'sao', visitante_id: 'mir', gols_mandante: 3, gols_visitante: 3 },
+], { pernasEsperadas: 1 })
+confere('empate decisivo sem pênaltis gravados tem vencedor',
+  empateSemPenaltis[0].vencedorId === 'sao' && empateSemPenaltis[0].penaltis)
+
 // Quem disputa cada pré-fase (fase de entrada dos inscritos).
 const inscritos = [
   { clube_id: 'a', status: 'classificado', fase_entrada: 'pre1' },

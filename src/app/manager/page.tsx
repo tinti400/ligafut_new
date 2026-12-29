@@ -65,6 +65,7 @@ import {
 import {
   formatoEstadual, confrontosEstadual, confrontosCopaBrasil, faseEstadualDaRodada,
   etapasEstadual, gruposEstadual, ultimaRodadaEstadual,
+  etapaPendenteEstadual, faseEstadualDoJogoReal,
   finalistasEstadual, regulamentoCopaBrasil, regulamentoBrasileirao, zonaBrasileirao,
   RODADAS_ESTADUAL, FASES_COPA_BRASIL, NOME_FASE_COPA,
 } from '@/utils/managerFormatos'
@@ -635,11 +636,11 @@ export default function ManagerPage() {
       const doEstado = clubes.filter((c) => ufDoClube(c) === uf)
       nivel = nomesDivisoesRegionais(uf, doEstado.length).indexOf(jogo.competicao) + 1 || 1
     }
+    const jogosComp = jogos.filter((j) => j.competicao === jogo.competicao)
     const participantes = new Set(
-      jogos.filter((j) => j.competicao === jogo.competicao)
-        .flatMap((j) => [j.mandante_id, j.visitante_id])).size
+      jogosComp.flatMap((j) => [j.mandante_id, j.visitante_id])).size
     const formato = formatoEstadual(uf, nivel, participantes || 16)
-    return faseEstadualDaRodada(formato, jogo.rodada)
+    return faseEstadualDoJogoReal(formato, jogosComp, jogo.rodada)
   }
   const rotuloDoJogo = (jogo: { competicao: string; divisao?: string | null; rodada: number }): string => {
     if (jogo.competicao === 'liga') {
@@ -676,6 +677,22 @@ export default function ManagerPage() {
           divisaoRegionalDoClube(c, clubes) === nivel).length
         const formato = formatoEstadual(uf, nivel, total)
         const regional = competicaoRegionalDoClube(clube, clubes)
+        // Mata-mata pendente manda no título: se a semi não jogou na
+        // data dela, a próxima data é Semifinal — nunca "Final
+        // (volta)" sem jogo nem outra competição (Liga Tinti).
+        if (rodada > formato.rodadasClassificatoria) {
+          const grupo = clubes.filter((c) => ufDoClube(c) === uf &&
+            divisaoRegionalDoClube(c, clubes) === nivel)
+            .sort((a, b) => b.forca - a.forca || a.nome.localeCompare(b.nome))
+          const previos = jogos.filter((j) =>
+            j.competicao === regional ||
+            (nivel === 1 && j.competicao === ESTADUAL_POR_UF[uf]))
+          const pendente = etapaPendenteEstadual(grupo, previos, formato)
+          if (pendente) {
+            return tituloCompeticaoFase(regional,
+              { competicao: regional, rodada }, { etapaEstadual: pendente })
+          }
+        }
         if (rodada <= ultimaRodadaEstadual(formato)) {
           return tituloCompeticaoFase(regional,
             { competicao: regional, rodada },
@@ -725,8 +742,16 @@ export default function ManagerPage() {
   // universo continua lá, mas só aparece na pesquisa (Bruno, 2026-12-28).
   const gruposExibicaoAoVivo: GrupoExibicaoAoVivo[] = useMemo(() => {
     if (!aoVivo) return []
+    // Competição do clube do técnico naquela data: estadual dele na
+    // fase estadual, divisão dele na nacional. Sem jogo dele, o ao
+    // vivo abre nela — nunca na Champions League (Liga Tinti).
+    const competicaoPreferida = meuClube
+      ? (universo?.fase_atual === 'estadual' && (!meuClube.pais || meuClube.pais === 'Brasil')
+          ? competicaoRegionalDoClube(meuClube, clubes)
+          : meuClube.divisao !== 'SEM' && meuClube.divisao !== 'EXT' ? 'liga' : null)
+      : null
     const { online, universo: resto } = separarGruposAoVivo(
-      aoVivo.jogos, clubesOnlineIds, meuClube?.id || null)
+      aoVivo.jogos, clubesOnlineIds, meuClube?.id || null, competicaoPreferida)
     const nomePorId = new Map(clubes.map((c) => [c.id, c.nome]))
     const anterioresPorGrupo = new Map<string, JogoAoVivo[]>()
     for (const j of jogos) {
@@ -761,7 +786,7 @@ export default function ManagerPage() {
       ...resto.map((g) => montar(g, false)),
     ]
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [aoVivo, clubesOnlineIds, meuClube?.id, jogos, clubes])
+  }, [aoVivo, clubesOnlineIds, meuClube?.id, jogos, clubes, universo?.fase_atual])
 
 
   // Página inicial de cada clube: identidade, resumo e seções internas
@@ -1484,7 +1509,7 @@ export default function ManagerPage() {
       competicao: string; divisaoJogo: string | null; rodadaJogo: number
       mandante: ClubeManagerRow; visitante: ClubeManagerRow
       elencoM: ElencoManagerRow[]; elencoV: ElencoManagerRow[]
-      decisivo: boolean; final: boolean
+      decisivo: boolean; final: boolean; volta: boolean
       indiceJogo: number; indiceJornal: number
     }
     const pendentesAoVivoReal: PendenteAoVivoReal[] = []
@@ -1541,7 +1566,7 @@ export default function ManagerPage() {
     const registrar = (
       competicao: string, divisaoJogo: string | null, rodadaJogo: number,
       mandante: ClubeManagerRow, visitante: ClubeManagerRow,
-      opcoes: { decisivo?: boolean; final?: boolean } = {}
+      opcoes: { decisivo?: boolean; final?: boolean; volta?: boolean } = {}
     ) => {
       // Confronto sem clube (chaveamento de divisão pequena) nunca
       // derruba a rodada inteira: pula o jogo inválido.
@@ -1557,6 +1582,7 @@ export default function ManagerPage() {
         pendentesAoVivoReal.push({
           competicao, divisaoJogo, rodadaJogo, mandante, visitante,
           elencoM, elencoV, decisivo: !!opcoes.decisivo,
+          volta: !!opcoes.volta || !!divisaoJogo?.endsWith('-volta'),
           final: !!opcoes.final || /final/i.test(divisaoJogo || ''),
           indiceJogo: novosJogos.length, indiceJornal: jogosJornal.length,
         })
@@ -1592,14 +1618,21 @@ export default function ManagerPage() {
       // o placar — vencedor registrado à parte (regulamento: sem gol fora).
       let vencedorPenaltisId: string | null = null
       if (opcoes.decisivo) {
-        const ida = jogos
-          .filter((j) => j.competicao === competicao && j.rodada < rodadaJogo &&
-            (divisaoJogo?.endsWith('-volta')
-              ? j.divisao === divisaoJogo.replace('-volta', '-ida')
-              : true) &&
-            ((j.mandante_id === mandante.id && j.visitante_id === visitante.id) ||
-             (j.mandante_id === visitante.id && j.visitante_id === mandante.id)))
-          .sort((a, b) => b.rodada - a.rodada)[0]
+        // Só volta soma a ida. Jogo único decisivo empatado vai pros
+        // pênaltis direto — antes somava o encontro da classificatória
+        // entre os mesmos clubes e o empate ficava sem vencedor,
+        // travando semi/final (São Paulo 3x3 Mirassol, Liga Tinti).
+        const ehVolta = opcoes.volta || divisaoJogo?.endsWith('-volta')
+        const ida = ehVolta
+          ? jogos
+            .filter((j) => j.competicao === competicao && j.rodada < rodadaJogo &&
+              (divisaoJogo?.endsWith('-volta')
+                ? j.divisao === divisaoJogo.replace('-volta', '-ida')
+                : j.divisao === divisaoJogo) &&
+              ((j.mandante_id === mandante.id && j.visitante_id === visitante.id) ||
+               (j.mandante_id === visitante.id && j.visitante_id === mandante.id)))
+            .sort((a, b) => b.rodada - a.rodada)[0]
+          : undefined
         let aggM = placar.gols_mandante; let aggV = placar.gols_visitante
         if (ida && ida.gols_mandante != null && ida.gols_visitante != null) {
           if (ida.mandante_id === mandante.id) { aggM += ida.gols_mandante; aggV += ida.gols_visitante }
@@ -1890,7 +1923,7 @@ export default function ManagerPage() {
                (j.mandante_id === pend.visitante.id && j.visitante_id === pend.mandante.id)))
             .sort((a, b) => b.rodada - a.rodada)[0]
           if (ida && ida.gols_mandante != null && ida.gols_visitante != null &&
-              (pend.divisaoJogo?.endsWith('-volta') || pend.final)) {
+              pend.volta) {
             if (ida.mandante_id === pend.mandante.id) { aggM += ida.gols_mandante; aggV += ida.gols_visitante }
             else { aggM += ida.gols_visitante; aggV += ida.gols_mandante }
           }
@@ -1956,6 +1989,34 @@ export default function ManagerPage() {
           })
         }
       }
+    }
+
+    // Start sem espera (Bruno, 2026-12-29): o jogo dele começa com a
+    // tela ao vivo aberta enquanto o resto do universo simula E grava
+    // em segundo plano — nada de gravar o universo primeiro pra só
+    // depois iniciar o jogo dele. A gravação final (com o resultado
+    // dele, moral/caixa/gols) continua depois do apito, idempotente.
+    const emParaleloComAoVivo = async (restoDoUniverso: () => Promise<void>) => {
+      let erroFundo: unknown = null
+      const fundo = (async () => {
+        try {
+          // Respira primeiro: a tela do jogo dele pinta antes do
+          // motor de fundo ocupar a thread em blocos.
+          await respirar()
+          await restoDoUniverso()
+          const jogosUniverso = novosJogos.filter((_, i) =>
+            !pendentesAoVivoReal.some((p) => p.indiceJogo === i))
+          if (jogosUniverso.length) {
+            // Só os jogos do universo, sem moral/caixa/gols (vão na
+            // gravação final). Falha aqui não derruba: a final tenta
+            // de novo com tudo, upsert idempotente.
+            await gravarSimulacao(jogosUniverso, new Map(), new Map(), [], [], [])
+          }
+        } catch (e) { erroFundo = e }
+      })()
+      await jogarPendentesAoVivoReal()
+      await fundo
+      if (erroFundo) throw erroFundo
     }
 
     // Energia + salário depois de gravar: desgaste de quem jogou,
@@ -2055,7 +2116,7 @@ export default function ManagerPage() {
       // classificatória (grupos cruzados ou turno único) e depois
       // quartas/semi/final com ida e volta onde o regulamento pede.
       let faseRodada = ''
-      for (const [chave, doGrupo] of gruposEstaduais) {
+      const simularGrupoEstadual = async (chave: string, doGrupo: ClubeManagerRow[]) => {
         const [uf, nivelTxt] = chave.split('-')
         const formato = formatoEstadual(uf, Number(nivelTxt), doGrupo.length)
         faseRodada = faseEstadualDaRodada(formato, rodada)
@@ -2065,11 +2126,20 @@ export default function ManagerPage() {
         for (const conf of confrontosEstadual(ordenados, previos, formato, rodada)) {
           const mandante = clubesPorId.get(conf.mandante_id)!
           const visitante = clubesPorId.get(conf.visitante_id)!
-          const placar = registrar(nomeComp, chave, rodada, mandante, visitante, { decisivo: conf.decisivo, final: conf.final })
+          const placar = registrar(nomeComp, chave, rodada, mandante, visitante, {
+            decisivo: conf.decisivo, final: conf.final,
+            volta: conf.fase.endsWith('-volta'),
+          })
           if (conf.final && conf.decisivo) {
-            const ida = previos.find((j) =>
-              (j.mandante_id === mandante.id && j.visitante_id === visitante.id) ||
-              (j.mandante_id === visitante.id && j.visitante_id === mandante.id))
+            // Ida da final é o encontro mais recente do mata-mata,
+            // nunca o da classificatória entre os mesmos clubes.
+            const ida = conf.fase.endsWith('-volta')
+              ? previos
+                .filter((j) => j.rodada > formato.rodadasClassificatoria &&
+                  ((j.mandante_id === mandante.id && j.visitante_id === visitante.id) ||
+                   (j.mandante_id === visitante.id && j.visitante_id === mandante.id)))
+                .sort((a, b) => b.rodada - a.rodada)[0]
+              : undefined
             let aggM = placar.gols_mandante; let aggV = placar.gols_visitante
             if (ida && ida.gols_mandante != null && ida.gols_visitante != null) {
               if (ida.mandante_id === mandante.id) { aggM += ida.gols_mandante; aggV += ida.gols_visitante }
@@ -2084,13 +2154,30 @@ export default function ManagerPage() {
           await abrirAoVivoCedo()
         }
       }
-      await abrirAoVivoCedo()
-      await simularLigasSulAmerica(rodada)
-      await simularLigasMundo(rodada)
-      simularContinental('estadual', rodada)
-      simularContinentaisMundo(rodada)
-      await abrirAoVivoCedo()
-      await jogarPendentesAoVivoReal()
+      // Grupo do teu clube primeiro; com o jogo dele na fila, a tela
+      // ao vivo abre na hora e o resto (outros estaduais, ligas do
+      // mundo, continentais e a gravação) roda em segundo plano
+      // enquanto ele joga. Sem jogo dele no estadual, fluxo normal.
+      const [primeiroGrupo, ...restoGrupos] = gruposEstaduais
+      if (primeiroGrupo) await simularGrupoEstadual(primeiroGrupo[0], primeiroGrupo[1])
+      const restoEstadual = async () => {
+        for (const [chave, doGrupo] of restoGrupos) {
+          await simularGrupoEstadual(chave, doGrupo)
+          await respirar()
+        }
+        await abrirAoVivoCedo()
+        await simularLigasSulAmerica(rodada)
+        await simularLigasMundo(rodada)
+        simularContinental('estadual', rodada)
+        simularContinentaisMundo(rodada)
+        await abrirAoVivoCedo()
+      }
+      if (pendentesAoVivoReal.length) {
+        await emParaleloComAoVivo(restoEstadual)
+      } else {
+        await restoEstadual()
+        await jogarPendentesAoVivoReal()
+      }
       const fimEstadual = rodada >= RODADAS_ESTADUAL
       if (!(await gravarSimulacao(novosJogos, atualizacoes, golsPorJogador, eliminados, campeoes, transferidos, onEtapa))) {
         setOcupado(false); return null
@@ -2153,12 +2240,21 @@ export default function ManagerPage() {
           }
         }
       }
-      await simularLigasSulAmerica(21 + rodada)
-      await simularLigasMundo(21 + rodada)
-      simularContinental('nacional', rodada)
-      simularContinentaisMundo(21 + rodada)
-      await abrirAoVivoCedo()
-      await jogarPendentesAoVivoReal()
+      // Jogo dele já na fila (divisão/Copa): ao vivo abre na hora e
+      // ligas do mundo, continentais e gravação vão em segundo plano.
+      const restoNacional = async () => {
+        await simularLigasSulAmerica(21 + rodada)
+        await simularLigasMundo(21 + rodada)
+        simularContinental('nacional', rodada)
+        simularContinentaisMundo(21 + rodada)
+        await abrirAoVivoCedo()
+      }
+      if (pendentesAoVivoReal.length) {
+        await emParaleloComAoVivo(restoNacional)
+      } else {
+        await restoNacional()
+        await jogarPendentesAoVivoReal()
+      }
       if (!(await gravarSimulacao(novosJogos, atualizacoes, golsPorJogador, eliminados, campeoes, transferidos, onEtapa))) {
         setOcupado(false); return null
       }
@@ -2842,13 +2938,14 @@ export default function ManagerPage() {
       const formato = formatoEstadual(uf, nivel, grupo.length)
       const regional = competicaoRegionalDoClube(clube, clubes)
       const rodada = rodadaFase + 1
-      if (rodada > ultimaRodadaEstadual(formato)) return null
-      const etapa = faseEstadualDaRodada(formato, rodada)
       const previos = jogos.filter((j) =>
         j.competicao === regional || (nivel === 1 && j.competicao === ESTADUAL_POR_UF[uf]))
+      // Mata-mata atrasado entra na próxima data mesmo depois da
+      // rodada prevista da final (semi do Paulistão na rodada 13).
       const conf = confrontosEstadual(grupo, previos, formato, rodada)
         .find((c) => c.mandante_id === clube.id || c.visitante_id === clube.id)
       if (!conf) return null
+      const etapa = conf.fase
       const mandante = clubesPorId.get(conf.mandante_id)
       const visitante = clubesPorId.get(conf.visitante_id)
       if (!mandante || !visitante) return null
@@ -3948,13 +4045,23 @@ export default function ManagerPage() {
       ) : null
 
       if (secao.tipo === 'mata-mata') {
-        const confrontos = agruparConfrontos(jogosSecao)
+        const pernasEsperadas = secao.rodadas
+          ? secao.rodadas[1] - secao.rodadas[0] + 1
+          : secao.etapas.length
+        const confrontos = agruparConfrontos(jogosSecao, { pernasEsperadas })
+        // Fase anterior já fechou e esta ainda não jogou: confrontos
+        // estão definidos, é a próxima data — não "não definidos".
+        const indiceSecao = secoes.indexOf(secao)
+        const anteriorJogou = indiceSecao > 0 &&
+          jogosDaSecao(secoes[indiceSecao - 1], jogosComp).length > 0
         return (
           <div key={secao.id} className="mt-5">
             {cabecalho}{nota}{quemDisputa}
             {confrontos.length === 0
               ? <p className="mt-2 text-sm font-bold text-white/50">
-                  Confrontos ainda não definidos — saem da fase anterior no calendário da competição.
+                  {anteriorJogou
+                    ? 'Confrontos definidos pelos vencedores da fase anterior — joga na próxima data do calendário.'
+                    : 'Confrontos ainda não definidos — saem da fase anterior no calendário da competição.'}
                 </p>
               : (
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">

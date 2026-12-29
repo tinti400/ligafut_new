@@ -90,6 +90,23 @@ export function secoesDaCompeticao(
       const base = e.fase.replace(/-(ida|volta)$/, '')
       porBase.set(base, [...(porBase.get(base) || []), e.rodada])
     }
+    // Mata-mata atrasado (semi/final que não geraram na data e caem
+    // nas datas seguintes, Liga Tinti 2026-12-29): a rodada real de
+    // cada perna sai da ordem das rodadas de mata-mata jogadas, pra
+    // classificação mostrar quartas/semi/final com o estado real —
+    // nunca "semi e final não foram jogadas" com jogo gravado.
+    const rodadasMataJogadas = [...new Set(jogos
+      .map((j) => j.rodada)
+      .filter((r) => r > est.rodadasClassificatoria))].sort((a, b) => a - b)
+    if (rodadasMataJogadas.length && est.etapasMataMata.length &&
+        rodadasMataJogadas[0] === est.etapasMataMata[0].rodada) {
+      porBase.clear()
+      est.etapasMataMata.forEach((e, i) => {
+        const base = e.fase.replace(/-(ida|volta)$/, '')
+        const rodadaReal = rodadasMataJogadas[i] ?? e.rodada
+        porBase.set(base, [...(porBase.get(base) || []), rodadaReal])
+      })
+    }
     const titulos: Record<string, string> = {
       quartas: 'Quartas de final', semifinal: 'Semifinal', final: 'Final',
     }
@@ -351,7 +368,9 @@ export type ConfrontoExibicao = {
 }
 
 /** Agrupa ida/volta (ou jogo único) em confrontos com agregado e vencedor. */
-export function agruparConfrontos(jogos: JogoExibicao[]): ConfrontoExibicao[] {
+export function agruparConfrontos(
+  jogos: JogoExibicao[], opcoes: { pernasEsperadas?: number } = {}
+): ConfrontoExibicao[] {
   const mapa = new Map<string, JogoExibicao[]>()
   for (const j of jogos) {
     const chave = [j.mandante_id, j.visitante_id].sort().join('|')
@@ -369,9 +388,19 @@ export function agruparConfrontos(jogos: JogoExibicao[]): ConfrontoExibicao[] {
       else { agregadoA += j.gols_visitante; agregadoB += j.gols_mandante }
     }
     const penaltis = ordenados.find((j) => j.vencedor_penaltis_id)
-    const vencedorId = penaltis?.vencedor_penaltis_id ||
+    // Confronto completo empatado sem pênaltis gravados (bug Liga
+    // Tinti 2026-12-29): quem decidiu em casa avançou nos pênaltis —
+    // exibição consistente com o bracket, nunca vencedor em branco.
+    const completo = !!opcoes.pernasEsperadas && jogados >= opcoes.pernasEsperadas
+    const vencedorPenaltis = penaltis?.vencedor_penaltis_id ||
+      (completo && agregadoA === agregadoB
+        ? ordenados[ordenados.length - 1].mandante_id : null)
+    const vencedorId = vencedorPenaltis ||
       (jogados && agregadoA !== agregadoB ? (agregadoA > agregadoB ? aId : bId) : null)
-    return { aId, bId, jogos: ordenados, agregadoA, agregadoB, vencedorId, penaltis: !!penaltis }
+    return {
+      aId, bId, jogos: ordenados, agregadoA, agregadoB, vencedorId,
+      penaltis: !!vencedorPenaltis,
+    }
   })
 }
 
