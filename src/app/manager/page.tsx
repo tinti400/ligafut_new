@@ -146,6 +146,12 @@ export default function ManagerPage() {
     titulo: string; jogos: JogoAoVivo[]; jornal: string | null
     modo: 'ao_vivo' | 'replay'; inicio: string | null
   } | null>(null)
+  // Start solo cai direto na tela ao vivo: overlay de "simulando"
+  // aparece no clique e vira a exibição minuto a minuto assim que a
+  // rodada grava — sem recarregar o universo inteiro no meio.
+  const [simulandoAoVivo, setSimulandoAoVivo] = useState<{
+    titulo: string; erro: string | null
+  } | null>(null)
   const [tecnicosOnline, setTecnicosOnline] = useState(1)
   const [clubesOnlineIds, setClubesOnlineIds] = useState<string[]>([])
   const rodadaSimuladaVista = useRef<string | null>(null)
@@ -761,7 +767,28 @@ export default function ManagerPage() {
     setMsg(data.pronta
       ? `▶ Start agora! ${data.fase === 'estadual' ? 'Estaduais' : 'Brasileiro'} rodada ${data.rodada} simulando de uma vez${data.solo_online ? ' — você é o único técnico online, a data do calendário (' + formatarDataCalendario(data.data_jogo) + ') é só referência e não trava' : ''}${data.destravada ? ' (rodada estava travada em simulação e foi destravada)' : ''}…`
       : `▶ Start dado: ${data.fase === 'estadual' ? 'Estaduais' : 'Brasileiro'} rodada ${data.rodada}. ${data.confirmados} de ${data.total_humanos} técnicos prontos (${data.tecnicos_online} online) — gira quando todos confirmarem ou até ${new Date(data.prazo_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}, limite que você definiu como ADM.`)
-    setOcupado(false); carregar()
+    setOcupado(false)
+    if (data.pronta && data.rodada_id) {
+      // Direto pra tela ao vivo do teu clube: overlay já, simulação
+      // dispara pelo efeito sem recarregar o universo (41 mil
+      // jogadores) no meio — era isso que matava o fluxo no celular.
+      if (data.solo_online) setTecnicosOnline(1)
+      else if (data.tecnicos_online) setTecnicosOnline(data.tecnicos_online)
+      setSimulandoAoVivo({
+        titulo: `${data.fase === 'estadual' ? 'Estaduais' : 'Brasileiro'} · Rodada ${data.rodada}`,
+        erro: null,
+      })
+      setRodadaSimultanea({
+        id: data.rodada_id, universo_id: universo.id,
+        temporada: universo.temporada, fase: data.fase, rodada: data.rodada,
+        status: 'aberta', prazo_em: data.prazo_em,
+        prazo_horas: data.prazo_horas || 24, auto_abrir_proxima: true,
+        aberta_em: new Date().toISOString(), reivindicada_em: null,
+        simulada_em: null, jornal: null,
+      } as RodadaManagerRow)
+    } else {
+      carregar()
+    }
   }
 
   // ADM decide o limite pra rodada ir: salva o prazo na liga e aplica
@@ -904,17 +931,28 @@ export default function ManagerPage() {
 
   // Disparo da simulação simultânea: reivindica no banco (só um cliente
   // simula), roda a rodada inteira e conclui com jornal + avanço automático.
-  const tentarSimularSimultanea = useCallback(async () => {
+  const tentarSimularSimultanea = useCallback(async (forcar = false) => {
     if (!rodadaSimultanea || !sessao || simulandoRef.current) return
+    // Depois de um erro, só tenta de novo pelo botão — sem loop.
+    if (!forcar && simulandoAoVivo?.erro) return
     if (!podeSimular(rodadaSimultanea, confirmacoes.length, clubesHumanos.length)) return
     simulandoRef.current = true
+    const tituloRodada = `${rodadaSimultanea.fase === 'estadual' ? 'Estaduais' : 'Brasileiro'} · Rodada ${rodadaSimultanea.rodada}`
     try {
       const { data, error } = await supabaseManager.rpc('manager_reivindicar_simulacao', {
         p_rodada: rodadaSimultanea.id, p_ator_manager_id: sessao.manager_usuario_id,
       })
-      if (error || !data?.ok) return // outro cliente já está simulando
+      if (error || !data?.ok) {
+        // Outro cliente simulando: espera o polling trazer o resultado.
+        if (data?.erro !== 'simulando') {
+          setSimulandoAoVivo((s) => s ? { ...s, erro: 'Não consegui reivindicar a simulação. Tenta de novo.' } : s)
+        }
+        return
+      }
+      if (data.tecnicos_online) setTecnicosOnline(Math.max(1, data.tecnicos_online))
+      setSimulandoAoVivo((s) => s || { titulo: tituloRodada, erro: null })
       const resultado = await simularRodada(confirmacoes)
-      if (!resultado) return
+      if (!resultado) throw new Error('gravar_rodada')
       const jornal = gerarJornalRodada(
         data.fase === 'estadual' ? 'Estaduais' : 'Brasileiro',
         data.rodada, resultado.jogosJornal
@@ -927,18 +965,35 @@ export default function ManagerPage() {
         ? ` ⏭️ Próxima rodada (${fim.proxima_rodada}) já aberta pra confirmação.`
         : ''}`)
       rodadaSimuladaVista.current = rodadaSimultanea.id
+      // Abre o ao vivo NA HORA com os jogos simulados — recarregar o
+      // universo inteiro fica pra quando fechar a exibição.
+      setSimulandoAoVivo(null)
       setAoVivo({
-        titulo: `${data.fase === 'estadual' ? 'Estaduais' : 'Brasileiro'} · Rodada ${data.rodada}`,
+        titulo: tituloRodada,
         jogos: resultado.jogosAoVivo, jornal, modo: 'ao_vivo',
         inicio: new Date().toISOString(),
       })
       setAba('rodada')
-      carregar()
+    } catch (e) {
+      // Erro nunca mais silencioso nem rodada travada em "simulando":
+      // libera a reivindicação e mostra retry na tela ao vivo.
+      try {
+        await supabaseManager.rpc('manager_liberar_simulacao', {
+          p_rodada: rodadaSimultanea.id, p_ator_manager_id: sessao.manager_usuario_id,
+        })
+      } catch { /* destravamento por tempo continua valendo */ }
+      setRodadaSimultanea((r) => r ? { ...r, status: 'aberta', reivindicada_em: null } : r)
+      setSimulandoAoVivo({
+        titulo: tituloRodada,
+        erro: 'A simulação tropeçou no caminho. A rodada foi destravada — aperta em tentar de novo.',
+      })
+      setMsg('⚠️ A simulação da rodada tropeçou e foi destravada. Tenta de novo pelo botão na tela ao vivo.')
     } finally {
       simulandoRef.current = false
+      setOcupado(false)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rodadaSimultanea?.id, rodadaSimultanea?.status, confirmacoes.length, clubesHumanos.length, sessao?.manager_usuario_id, agoraTick])
+  }, [rodadaSimultanea?.id, rodadaSimultanea?.status, confirmacoes.length, clubesHumanos.length, sessao?.manager_usuario_id, agoraTick, simulandoAoVivo?.erro])
 
   useEffect(() => { tentarSimularSimultanea() }, [tentarSimularSimultanea])
 
@@ -976,21 +1031,33 @@ export default function ManagerPage() {
     const jogosJornal: JogoJornal[] = []
     // Escalação da rodada: humano que confirmou usa o snapshot; humano que
     // não confirmou joga com a última salva; máquina escala sozinha.
+    const cacheEscalacao = new Map<string, ClubeManagerRow>()
     const escalacaoDe = (clube: ClubeManagerRow) => {
+      const cache = cacheEscalacao.get(clube.id)
+      if (cache) return cache
       const conf = snapshotConfirmacoes.find((c) => c.clube_id === clube.id)
-      if (conf) return { ...clube, formacao: conf.formacao, tatica: conf.tatica }
-      if (clube.dono_manager_id) return clube
-      const maq = escalacaoMaquina(clube.forca, clube.moral_elenco)
-      return { ...clube, formacao: maq.formacao, tatica: maq.tatica }
+      let resultado: ClubeManagerRow
+      if (conf) resultado = { ...clube, formacao: conf.formacao, tatica: conf.tatica }
+      else if (clube.dono_manager_id) resultado = clube
+      else {
+        const maq = escalacaoMaquina(clube.forca, clube.moral_elenco)
+        resultado = { ...clube, formacao: maq.formacao, tatica: maq.tatica }
+      }
+      cacheEscalacao.set(clube.id, resultado)
+      return resultado
     }
     // Elenco que entra em campo: humano confirmado usa o snapshot dos 11
     // + reservas; humano sem confirmar, a escalação salva; máquina escala
     // o melhor XI da formação dela.
+    const cacheElencoEfetivo = new Map<string, ElencoManagerRow[]>()
     const elencoEfetivoDe = (clube: ClubeManagerRow): ElencoManagerRow[] => {
+      const cache = cacheElencoEfetivo.get(clube.id)
+      if (cache) return cache
       const elenco = elencoDoClube(clube.id)
       const conf = snapshotConfirmacoes.find((c) => c.clube_id === clube.id)
+      let resultado: ElencoManagerRow[]
       if (conf?.titulares && conf.titulares.length === 11) {
-        return elenco.map((j) => {
+        resultado = elenco.map((j) => {
           const t = conf.titulares!.find((x) => x.jogador_id === j.id)
           return {
             ...j, titular: !!t,
@@ -999,11 +1066,11 @@ export default function ManagerPage() {
           }
         })
       }
-      if (!clube.dono_manager_id) {
+      else if (!clube.dono_manager_id) {
         const maq = escalacaoMaquina(clube.forca, clube.moral_elenco)
         const esc = autoEscalar(elenco, maq.formacao)
         const slots = slotsDaFormacao(maq.formacao)
-        return elenco.map((j) => {
+        resultado = elenco.map((j) => {
           const i = esc.titulares.indexOf(j.id)
           return {
             ...j, titular: i >= 0,
@@ -1011,8 +1078,11 @@ export default function ManagerPage() {
             posicao_escalacao: i >= 0 ? slots[i].posicao : null,
           }
         })
+      } else {
+        resultado = elenco
       }
-      return elenco
+      cacheElencoEfetivo.set(clube.id, resultado)
+      return resultado
     }
     const novosJogos: Record<string, unknown>[] = []
     const atualizacoes = new Map<string, Partial<ClubeManagerRow>>()
@@ -1367,7 +1437,9 @@ export default function ManagerPage() {
     }
     setMsg(descricao)
     setOcupado(false)
-    carregar()
+    // Sem carregar() aqui: recarregar o universo inteiro antes de
+    // abrir o ao vivo travava o fluxo no celular. Quem chama abre a
+    // exibição e recarrega ao fechar.
     return { descricao, jogosJornal, jogosAoVivo: novosJogos as unknown as JogoAoVivo[] }
   }
 
@@ -3223,6 +3295,50 @@ export default function ManagerPage() {
 
   return (
     <main className="min-h-screen bg-[#04140d] text-white">
+      {simulandoAoVivo && !aoVivo && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#04120b]/97 p-3 text-white sm:p-5" role="dialog" aria-label="Simulando rodada ao vivo">
+          <div className="mx-auto max-w-3xl pt-16 text-center">
+            <p className="text-xs font-black uppercase tracking-[0.25em] text-emerald-300">🔴 Rodada ao vivo</p>
+            <h2 className="mt-2 text-3xl font-black italic">{simulandoAoVivo.titulo}</h2>
+            {meuClube && (
+              <p className="mt-2 font-bold text-white/70">
+                ⭐ {meuClube.nome} em campo — a exibição minuto a minuto abre aqui, com 1x, 2x e 4x.
+              </p>
+            )}
+            {simulandoAoVivo.erro ? (
+              <>
+                <p className="mx-auto mt-6 max-w-md rounded-2xl bg-red-400/15 px-5 py-4 font-bold text-red-100 ring-1 ring-red-300/40">
+                  {simulandoAoVivo.erro}
+                </p>
+                <div className="mt-5 flex flex-wrap justify-center gap-2">
+                  <button
+                    onClick={() => {
+                      setSimulandoAoVivo((s) => s ? { ...s, erro: null } : s)
+                      tentarSimularSimultanea(true)
+                    }}
+                    className="rounded-full bg-emerald-400 px-6 py-3 font-black text-black">
+                    ▶ Tentar de novo
+                  </button>
+                  <button onClick={() => { setSimulandoAoVivo(null); carregar() }}
+                    className="rounded-full bg-white/10 px-5 py-3 font-black ring-1 ring-white/25">
+                    ✕ Fechar
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="mt-8 text-6xl font-black tabular-nums text-emerald-300">0&apos;</p>
+                <p className="mt-3 animate-pulse font-black text-white/80">
+                  Simulando a rodada do universo inteiro e gravando os jogos…
+                </p>
+                <p className="mt-2 text-sm font-bold text-white/50">
+                  Não fecha esta tela: o relógio começa assim que gravar.
+                </p>
+              </>
+            )}
+          </div>
+        </div>
+      )}
       {aoVivo && gruposExibicaoAoVivo.length > 0 && (
         <RodadaAoVivoManager
           titulo={aoVivo.titulo}
@@ -3234,7 +3350,7 @@ export default function ManagerPage() {
           inicioCompartilhadoEm={aoVivo.inicio}
           tecnicosOnline={tecnicosOnline}
           clubesOnlineIds={clubesOnlineIds}
-          onFechar={() => { setAoVivo(null); setAba('rodada') }}
+          onFechar={() => { setAoVivo(null); setAba('rodada'); carregar() }}
         />
       )}
       <div className="mx-auto w-full max-w-6xl px-4 pb-16 pt-5 sm:px-6">

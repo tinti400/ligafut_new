@@ -34,7 +34,7 @@ export type GrupoExibicaoAoVivo = GrupoAoVivo & {
   mostrarTabela: boolean
 }
 
-const VELOCIDADES = [0.5, 1, 2, 4]
+const VELOCIDADES = [1, 2, 4]
 
 export default function RodadaAoVivoManager({
   titulo,
@@ -135,9 +135,8 @@ export default function RodadaAoVivoManager({
     [grupo, minuto]
   )
 
-  if (!grupo) return null
-
-  const jogosOrdenados = useMemo(() => [...grupo.jogos].sort((a, b) => {
+  // Hooks sempre antes de qualquer retorno antecipado.
+  const jogosOrdenados = useMemo(() => [...(grupo?.jogos || [])].sort((a, b) => {
     const meuA = meuClubeId && (a.mandante_id === meuClubeId || a.visitante_id === meuClubeId) ? 0 : 1
     const meuB = meuClubeId && (b.mandante_id === meuClubeId || b.visitante_id === meuClubeId) ? 0 : 1
     const onlineA = onlineSet.has(a.mandante_id) || onlineSet.has(a.visitante_id) ? 0 : 1
@@ -149,6 +148,8 @@ export default function RodadaAoVivoManager({
   const LIMITE_JOGOS = 24
   const jogosVisiveis = mostrarTodosJogos
     ? jogosOrdenados : jogosOrdenados.slice(0, LIMITE_JOGOS)
+
+  if (!grupo) return null
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-[#04120b]/97 p-3 text-white sm:p-5" role="dialog" aria-label="Rodada ao vivo">
