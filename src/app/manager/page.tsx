@@ -150,7 +150,7 @@ export default function ManagerPage() {
   // aparece no clique e vira a exibição minuto a minuto assim que a
   // rodada grava — sem recarregar o universo inteiro no meio.
   const [simulandoAoVivo, setSimulandoAoVivo] = useState<{
-    titulo: string; erro: string | null
+    titulo: string; erro: string | null; etapa?: string
   } | null>(null)
   const [tecnicosOnline, setTecnicosOnline] = useState(1)
   const [clubesOnlineIds, setClubesOnlineIds] = useState<string[]>([])
@@ -785,7 +785,7 @@ export default function ManagerPage() {
       else if (data.tecnicos_online) setTecnicosOnline(data.tecnicos_online)
       setSimulandoAoVivo({
         titulo: `${data.fase === 'estadual' ? 'Estaduais' : 'Brasileiro'} · Rodada ${data.rodada}`,
-        erro: null,
+        erro: null, etapa: 'Reivindicando a rodada…',
       })
       setRodadaSimultanea({
         id: data.rodada_id, universo_id: universo.id,
@@ -949,6 +949,15 @@ export default function ManagerPage() {
     // Depois de um erro, só tenta de novo pelo botão — sem loop.
     if (!forcar && simulandoAoVivo?.erro) return
     if (!podeSimular(rodadaSimultanea, confirmacoes.length, clubesHumanos.length)) return
+    // Universo ainda carregando: NÃO reivindica nem simula. Simular com
+    // clubes/elencos vazios gerava 0 jogos e mesmo assim concluía a
+    // rodada e avançava o calendário — foi assim que a rodada 2 dos
+    // estaduais da Liga Tinti foi pulada (Palmeiras sem jogo nela).
+    // O efeito re-dispara quando o carregar() terminar (dep abaixo).
+    if (clubes.length < 100 || elencos.length === 0) {
+      setSimulandoAoVivo((s) => s ? { ...s, etapa: 'Carregando o universo…' } : s)
+      return
+    }
     simulandoRef.current = true
     const tituloRodada = `${rodadaSimultanea.fase === 'estadual' ? 'Estaduais' : 'Brasileiro'} · Rodada ${rodadaSimultanea.rodada}`
     try {
@@ -971,8 +980,17 @@ export default function ManagerPage() {
         return
       }
       if (data.tecnicos_online) setTecnicosOnline(Math.max(1, data.tecnicos_online))
-      setSimulandoAoVivo((s) => s || { titulo: tituloRodada, erro: null })
-      const resultado = await simularRodada(confirmacoes)
+      setSimulandoAoVivo((s) => s
+        ? { ...s, etapa: 'Simulando os jogos do universo…' }
+        : { titulo: tituloRodada, erro: null, etapa: 'Simulando os jogos do universo…' })
+      // Deixa a tela pintar a etapa antes do motor (síncrono) travar a UI.
+      await new Promise((r) => setTimeout(r, 30))
+      // Rodada/fase vêm do banco (rodada reivindicada), nunca do estado
+      // local rodadaFase — estado velho já fez a simulação gravar outra
+      // rodada que não a aberta.
+      const resultado = await simularRodada(
+        confirmacoes, rodadaSimultanea.rodada, rodadaSimultanea.fase,
+        (etapa) => setSimulandoAoVivo((s) => s ? { ...s, etapa } : s))
       if (!resultado) throw new Error('gravar_rodada')
       const jornal = gerarJornalRodada(
         data.fase === 'estadual' ? 'Estaduais' : 'Brasileiro',
@@ -1021,7 +1039,7 @@ export default function ManagerPage() {
       setOcupado(false)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rodadaSimultanea?.id, rodadaSimultanea?.status, confirmacoes.length, clubesHumanos.length, sessao?.manager_usuario_id, agoraTick, simulandoAoVivo?.erro, !!aoVivo])
+  }, [rodadaSimultanea?.id, rodadaSimultanea?.status, confirmacoes.length, clubesHumanos.length, sessao?.manager_usuario_id, agoraTick, simulandoAoVivo?.erro, !!aoVivo, clubes.length >= 100, elencos.length > 0])
 
   useEffect(() => { tentarSimularSimultanea() }, [tentarSimularSimultanea])
 
@@ -1052,8 +1070,13 @@ export default function ManagerPage() {
   // depois Brasileiro A–D com Copa do Brasil e continentais no meio
   // do ano. Clube sem divisão só joga o regional.
   async function simularRodada(
-    snapshotConfirmacoes: ConfirmacaoManagerRow[] = []
+    snapshotConfirmacoes: ConfirmacaoManagerRow[] = [],
+    rodadaAlvo?: number,
+    faseAlvo?: string,
+    onEtapa?: (etapa: string) => void
   ): Promise<{ descricao: string; jogosJornal: JogoJornal[]; jogosAoVivo: JogoAoVivo[] } | null> {
+    // Respira entre blocos do motor pra tela de progresso pintar.
+    const respirar = () => new Promise((r) => setTimeout(r, 0))
     if (!universo) return null
     setOcupado(true)
     const jogosJornal: JogoJornal[] = []
@@ -1366,12 +1389,16 @@ export default function ManagerPage() {
     }
 
     let descricao = ''
-    if (faseAtual === 'estadual') {
-      const rodada = rodadaFase + 1
+    if ((faseAlvo || faseAtual) === 'estadual') {
+      const rodada = rodadaAlvo ?? (rodadaFase + 1)
       simularLigasSulAmerica(rodada)
+      await respirar()
       simularLigasMundo(rodada)
+      await respirar()
       simularContinental('estadual', rodada)
       simularContinentaisMundo(rodada)
+      onEtapa?.('Simulando os estaduais…')
+      await respirar()
       const porUf = new Map<string, ClubeManagerRow[]>()
       for (const c of clubes.filter((c) => !c.pais || c.pais === 'Brasil')) {
         const chave = `${ufDoClube(c)}-${divisaoRegionalDoClube(c, clubes)}`
@@ -1407,7 +1434,7 @@ export default function ManagerPage() {
         }
       }
       const fimEstadual = rodada >= RODADAS_ESTADUAL
-      if (!(await gravarSimulacao(novosJogos, atualizacoes, golsPorJogador, eliminados, campeoes, transferidos))) {
+      if (!(await gravarSimulacao(novosJogos, atualizacoes, golsPorJogador, eliminados, campeoes, transferidos, onEtapa))) {
         setOcupado(false); return null
       }
       await supabaseManager.from('manager_universos').update(
@@ -1420,9 +1447,12 @@ export default function ManagerPage() {
         : `Rodada ${rodada} dos estaduais simulada (${faseRodada === 'classificatoria' ? 'fase classificatória' : 'mata-mata: ' + faseRodada}): ${novosJogos.length} jogos em ${porUf.size} divisões regionais — Paulistão, Carioca, Mineiro e todos os regionais juntos, como em janeiro.`
       setAba('calendario')
     } else {
-      const rodada = universo.rodada_atual + 1
+      const rodada = rodadaAlvo ?? (universo.rodada_atual + 1)
       simularLigasSulAmerica(21 + rodada)
+      await respirar()
       simularLigasMundo(21 + rodada)
+      onEtapa?.('Simulando Brasileiro e Copa do Brasil…')
+      await respirar()
       for (const div of ['A', 'B', 'C', 'D']) {
         const daDivisao = clubes.filter((c) => c.divisao === div)
         for (const { mandante, visitante } of gerarRodada(daDivisao, rodada)) {
@@ -1458,7 +1488,7 @@ export default function ManagerPage() {
       }
       simularContinental('nacional', rodada)
       simularContinentaisMundo(21 + rodada)
-      if (!(await gravarSimulacao(novosJogos, atualizacoes, golsPorJogador, eliminados, campeoes, transferidos))) {
+      if (!(await gravarSimulacao(novosJogos, atualizacoes, golsPorJogador, eliminados, campeoes, transferidos, onEtapa))) {
         setOcupado(false); return null
       }
       await supabaseManager.from('manager_universos')
@@ -1480,9 +1510,16 @@ export default function ManagerPage() {
     golsPorJogador: Map<string, number>,
     eliminados: { clube_id: string; competicao: string }[],
     campeoes: { clube_id: string; competicao: string }[],
-    transferidos: { clube_id: string; fase_entrada: string }[] = []
+    transferidos: { clube_id: string; fase_entrada: string }[] = [],
+    onEtapa?: (etapa: string) => void
   ): Promise<boolean> {
     if (!universo) return false
+    // Rodada sem jogo nenhum NUNCA conclui nem avança o calendário:
+    // era o caminho que pulava rodada em silêncio.
+    if (!novosJogos.length) {
+      setMsg('⚠️ A simulação não gerou jogo nenhum (universo ainda carregando?). A rodada foi destravada — tenta de novo.')
+      return false
+    }
     // Gravação idempotente: simulação abandonada pode ter gravado parte
     // da rodada; na retomada, fixture repetida é ignorada em vez de
     // derrubar a rodada inteira com duplicate key.
@@ -1495,55 +1532,70 @@ export default function ManagerPage() {
       vistos.add(chave)
       return true
     })
+    // Gravação paralela: antes era tudo em sequência (jogos em lotes,
+    // depois clubes, depois gols…), somando RTT + upload de cada lote
+    // no 4G. Jogos primeiro (lotes em paralelo); o resto, tabelas
+    // independentes, tudo junto.
+    onEtapa?.(`Gravando ${jogosUnicos.length} jogos…`)
+    const lotesJogos: Record<string, unknown>[][] = []
     for (let i = 0; i < jogosUnicos.length; i += 500) {
-      const { error } = await supabaseManager
-        .from('manager_jogos')
-        .upsert(jogosUnicos.slice(i, i + 500), {
-          onConflict: 'universo_id,competicao,temporada,rodada,mandante_id,visitante_id',
-          ignoreDuplicates: true,
-        })
-      if (error) { setMsg('Erro ao gravar a rodada: ' + error.message); return false }
+      lotesJogos.push(jogosUnicos.slice(i, i + 500))
     }
+    const resultadosJogos = await Promise.all(lotesJogos.map((lote) =>
+      supabaseManager.from('manager_jogos').upsert(lote, {
+        onConflict: 'universo_id,competicao,temporada,rodada,mandante_id,visitante_id',
+        ignoreDuplicates: true,
+      })))
+    const erroJogos = resultadosJogos.find((r) => r.error)?.error
+    if (erroJogos) { setMsg('Erro ao gravar a rodada: ' + erroJogos.message); return false }
+    onEtapa?.('Atualizando moral, caixa e artilharia…')
     const loteClubes = [...atualizacoes.entries()].map(([id, dados]) => ({ id, ...dados }))
-    const { error: erroLote } = await supabaseManager
-      .rpc('manager_atualizar_clubes', { p_lote: loteClubes })
-    if (erroLote) {
-      await Promise.all(loteClubes.map(({ id, ...dados }) =>
-        supabaseManager.from('manager_clubes').update(dados).eq('id', id)))
-    }
     const loteGols = [...golsPorJogador.entries()]
       .map(([jogador_id, gols]) => ({ jogador_id, gols }))
-    const { error: erroGols } = await supabaseManager
-      .rpc('manager_somar_gols', { p_lote: loteGols })
-    if (erroGols) {
-      await Promise.all(loteGols.map(({ jogador_id, gols }) => {
-        const atual = elencos.find((j) => j.id === jogador_id)
-        return supabaseManager.from('manager_elencos')
-          .update({ gols_temporada: (atual?.gols_temporada || 0) + gols })
-          .eq('id', jogador_id)
-      }))
-    }
-    await Promise.all(eliminados.map((e) =>
-      supabaseManager.from('manager_clube_competicoes').update({ status: 'eliminado' })
-        .eq('universo_id', universo.id).eq('clube_id', e.clube_id)
-        .eq('competicao', e.competicao).eq('temporada', universo.temporada)
-    ))
-    // Perdedor da 3ª fase / 3º do grupo da Libertadores entra na Sul-Americana.
-    for (const t of transferidos) {
-      await supabaseManager.from('manager_clube_competicoes').upsert({
-        universo_id: universo.id, clube_id: t.clube_id, competicao: 'Sul-Americana',
-        temporada: universo.temporada, status: 'classificado',
-        fase_entrada: t.fase_entrada,
-        criterio: t.fase_entrada === 'playoff'
-          ? '3º do grupo da Libertadores: playoffs da Sul-Americana'
-          : 'Perdedor da 3ª fase preliminar da Libertadores: grupos da Sul-Americana',
-      }, { onConflict: 'universo_id,clube_id,competicao,temporada' })
-    }
-    await Promise.all(campeoes.map((e) =>
-      supabaseManager.from('manager_clube_competicoes').update({ status: 'campeao' })
-        .eq('universo_id', universo.id).eq('clube_id', e.clube_id)
-        .eq('competicao', e.competicao).eq('temporada', universo.temporada)
-    ))
+    await Promise.all([
+      (async () => {
+        const { error: erroLote } = await supabaseManager
+          .rpc('manager_atualizar_clubes', { p_lote: loteClubes })
+        if (erroLote) {
+          await Promise.all(loteClubes.map(({ id, ...dados }) =>
+            supabaseManager.from('manager_clubes').update(dados).eq('id', id)))
+        }
+      })(),
+      (async () => {
+        const { error: erroGols } = await supabaseManager
+          .rpc('manager_somar_gols', { p_lote: loteGols })
+        if (erroGols) {
+          await Promise.all(loteGols.map(({ jogador_id, gols }) => {
+            const atual = elencos.find((j) => j.id === jogador_id)
+            return supabaseManager.from('manager_elencos')
+              .update({ gols_temporada: (atual?.gols_temporada || 0) + gols })
+              .eq('id', jogador_id)
+          }))
+        }
+      })(),
+      Promise.all(eliminados.map((e) =>
+        supabaseManager.from('manager_clube_competicoes').update({ status: 'eliminado' })
+          .eq('universo_id', universo.id).eq('clube_id', e.clube_id)
+          .eq('competicao', e.competicao).eq('temporada', universo.temporada)
+      )),
+      // Perdedor da 3ª fase / 3º do grupo da Libertadores entra na Sul-Americana.
+      Promise.all(transferidos.map((t) =>
+        supabaseManager.from('manager_clube_competicoes').upsert({
+          universo_id: universo.id, clube_id: t.clube_id, competicao: 'Sul-Americana',
+          temporada: universo.temporada, status: 'classificado',
+          fase_entrada: t.fase_entrada,
+          criterio: t.fase_entrada === 'playoff'
+            ? '3º do grupo da Libertadores: playoffs da Sul-Americana'
+            : 'Perdedor da 3ª fase preliminar da Libertadores: grupos da Sul-Americana',
+        }, { onConflict: 'universo_id,clube_id,competicao,temporada' })
+      )),
+      Promise.all(campeoes.map((e) =>
+        supabaseManager.from('manager_clube_competicoes').update({ status: 'campeao' })
+          .eq('universo_id', universo.id).eq('clube_id', e.clube_id)
+          .eq('competicao', e.competicao).eq('temporada', universo.temporada)
+      )),
+    ])
+    onEtapa?.('Abrindo a exibição ao vivo…')
     return true
   }
 
@@ -3376,8 +3428,11 @@ export default function ManagerPage() {
               <>
                 <p className="mt-8 text-6xl font-black tabular-nums text-emerald-300">0&apos;</p>
                 <p className="mt-3 animate-pulse font-black text-white/80">
-                  Simulando a rodada do universo inteiro e gravando os jogos…
+                  {simulandoAoVivo.etapa || 'Simulando a rodada do universo inteiro e gravando os jogos…'}
                 </p>
+                <div className="mx-auto mt-4 h-2 w-64 overflow-hidden rounded-full bg-white/10">
+                  <div className="h-full w-1/2 animate-pulse rounded-full bg-emerald-400" />
+                </div>
                 <p className="mt-2 text-sm font-bold text-white/50">
                   Não fecha esta tela: o relógio começa assim que gravar.
                 </p>
