@@ -18,6 +18,7 @@ export type RodadaSimultanea = {
   prazo_horas: number
   auto_abrir_proxima: boolean
   aberta_em: string
+  reivindicada_em?: string | null
   simulada_em?: string | null
   jornal?: string | null
 }
@@ -41,6 +42,16 @@ export function prazoVencido(prazoEm: string | Date, agora: Date = new Date()): 
   return new Date(prazoEm).getTime() <= agora.getTime()
 }
 
+/** Simulação abandonada no meio (cliente caiu): reivindicada há
+ * mais de 5 minutos e nunca concluiu — pode rodar de novo. */
+export function simulacaoTravada(
+  rodada: RodadaSimultanea | null, agora: Date = new Date()
+): boolean {
+  if (!rodada || rodada.status !== 'simulando') return false
+  const desde = rodada.reivindicada_em || rodada.aberta_em
+  return new Date(desde).getTime() <= agora.getTime() - 5 * 60 * 1000
+}
+
 export function estadoRodada(
   rodada: RodadaSimultanea | null,
   confirmados: number,
@@ -49,14 +60,16 @@ export function estadoRodada(
 ): EstadoRodada {
   if (!rodada) return 'sem_rodada'
   if (rodada.status === 'simulada') return 'simulada'
-  if (rodada.status === 'simulando') return 'simulando'
+  if (rodada.status === 'simulando') return simulacaoTravada(rodada, agora) ? 'pronta' : 'simulando'
   if (rodada.status !== 'aberta') return 'sem_rodada'
   if (todosConfirmaram(confirmados, totalHumanos)) return 'pronta'
   if (prazoVencido(rodada.prazo_em, agora)) return 'vencida'
   return 'aguardando'
 }
 
-/** Pode simular: todos prontos ou prazo vencido. Nunca antes disso. */
+/** Pode simular: todos prontos, prazo vencido ou simulação travada
+ * retomada. O start solo online vence o prazo no ato (banco), então
+ * aqui ele já cai em 'vencida' — sem cascata nas próximas rodadas. */
 export function podeSimular(
   rodada: RodadaSimultanea | null,
   confirmados: number,

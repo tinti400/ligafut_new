@@ -23,7 +23,7 @@ try {
   mod = await import(pathToFileURL(arquivo).href)
 }
 const {
-  todosConfirmaram, prazoVencido, estadoRodada, podeSimular,
+  todosConfirmaram, prazoVencido, estadoRodada, podeSimular, simulacaoTravada,
   tempoRestanteMs, formatarTempoRestante, escalacaoMaquina, gerarJornalRodada,
 } = mod
 
@@ -65,10 +65,22 @@ t('sem humanos: rodada já nasce pronta', () => {
   assert.equal(estadoRodada(rodada('aberta', futuro), 0, 0, agora), 'pronta')
 })
 
-t('simulando/simulada não simulam de novo', () => {
-  assert.equal(podeSimular(rodada('simulando', passado), 3, 3, agora), false)
+t('simulando recente não simula de novo; travada há 5+ min retoma', () => {
+  const recente = { ...rodada('simulando', passado), reivindicada_em: '2026-12-28T11:58:00Z' }
+  const travada = { ...rodada('simulando', passado), reivindicada_em: '2026-12-28T11:50:00Z' }
+  assert.equal(simulacaoTravada(recente, agora), false)
+  assert.equal(podeSimular(recente, 3, 3, agora), false)
+  assert.equal(simulacaoTravada(travada, agora), true)
+  assert.equal(estadoRodada(travada, 1, 3, agora), 'pronta')
+  assert.equal(podeSimular(travada, 1, 3, agora), true)
   assert.equal(podeSimular(rodada('simulada', passado), 3, 3, agora), false)
   assert.equal(estadoRodada(null, 0, 0, agora), 'sem_rodada')
+})
+
+t('start solo vence o prazo no ato: aberta com prazo vencido simula já', () => {
+  // Banco: único técnico online => prazo_em = now() no start, mesmo
+  // com outros humanos sem confirmar e data do calendário futura.
+  assert.equal(podeSimular(rodada('aberta', passado), 1, 4, agora), true)
 })
 
 t('tempo restante formatado', () => {

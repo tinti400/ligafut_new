@@ -315,6 +315,11 @@ export default function ManagerPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [universo?.id, !!rodadaSimultanea, !!aoVivo])
 
+  // Prazo da rodada salvo pelo ADM da liga alimenta o input.
+  useEffect(() => {
+    if (universo?.prazo_rodada_horas) setPrazoHoras(String(universo.prazo_rodada_horas))
+  }, [universo?.id, universo?.prazo_rodada_horas])
+
   // Presença na liga: heartbeat de 30s; a contagem trava o "pular"
   // da rodada ao vivo quando há 2+ técnicos online (regra do Bruno).
   useEffect(() => {
@@ -728,25 +733,56 @@ export default function ManagerPage() {
   }
 
   // START: o calendário do ano já vem pronto; o ADM só dá o start na
-  // próxima data. Sozinho na liga, simula na hora; com mais técnicos,
-  // abre a confirmação simultânea (prazo padrão 24h).
+  // próxima data. A data do calendário (ex.: 14/01) é referência do
+  // universo e NÃO trava: único técnico online, simula na hora. Com
+  // mais técnicos online, vale o prazo que o ADM configurou pra liga
+  // (input abaixo, salvo no banco): gira quando todos confirmarem ou
+  // o prazo vencer.
   async function startRodada() {
     if (!universo || !sessao || ocupado) return
+    const horas = Number(prazoHoras.replace(',', '.'))
     setOcupado(true)
     const { data, error } = await supabaseManager.rpc('manager_start_rodada', {
       p_universo: universo.id, p_ator_manager_id: sessao.manager_usuario_id,
+      p_prazo_horas: prazoDataHora ? null : (horas > 0 ? horas : null),
+      p_prazo_em: prazoDataHora ? new Date(prazoDataHora).toISOString() : null,
     })
     if (error || !data?.ok) {
       setMsg(data?.erro === 'temporada_encerrada'
         ? '🏁 Calendário do ano completo! Encerra a temporada pra gerar o calendário do ano seguinte.'
         : data?.erro === 'sem_permissao'
           ? 'Só o ADM desta liga dá o start.'
-          : 'Não consegui dar o start — confere se a rodada já está simulando.')
+          : data?.erro === 'prazo_passado'
+            ? 'Esse prazo já passou — escolhe um horário futuro pro limite da rodada.'
+            : 'Não consegui dar o start — tenta de novo em alguns segundos.')
       setOcupado(false); carregar(); return
     }
+    setPrazoDataHora('')
     setMsg(data.pronta
-      ? `▶ Start! ${data.fase === 'estadual' ? 'Estaduais' : 'Brasileiro'} rodada ${data.rodada} (${formatarDataCalendario(data.data_jogo)}) simulando de uma vez…`
-      : `▶ Start dado: ${data.fase === 'estadual' ? 'Estaduais' : 'Brasileiro'} rodada ${data.rodada} (${formatarDataCalendario(data.data_jogo)}). ${data.confirmados} de ${data.total_humanos} técnicos prontos — gira quando todos confirmarem ou o prazo vencer.`)
+      ? `▶ Start agora! ${data.fase === 'estadual' ? 'Estaduais' : 'Brasileiro'} rodada ${data.rodada} simulando de uma vez${data.solo_online ? ' — você é o único técnico online, a data do calendário (' + formatarDataCalendario(data.data_jogo) + ') é só referência e não trava' : ''}${data.destravada ? ' (rodada estava travada em simulação e foi destravada)' : ''}…`
+      : `▶ Start dado: ${data.fase === 'estadual' ? 'Estaduais' : 'Brasileiro'} rodada ${data.rodada}. ${data.confirmados} de ${data.total_humanos} técnicos prontos (${data.tecnicos_online} online) — gira quando todos confirmarem ou até ${new Date(data.prazo_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}, limite que você definiu como ADM.`)
+    setOcupado(false); carregar()
+  }
+
+  // ADM decide o limite pra rodada ir: salva o prazo na liga e aplica
+  // na rodada já aberta, se houver.
+  async function salvarPrazoRodada() {
+    if (!universo || !sessao || ocupado) return
+    const horas = Number(prazoHoras.replace(',', '.'))
+    if (!prazoDataHora && (!horas || horas <= 0)) {
+      setMsg('Informa o prazo da rodada em horas ou uma data/hora fixa.'); return
+    }
+    setOcupado(true)
+    const { data, error } = await supabaseManager.rpc('manager_definir_prazo_rodada', {
+      p_universo: universo.id, p_ator_manager_id: sessao.manager_usuario_id,
+      p_prazo_horas: prazoDataHora ? null : horas,
+      p_prazo_em: prazoDataHora ? new Date(prazoDataHora).toISOString() : null,
+    })
+    setMsg(error || !data?.ok
+      ? data?.erro === 'prazo_passado' ? 'Esse prazo já passou — escolhe um horário futuro.'
+        : 'Não consegui salvar o prazo (só ADM desta liga).'
+      : `⏱️ Prazo da rodada salvo: gira quando todos confirmarem ou até ${new Date(data.prazo_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} (${data.prazo_horas}h a partir do start). Vale pras próximas rodadas.`)
+    setPrazoDataHora('')
     setOcupado(false); carregar()
   }
 
@@ -3282,24 +3318,25 @@ export default function ManagerPage() {
               <p className="text-sm font-bold leading-relaxed text-white/75">
                 📅 Calendário de {universo?.temporada} pronto desde 01/01: 59 datas com todas as competições.
                 {proximaData
-                  ? <> Próxima data: <strong className="text-emerald-300">{proximaData.titulo} · {formatarDataCalendario(proximaData.data)}</strong> — {proximaData.competicoes.slice(0, 3).join(' · ')}. É só dar o start.</>
+                  ? <> Próxima: <strong className="text-emerald-300">{proximaData.titulo}</strong> — {proximaData.competicoes.slice(0, 3).join(' · ')}. Data no calendário: {formatarDataCalendario(proximaData.data)} (referência do universo, não trava o start).</>
                   : ' Ano completo — encerra a temporada pra gerar o calendário seguinte.'}
               </p>
               {proximaData && (
                 <button onClick={startRodada} disabled={ocupado}
                   className="mt-3 rounded-full bg-emerald-400 px-8 py-3.5 text-lg font-black text-black transition hover:bg-emerald-300 disabled:opacity-50">
-                  ▶ START — {proximaData.titulo} ({formatarDataCalendario(proximaData.data)})
+                  ▶ START AGORA — {proximaData.titulo}
                 </button>
               )}
               <p className="mt-2 text-xs font-bold text-white/50">
-                Sozinho na liga, o start simula na hora. Com mais técnicos, abre a confirmação de todos (prazo 24h).
+                Único técnico online? O start simula na hora, ignorando a data do calendário.
+                Com mais técnicos online, gira quando todos confirmarem ou no limite que você definir abaixo.
               </p>
             </div>
-            {!rodadaSimultanea && (
-              <details className="w-full">
-                <summary className="cursor-pointer text-xs font-black uppercase tracking-widest text-white/45">
-                  Avançado: abrir com prazo personalizado
-                </summary>
+            {(
+              <div className="w-full">
+                <p className="text-xs font-black uppercase tracking-widest text-white/45">
+                  ⏱️ Limite pra rodada ir — você, ADM, decide (salvo: {universo?.prazo_rodada_horas || 24}h)
+                </p>
                 <span className="mt-2 flex flex-wrap items-end gap-2">
                   <label className="text-xs font-black uppercase tracking-widest text-white/55">
                     Prazo (horas)
@@ -3315,12 +3352,18 @@ export default function ManagerPage() {
                     <input type="checkbox" checked={autoAbrirProxima} onChange={(e) => setAutoAbrirProxima(e.target.checked)} />
                     Avanço automático
                   </label>
-                  <button onClick={abrirRodadaSimultanea} disabled={ocupado}
+                  <button onClick={salvarPrazoRodada} disabled={ocupado}
                     className="rounded-full bg-white/10 px-6 py-3 font-black ring-1 ring-white/25 disabled:opacity-50">
-                    Abrir com esse prazo
+                    Salvar prazo do ADM
                   </button>
+                  {!rodadaSimultanea && (
+                    <button onClick={abrirRodadaSimultanea} disabled={ocupado}
+                      className="rounded-full bg-white/10 px-6 py-3 font-black ring-1 ring-white/25 disabled:opacity-50">
+                      Abrir rodada com esse prazo
+                    </button>
+                  )}
                 </span>
-              </details>
+              </div>
             )}
             <button onClick={() => definirJanela(!janelaAberta)} disabled={ocupado}
               className="rounded-full bg-fuchsia-300 px-6 py-3 font-black text-black disabled:opacity-50">
@@ -3487,7 +3530,7 @@ export default function ManagerPage() {
                 {ehAdminLiga && proximaData && (
                   <button onClick={startRodada} disabled={ocupado}
                     className="ml-auto rounded-full bg-emerald-400 px-6 py-2.5 font-black text-black disabled:opacity-50">
-                    ▶ START — {proximaData.titulo} ({formatarDataCalendario(proximaData.data)})
+                    ▶ START AGORA — {proximaData.titulo}
                   </button>
                 )}
               </div>

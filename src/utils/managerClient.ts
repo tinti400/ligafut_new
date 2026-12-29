@@ -22,6 +22,7 @@ export type Universo = {
   descricao?: string | null
   data_inicio?: string | null
   data_atual?: string | null
+  prazo_rodada_horas?: number | null
 }
 
 export type PropostaManagerRow = {
@@ -139,6 +140,7 @@ export type RodadaManagerRow = {
   prazo_horas: number
   auto_abrir_proxima: boolean
   aberta_em: string
+  reivindicada_em?: string | null
   simulada_em?: string | null
   jornal?: string | null
 }
