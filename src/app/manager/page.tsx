@@ -757,6 +757,15 @@ export default function ManagerPage() {
     if (!universo || !sessao || ocupado) return
     const horas = Number(prazoHoras.replace(',', '.'))
     setOcupado(true)
+    // Overlay ao vivo já no clique: o RPC do start roda por trás e a
+    // exibição abre assim que a competição do teu clube simular —
+    // sem esperar o universo inteiro simular e gravar.
+    if (proximaData) {
+      setSimulandoAoVivo({
+        titulo: `${proximaData.fase === 'estadual' ? 'Estaduais' : 'Brasileiro'} · Rodada ${proximaData.rodada}`,
+        erro: null, etapa: 'Dando o start…',
+      })
+    }
     const { data, error } = await supabaseManager.rpc('manager_start_rodada', {
       p_universo: universo.id, p_ator_manager_id: sessao.manager_usuario_id,
       p_prazo_horas: prazoDataHora ? null : (horas > 0 ? horas : null),
@@ -770,6 +779,7 @@ export default function ManagerPage() {
           : data?.erro === 'prazo_passado'
             ? 'Esse prazo já passou — escolhe um horário futuro pro limite da rodada.'
             : 'Não consegui dar o start — tenta de novo em alguns segundos.')
+      setSimulandoAoVivo(null)
       setOcupado(false); carregar(); return
     }
     setPrazoDataHora('')
@@ -796,6 +806,7 @@ export default function ManagerPage() {
         simulada_em: null, jornal: null,
       } as RodadaManagerRow)
     } else {
+      setSimulandoAoVivo(null)
       carregar()
     }
   }
@@ -959,6 +970,7 @@ export default function ManagerPage() {
       return
     }
     simulandoRef.current = true
+    setSimulandoAoVivo((s) => s ? { ...s, etapa: 'Reivindicando a rodada…' } : s)
     const tituloRodada = `${rodadaSimultanea.fase === 'estadual' ? 'Estaduais' : 'Brasileiro'} · Rodada ${rodadaSimultanea.rodada}`
     try {
       const { data, error } = await supabaseManager.rpc('manager_reivindicar_simulacao', {
@@ -988,9 +1000,25 @@ export default function ManagerPage() {
       // Rodada/fase vêm do banco (rodada reivindicada), nunca do estado
       // local rodadaFase — estado velho já fez a simulação gravar outra
       // rodada que não a aberta.
+      // Ao vivo abre assim que a competição do teu clube simula; o
+      // resto do universo simula e grava em segundo plano enquanto a
+      // exibição já anda. No fim, jogos/jornal completos entram na
+      // mesma tela (mesmo início = relógio não reinicia); se você já
+      // fechou, nada reabre sozinho.
+      const inicioAoVivo = new Date().toISOString()
+      let abriuAoVivoCedo = false
       const resultado = await simularRodada(
         confirmacoes, rodadaSimultanea.rodada, rodadaSimultanea.fase,
-        (etapa) => setSimulandoAoVivo((s) => s ? { ...s, etapa } : s))
+        (etapa) => setSimulandoAoVivo((s) => s ? { ...s, etapa } : s),
+        (jogosCedo) => {
+          abriuAoVivoCedo = true
+          setSimulandoAoVivo(null)
+          setAoVivo({
+            titulo: tituloRodada, jogos: jogosCedo, jornal: null,
+            modo: 'ao_vivo', inicio: inicioAoVivo,
+          })
+          setAba('rodada')
+        })
       if (!resultado) throw new Error('gravar_rodada')
       const jornal = gerarJornalRodada(
         data.fase === 'estadual' ? 'Estaduais' : 'Brasileiro',
@@ -1014,11 +1042,17 @@ export default function ManagerPage() {
       // universo inteiro fica pra quando fechar a exibição. A tela
       // fica aberta minuto a minuto até o Bruno fechar/pular.
       setSimulandoAoVivo(null)
-      setAoVivo({
-        titulo: tituloRodada,
-        jogos: resultado.jogosAoVivo, jornal, modo: 'ao_vivo',
-        inicio: new Date().toISOString(),
-      })
+      if (abriuAoVivoCedo) {
+        setAoVivo((prev) => prev && prev.inicio === inicioAoVivo
+          ? { ...prev, jogos: resultado.jogosAoVivo, jornal }
+          : prev)
+      } else {
+        setAoVivo({
+          titulo: tituloRodada,
+          jogos: resultado.jogosAoVivo, jornal, modo: 'ao_vivo',
+          inicio: inicioAoVivo,
+        })
+      }
       setAba('rodada')
     } catch (e) {
       // Erro nunca mais silencioso nem rodada travada em "simulando":
@@ -1029,10 +1063,12 @@ export default function ManagerPage() {
         })
       } catch { /* destravamento por tempo continua valendo */ }
       setRodadaSimultanea((r) => r ? { ...r, status: 'aberta', reivindicada_em: null } : r)
-      setSimulandoAoVivo({
+      // Se o ao vivo já abriu, o erro vai só na mensagem (a exibição
+      // continua; a rodada destravada tenta de novo no próximo start).
+      setSimulandoAoVivo((s) => s ? {
         titulo: tituloRodada,
         erro: 'A simulação tropeçou no caminho. A rodada foi destravada — aperta em tentar de novo.',
-      })
+      } : s)
       setMsg('⚠️ A simulação da rodada tropeçou e foi destravada. Tenta de novo pelo botão na tela ao vivo.')
     } finally {
       simulandoRef.current = false
@@ -1073,10 +1109,37 @@ export default function ManagerPage() {
     snapshotConfirmacoes: ConfirmacaoManagerRow[] = [],
     rodadaAlvo?: number,
     faseAlvo?: string,
-    onEtapa?: (etapa: string) => void
+    onEtapa?: (etapa: string) => void,
+    onAoVivoPronto?: (jogos: JogoAoVivo[]) => void
   ): Promise<{ descricao: string; jogosJornal: JogoJornal[]; jogosAoVivo: JogoAoVivo[] } | null> {
     // Respira entre blocos do motor pra tela de progresso pintar.
     const respirar = () => new Promise((r) => setTimeout(r, 0))
+    // Abre a exibição e espera ela pintar antes do resto do universo
+    // simular/gravar em segundo plano (start -> ao vivo em ~1s, não
+    // depois dos ~800 jogos gravados).
+    let aoVivoAberto = false
+    const abrirAoVivoCedo = async () => {
+      if (aoVivoAberto || !onAoVivoPronto || !novosJogos.length) return
+      if (meuClube && !novosJogos.some((j) =>
+        j.mandante_id === meuClube.id || j.visitante_id === meuClube.id)) return
+      aoVivoAberto = true
+      onAoVivoPronto([...novosJogos] as unknown as JogoAoVivo[])
+      await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)))
+    }
+    const confirmacoesPorClube = new Map(
+      snapshotConfirmacoes.map((c) => [c.clube_id, c]))
+    const clubesPorPais = new Map<string, ClubeManagerRow[]>()
+    const clubesPorLigaPais = new Map<string, ClubeManagerRow[]>()
+    for (const c of clubes) {
+      if (c.pais) {
+        const l = clubesPorPais.get(c.pais)
+        if (l) l.push(c); else clubesPorPais.set(c.pais, [c])
+      }
+      if (c.liga_pais) {
+        const l = clubesPorLigaPais.get(c.liga_pais)
+        if (l) l.push(c); else clubesPorLigaPais.set(c.liga_pais, [c])
+      }
+    }
     if (!universo) return null
     setOcupado(true)
     const jogosJornal: JogoJornal[] = []
@@ -1086,7 +1149,7 @@ export default function ManagerPage() {
     const escalacaoDe = (clube: ClubeManagerRow) => {
       const cache = cacheEscalacao.get(clube.id)
       if (cache) return cache
-      const conf = snapshotConfirmacoes.find((c) => c.clube_id === clube.id)
+      const conf = confirmacoesPorClube.get(clube.id)
       let resultado: ClubeManagerRow
       if (conf) resultado = { ...clube, formacao: conf.formacao, tatica: conf.tatica }
       else if (clube.dono_manager_id) resultado = clube
@@ -1105,7 +1168,7 @@ export default function ManagerPage() {
       const cache = cacheElencoEfetivo.get(clube.id)
       if (cache) return cache
       const elenco = elencoDoClube(clube.id)
-      const conf = snapshotConfirmacoes.find((c) => c.clube_id === clube.id)
+      const conf = confirmacoesPorClube.get(clube.id)
       let resultado: ElencoManagerRow[]
       if (conf?.titulares && conf.titulares.length === 11) {
         resultado = elenco.map((j) => {
@@ -1135,6 +1198,14 @@ export default function ManagerPage() {
       cacheElencoEfetivo.set(clube.id, resultado)
       return resultado
     }
+    const cacheForca = new Map<string, number>()
+    const forcaEfetivaDe = (clube: ClubeManagerRow, elenco: ElencoManagerRow[]) => {
+      const cache = cacheForca.get(clube.id)
+      if (cache != null) return cache
+      const forca = elenco.length ? forcaDoElenco(elenco) : clube.forca
+      cacheForca.set(clube.id, forca)
+      return forca
+    }
     const novosJogos: Record<string, unknown>[] = []
     const atualizacoes = new Map<string, Partial<ClubeManagerRow>>()
     const golsPorJogador = new Map<string, number>()
@@ -1153,8 +1224,8 @@ export default function ManagerPage() {
       const elencoM = elencoEfetivoDe(mandante)
       const elencoV = elencoEfetivoDe(visitante)
       const placar = simularJogo(
-        { ...escalacaoDe(mandante), forca: elencoM.length ? forcaDoElenco(elencoM) : mandante.forca },
-        { ...escalacaoDe(visitante), forca: elencoV.length ? forcaDoElenco(elencoV) : visitante.forca }
+        { ...escalacaoDe(mandante), forca: forcaEfetivaDe(mandante, elencoM) },
+        { ...escalacaoDe(visitante), forca: forcaEfetivaDe(visitante, elencoV) }
       )
       // Mata-mata decisivo empatado no agregado: pênaltis, sem adulterar
       // o placar — vencedor registrado à parte (regulamento: sem gol fora).
@@ -1180,7 +1251,7 @@ export default function ManagerPage() {
         }
       }
       const subsDe = (clube: ClubeManagerRow) => {
-        const conf = snapshotConfirmacoes.find((c) => c.clube_id === clube.id)
+        const conf = confirmacoesPorClube.get(clube.id)
         return (conf?.substituicoes || clube.substituicoes || []) as SubstituicaoPlanejada[]
       }
       const artilheiros = [
@@ -1235,8 +1306,8 @@ export default function ManagerPage() {
         const confrontos = confrontosContinental(
           competicao, etapa, clubes, entradas, jogos as JogoContinental[])
         for (const conf of confrontos) {
-          const mandante = clubes.find((c) => c.id === conf.mandante_id)!
-          const visitante = clubes.find((c) => c.id === conf.visitante_id)!
+          const mandante = clubesPorId.get(conf.mandante_id)!
+          const visitante = clubesPorId.get(conf.visitante_id)!
           if (!mandante || !visitante) continue
           registrar(competicao, etapa, rodadaJogo, mandante, visitante, { decisivo: conf.decisivo })
         }
@@ -1260,9 +1331,14 @@ export default function ManagerPage() {
     // 1–21 nos estaduais brasileiros, 22–59 no nacional, com ritmo 2/3
     // pra caber no formato de cada país. Playoff dos 8 melhores onde o
     // regulamento pede (Argentina, Uruguai, Colômbia, Peru, Venezuela).
-    const simularLigasSulAmerica = (rodadaGlobal: number) => {
-      for (const liga of LIGAS_SUL_AMERICA) {
-        const doPais = clubes.filter((c) => c.pais === liga.pais)
+    const simularLigasSulAmerica = async (rodadaGlobal: number) => {
+      let bloco = 0
+      const ligasOrdem = [...LIGAS_SUL_AMERICA].sort((a, b) =>
+        (a.pais === meuClube?.pais ? 0 : 1) - (b.pais === meuClube?.pais ? 0 : 1))
+      for (const liga of ligasOrdem) {
+        if (++bloco % 3 === 0) await respirar()
+        if (bloco === 2) await abrirAoVivoCedo() // liga do teu clube (1ª) já simulou
+        const doPais = clubesPorPais.get(liga.pais) || []
         if (doPais.length < 2) continue
         const total = liga.rodadasLiga + liga.rodadasPlayoff
         const rodadaLiga = Math.floor((rodadaGlobal - 1) * 2 / 3) + 1
@@ -1278,13 +1354,13 @@ export default function ManagerPage() {
           const tab = tabelaManager(doPais, jogos.filter((j) => j.competicao === liga.competicao))
           const etapa = rodadaLiga - liga.rodadasLiga // 1 quartas, 2 semi, 3 final
           const qtd = etapa === 1 ? 8 : etapa === 2 ? 4 : 2
-          let vivos = tab.slice(0, 8).map((l) => clubes.find((c) => c.id === l.clube_id)!).filter(Boolean)
+          let vivos = tab.slice(0, 8).map((l) => clubesPorId.get(l.clube_id)!).filter(Boolean)
           if (etapa > 1) {
             const previos = jogos.filter((j) => j.competicao === liga.competicao && j.rodada === rodadaLiga - 1)
             vivos = previos.map((j) => {
               const vencedorId = j.vencedor_penaltis_id ||
                 ((j.gols_mandante || 0) > (j.gols_visitante || 0) ? j.mandante_id : j.visitante_id)
-              return clubes.find((c) => c.id === vencedorId)!
+              return clubesPorId.get(vencedorId)!
             }).filter(Boolean)
           }
           const ordenados = [...vivos].sort((a, b) => b.forca - a.forca).slice(0, qtd)
@@ -1305,9 +1381,14 @@ export default function ManagerPage() {
     // Ligas do mundo (UEFA/AFC/CAF/Concacaf/OFC): cada uma no seu
     // formato fiel, espalhadas pela rodada global do universo, com
     // playoff dos melhores onde o regulamento pede.
-    const simularLigasMundo = (rodadaGlobal: number) => {
-      for (const liga of LIGAS_MUNDO) {
-        const daLiga = clubes.filter((c) => c.liga_pais === liga.nome)
+    const simularLigasMundo = async (rodadaGlobal: number) => {
+      let bloco = 0
+      const ligasOrdem = [...LIGAS_MUNDO].sort((a, b) =>
+        (a.nome === meuClube?.liga_pais ? 0 : 1) - (b.nome === meuClube?.liga_pais ? 0 : 1))
+      for (const liga of ligasOrdem) {
+        if (++bloco % 15 === 0) await respirar()
+        if (bloco === 2) await abrirAoVivoCedo() // liga do teu clube (1ª) já simulou
+        const daLiga = clubesPorLigaPais.get(liga.nome) || []
         if (daLiga.length < 2) continue
         const { liga: rodadasLiga, playoff } = rodadasLigaMundo(liga, daLiga.length)
         const total = rodadasLiga + playoff
@@ -1332,14 +1413,14 @@ export default function ManagerPage() {
             const etapa = rodadaLiga - rodadasLiga
             const qtd = etapa === 1 ? 8 : etapa === 2 ? 4 : 2
             let vivos = tab.slice(0, 8)
-              .map((l) => clubes.find((c) => c.id === l.clube_id)!).filter(Boolean)
+              .map((l) => clubesPorId.get(l.clube_id)!).filter(Boolean)
             if (etapa > 1) {
               const previos = jogosLiga.filter((j) => j.rodada === rodadaLiga - 1)
               vivos = previos.map((j) => {
                 const vencedorId = j.vencedor_penaltis_id ||
                   ((j.gols_mandante || 0) > (j.gols_visitante || 0)
                     ? j.mandante_id : j.visitante_id)
-                return clubes.find((c) => c.id === vencedorId)!
+                return clubesPorId.get(vencedorId as string)!
               }).filter(Boolean)
             }
             const ordenados = [...vivos].sort((a, b) => b.forca - a.forca).slice(0, qtd)
@@ -1370,8 +1451,8 @@ export default function ManagerPage() {
         const confrontos = confrontosMundo(
           competicao, etapa, clubes, clubeCompeticoes, jogos as never)
         for (const conf of confrontos) {
-          const mandante = clubes.find((c) => c.id === conf.mandante_id)!
-          const visitante = clubes.find((c) => c.id === conf.visitante_id)!
+          const mandante = clubesPorId.get(conf.mandante_id)!
+          const visitante = clubesPorId.get(conf.visitante_id)!
           if (!mandante || !visitante) continue
           registrar(competicao, etapa, rodadaGlobal, mandante, visitante,
             { decisivo: conf.decisivo })
@@ -1391,33 +1472,55 @@ export default function ManagerPage() {
     let descricao = ''
     if ((faseAlvo || faseAtual) === 'estadual') {
       const rodada = rodadaAlvo ?? (rodadaFase + 1)
-      simularLigasSulAmerica(rodada)
-      await respirar()
-      simularLigasMundo(rodada)
-      await respirar()
-      simularContinental('estadual', rodada)
-      simularContinentaisMundo(rodada)
       onEtapa?.('Simulando os estaduais…')
-      await respirar()
+      // Agrupamento regional em uma passada só: divisaoRegionalDoClube
+      // por clube varria os 3.400 clubes e ordenava o estado a cada
+      // chamada (361x) — custava centenas de ms no celular antes do
+      // primeiro jogo. Mesma regra, mapa pré-computado.
       const porUf = new Map<string, ClubeManagerRow[]>()
-      for (const c of clubes.filter((c) => !c.pais || c.pais === 'Brasil')) {
-        const chave = `${ufDoClube(c)}-${divisaoRegionalDoClube(c, clubes)}`
-        porUf.set(chave, [...(porUf.get(chave) || []), c])
+      const brasileirosPorUf = new Map<string, ClubeManagerRow[]>()
+      for (const c of clubes) {
+        if (c.pais && c.pais !== 'Brasil') continue
+        const uf = ufDoClube(c)
+        const l = brasileirosPorUf.get(uf)
+        if (l) l.push(c); else brasileirosPorUf.set(uf, [c])
       }
+      for (const [uf, doEstado] of brasileirosPorUf) {
+        const q = qtdDivisoesRegionais(uf, doEstado.length)
+        const ordenadosEstado = [...doEstado]
+          .sort((a, b) => b.forca - a.forca || a.nome.localeCompare(b.nome))
+        const posicao = new Map(ordenadosEstado.map((c, i) => [c.id, i]))
+        for (const c of doEstado) {
+          const nivel = c.divisao_regional && c.divisao_regional >= 1
+            ? Math.min(c.divisao_regional, q)
+            : Math.min(q, Math.floor((posicao.get(c.id) || 0) * q /
+                Math.max(1, ordenadosEstado.length)) + 1)
+          const chave = `${uf}-${nivel}`
+          const l = porUf.get(chave)
+          if (l) l.push(c); else porUf.set(chave, [c])
+        }
+      }
+      // Competição do teu clube primeiro: simula, abre o ao vivo e o
+      // resto do universo vai em segundo plano.
+      const gruposEstaduais = [...porUf.entries()].sort((a, b) => {
+        const meuA = meuClube && a[1].some((c) => c.id === meuClube.id) ? 0 : 1
+        const meuB = meuClube && b[1].some((c) => c.id === meuClube.id) ? 0 : 1
+        return meuA - meuB
+      })
       // Mata-mata estadual jogo a jogo, no formato de cada federação:
       // classificatória (grupos cruzados ou turno único) e depois
       // quartas/semi/final com ida e volta onde o regulamento pede.
       let faseRodada = ''
-      for (const [chave, doGrupo] of porUf) {
+      for (const [chave, doGrupo] of gruposEstaduais) {
         const [uf, nivelTxt] = chave.split('-')
         const formato = formatoEstadual(uf, Number(nivelTxt), doGrupo.length)
         faseRodada = faseEstadualDaRodada(formato, rodada)
         const ordenados = [...doGrupo].sort((a, b) => b.forca - a.forca || a.nome.localeCompare(b.nome))
-        const nomeComp = competicaoRegionalDoClube(ordenados[0], clubes)
+        const nomeComp = nomesDivisoesRegionais(uf, brasileirosPorUf.get(uf)?.length || doGrupo.length)[Number(nivelTxt) - 1]
         const previos = jogos.filter((j) => j.competicao === nomeComp)
         for (const conf of confrontosEstadual(ordenados, previos, formato, rodada)) {
-          const mandante = clubes.find((c) => c.id === conf.mandante_id)!
-          const visitante = clubes.find((c) => c.id === conf.visitante_id)!
+          const mandante = clubesPorId.get(conf.mandante_id)!
+          const visitante = clubesPorId.get(conf.visitante_id)!
           const placar = registrar(nomeComp, chave, rodada, mandante, visitante, { decisivo: conf.decisivo })
           if (conf.final && conf.decisivo) {
             const ida = previos.find((j) =>
@@ -1432,7 +1535,17 @@ export default function ManagerPage() {
             campeoes.push({ clube_id: campeaoId, competicao: nomeComp })
           }
         }
+        // Teu grupo simulado: ao vivo abre já, resto em segundo plano.
+        if (meuClube && doGrupo.some((c) => c.id === meuClube.id)) {
+          await abrirAoVivoCedo()
+        }
       }
+      await abrirAoVivoCedo()
+      await simularLigasSulAmerica(rodada)
+      await simularLigasMundo(rodada)
+      simularContinental('estadual', rodada)
+      simularContinentaisMundo(rodada)
+      await abrirAoVivoCedo()
       const fimEstadual = rodada >= RODADAS_ESTADUAL
       if (!(await gravarSimulacao(novosJogos, atualizacoes, golsPorJogador, eliminados, campeoes, transferidos, onEtapa))) {
         setOcupado(false); return null
@@ -1448,17 +1561,17 @@ export default function ManagerPage() {
       setAba('calendario')
     } else {
       const rodada = rodadaAlvo ?? (universo.rodada_atual + 1)
-      simularLigasSulAmerica(21 + rodada)
-      await respirar()
-      simularLigasMundo(21 + rodada)
       onEtapa?.('Simulando Brasileiro e Copa do Brasil…')
-      await respirar()
-      for (const div of ['A', 'B', 'C', 'D']) {
+      const divisoesOrdem = [...['A', 'B', 'C', 'D']].sort((a, b) =>
+        (a === meuClube?.divisao ? 0 : 1) - (b === meuClube?.divisao ? 0 : 1))
+      for (const div of divisoesOrdem) {
         const daDivisao = clubes.filter((c) => c.divisao === div)
         for (const { mandante, visitante } of gerarRodada(daDivisao, rodada)) {
           registrar('liga', div, rodada, mandante, visitante)
         }
+        if (div === meuClube?.divisao) await abrirAoVivoCedo()
       }
+      await abrirAoVivoCedo()
       // Copa do Brasil pelo regulamento: 1ª/2ª fases em jogo único,
       // 3ª fase em diante ida e volta, campeão com vaga na Libertadores.
       const faseCopa = FASES_COPA_BRASIL[rodada]
@@ -1468,8 +1581,8 @@ export default function ManagerPage() {
           .map((cc) => cc.clube_id)
         const previosCopa = jogos.filter((j) => j.competicao === 'Copa do Brasil')
         for (const conf of confrontosCopaBrasil(clubes, previosCopa, rodada, libertadoresIds)) {
-          const mandante = clubes.find((c) => c.id === conf.mandante_id)!
-          const visitante = clubes.find((c) => c.id === conf.visitante_id)!
+          const mandante = clubesPorId.get(conf.mandante_id)!
+          const visitante = clubesPorId.get(conf.visitante_id)!
           const placar = registrar('Copa do Brasil', conf.fase, rodada, mandante, visitante, { decisivo: conf.decisivo })
           if (conf.decisivo) {
             const ida = previosCopa.find((j) =>
@@ -1486,8 +1599,11 @@ export default function ManagerPage() {
           }
         }
       }
+      await simularLigasSulAmerica(21 + rodada)
+      await simularLigasMundo(21 + rodada)
       simularContinental('nacional', rodada)
       simularContinentaisMundo(21 + rodada)
+      await abrirAoVivoCedo()
       if (!(await gravarSimulacao(novosJogos, atualizacoes, golsPorJogador, eliminados, campeoes, transferidos, onEtapa))) {
         setOcupado(false); return null
       }
@@ -1538,15 +1654,23 @@ export default function ManagerPage() {
     // independentes, tudo junto.
     onEtapa?.(`Gravando ${jogosUnicos.length} jogos…`)
     const lotesJogos: Record<string, unknown>[][] = []
-    for (let i = 0; i < jogosUnicos.length; i += 500) {
-      lotesJogos.push(jogosUnicos.slice(i, i + 500))
+    for (let i = 0; i < jogosUnicos.length; i += 1000) {
+      lotesJogos.push(jogosUnicos.slice(i, i + 1000))
     }
-    const resultadosJogos = await Promise.all(lotesJogos.map((lote) =>
-      supabaseManager.from('manager_jogos').upsert(lote, {
-        onConflict: 'universo_id,competicao,temporada,rodada,mandante_id,visitante_id',
-        ignoreDuplicates: true,
-      })))
-    const erroJogos = resultadosJogos.find((r) => r.error)?.error
+    // Upsert idempotente: retry em falha de rede não duplica jogo —
+    // e com o ao vivo já aberto, a gravação tem que se recuperar
+    // sozinha em segundo plano.
+    let erroJogos: { message: string } | null = null
+    for (let tentativa = 0; tentativa < 3; tentativa++) {
+      const resultadosJogos = await Promise.all(lotesJogos.map((lote) =>
+        supabaseManager.from('manager_jogos').upsert(lote, {
+          onConflict: 'universo_id,competicao,temporada,rodada,mandante_id,visitante_id',
+          ignoreDuplicates: true,
+        })))
+      erroJogos = resultadosJogos.find((r) => r.error)?.error || null
+      if (!erroJogos) break
+      if (tentativa < 2) await new Promise((r) => setTimeout(r, 800 * (tentativa + 1)))
+    }
     if (erroJogos) { setMsg('Erro ao gravar a rodada: ' + erroJogos.message); return false }
     onEtapa?.('Atualizando moral, caixa e artilharia…')
     const loteClubes = [...atualizacoes.entries()].map(([id, dados]) => ({ id, ...dados }))
