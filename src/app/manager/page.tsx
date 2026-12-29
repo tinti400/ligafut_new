@@ -458,6 +458,53 @@ export default function ManagerPage() {
     [clubeCalendario, clubes, universo?.temporada, universo?.fase_atual,
      universo?.rodada_fase, universo?.rodada_atual, clubeCompeticoes])
 
+  // Hooks sempre antes dos retornos antecipados (login/escolha/ligas):
+  // hook depois de return condicional derruba a página ao entrar na liga.
+  // Tela ao vivo: competição dos times online na frente; o resto do
+  // universo continua lá, mas só aparece na pesquisa (Bruno, 2026-12-28).
+  const gruposExibicaoAoVivo: GrupoExibicaoAoVivo[] = useMemo(() => {
+    if (!aoVivo) return []
+    const { online, universo: resto } = separarGruposAoVivo(
+      aoVivo.jogos, clubesOnlineIds, meuClube?.id || null)
+    const nomePorId = new Map(clubes.map((c) => [c.id, c.nome]))
+    const anterioresPorGrupo = new Map<string, JogoAoVivo[]>()
+    for (const j of jogos) {
+      const chave = `${j.competicao}|${j.competicao === 'liga' ? j.divisao || '' : ''}`
+      const lista = anterioresPorGrupo.get(chave)
+      if (lista) lista.push(j as unknown as JogoAoVivo)
+      else anterioresPorGrupo.set(chave, [j as unknown as JogoAoVivo])
+    }
+    const montar = (g: (typeof online)[number], ehOnline: boolean): GrupoExibicaoAoVivo => {
+      const chave = `${g.competicao}|${g.competicao === 'liga' ? g.divisao || '' : ''}`
+      const anteriores = (anterioresPorGrupo.get(chave) || [])
+        .filter((j) => j.rodada < g.rodada)
+      const ids = new Set<string>()
+      for (const j of [...anteriores, ...g.jogos]) { ids.add(j.mandante_id); ids.add(j.visitante_id) }
+      const clubesTabela = [...ids]
+        .filter((id) => nomePorId.has(id))
+        .map((id) => ({ id, nome: nomePorId.get(id)! }))
+      return {
+        ...g,
+        online: ehOnline,
+        rotulo: g.competicao === 'liga'
+          ? `${NOME_DIVISAO[g.divisao || 'A']} · Rodada ${g.rodada}`
+          : `${g.competicao} · Rodada ${g.rodada}`,
+        clubesTabela,
+        jogosAnteriores: anteriores,
+        mostrarTabela: clubesTabela.length >= 4 && (
+          g.competicao === 'liga' || ehCompeticaoEstadual(g.competicao) ||
+          !!LIGAS_SUL_AMERICA.find((l) => l.competicao === g.competicao) ||
+          !!ligaMundoPorNome(g.competicao)),
+      }
+    }
+    return [
+      ...online.map((g) => montar(g, true)),
+      ...resto.map((g) => montar(g, false)),
+    ]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aoVivo, clubesOnlineIds, meuClube?.id, jogos, clubes])
+
+
   // Página inicial de cada clube: identidade, resumo e seções internas
   // (Escalação, Elenco, Calendário, Transferências do clube).
   const clubePagina = clubes.find((c) => c.id === clubePaginaId) || null
@@ -3137,50 +3184,6 @@ export default function ManagerPage() {
       </main>
     )
   }
-
-  // Tela ao vivo: competição dos times online na frente; o resto do
-  // universo continua lá, mas só aparece na pesquisa (Bruno, 2026-12-28).
-  const gruposExibicaoAoVivo: GrupoExibicaoAoVivo[] = useMemo(() => {
-    if (!aoVivo) return []
-    const { online, universo: resto } = separarGruposAoVivo(
-      aoVivo.jogos, clubesOnlineIds, meuClube?.id || null)
-    const nomePorId = new Map(clubes.map((c) => [c.id, c.nome]))
-    const anterioresPorGrupo = new Map<string, JogoAoVivo[]>()
-    for (const j of jogos) {
-      const chave = `${j.competicao}|${j.competicao === 'liga' ? j.divisao || '' : ''}`
-      const lista = anterioresPorGrupo.get(chave)
-      if (lista) lista.push(j as unknown as JogoAoVivo)
-      else anterioresPorGrupo.set(chave, [j as unknown as JogoAoVivo])
-    }
-    const montar = (g: (typeof online)[number], ehOnline: boolean): GrupoExibicaoAoVivo => {
-      const chave = `${g.competicao}|${g.competicao === 'liga' ? g.divisao || '' : ''}`
-      const anteriores = (anterioresPorGrupo.get(chave) || [])
-        .filter((j) => j.rodada < g.rodada)
-      const ids = new Set<string>()
-      for (const j of [...anteriores, ...g.jogos]) { ids.add(j.mandante_id); ids.add(j.visitante_id) }
-      const clubesTabela = [...ids]
-        .filter((id) => nomePorId.has(id))
-        .map((id) => ({ id, nome: nomePorId.get(id)! }))
-      return {
-        ...g,
-        online: ehOnline,
-        rotulo: g.competicao === 'liga'
-          ? `${NOME_DIVISAO[g.divisao || 'A']} · Rodada ${g.rodada}`
-          : `${g.competicao} · Rodada ${g.rodada}`,
-        clubesTabela,
-        jogosAnteriores: anteriores,
-        mostrarTabela: clubesTabela.length >= 4 && (
-          g.competicao === 'liga' || ehCompeticaoEstadual(g.competicao) ||
-          !!LIGAS_SUL_AMERICA.find((l) => l.competicao === g.competicao) ||
-          !!ligaMundoPorNome(g.competicao)),
-      }
-    }
-    return [
-      ...online.map((g) => montar(g, true)),
-      ...resto.map((g) => montar(g, false)),
-    ]
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [aoVivo, clubesOnlineIds, meuClube?.id, jogos, clubes])
 
   return (
     <main className="min-h-screen bg-[#04140d] text-white">
