@@ -31,6 +31,11 @@ import {
 import type { ClubeManagerRow, ElencoManagerRow } from '@/utils/managerClient'
 import type { GolManager, EventoPartidaManager } from '@/utils/managerRegras'
 import { notificacoesDoLado, selecionarJogosCompeticaoAoVivo, type JogoAoVivo } from '@/utils/managerRodadaAoVivo'
+import {
+  criarDisputaPenaltis, executarCobrancaPenalti, cobradoresDisponiveis,
+  sortearZonaPenalti, ZONAS_PENALTI, ROTULO_ZONA_PENALTI,
+  type EstadoDisputaPenaltis, type CobrancaPenalti, type ZonaPenalti,
+} from '@/utils/managerPenaltis'
 
 export type ResultadoPartidaAoVivoReal = {
   gols_mandante: number
@@ -38,6 +43,10 @@ export type ResultadoPartidaAoVivoReal = {
   artilheiros: GolManager[]
   eventos: EventoPartidaManager[]
   minutos: { jogador_id: string; clube_id: string; minutos: number; posicao: string }[]
+  /** Vencedor da janela de pênaltis (mata-mata decisivo empatado). */
+  vencedor_penaltis_id?: string | null
+  /** Cobranças da disputa, pra gravar junto do jogo. */
+  penaltis?: CobrancaPenalti[]
 }
 
 type Comemoracao = { clubeId: string; nome: string; tipo: TipoSomGol; texto: string }
@@ -50,7 +59,7 @@ const nomeCurto = (nome: string) => {
 export default function PartidaAoVivoManager({
   competicao, fase, mandante, visitante, elencoMandante, elencoVisitante,
   meuClubeId, tecnicosOnline, clubesOnlineIds = [], listaJogos = [],
-  nomeClube, onFim,
+  nomeClube, penaltisDecisivo = null, onFim,
 }: {
   competicao: string
   /** Rótulo completo competição + fase ("Paulistão · Quartas de final"). */
@@ -64,6 +73,10 @@ export default function PartidaAoVivoManager({
   clubesOnlineIds?: string[]
   listaJogos?: JogoAoVivo[]
   nomeClube?: (id: string) => string
+  /** Mata-mata decisivo: agregado ANTES deste jogo (ida). Empate no
+   *  agregado ao apito final abre a janela de pênaltis (Bruno,
+   *  2026-12-29) em vez de sortear o vencedor. */
+  penaltisDecisivo?: { agregadoMandante: number; agregadoVisitante: number } | null
   onFim: (resultado: ResultadoPartidaAoVivoReal) => void
 }) {
   const solo = tecnicosOnline <= 1
@@ -84,6 +97,12 @@ export default function PartidaAoVivoManager({
   const [mudo, setMudo] = useState(() => somEstaMudo())
   const [comemoracao, setComemoracao] = useState<Comemoracao | null>(null)
   const [narracao, setNarracao] = useState<string[]>(['Apita o árbitro, bola rolando!'])
+  // Janela de pênaltis estilo Brasfoot: abre no apito final se o
+  // mata-mata decisivo empatar no agregado.
+  const [disputa, setDisputa] = useState<EstadoDisputaPenaltis | null>(null)
+  const [cobradorId, setCobradorId] = useState<string | null>(null)
+  const [ultimaCobranca, setUltimaCobranca] = useState<CobrancaPenalti | null>(null)
+  const [mostrandoCobranca, setMostrandoCobranca] = useState(false)
   const fimEntregue = useRef(false)
   const estadoRef = useRef(estado)
   estadoRef.current = estado
@@ -189,29 +208,53 @@ export default function PartidaAoVivoManager({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [estado.encerrada, pausado, velocidade, solo])
 
-  // Apito final: entrega o resultado pra gravar (uma vez só).
+  const precisaPenaltis = !!penaltisDecisivo && estado.encerrada &&
+    penaltisDecisivo.agregadoMandante + estado.gols_mandante ===
+      penaltisDecisivo.agregadoVisitante + estado.gols_visitante
+
+  const entregarResultado = (disputaFinal?: EstadoDisputaPenaltis | null) => {
+    if (fimEntregue.current) return
+    fimEntregue.current = true
+    const e = estadoRef.current
+    onFim({
+      gols_mandante: e.gols_mandante,
+      gols_visitante: e.gols_visitante,
+      artilheiros: e.gols,
+      eventos: e.eventos,
+      minutos: [...e.mandante.jogadores, ...e.visitante.jogadores]
+        .filter((j) => j.minutos_jogados > 0)
+        .map((j) => ({
+          jogador_id: j.id, clube_id: j.clube_id,
+          minutos: j.minutos_jogados, posicao: j.posicao,
+        })),
+      vencedor_penaltis_id: disputaFinal?.vencedor_id || null,
+      penaltis: disputaFinal?.cobrancas || [],
+    })
+  }
+
+  // Apito final empatado em mata-mata decisivo: abre a janela de
+  // pênaltis em vez de entregar (o vencedor sai da disputa).
   useEffect(() => {
-    if (!estado.encerrada || fimEntregue.current) return
+    if (!precisaPenaltis || disputa) return
     const timer = setTimeout(() => {
-      if (fimEntregue.current) return
-      fimEntregue.current = true
-      const e = estadoRef.current
-      onFim({
-        gols_mandante: e.gols_mandante,
-        gols_visitante: e.gols_visitante,
-        artilheiros: e.gols,
-        eventos: e.eventos,
-        minutos: [...e.mandante.jogadores, ...e.visitante.jogadores]
-          .filter((j) => j.minutos_jogados > 0)
-          .map((j) => ({
-            jogador_id: j.id, clube_id: j.clube_id,
-            minutos: j.minutos_jogados, posicao: j.posicao,
-          })),
-      })
-    }, 3000)
+      setDisputa(criarDisputaPenaltis(estado.mandante.clube.id, estado.visitante.clube.id))
+      setNarracao((atual) => [
+        '🥅 Empate no agregado! Vai pros pênaltis — você comanda a disputa!',
+        ...atual,
+      ].slice(0, 30))
+    }, 1800)
     return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [estado.encerrada])
+  }, [precisaPenaltis, disputa])
+
+  // Apito final: entrega o resultado pra gravar (uma vez só). Com
+  // pênaltis pendentes, quem entrega é o fim da disputa.
+  useEffect(() => {
+    if (!estado.encerrada || fimEntregue.current || precisaPenaltis) return
+    const timer = setTimeout(() => entregarResultado(null), 3000)
+    return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [estado.encerrada, precisaPenaltis])
 
   function pularProFinal() {
     if (!solo) return
@@ -354,6 +397,84 @@ export default function PartidaAoVivoManager({
       estado.posse.y + Math.cos(tickVisual * 0.75) * 2.4)),
   }
 
+
+  // --- Janela de pênaltis (Brasfoot) ---
+  const emCampoDoLado = (lado: LadoPartidaAoVivo) =>
+    lado.jogadores.filter((j) => j.em_campo && !j.expulso)
+  const goleiroDoLado = (lado: LadoPartidaAoVivo) =>
+    emCampoDoLado(lado).find((j) => j.posicao === 'GOL') ||
+    [...emCampoDoLado(lado)].sort((a, b) => b.overall - a.overall)[0]
+  const minhaVezBater = !!disputa && !disputa.encerrada &&
+    disputa.vez_clube_id === meuClubeId
+  const cobradoresMeus = disputa
+    ? [...cobradoresDisponiveis(disputa, meuClubeId, emCampoDoLado(meuLado))]
+        .sort((a, b) => b.overall - a.overall)
+    : []
+  const cobradorEscolhido = cobradoresMeus.find((j) => j.id === cobradorId) ||
+    cobradoresMeus[0] || null
+
+  function baterPenalti(zonaEscolhida: ZonaPenalti) {
+    if (!disputa || disputa.encerrada || mostrandoCobranca) return
+    let entrada
+    if (minhaVezBater) {
+      // Eu bato: escolhi o cobrador e o canto; o goleiro da máquina pula.
+      if (!cobradorEscolhido) return
+      const goleiro = goleiroDoLado(rivalLado)
+      entrada = {
+        clube_id: meuClubeId,
+        jogador_id: cobradorEscolhido.id, nome: cobradorEscolhido.nome,
+        posicao: cobradorEscolhido.posicao,
+        overall_cobrador: cobradorEscolhido.overall,
+        zona: zonaEscolhida, zona_goleiro: sortearZonaPenalti(),
+        goleiro_id: goleiro.id, goleiro_nome: goleiro.nome,
+        overall_goleiro: goleiro.overall,
+      }
+    } else {
+      // Adversário bate: a máquina escolhe o melhor cobrador e o
+      // canto; eu escolhi onde meu goleiro pula.
+      const cobradores = [...cobradoresDisponiveis(
+        disputa, rivalLado.clube.id, emCampoDoLado(rivalLado))]
+        .sort((a, b) => b.overall - a.overall)
+      const cobrador = cobradores[0]
+      const goleiro = goleiroDoLado(meuLado)
+      if (!cobrador || !goleiro) return
+      entrada = {
+        clube_id: rivalLado.clube.id,
+        jogador_id: cobrador.id, nome: cobrador.nome,
+        posicao: cobrador.posicao,
+        overall_cobrador: cobrador.overall,
+        zona: sortearZonaPenalti(), zona_goleiro: zonaEscolhida,
+        goleiro_id: goleiro.id, goleiro_nome: goleiro.nome,
+        overall_goleiro: goleiro.overall,
+      }
+    }
+    const { estado: novaDisputa, cobranca } = executarCobrancaPenalti(disputa, entrada)
+    if (!cobranca) return
+    setDisputa(novaDisputa)
+    setUltimaCobranca(cobranca)
+    setMostrandoCobranca(true)
+    setCobradorId(null)
+    setNarracao((atual) => [
+      `🥅 Pênaltis ${novaDisputa.gols_mandante} × ${novaDisputa.gols_visitante} — ${cobranca.narracao}`,
+      ...atual,
+    ].slice(0, 30))
+    if (cobranca.resultado === 'gol') {
+      comemorar(cobranca.clube_id,
+        cobranca.clube_id === meuClubeId ? 'meu' : 'rival', cobranca.narracao)
+    } else if (cobranca.clube_id !== meuClubeId) {
+      tocarApito('inicial', mudoRef.current)
+    }
+    window.setTimeout(() => setMostrandoCobranca(false), 2100)
+  }
+
+  const bolinhasDisputa = (clubeId: string) => {
+    if (!disputa) return []
+    const minhas = disputa.cobrancas.filter((c) => c.clube_id === clubeId)
+    const total = Math.max(5, minhas.length)
+    return Array.from({ length: total }, (_, i) =>
+      minhas[i] ? (minhas[i].resultado === 'gol' ? '🟢' : '🔴') : '⚪')
+  }
+
   const identidadeComemoracao = comemoracao ? identidadeDoClube(comemoracao.nome) : null
 
   return (
@@ -385,6 +506,151 @@ export default function PartidaAoVivoManager({
               </p>
               <p className="mt-1 text-lg font-black text-white">{comemoracao.nome}</p>
               <p className="mx-auto mt-1 max-w-sm text-sm font-bold text-white/85">{comemoracao.texto}</p>
+            </div>
+          </div>
+        )}
+
+
+        {/* Janela de pênaltis estilo Brasfoot */}
+        {disputa && (
+          <div className="fixed inset-0 z-[70] overflow-y-auto bg-[#020d07]/97 p-3 sm:p-5"
+            role="dialog" aria-label="Disputa de pênaltis">
+            <div className="mx-auto max-w-2xl pt-4">
+              <p className="text-center text-xs font-black uppercase tracking-[0.25em] text-yellow-300">
+                🥅 Disputa de pênaltis · {fase || competicao}
+                {disputa.morte_subita && !disputa.encerrada ? ' · morte súbita' : ''}
+              </p>
+
+              {/* Placar da disputa com a sequência de cobranças */}
+              <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-[1.75rem] bg-black/55 p-4 ring-1 ring-white/15 sm:p-5">
+                {[estado.mandante, estado.visitante].map((lado, i) => (
+                  <div key={lado.clube.id} className={i === 0 ? 'text-left' : 'text-right'}>
+                    <div className={`flex items-center gap-2 ${i === 1 ? 'flex-row-reverse' : ''}`}>
+                      <EscudoClube clube={lado.clube.nome} className="h-12 w-12 shrink-0" />
+                      <span className="min-w-0 truncate text-base font-black italic sm:text-xl">
+                        {lado.clube.nome}
+                      </span>
+                    </div>
+                    <p className="mt-2 text-base tracking-[0.2em]" aria-label="Sequência de cobranças">
+                      {bolinhasDisputa(lado.clube.id).join(' ')}
+                    </p>
+                  </div>
+                )).reduce<React.ReactNode[]>((acc, el, i) => i === 0 ? [el] : [...acc,
+                  <div key="placar-penaltis" className="text-center">
+                    <p className="text-5xl font-black tabular-nums sm:text-6xl">
+                      {disputa.gols_mandante} <span className="text-white/40">×</span> {disputa.gols_visitante}
+                    </p>
+                    <p className="mt-1 text-[11px] font-black uppercase tracking-widest text-white/45">
+                      nos pênaltis
+                    </p>
+                  </div>, el], [])}
+              </div>
+
+              {ultimaCobranca && (
+                <p className={`mt-3 rounded-2xl px-4 py-3 text-center text-base font-black ring-1 ${
+                  ultimaCobranca.resultado === 'gol'
+                    ? ultimaCobranca.clube_id === meuClubeId
+                      ? 'bg-emerald-400/20 text-emerald-100 ring-emerald-300/50'
+                      : 'bg-red-400/20 text-red-100 ring-red-300/50'
+                    : 'bg-yellow-300/15 text-yellow-100 ring-yellow-300/40'}`}
+                  role="status">
+                  {ultimaCobranca.narracao}
+                </p>
+              )}
+
+              {disputa.encerrada ? (
+                <div className="mt-5 text-center">
+                  <p className="text-3xl font-black italic">
+                    {disputa.vencedor_id === meuClubeId ? '🏆 É TEU! ' : ''}
+                    {nomeDoClube(disputa.vencedor_id || '')} vence nos pênaltis!
+                  </p>
+                  <button onClick={() => entregarResultado(disputa)}
+                    className="mt-4 rounded-full bg-emerald-400 px-7 py-3.5 text-base font-black text-black">
+                    ✅ Confirmar e gravar a rodada
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <p className="mt-4 text-center text-lg font-black">
+                    {mostrandoCobranca
+                      ? '…'
+                      : minhaVezBater
+                        ? `⚽ Tua vez de bater, ${meuLado.clube.nome}! Escolhe o cobrador e clica onde ele bate:`
+                        : `🧤 ${rivalLado.clube.nome} vai bater. Clica onde teu goleiro pula:`}
+                  </p>
+
+                  {minhaVezBater && !mostrandoCobranca && (
+                    <div className="mt-3 flex flex-wrap justify-center gap-1.5" aria-label="Escolher cobrador">
+                      {cobradoresMeus.map((j) => (
+                        <button key={j.id} onClick={() => setCobradorId(j.id)}
+                          className={`rounded-full px-3 py-1.5 text-xs font-black ring-1 ${
+                            cobradorEscolhido?.id === j.id
+                              ? 'bg-yellow-300 text-black ring-yellow-200'
+                              : 'bg-white/10 ring-white/25'}`}>
+                          {j.posicao} · {nomeCurto(j.nome)} · {j.overall}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* O gol: 6 zonas clicáveis, como no Brasfoot */}
+                  <div className="relative mx-auto mt-4 max-w-xl rounded-t-[2rem] border-4 border-b-0 border-white/85 bg-gradient-to-b from-emerald-900/80 to-emerald-700/60 p-2 shadow-2xl"
+                    aria-label="Gol — escolhe a zona">
+                    <div className="grid grid-cols-3 gap-2">
+                      {ZONAS_PENALTI.map((zona) => {
+                        const bolaAqui = mostrandoCobranca && ultimaCobranca?.zona === zona
+                        const goleiroAqui = mostrandoCobranca && ultimaCobranca?.zona_goleiro === zona
+                        return (
+                          <button key={zona} type="button"
+                            disabled={mostrandoCobranca}
+                            onClick={() => baterPenalti(zona)}
+                            aria-label={minhaVezBater
+                              ? `Bater no ${ROTULO_ZONA_PENALTI[zona]}`
+                              : `Goleiro pular no ${ROTULO_ZONA_PENALTI[zona]}`}
+                            className={`relative flex h-24 flex-col items-center justify-center rounded-2xl text-center ring-1 transition sm:h-28 ${
+                              bolaAqui
+                                ? ultimaCobranca?.resultado === 'gol'
+                                  ? 'bg-emerald-400 text-black ring-emerald-200'
+                                  : 'bg-red-400/70 text-white ring-red-200'
+                                : 'bg-white/8 ring-white/25 hover:bg-yellow-300/30 active:bg-yellow-300/50'}`}>
+                            <span className="text-3xl" aria-hidden>
+                              {bolaAqui ? '⚽' : goleiroAqui ? '🧤' : minhaVezBater ? '🎯' : '🧤'}
+                            </span>
+                            <span className="mt-1 px-1 text-[11px] font-black uppercase tracking-wide">
+                              {ROTULO_ZONA_PENALTI[zona]}
+                            </span>
+                            {goleiroAqui && bolaAqui && (
+                              <span className="absolute right-2 top-2 text-xl" aria-hidden>🧤</span>
+                            )}
+                          </button>
+                        )
+                      })}
+                    </div>
+                    <p className="py-2 text-center text-xs font-bold text-white/70">
+                      {minhaVezBater
+                        ? `Cobrador: ${cobradorEscolhido?.nome || '—'} · goleiro adversário: ${goleiroDoLado(rivalLado)?.nome || '—'}`
+                        : `Teu goleiro: ${goleiroDoLado(meuLado)?.nome || '—'} · cobrador adversário: o melhor deles que ainda não bateu`}
+                    </p>
+                  </div>
+                </>
+              )}
+
+              {/* Histórico da disputa */}
+              {disputa.cobrancas.length > 0 && (
+                <section className="mx-auto mt-4 max-w-xl rounded-[1.5rem] bg-black/50 p-4 ring-1 ring-white/15">
+                  <h3 className="mb-2 text-sm font-black uppercase tracking-widest text-white/55">
+                    🎙️ Cobrança a cobrança
+                  </h3>
+                  <ul className="grid gap-1.5 text-sm font-bold text-white/85">
+                    {[...disputa.cobrancas].reverse().map((c) => (
+                      <li key={c.numero} className="rounded-xl bg-white/5 px-3 py-2 ring-1 ring-white/10">
+                        {c.resultado === 'gol' ? '⚽' : c.resultado === 'defesa' ? '🧤' : '❌'}{' '}
+                        {c.numero}ª · {nomeDoClube(c.clube_id)} — {c.narracao}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
             </div>
           </div>
         )}

@@ -161,7 +161,7 @@ export function sortearLesao(nome: string, rand: () => number = Math.random): Le
 
 /** Evento de partida além do gol: cartão, substituição ou lesão. */
 export type EventoPartidaManager = {
-  tipo: 'cartao_amarelo' | 'cartao_vermelho' | 'substituicao' | 'lesao'
+  tipo: 'cartao_amarelo' | 'cartao_vermelho' | 'substituicao' | 'lesao' | 'penalti_disputa'
   clube_id: string
   jogador_id: string
   nome: string
@@ -179,6 +179,11 @@ export type EventoPartidaManager = {
   dias_fora?: number
   retorno_data?: string
   narracao?: string
+  /** Cobrança da janela de pênaltis (Bruno, 2026-12-29). */
+  penalti_resultado?: 'gol' | 'defesa' | 'fora' | 'trave'
+  penalti_zona?: string
+  penalti_zona_goleiro?: string
+  penalti_numero?: number
 }
 
 /**

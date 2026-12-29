@@ -213,6 +213,9 @@ export default function ManagerPage() {
      *  principal do ao vivo é a lista; clicar no jogo dele abre o
      *  campinho com o tempo pausado (Bruno, 2026-12-29). */
     listaJogos: JogoAoVivo[]
+    /** Mata-mata decisivo: agregado da ida; empate abre a janela
+     *  de pênaltis pro técnico (Bruno, 2026-12-29). */
+    penaltisDecisivo: { agregadoMandante: number; agregadoVisitante: number } | null
     resolver: (r: ResultadoPartidaAoVivoReal) => void
   } | null>(null)
   const [extrato, setExtrato] = useState<{
@@ -1887,9 +1890,28 @@ export default function ManagerPage() {
     const jogarPendentesAoVivoReal = async () => {
       for (const pend of pendentesAoVivoReal) {
         onEtapa?.(`⚽ ${pend.mandante.nome} × ${pend.visitante.nome} ao vivo — você comanda!`)
+        // Agregado da ida (só volta soma; jogo único decisivo
+        // começa 0x0) pra janela de pênaltis saber se empatou.
+        let agregadoMandante = 0; let agregadoVisitante = 0
+        if (pend.decisivo && pend.volta) {
+          const ida = jogos
+            .filter((j) => j.competicao === pend.competicao && j.rodada < pend.rodadaJogo &&
+              ((j.mandante_id === pend.mandante.id && j.visitante_id === pend.visitante.id) ||
+               (j.mandante_id === pend.visitante.id && j.visitante_id === pend.mandante.id)))
+            .sort((a, b) => b.rodada - a.rodada)[0]
+          if (ida && ida.gols_mandante != null && ida.gols_visitante != null) {
+            if (ida.mandante_id === pend.mandante.id) {
+              agregadoMandante = ida.gols_mandante; agregadoVisitante = ida.gols_visitante
+            } else {
+              agregadoMandante = ida.gols_visitante; agregadoVisitante = ida.gols_mandante
+            }
+          }
+        }
         const resultado = await new Promise<ResultadoPartidaAoVivoReal>((resolver) => {
           setSimulandoAoVivo(null)
           setPartidaReal({
+            penaltisDecisivo: pend.decisivo
+              ? { agregadoMandante, agregadoVisitante } : null,
             competicao: pend.competicao,
             fase: rotuloDoJogo(
               { competicao: pend.competicao, divisao: pend.divisaoJogo, rodada: pend.rodadaJogo }),
@@ -1928,9 +1950,11 @@ export default function ManagerPage() {
             else { aggM += ida.gols_visitante; aggV += ida.gols_mandante }
           }
           if (aggM === aggV) {
-            vencedorPenaltisId =
-              pend.mandante.forca + Math.random() * 8 >= pend.visitante.forca + Math.random() * 8
-                ? pend.mandante.id : pend.visitante.id
+            // Janela de pênaltis jogada pelo técnico manda; sorteio
+            // só como reserva se a disputa não veio no resultado.
+            vencedorPenaltisId = resultado.vencedor_penaltis_id ||
+              (pend.mandante.forca + Math.random() * 8 >= pend.visitante.forca + Math.random() * 8
+                ? pend.mandante.id : pend.visitante.id)
           }
           // Campeão/eliminado calculados com o provisório saem e
           // entram os do resultado real.
@@ -1958,7 +1982,16 @@ export default function ManagerPage() {
           gols_mandante: resultado.gols_mandante,
           gols_visitante: resultado.gols_visitante,
           artilheiros: resultado.artilheiros,
-          eventos_partida: comRetornoLesao(resultado.eventos),
+          eventos_partida: [
+            ...comRetornoLesao(resultado.eventos),
+            ...(resultado.penaltis || []).map((c) => ({
+              tipo: 'penalti_disputa' as const, clube_id: c.clube_id,
+              jogador_id: c.jogador_id, nome: c.nome, posicao: c.posicao,
+              minuto: 90, narracao: c.narracao,
+              penalti_resultado: c.resultado, penalti_zona: c.zona,
+              penalti_zona_goleiro: c.zona_goleiro, penalti_numero: c.numero,
+            })),
+          ],
           vencedor_penaltis_id: vencedorPenaltisId,
         }
         jogosJornal[pend.indiceJornal] = {
@@ -4938,6 +4971,7 @@ export default function ManagerPage() {
           clubesOnlineIds={clubesOnlineIds}
           listaJogos={partidaReal.listaJogos}
           nomeClube={nomeClube}
+          penaltisDecisivo={partidaReal.penaltisDecisivo}
           onFim={partidaReal.resolver}
         />
       )}
