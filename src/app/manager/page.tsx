@@ -25,7 +25,8 @@ import {
 import {
   CALENDARIO_CONTINENTAL, NOME_ETAPA_CONTINENTAL, NOME_FASE_ENTRADA,
   confrontosContinental, desfechoContinental, classificarContinentalNovaTemporada,
-  regulamentoContinental, type JogoContinental,
+  regulamentoContinental, sortearGruposContinental, participantesGrupos,
+  type JogoContinental,
 } from '@/utils/managerContinental'
 import {
   calendarioDoClube, estadualDoClube, ufDoClube, vagasSerieD,
@@ -49,6 +50,7 @@ import {
 } from '@/utils/managerRodadaSimultanea'
 import {
   formatoEstadual, confrontosEstadual, confrontosCopaBrasil, faseEstadualDaRodada,
+  etapasEstadual, gruposEstadual,
   finalistasEstadual, regulamentoCopaBrasil, regulamentoBrasileirao, zonaBrasileirao,
   RODADAS_ESTADUAL, FASES_COPA_BRASIL, NOME_FASE_COPA,
 } from '@/utils/managerFormatos'
@@ -58,8 +60,12 @@ import {
   confrontosMundo, desfechoMundo, CALENDARIO_MUNDO, CALENDARIO_MUNDIAL_CLUBES,
   ehAnoMundialClubes, proximoMundialClubes, classificarMundoNovaTemporada,
   inscritosIntercontinental, regulamentoMundo, NOMES_COMPETICOES_MUNDO,
-  classificarMundialClubes, confederacaoDoPais,
+  classificarMundialClubes, confederacaoDoPais, sortearGruposMundo,
 } from '@/utils/managerMundo'
+import {
+  secoesDaCompeticao, jogosDaSecao, agruparConfrontos, inscritosDaSecao,
+  nomeEtapaExibicao, type SecaoExibicao,
+} from '@/utils/managerExibicaoFases'
 import {
   gerarCalendarioAnual, calendarioAnualDoClube, proximoStart,
   formatarDataCalendario, statusDaData,
@@ -3160,13 +3166,17 @@ export default function ManagerPage() {
       )}
     </div>
   )
-
-  // Tabela de uma competição específica (mata-mata/grupos/continental):
-  // classificação pelos jogos da competição + inscritos e status.
+  // Exibição por fase (Bruno, 2026-12-29): cada competição no formato
+  // real dela — pré-fases, grupos, fase de liga e mata-mata com
+  // confrontos. Pontos corridos só onde o formato é pontos corridos.
   const renderTabelaDaCompeticao = (
     competicao: string,
     destaqueClubeId?: string,
-    opcoes: { legado?: string; participantesBase?: ClubeManagerRow[] } = {}
+    opcoes: {
+      legado?: string
+      participantesBase?: ClubeManagerRow[]
+      estadual?: { uf: string; nivel: number }
+    } = {}
   ) => {
     // Competição exata, nunca consolidado de divisões (Bruno,
     // 2026-12-29): Paulistão A1 não mistura A2/A3. `legado` cobre jogo
@@ -3181,10 +3191,252 @@ export default function ManagerPage() {
     const participantes = [...ids]
       .map((id) => clubesPorId.get(id))
       .filter((c): c is ClubeManagerRow => !!c)
-    const tab = tabelaManager(participantes, jogosComp)
     const campeao = inscritos.find((cc) => cc.status === 'campeao')
     const statusDe = (clubeId: string) =>
       inscritos.find((cc) => cc.clube_id === clubeId)?.status
+
+    const formatoEst = opcoes.estadual
+      ? formatoEstadual(opcoes.estadual.uf, opcoes.estadual.nivel,
+          (opcoes.participantesBase || participantes).length)
+      : null
+    const secoes = secoesDaCompeticao(competicao, jogosComp, formatoEst
+      ? { estadual: {
+          rodadasClassificatoria: formatoEst.rodadasClassificatoria,
+          etapasMataMata: etapasEstadual(formatoEst),
+          grupos: formatoEst.grupos, grupos3: formatoEst.grupos3,
+        } }
+      : {})
+
+    const botaoClube = (clubeId: string, nome: string) => {
+      const c = clubesPorId.get(clubeId)
+      return (
+        <button onClick={() => c && abrirClube(c, 'inicio')}
+          className="flex min-w-0 items-center gap-2 font-black hover:text-emerald-300">
+          <EscudoClube clube={nome} className="h-6 w-6 shrink-0" />
+          <span className="truncate">{nome}</span>
+          {c?.dono_manager_id ? <span title="Técnico humano">🧠</span> : null}
+        </button>
+      )
+    }
+
+    const renderTabelaSimples = (
+      clubesTab: ClubeManagerRow[], jogosTab: { mandante_id: string; visitante_id: string; gols_mandante: number | null; gols_visitante: number | null }[], zonas?: (i: number, total: number) => string
+    ) => {
+      const tab = tabelaManager(clubesTab, jogosTab)
+      if (!tab.length) return null
+      return (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[460px] text-sm font-bold tabular-nums">
+            <thead>
+              <tr className="border-b border-white/20 text-left text-[11px] uppercase tracking-wider text-white/50">
+                <th className="py-2 pr-2">#</th><th className="py-2 pr-2">Clube</th>
+                <th className="py-2 pr-2 text-center">P</th><th className="py-2 pr-2 text-center">J</th>
+                <th className="py-2 pr-2 text-center">V</th><th className="py-2 pr-2 text-center">E</th>
+                <th className="py-2 pr-2 text-center">D</th><th className="py-2 pr-2 text-center">SG</th>
+                <th className="py-2 text-center">Situação</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tab.map((l, i) => {
+                const status = statusDe(l.clube_id)
+                return (
+                  <tr key={l.clube_id}
+                    className={`border-b border-white/5 ${zonas ? zonas(i, tab.length) : ''} ${l.clube_id === destaqueClubeId ? 'bg-emerald-400/15 text-emerald-100' : ''}`}>
+                    <td className="py-1.5 pr-2 font-black">{i + 1}</td>
+                    <td className="py-1.5 pr-2">{botaoClube(l.clube_id, l.nome)}</td>
+                    <td className="py-1.5 pr-2 text-center font-black">{l.pontos}</td>
+                    <td className="py-1.5 pr-2 text-center">{l.jogos}</td>
+                    <td className="py-1.5 pr-2 text-center">{l.vitorias}</td>
+                    <td className="py-1.5 pr-2 text-center">{l.empates}</td>
+                    <td className="py-1.5 pr-2 text-center">{l.derrotas}</td>
+                    <td className="py-1.5 pr-2 text-center">{l.saldo}</td>
+                    <td className="py-1.5 text-center text-xs">
+                      {status === 'campeao' ? '🏆 Campeão'
+                        : status === 'eliminado' ? 'Eliminado'
+                        : status === 'classificado' ? '✅ Na disputa' : '—'}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      )
+    }
+
+    // Grupos da seção no sorteio determinístico do motor.
+    const gruposDaSecao = (secao: SecaoExibicao): ClubeManagerRow[][] => {
+      const qtd = secao.qtdGrupos || 8
+      if (competicao === 'Libertadores' || competicao === 'Sul-Americana') {
+        const parts = participantesGrupos(competicao, clubes, clubeCompeticoes, jogos)
+        if (parts.length >= 8) {
+          return sortearGruposContinental(parts)
+            .map((g) => g.map((c) => clubesPorId.get(c.id)!).filter(Boolean))
+        }
+      }
+      let parts = inscritos.length
+        ? inscritos.map((cc) => clubesPorId.get(cc.clube_id)).filter((c): c is ClubeManagerRow => !!c)
+        : participantes
+      // CAF: grupos só com quem passou das preliminares (ou 16 melhores).
+      if (competicao.startsWith('CAF')) {
+        const vencedores = new Set(
+          agruparConfrontos(jogosComp.filter((j) => (j.divisao || '').startsWith('pre2')))
+            .map((c) => c.vencedorId).filter(Boolean))
+        parts = vencedores.size
+          ? parts.filter((c) => vencedores.has(c.id))
+          : [...parts].sort((a, b) => b.forca - a.forca).slice(0, 16)
+      }
+      if (parts.length < qtd) return []
+      return sortearGruposMundo(parts, qtd)
+        .map((g) => g.map((c) => clubesPorId.get(c.id)!).filter(Boolean))
+    }
+
+    const renderSecao = (secao: SecaoExibicao) => {
+      const jogosSecao = jogosDaSecao(secao, jogosComp)
+      const daFase = inscritosDaSecao(secao, inscritos)
+      const cabecalho = (
+        <div className="flex flex-wrap items-baseline gap-x-3">
+          <h4 className="text-base font-black uppercase italic tracking-wide text-emerald-200">
+            {secao.titulo}
+          </h4>
+          <span className="text-xs font-bold text-white/50">
+            {jogosSecao.length ? `${jogosSecao.length} jogos` : 'ainda não começou'}
+          </span>
+        </div>
+      )
+      const nota = secao.nota
+        ? <p className="mt-1 text-xs font-bold leading-relaxed text-white/55">{secao.nota}</p>
+        : null
+      // Quem disputa a fase (inscritos pela fase de entrada), antes e
+      // depois dos jogos — Bruno pediu ver quem está em cada pré-fase.
+      const quemDisputa = daFase.length ? (
+        <p className="mt-2 text-xs font-bold leading-relaxed text-white/65">
+          <span className="text-emerald-300">Quem disputa ({daFase.length}):</span>{' '}
+          {daFase.map((cc) => nomeClube(cc.clube_id)).sort().join(' · ')}
+        </p>
+      ) : null
+
+      if (secao.tipo === 'mata-mata') {
+        const confrontos = agruparConfrontos(jogosSecao)
+        return (
+          <div key={secao.id} className="mt-5">
+            {cabecalho}{nota}{quemDisputa}
+            {confrontos.length === 0
+              ? <p className="mt-2 text-sm font-bold text-white/50">
+                  Confrontos ainda não definidos — saem da fase anterior no calendário da competição.
+                </p>
+              : (
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {confrontos.map((conf) => (
+                    <div key={`${conf.aId}-${conf.bId}`}
+                      className={`rounded-2xl bg-white/5 px-4 py-3 ring-1 ${conf.aId === destaqueClubeId || conf.bId === destaqueClubeId ? 'ring-emerald-300/60' : 'ring-white/10'}`}>
+                      {[conf.aId, conf.bId].map((clubeId) => (
+                        <div key={clubeId} className="flex items-center gap-2 py-0.5 text-sm">
+                          <span className={conf.vencedorId === clubeId ? 'text-emerald-300' : 'text-white/85'}>
+                            {botaoClube(clubeId, nomeClube(clubeId))}
+                          </span>
+                          {conf.vencedorId === clubeId && <span title="Avançou">✅</span>}
+                          <span className="ml-auto font-black tabular-nums">
+                            {conf.jogos.length > 1
+                              ? (clubeId === conf.aId ? conf.agregadoA : conf.agregadoB)
+                              : ''}
+                          </span>
+                        </div>
+                      ))}
+                      <p className="mt-1.5 text-[11px] font-bold uppercase tracking-wide text-white/45">
+                        {conf.jogos.map((j) =>
+                          `${nomeEtapaExibicao(j.divisao || secao.id)}: ${nomeClube(j.mandante_id)} ${j.gols_mandante ?? '–'} × ${j.gols_visitante ?? '–'} ${nomeClube(j.visitante_id)}`
+                        ).join(' · ')}
+                        {conf.penaltis && conf.vencedorId
+                          ? ` · ${nomeClube(conf.vencedorId)} venceu nos pênaltis` : ''}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+          </div>
+        )
+      }
+
+      if (secao.tipo === 'grupos') {
+        const grupos = gruposDaSecao(secao)
+        return (
+          <div key={secao.id} className="mt-5">
+            {cabecalho}{nota}{quemDisputa}
+            {grupos.length === 0
+              ? <p className="mt-2 text-sm font-bold text-white/50">
+                  Grupos ainda não formados — fecham quando as fases anteriores terminarem.
+                </p>
+              : (
+                <div className="mt-3 grid gap-3 lg:grid-cols-2">
+                  {grupos.map((grupo, gi) => (
+                    <div key={gi} className="rounded-2xl bg-white/5 p-3 ring-1 ring-white/10">
+                      <p className="mb-1 text-sm font-black uppercase tracking-wide text-sky-200">
+                        Grupo {String.fromCharCode(65 + gi)}
+                      </p>
+                      {renderTabelaSimples(grupo, jogosSecao, (i) =>
+                        i < 2 ? 'border-l-4 border-l-emerald-400'
+                          : competicao === 'Libertadores' && i === 2
+                            ? 'border-l-4 border-l-sky-400'
+                            : 'border-l-4 border-l-transparent')}
+                    </div>
+                  ))}
+                </div>
+              )}
+          </div>
+        )
+      }
+
+      if (secao.tipo === 'classificatoria') {
+        const base = opcoes.participantesBase || participantes
+        const ordenados = [...base].sort((a, b) => b.forca - a.forca || a.nome.localeCompare(b.nome))
+        const gruposEst = formatoEst?.grupos3
+          ? [ordenados.slice(0, 4), ordenados.slice(4, 8), ordenados.slice(8, 12)]
+          : formatoEst?.grupos ? gruposEstadual(ordenados) : null
+        return (
+          <div key={secao.id} className="mt-5">
+            {cabecalho}
+            {formatoEst && (
+              <p className="mt-1 text-xs font-bold leading-relaxed text-white/55">{formatoEst.descricao}</p>
+            )}
+            {gruposEst
+              ? (
+                <div className="mt-3 grid gap-3 lg:grid-cols-2">
+                  {gruposEst.map((grupo, gi) => (
+                    <div key={gi} className="rounded-2xl bg-white/5 p-3 ring-1 ring-white/10">
+                      <p className="mb-1 text-sm font-black uppercase tracking-wide text-sky-200">
+                        Grupo {String.fromCharCode(65 + gi)}
+                      </p>
+                      {renderTabelaSimples(grupo, jogosSecao)}
+                    </div>
+                  ))}
+                </div>
+              )
+              : <div className="mt-3">{renderTabelaSimples(base, jogosSecao)}</div>}
+          </div>
+        )
+      }
+
+      // Fase de liga (UEFA/AFC Elite/OFC Pro) e pontos corridos:
+      // tabela única é o formato real dessas fases.
+      const zonasFaseLiga = (i: number) =>
+        competicao === 'AFC Champions League Elite'
+          ? (i < 16 ? 'border-l-4 border-l-emerald-400' : 'border-l-4 border-l-transparent')
+          : competicao === 'OFC Pro League'
+            ? (i < 4 ? 'border-l-4 border-l-emerald-400' : 'border-l-4 border-l-transparent')
+            : i < 8 ? 'border-l-4 border-l-emerald-400'
+              : i < 24 ? 'border-l-4 border-l-sky-400' : 'border-l-4 border-l-red-400'
+      return (
+        <div key={secao.id} className="mt-5">
+          {cabecalho}{nota}{quemDisputa}
+          <div className="mt-3">
+            {renderTabelaSimples(participantes, jogosSecao,
+              secao.tipo === 'fase-liga' ? zonasFaseLiga : undefined)}
+          </div>
+        </div>
+      )
+    }
+
     return (
       <div>
         <p className="mt-1 text-sm font-bold text-white/60">
@@ -3194,64 +3446,7 @@ export default function ManagerPage() {
             ? ' · ainda sem inscritos nesta temporada — a vaga sai do critério da competição'
             : jogosComp.length === 0 ? ' · inscritos definidos, jogos ainda não começaram' : ''}
         </p>
-        {tab.length > 0 && (
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[520px] text-sm font-bold tabular-nums">
-              <thead>
-                <tr className="border-b border-white/20 text-left text-[11px] uppercase tracking-wider text-white/50">
-                  <th className="py-2 pr-2">#</th><th className="py-2 pr-2">Clube</th>
-                  <th className="py-2 pr-2 text-center">P</th><th className="py-2 pr-2 text-center">J</th>
-                  <th className="py-2 pr-2 text-center">V</th><th className="py-2 pr-2 text-center">E</th>
-                  <th className="py-2 pr-2 text-center">D</th><th className="py-2 pr-2 text-center">SG</th>
-                  <th className="py-2 text-center">Situação</th>
-                </tr>
-              </thead>
-              <tbody>
-                {tab.map((l, i) => {
-                  const c = clubesPorId.get(l.clube_id)
-                  const status = statusDe(l.clube_id)
-                  return (
-                    <tr key={l.clube_id}
-                      className={`border-b border-white/5 ${l.clube_id === destaqueClubeId ? 'bg-emerald-400/15 text-emerald-100' : ''}`}>
-                      <td className="py-1.5 pr-2 font-black">{i + 1}</td>
-                      <td className="py-1.5 pr-2">
-                        <button onClick={() => c && abrirClube(c, 'inicio')}
-                          className="flex items-center gap-2 font-black hover:text-emerald-300">
-                          <EscudoClube clube={l.nome} className="h-6 w-6 shrink-0" />
-                          <span className="truncate">{l.nome}</span>
-                          {c?.dono_manager_id ? <span title="Técnico humano">🧠</span> : null}
-                        </button>
-                      </td>
-                      <td className="py-1.5 pr-2 text-center font-black">{l.pontos}</td>
-                      <td className="py-1.5 pr-2 text-center">{l.jogos}</td>
-                      <td className="py-1.5 pr-2 text-center">{l.vitorias}</td>
-                      <td className="py-1.5 pr-2 text-center">{l.empates}</td>
-                      <td className="py-1.5 pr-2 text-center">{l.derrotas}</td>
-                      <td className="py-1.5 pr-2 text-center">{l.saldo}</td>
-                      <td className="py-1.5 text-center text-xs">
-                        {status === 'campeao' ? '🏆 Campeão'
-                          : status === 'eliminado' ? 'Eliminado'
-                          : status === 'classificado' ? '✅ Na disputa' : '—'}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-        {jogosComp.length > 0 && (
-          <div className="mt-4 grid gap-2 sm:grid-cols-2">
-            {[...jogosComp].sort((a, b) => b.rodada - a.rodada).slice(0, 12).map((j) => (
-              <p key={j.id} className="rounded-2xl bg-white/5 px-4 py-2.5 text-sm font-bold ring-1 ring-white/10">
-                <span className="block text-[11px] uppercase tracking-wide text-white/45">
-                  {j.competicao}{j.divisao ? ` · ${j.divisao}` : ''} · rodada {j.rodada}
-                </span>
-                {nomeClube(j.mandante_id)} <strong>{j.gols_mandante} × {j.gols_visitante}</strong> {nomeClube(j.visitante_id)}
-              </p>
-            ))}
-          </div>
-        )}
+        {secoes.map(renderSecao)}
       </div>
     )
   }
@@ -3267,6 +3462,7 @@ export default function ManagerPage() {
         ? {
             legado: nivelEstadualAtual === 1 ? estadualFiltro : undefined,
             participantesBase: participantesEstadualAtual,
+            estadual: { uf: ufEstadualFiltro, nivel: nivelEstadualAtual },
           }
         : {})
 
@@ -3281,6 +3477,26 @@ export default function ManagerPage() {
       ? jogos.filter((j) => j.competicao === competicaoRegionalDoClube(clube, clubes) ||
           (nivelClube === 1 && j.competicao === ESTADUAL_POR_UF[uf]))
       : jogos.filter((j) => j.competicao === 'liga' && j.divisao === clube.divisao))
+    // Clube sem divisão nacional: a tabela dele é o estadual por fase
+    // (classificatória + mata-mata), não pontos corridos consolidado.
+    if (estadual && filtroCompeticaoTabela === 'liga') {
+      return (
+        <div className="border border-white/15 bg-black/50 p-4 sm:p-5">
+          <h3 className="text-lg font-black uppercase italic tracking-wide">
+            🏆 {competicaoRegionalDoClube(clube, clubes)}
+          </h3>
+          <div className="mt-3">{renderFiltroCompeticoes()}</div>
+          <p className="mt-1 text-sm font-bold text-white/60">
+            {posicaoDoClube(clube)} · clube sem divisão nacional: a vaga na Série D sai da campanha no estadual
+          </p>
+          {renderTabelaDaCompeticao(competicaoRegionalDoClube(clube, clubes), clube.id, {
+            legado: nivelClube === 1 ? ESTADUAL_POR_UF[uf] : undefined,
+            participantesBase: participantes,
+            estadual: { uf, nivel: nivelClube },
+          })}
+        </div>
+      )
+    }
     if (filtroCompeticaoTabela !== 'liga') {
       return (
         <div className="border border-white/15 bg-black/50 p-4 sm:p-5">
