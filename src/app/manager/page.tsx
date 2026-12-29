@@ -65,6 +65,10 @@ import {
   formatarDataCalendario, statusDaData,
 } from '@/utils/managerCalendarioAnual'
 import {
+  bandeiraDoPais, agruparCompeticoes, paisesDasCompeticoes,
+  ORDEM_CONFEDERACOES, type OpcaoCompeticao,
+} from '@/utils/managerSeletorCompeticoes'
+import {
   slotsDaFormacao, compativel, penalidadePosicao, overallEfetivo,
   validarEscalacao, forcaDaEscalacao, autoEscalar, escalacaoSalva, MAX_RESERVAS,
   validarSubstituicoes, filtrarSubstituicoesValidas, MAX_SUBSTITUICOES,
@@ -120,6 +124,12 @@ export default function ManagerPage() {
   // Divisão estadual escolhida no filtro (Paulistão A1/A2/A3…): nunca
   // consolidado de todas as divisões (Bruno, 2026-12-29).
   const [divisaoEstadualFiltro, setDivisaoEstadualFiltro] = useState<string>('')
+  // Seletor de competições organizado (Bruno, 2026-12-29): destaques
+  // do clube primeiro, catálogo do mundo colapsado com busca/filtros.
+  const [seletorCompeticoesAberto, setSeletorCompeticoesAberto] = useState(false)
+  const [buscaCompeticao, setBuscaCompeticao] = useState('')
+  const [confedFiltroCompeticao, setConfedFiltroCompeticao] = useState('Todas')
+  const [paisFiltroCompeticao, setPaisFiltroCompeticao] = useState('')
   const escCarregadaPara = useRef<string>('')
   const [busca, setBusca] = useState('')
   const [propostas, setPropostas] = useState<PropostaManagerRow[]>([])
@@ -2910,42 +2920,226 @@ export default function ManagerPage() {
     if (!sufixo) return nomeComp
     return /^A\d/.test(sufixo) ? `Série ${sufixo}` : sufixo
   }
-  const opcoesFiltroCompeticao = useMemo(() => {
-    const base: [string, string][] = [
-      ['liga', '🇧🇷 Brasileiro / ligas'],
-      [estadualFiltro, estadualFiltro === 'Paulistão' ? '🏳️ Paulista' : `🏳️ ${estadualFiltro}`],
-      ['Libertadores', '🌎 Libertadores'],
-      ['Sul-Americana', '🌎 Sul-Americana'],
-      ['Copa do Brasil', '🏆 Copa do Brasil'],
-      ['Intercontinental FIFA', '🌍 Intercontinental'],
-      ['Copa do Mundo de Clubes FIFA', '🌍 Mundial de Clubes'],
+  // Catálogo completo de competições do universo, organizado por
+  // confederação/país com bandeira (Bruno, 2026-12-29). Fica
+  // colapsado atrás de "Todas as competições" — nada de parede de chips.
+  const catalogoCompeticoes = useMemo<OpcaoCompeticao[]>(() => {
+    const semSufixoPais = (nome: string, pais: string) =>
+      nome.replace(` (${pais})`, '')
+    const opcoes: OpcaoCompeticao[] = [
+      { valor: 'liga', rotulo: 'Brasileirão', pais: 'Brasil', confederacao: 'CONMEBOL', icone: '🇧🇷' },
+      { valor: 'Copa do Brasil', rotulo: 'Copa do Brasil', pais: 'Brasil', confederacao: 'CONMEBOL', icone: '🇧🇷' },
+      { valor: 'Libertadores', rotulo: 'Libertadores', pais: 'América do Sul', confederacao: 'CONMEBOL', icone: '🌎' },
+      { valor: 'Sul-Americana', rotulo: 'Sul-Americana', pais: 'América do Sul', confederacao: 'CONMEBOL', icone: '🌎' },
     ]
-    const vistos = new Set(base.map(([v]) => v))
+    for (const l of LIGAS_SUL_AMERICA) {
+      opcoes.push({
+        valor: `liga:${l.competicao}`, rotulo: semSufixoPais(l.competicao, l.pais),
+        pais: l.pais, confederacao: 'CONMEBOL', icone: bandeiraDoPais(l.pais),
+      })
+    }
+    const regiaoDaConfed: Record<string, string> = {
+      UEFA: 'Europa', AFC: 'Ásia', CAF: 'África',
+      Concacaf: 'América do Norte e Central', OFC: 'Oceania', FIFA: 'Mundo',
+    }
+    for (const comp of COMPETICOES_MUNDO) {
+      opcoes.push({
+        valor: comp.nome, rotulo: comp.nome,
+        pais: regiaoDaConfed[comp.confederacao] || comp.confederacao,
+        confederacao: comp.confederacao,
+        icone: bandeiraDoPais(regiaoDaConfed[comp.confederacao]),
+      })
+    }
+    for (const l of LIGAS_MUNDO) {
+      opcoes.push({
+        valor: `liga:${l.nome}`,
+        rotulo: semSufixoPais(l.nome, l.pais) + (l.nivel > 1 ? ` · divisão ${l.nivel}` : ''),
+        pais: l.pais, confederacao: l.confederacao, icone: bandeiraDoPais(l.pais),
+      })
+    }
+    // Competições do universo fora do catálogo conhecido (ex.: ligas
+    // só continentais) entram em "Outras", sem sumir do seletor.
+    const conhecidas = new Set(opcoes.map((o) => o.valor.replace(/^liga:/, '')))
     for (const cc of clubeCompeticoes) {
-      // Divisão estadual entra pelo subfiltro A1/A2/A3, não como chip solto.
-      if (ehCompeticaoEstadual(cc.competicao)) continue
-      if (!vistos.has(cc.competicao)) {
-        vistos.add(cc.competicao)
-        base.push([cc.competicao, `🏆 ${cc.competicao}`])
+      if (ehCompeticaoEstadual(cc.competicao) || conhecidas.has(cc.competicao)) continue
+      conhecidas.add(cc.competicao)
+      opcoes.push({
+        valor: cc.competicao, rotulo: cc.competicao,
+        confederacao: 'Outras', icone: '🏆',
+      })
+    }
+    return opcoes
+  }, [clubeCompeticoes])
+
+  // Destaques: competições do clube do técnico primeiro (Paulista,
+  // Brasileiro, Libertadores, Copa do Brasil, Intercontinental…).
+  const destaquesCompeticoes: OpcaoCompeticao[] = (() => {
+    const porValor = new Map(catalogoCompeticoes.map((o) => [o.valor, o]))
+    const lista: OpcaoCompeticao[] = []
+    const empurrar = (opcao?: OpcaoCompeticao) => {
+      if (opcao && !lista.some((o) => o.valor === opcao.valor)) lista.push(opcao)
+    }
+    const ehBrasil = !meuClube || !meuClube.pais || meuClube.pais === 'Brasil'
+    if (ehBrasil) {
+      empurrar({
+        valor: estadualFiltro,
+        rotulo: estadualFiltro === 'Paulistão' ? 'Paulista' : estadualFiltro,
+        pais: 'Brasil', confederacao: 'CONMEBOL', icone: '🇧🇷',
+      })
+      empurrar(porValor.get('liga'))
+      empurrar(porValor.get('Libertadores'))
+      empurrar(porValor.get('Copa do Brasil'))
+      empurrar(porValor.get('Sul-Americana'))
+    } else if (meuClube?.liga_pais) {
+      empurrar(porValor.get(`liga:${meuClube.liga_pais}`))
+    }
+    // Demais competições em que o clube está inscrito nesta temporada.
+    if (meuClube) {
+      for (const cc of clubeCompeticoes) {
+        if (cc.clube_id !== meuClube.id || ehCompeticaoEstadual(cc.competicao)) continue
+        empurrar(porValor.get(cc.competicao) || {
+          valor: cc.competicao, rotulo: cc.competicao,
+          confederacao: 'Outras', icone: '🏆',
+        })
       }
     }
-    return base
-  }, [clubeCompeticoes, estadualFiltro])
+    empurrar(porValor.get('Intercontinental FIFA'))
+    empurrar(porValor.get('Copa do Mundo de Clubes FIFA'))
+    return lista.slice(0, 8)
+  })()
+
+  const selecaoCompeticaoAtual = filtroCompeticaoTabela === 'liga'
+    ? (ligaMundo || ligaEstrangeira ? `liga:${divisao}` : 'liga')
+    : filtroCompeticaoTabela
+  const opcaoSelecionada = [...destaquesCompeticoes, ...catalogoCompeticoes]
+    .find((o) => o.valor === selecaoCompeticaoAtual)
+
+  const escolherCompeticao = (valor: string) => {
+    if (valor.startsWith('liga:')) {
+      setDivisao(valor.slice('liga:'.length))
+      setFiltroCompeticaoTabela('liga')
+    } else if (valor === 'liga') {
+      if (!(DIVISOES as readonly string[]).includes(divisao)) {
+        setDivisao(meuClube && (DIVISOES as readonly string[]).includes(meuClube.divisao)
+          ? meuClube.divisao : 'A')
+      }
+      setFiltroCompeticaoTabela('liga')
+    } else {
+      setFiltroCompeticaoTabela(valor)
+    }
+    setSeletorCompeticoesAberto(false)
+  }
+
+  const gruposCatalogo = agruparCompeticoes(catalogoCompeticoes, {
+    busca: buscaCompeticao,
+    confederacao: confedFiltroCompeticao,
+    pais: paisFiltroCompeticao,
+  })
+  const paisesFiltro = paisesDasCompeticoes(catalogoCompeticoes, confedFiltroCompeticao)
+  const confedsPresentes = ORDEM_CONFEDERACOES.filter((confed) =>
+    catalogoCompeticoes.some((o) => o.confederacao === confed))
+
+  const chipCompeticao = (opcao: OpcaoCompeticao) => (
+    <button key={opcao.valor} onClick={() => escolherCompeticao(opcao.valor)}
+      aria-pressed={selecaoCompeticaoAtual === opcao.valor}
+      className={`rounded-full px-4 py-2 text-sm font-black ring-1 ${
+        selecaoCompeticaoAtual === opcao.valor
+          ? 'bg-emerald-400 text-black ring-emerald-300'
+          : 'bg-white/10 ring-white/20'}`}>
+      {opcao.icone} {opcao.rotulo}
+    </button>
+  )
 
   const renderFiltroCompeticoes = () => (
     <div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar tabela por competição">
-        {opcoesFiltroCompeticao.map(([valor, rotulo]) => (
-          <button key={valor} onClick={() => setFiltroCompeticaoTabela(valor)}
-            aria-pressed={filtroCompeticaoTabela === valor}
-            className={`rounded-full px-4 py-2 text-sm font-black ring-1 ${
-              filtroCompeticaoTabela === valor
-                ? 'bg-emerald-400 text-black ring-emerald-300'
-                : 'bg-white/10 ring-white/20'}`}>
-            {rotulo}
-          </button>
-        ))}
+      <p className="mb-2 text-[11px] font-black uppercase tracking-widest text-emerald-300">
+        ⭐ {meuClube ? `Competições do ${meuClube.nome}` : 'Competições em destaque'}
+      </p>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Competições do meu clube">
+        {destaquesCompeticoes.map(chipCompeticao)}
+        {opcaoSelecionada &&
+          !destaquesCompeticoes.some((o) => o.valor === opcaoSelecionada.valor) &&
+          chipCompeticao(opcaoSelecionada)}
+        <button onClick={() => setSeletorCompeticoesAberto((aberto) => !aberto)}
+          aria-expanded={seletorCompeticoesAberto}
+          className="rounded-full bg-sky-300/15 px-4 py-2 text-sm font-black ring-1 ring-sky-300/40">
+          🌍 Todas as competições {seletorCompeticoesAberto ? '▴' : '▾'}
+        </button>
       </div>
+
+      {seletorCompeticoesAberto && (
+        <div className="mt-3 rounded-3xl bg-black/60 p-3 ring-1 ring-white/15 sm:p-4">
+          <div className="flex flex-wrap gap-2">
+            <input value={buscaCompeticao}
+              onChange={(e) => setBuscaCompeticao(e.target.value)}
+              placeholder="🔎 Buscar competição ou país…"
+              aria-label="Buscar competição ou país"
+              className="min-w-0 flex-1 rounded-full bg-white/10 px-4 py-2.5 text-sm font-bold ring-1 ring-white/20 placeholder:text-white/40" />
+            <select value={paisFiltroCompeticao}
+              onChange={(e) => setPaisFiltroCompeticao(e.target.value)}
+              aria-label="Filtrar por país"
+              className="rounded-full bg-[#0a2418] px-4 py-2.5 text-sm font-black ring-1 ring-white/20">
+              <option value="">🌍 Todos os países</option>
+              {paisesFiltro.map(({ pais, bandeira }) => (
+                <option key={pais} value={pais}>{bandeira} {pais}</option>
+              ))}
+            </select>
+          </div>
+          <div className="mt-2 flex gap-2 overflow-x-auto pb-1" role="group"
+            aria-label="Filtrar por confederação">
+            {['Todas', ...confedsPresentes].map((confed) => (
+              <button key={confed}
+                onClick={() => { setConfedFiltroCompeticao(confed); setPaisFiltroCompeticao('') }}
+                aria-pressed={confedFiltroCompeticao === confed}
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-black ring-1 ${
+                  confedFiltroCompeticao === confed
+                    ? 'bg-sky-300 text-black ring-sky-200'
+                    : 'bg-white/10 ring-white/20'}`}>
+                {confed}
+              </button>
+            ))}
+          </div>
+          <div className="mt-2 max-h-80 overflow-y-auto pr-1">
+            {gruposCatalogo.length === 0 && (
+              <p className="px-2 py-4 text-sm font-bold text-white/55">
+                Nenhuma competição encontrada com esse filtro.
+              </p>
+            )}
+            {gruposCatalogo.map((grupo) => (
+              <div key={grupo.confederacao} className="mt-3 first:mt-1">
+                <p className="px-2 text-[11px] font-black uppercase tracking-widest text-sky-200">
+                  {grupo.confederacao}
+                </p>
+                {grupo.paises.map(({ pais, bandeira, opcoes }) => (
+                  <div key={pais} className="mt-2">
+                    <p className="px-2 text-xs font-black text-white/60">
+                      {bandeira} {pais}
+                    </p>
+                    <div className="mt-1 grid gap-1 sm:grid-cols-2">
+                      {opcoes.map((opcao) => (
+                        <button key={opcao.valor}
+                          onClick={() => escolherCompeticao(opcao.valor)}
+                          aria-pressed={selecaoCompeticaoAtual === opcao.valor}
+                          className={`flex items-center gap-2 rounded-2xl px-3 py-2 text-left text-sm font-bold ring-1 ${
+                            selecaoCompeticaoAtual === opcao.valor
+                              ? 'bg-emerald-400 text-black ring-emerald-300'
+                              : 'bg-white/5 ring-white/10 hover:bg-white/10'}`}>
+                          <span aria-hidden>{opcao.icone}</span>
+                          <span className="min-w-0 truncate">{opcao.rotulo}</span>
+                          <span className="ml-auto shrink-0 text-[11px] font-black opacity-60">
+                            {opcao.pais || opcao.confederacao}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {filtroCompeticaoTabela === estadualFiltro && divisoesEstaduaisFiltro.length > 1 && (
         <div className="mt-2 flex flex-wrap items-center gap-2" role="group"
           aria-label={`Filtrar ${estadualFiltro} por divisão`}>
@@ -4035,7 +4229,9 @@ export default function ManagerPage() {
         {aba === 'tabela' && (
           <div className="mt-4">{renderFiltroCompeticoes()}</div>
         )}
-        {(aba === 'tabela' || aba === 'rodada') && filtroCompeticaoTabela === 'liga' && (
+        {filtroCompeticaoTabela === 'liga' &&
+          (aba === 'rodada' ||
+            (aba === 'tabela' && (DIVISOES as readonly string[]).includes(divisao))) && (
           <div className="mt-4 flex flex-wrap gap-2">
             {DIVISOES.map((d) => (
               <button key={d} onClick={() => setDivisao(d)}
@@ -4043,26 +4239,28 @@ export default function ManagerPage() {
                 {d === 'SEM' ? 'Sem divisão' : `Série ${d}`}
               </button>
             ))}
-            {LIGAS_SUL_AMERICA.map((l) => (
+            {aba === 'rodada' && LIGAS_SUL_AMERICA.map((l) => (
               <button key={l.pais} onClick={() => setDivisao(l.competicao)}
                 className={`rounded-full px-4 py-2 text-sm font-black ring-1 ${divisao === l.competicao ? 'bg-amber-300 text-black ring-amber-300' : 'bg-amber-300/10 ring-amber-300/40'}`}>
-                🌎 {l.pais}
+                {bandeiraDoPais(l.pais)} {l.pais}
               </button>
             ))}
-            <select value={ligaMundo ? divisao : ''}
-              onChange={(e) => { if (e.target.value) setDivisao(e.target.value) }}
-              className="rounded-full bg-sky-300/10 px-4 py-2 text-sm font-black ring-1 ring-sky-300/40">
-              <option value="">🌍 Ligas do mundo (UEFA/AFC/CAF/Concacaf/OFC)…</option>
-              {CONFEDERACOES_MUNDO.map((confed) => (
-                <optgroup key={confed} label={confed}>
-                  {LIGAS_MUNDO.filter((l) => l.confederacao === confed).map((l) => (
-                    <option key={l.nome} value={l.nome}>
-                      {l.pais} — {l.nome}{l.nivel > 1 ? ` (divisão ${l.nivel})` : ''}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
+            {aba === 'rodada' && (
+              <select value={ligaMundo ? divisao : ''}
+                onChange={(e) => { if (e.target.value) setDivisao(e.target.value) }}
+                className="rounded-full bg-sky-300/10 px-4 py-2 text-sm font-black ring-1 ring-sky-300/40">
+                <option value="">🌍 Ligas do mundo (UEFA/AFC/CAF/Concacaf/OFC)…</option>
+                {CONFEDERACOES_MUNDO.map((confed) => (
+                  <optgroup key={confed} label={confed}>
+                    {LIGAS_MUNDO.filter((l) => l.confederacao === confed).map((l) => (
+                      <option key={l.nome} value={l.nome}>
+                        {bandeiraDoPais(l.pais)} {l.pais} — {l.nome}{l.nivel > 1 ? ` (divisão ${l.nivel})` : ''}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            )}
           </div>
         )}
 
@@ -4289,7 +4487,7 @@ export default function ManagerPage() {
         )}
         {aba === 'tabela' && filtroCompeticaoTabela === 'liga' && (
           <section className="mt-4 overflow-x-auto rounded-[1.75rem] bg-black/45 p-4 ring-1 ring-white/15">
-            <h2 className="mb-3 text-2xl font-black italic">{ligaMundo ? `${ligaMundo.nome} · ${ligaMundo.pais} (${ligaMundo.confederacao})` : ligaEstrangeira ? ligaEstrangeira.competicao : NOME_DIVISAO[divisao]}</h2>
+            <h2 className="mb-3 text-2xl font-black italic">{ligaMundo ? `${bandeiraDoPais(ligaMundo.pais)} ${ligaMundo.nome} · ${ligaMundo.pais} (${ligaMundo.confederacao})` : ligaEstrangeira ? `${bandeiraDoPais(ligaEstrangeira.pais)} ${ligaEstrangeira.competicao}` : `🇧🇷 ${NOME_DIVISAO[divisao]}`}</h2>
             <table className="w-full min-w-[560px] text-sm font-bold">
               <thead className="text-left text-white/50">
                 <tr><th className="p-2">#</th><th className="p-2">Clube</th><th className="p-2">P</th><th className="p-2">J</th><th className="p-2">V</th><th className="p-2">E</th><th className="p-2">D</th><th className="p-2">SG</th><th className="p-2">Técnico</th></tr>
