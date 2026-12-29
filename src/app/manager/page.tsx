@@ -13,7 +13,7 @@ import EscudoClube from '@/components/EscudoClube'
 import { identidadeDoClube } from '@/utils/identidadeClube'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  supabaseManager, type Universo, type CompeticaoManager,
+  supabaseManager, decodificarPacoteUniverso, type Universo, type CompeticaoManager,
   type ClubeManagerRow, type JogoManagerRow, type ElencoManagerRow,
   type PropostaManagerRow, type DireitoManagerRow, type EventoManagerRow, type ClubeCompeticaoManagerRow,
   type RodadaManagerRow, type ConfirmacaoManagerRow, type CalendarioAnualManagerRow,
@@ -150,7 +150,7 @@ export default function ManagerPage() {
   // aparece no clique e vira a exibição minuto a minuto assim que a
   // rodada grava — sem recarregar o universo inteiro no meio.
   const [simulandoAoVivo, setSimulandoAoVivo] = useState<{
-    titulo: string; erro: string | null; etapa?: string
+    titulo: string; erro: string | null; etapa?: string; desde?: number
   } | null>(null)
   const [tecnicosOnline, setTecnicosOnline] = useState(1)
   const [clubesOnlineIds, setClubesOnlineIds] = useState<string[]>([])
@@ -172,13 +172,49 @@ export default function ManagerPage() {
   const carregar = useCallback(async (universoId?: string) => {
     const alvo = universoId || universo?.id
     if (!alvo) return
+    // Pacote do universo numa requisição só (RPC): o caminho paginado
+    // baixava 41 mil jogadores + 41 mil direitos em dezenas de
+    // páginas de 1.000 — no 4G o start ficava travado em "Carregando
+    // o universo…" por dezenas de segundos (Liga Tinti, rodada 4).
+    const { data: pacoteBruto, error: erroPacote } = await supabaseManager
+      .rpc('manager_pacote_universo', { p_universo: alvo })
+    const pacote = !erroPacote ? decodificarPacoteUniverso(pacoteBruto) : null
+    if (pacote) {
+      setUniverso(pacote.universo)
+      setCompeticoes(pacote.competicoes)
+      setClubes(pacote.clubes)
+      setJogos(pacote.jogos)
+      // Preserva detalhes (foto/valor) já buscados sob demanda.
+      setElencos((anteriores) => {
+        const detalhes = new Map(anteriores
+          .filter((j) => j.imagem_url || j.valor != null)
+          .map((j) => [j.id, j]))
+        if (!detalhes.size) return pacote.elencos
+        return pacote.elencos.map((j) => {
+          const d = detalhes.get(j.id)
+          return d ? { ...j, imagem_url: d.imagem_url, clube_origem: d.clube_origem,
+            nacionalidade: d.nacionalidade, valor: d.valor, salario: d.salario,
+            fonte: d.fonte, base_jogador_id: d.base_jogador_id } : j
+        })
+      })
+      setClubeCompeticoes(pacote.clubeCompeticoes)
+      setCalendarioAnual(pacote.calendario)
+      setPropostas(pacote.propostas)
+      setEventos(pacote.eventos)
+      const aberta = pacote.rodadas.find(
+        (r) => r.status === 'aberta' || r.status === 'simulando') || null
+      setRodadaSimultanea(aberta)
+      setUltimaRodadaSimulada(
+        pacote.rodadas.find((r) => r.status === 'simulada') || null)
+      setConfirmacoes(aberta ? pacote.confirmacoes : [])
+      return
+    }
+    // Reserva: caminho paginado antigo, se a RPC não responder.
     const { data: universos } = await supabaseManager
       .from('manager_universos').select('*').eq('id', alvo).limit(1)
     const u = (universos?.[0] as Universo) || null
     setUniverso(u)
     if (!u) return
-    // Universo mundial: milhares de clubes/jogadores — tudo paginado
-    // (limite de 1.000/request) com páginas em paralelo.
     const paginar = async <T,>(criar: (de: number) => PromiseLike<{ data: T[] | null }>): Promise<T[]> => {
       const todos: T[] = []
       for (let base = 0; ; base += 5000) {
@@ -192,8 +228,6 @@ export default function ManagerPage() {
         }
         if (acabou) break
       }
-      // Ordem instável entre páginas paralelas já duplicou clube na
-      // memória (time contra si mesmo, fixture duplicada): dedupe por id.
       const vistos = new Set<string>()
       return todos.filter((linha) => {
         const id = (linha as { id?: string }).id
@@ -203,7 +237,7 @@ export default function ManagerPage() {
         return true
       })
     }
-    const [{ data: comps }, cls, jgs, todos] = await Promise.all([
+    const [{ data: comps }, cls, jgs, todos, ccs] = await Promise.all([
       supabaseManager.from('manager_competicoes').select('*').eq('universo_id', u.id).order('ordem'),
       paginar<ClubeManagerRow>((de) => supabaseManager.from('manager_clubes')
         .select('*').eq('universo_id', u.id)
@@ -214,36 +248,33 @@ export default function ManagerPage() {
       paginar<ElencoManagerRow>((de) => supabaseManager.from('manager_elencos')
         .select('*').eq('universo_id', u.id)
         .order('overall', { ascending: false }).order('id').range(de, de + 999) as never),
+      paginar<ClubeCompeticaoManagerRow>((de) =>
+        supabaseManager.from('manager_clube_competicoes')
+          .select('*').eq('universo_id', u.id).eq('temporada', u.temporada)
+          .order('id').range(de, de + 999) as never),
     ])
     setCompeticoes((comps as CompeticaoManager[]) || [])
     setClubes(cls)
     setJogos(jgs)
     setElencos(todos)
-    const [{ data: props }, { data: evts }] = await Promise.all([
-      supabaseManager.from('manager_propostas').select('*').eq('universo_id', u.id)
-        .order('created_at', { ascending: false }).limit(200),
-      supabaseManager.from('manager_eventos').select('*').eq('universo_id', u.id)
-        .in('tipo', ['transferencia', 'proposta', 'janela'])
-        .order('created_at', { ascending: false }).limit(80),
-    ])
-    setPropostas((props as PropostaManagerRow[]) || [])
-    const ccs = await paginar<ClubeCompeticaoManagerRow>((de) =>
-      supabaseManager.from('manager_clube_competicoes')
-        .select('*').eq('universo_id', u.id).eq('temporada', u.temporada)
-        .order('id').range(de, de + 999) as never)
     setClubeCompeticoes(ccs)
+    const [{ data: props }, { data: evts }, { data: agenda }, { data: rodadas }] =
+      await Promise.all([
+        supabaseManager.from('manager_propostas').select('*').eq('universo_id', u.id)
+          .order('created_at', { ascending: false }).limit(200),
+        supabaseManager.from('manager_eventos').select('*').eq('universo_id', u.id)
+          .in('tipo', ['transferencia', 'proposta', 'janela'])
+          .order('created_at', { ascending: false }).limit(80),
+        supabaseManager.from('manager_calendario_anual')
+          .select('*').eq('universo_id', u.id).eq('temporada', u.temporada)
+          .order('ordem'),
+        supabaseManager.from('manager_rodadas')
+          .select('*').eq('universo_id', u.id)
+          .order('created_at', { ascending: false }).limit(5),
+      ])
+    setPropostas((props as PropostaManagerRow[]) || [])
     setEventos((evts as EventoManagerRow[]) || [])
-    const dirs = await paginar<DireitoManagerRow>((de) =>
-      supabaseManager.from('manager_direitos')
-        .select('*').eq('universo_id', u.id).order('id').range(de, de + 999) as never)
-    setDireitos(dirs)
-    const { data: agenda } = await supabaseManager.from('manager_calendario_anual')
-      .select('*').eq('universo_id', u.id).eq('temporada', u.temporada)
-      .order('ordem')
     setCalendarioAnual((agenda as CalendarioAnualManagerRow[]) || [])
-    const { data: rodadas } = await supabaseManager.from('manager_rodadas')
-      .select('*').eq('universo_id', u.id)
-      .order('created_at', { ascending: false }).limit(5)
     const listaRodadas = (rodadas as RodadaManagerRow[]) || []
     const aberta = listaRodadas.find((r) => r.status === 'aberta' || r.status === 'simulando') || null
     setRodadaSimultanea(aberta)
@@ -763,7 +794,7 @@ export default function ManagerPage() {
     if (proximaData) {
       setSimulandoAoVivo({
         titulo: `${proximaData.fase === 'estadual' ? 'Estaduais' : 'Brasileiro'} · Rodada ${proximaData.rodada}`,
-        erro: null, etapa: 'Dando o start…',
+        erro: null, etapa: 'Dando o start…', desde: Date.now(),
       })
     }
     const { data, error } = await supabaseManager.rpc('manager_start_rodada', {
@@ -795,7 +826,7 @@ export default function ManagerPage() {
       else if (data.tecnicos_online) setTecnicosOnline(data.tecnicos_online)
       setSimulandoAoVivo({
         titulo: `${data.fase === 'estadual' ? 'Estaduais' : 'Brasileiro'} · Rodada ${data.rodada}`,
-        erro: null, etapa: 'Reivindicando a rodada…',
+        erro: null, etapa: 'Reivindicando a rodada…', desde: Date.now(),
       })
       setRodadaSimultanea({
         id: data.rodada_id, universo_id: universo.id,
@@ -994,7 +1025,7 @@ export default function ManagerPage() {
       if (data.tecnicos_online) setTecnicosOnline(Math.max(1, data.tecnicos_online))
       setSimulandoAoVivo((s) => s
         ? { ...s, etapa: 'Simulando os jogos do universo…' }
-        : { titulo: tituloRodada, erro: null, etapa: 'Simulando os jogos do universo…' })
+        : { titulo: tituloRodada, erro: null, etapa: 'Simulando os jogos do universo…', desde: Date.now() })
       // Deixa a tela pintar a etapa antes do motor (síncrono) travar a UI.
       await new Promise((r) => setTimeout(r, 30))
       // Rodada/fase vêm do banco (rodada reivindicada), nunca do estado
@@ -1078,6 +1109,15 @@ export default function ManagerPage() {
   }, [rodadaSimultanea?.id, rodadaSimultanea?.status, confirmacoes.length, clubesHumanos.length, sessao?.manager_usuario_id, agoraTick, simulandoAoVivo?.erro, !!aoVivo, clubes.length >= 100, elencos.length > 0])
 
   useEffect(() => { tentarSimularSimultanea() }, [tentarSimularSimultanea])
+
+  // Timeout visível do overlay ao vivo: passou de 15s sem abrir a
+  // exibição, a tela oferece tentar de novo/fechar — nunca mais
+  // "Carregando o universo…" preso sem saída (Liga Tinti, rodada 4).
+  useEffect(() => {
+    if (!simulandoAoVivo || simulandoAoVivo.erro) return
+    const timer = setInterval(() => setAgoraTick(new Date()), 1000)
+    return () => clearInterval(timer)
+  }, [!!simulandoAoVivo, simulandoAoVivo?.erro])
 
   useEffect(() => {
     const r = ultimaRodadaSimulada
@@ -1956,6 +1996,58 @@ export default function ManagerPage() {
   const propostasDoMeuClube = meuClube
     ? propostas.filter((pr) => pr.clube_comprador_id === meuClube.id || pr.clube_vendedor_id === meuClube.id)
     : []
+
+  // Detalhes do elenco (foto/valor/salário/origem) e direitos não vêm
+  // no pacote do universo: busca só pros jogadores da tela aberta
+  // (elenco do clube, resultados da busca de transferência).
+  const detalhesBuscadosRef = useRef<Set<string>>(new Set())
+  const direitosBuscadosRef = useRef<Set<string>>(new Set())
+  useEffect(() => {
+    if (!universo || !elencos.length) return
+    const clubesTela = new Set<string>()
+    if (aba === 'clube' && clubePaginaId) clubesTela.add(clubePaginaId)
+    if (aba === 'elenco' && clubeElencoId) clubesTela.add(clubeElencoId)
+    if (meuClube) clubesTela.add(meuClube.id)
+    const ids = new Set<string>()
+    for (const j of elencos) if (clubesTela.has(j.clube_id)) ids.add(j.id)
+    for (const j of alvos) ids.add(j.id)
+    if (jogadorAlvoId) ids.add(jogadorAlvoId)
+    const faltamDetalhes = [...ids].filter((id) => !detalhesBuscadosRef.current.has(id))
+    const faltamDireitos = [...ids].filter((id) => !direitosBuscadosRef.current.has(id))
+    if (!faltamDetalhes.length && !faltamDireitos.length) return
+    faltamDetalhes.forEach((id) => detalhesBuscadosRef.current.add(id))
+    faltamDireitos.forEach((id) => direitosBuscadosRef.current.add(id))
+    ;(async () => {
+      if (faltamDetalhes.length) {
+        const { data } = await supabaseManager.from('manager_elencos')
+          .select('id, imagem_url, clube_origem, nacionalidade, valor, salario, fonte, base_jogador_id')
+          .in('id', faltamDetalhes)
+        if (data?.length) {
+          const porId = new Map((data as ElencoManagerRow[]).map((d) => [d.id, d]))
+          setElencos((anteriores) => anteriores.map((j) => {
+            const d = porId.get(j.id)
+            return d ? { ...j, imagem_url: d.imagem_url, clube_origem: d.clube_origem,
+              nacionalidade: d.nacionalidade, valor: d.valor, salario: d.salario,
+              fonte: d.fonte, base_jogador_id: d.base_jogador_id } : j
+          }))
+        }
+      }
+      if (faltamDireitos.length) {
+        const { data } = await supabaseManager.from('manager_direitos')
+          .select('*').eq('universo_id', universo.id)
+          .in('jogador_id', faltamDireitos)
+        if (data?.length) {
+          setDireitos((anteriores) => {
+            const chaves = new Set(anteriores.map((d) => `${d.jogador_id}|${d.clube_id}`))
+            return [...anteriores, ...(data as DireitoManagerRow[])
+              .filter((d) => !chaves.has(`${d.jogador_id}|${d.clube_id}`))]
+          })
+        }
+      }
+    })()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [universo?.id, aba, secaoClube, clubePaginaId, clubeElencoId,
+      meuClube?.id, alvos, jogadorAlvoId, elencos.length > 0])
 
   async function definirJanela(aberta: boolean) {
     if (!universo || !sessao || ocupado) return
@@ -3560,6 +3652,29 @@ export default function ManagerPage() {
                 <p className="mt-2 text-sm font-bold text-white/50">
                   Não fecha esta tela: o relógio começa assim que gravar.
                 </p>
+                {simulandoAoVivo.desde && agoraTick.getTime() - simulandoAoVivo.desde > 15000 && (
+                  <>
+                    <p className="mx-auto mt-6 max-w-md rounded-2xl bg-yellow-300/15 px-5 py-4 font-bold text-yellow-100 ring-1 ring-yellow-300/40">
+                      Tá demorando mais que o normal — a conexão ou o carregamento do universo travou.
+                      A rodada não se perde: tenta de novo ou fecha e dá o start outra vez.
+                    </p>
+                    <div className="mt-5 flex flex-wrap justify-center gap-2">
+                      <button
+                        onClick={() => {
+                          setSimulandoAoVivo((s) => s ? { ...s, erro: null, desde: Date.now(), etapa: 'Recarregando o universo…' } : s)
+                          simulandoRef.current = false
+                          carregar().then(() => tentarSimularSimultanea(true))
+                        }}
+                        className="rounded-full bg-emerald-400 px-6 py-3 font-black text-black">
+                        ▶ Tentar de novo
+                      </button>
+                      <button onClick={() => { setSimulandoAoVivo(null); carregar() }}
+                        className="rounded-full bg-white/10 px-5 py-3 font-black ring-1 ring-white/25">
+                        ✕ Fechar
+                      </button>
+                    </div>
+                  </>
+                )}
               </>
             )}
           </div>

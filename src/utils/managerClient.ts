@@ -95,8 +95,8 @@ export type ElencoManagerRow = {
   id: string
   universo_id: string
   clube_id: string
-  fonte: 'efootball' | 'eafc'
-  base_jogador_id: string
+  fonte?: 'efootball' | 'eafc'
+  base_jogador_id?: string
   nome: string
   posicao: string
   setor: string
@@ -180,4 +180,75 @@ export type ClubeCompeticaoManagerRow = {
   status: string
   criterio?: string | null
   fase_entrada?: string | null
+}
+
+// Pacote do universo (RPC manager_pacote_universo): uma requisição
+// com arrays compactos no lugar de dezenas de páginas de 1.000
+// linhas. Clube é referenciado pelo índice na lista de clubes.
+// Detalhes de elenco (foto/valor/salário/origem) e direitos vêm
+// sob demanda, só pros jogadores da tela aberta.
+const SETOR_DA_POSICAO_PACOTE: Record<string, string> = {
+  GOL: 'GOL', LD: 'DEF', ZAG: 'DEF', LE: 'DEF',
+  VOL: 'MEI', MC: 'MEI', MEI: 'MEI', PE: 'ATA', PD: 'ATA', ATA: 'ATA',
+}
+
+export type PacoteUniverso = {
+  universo: Universo
+  competicoes: CompeticaoManager[]
+  clubes: ClubeManagerRow[]
+  jogos: JogoManagerRow[]
+  elencos: ElencoManagerRow[]
+  clubeCompeticoes: ClubeCompeticaoManagerRow[]
+  calendario: CalendarioAnualManagerRow[]
+  rodadas: RodadaManagerRow[]
+  confirmacoes: ConfirmacaoManagerRow[]
+  propostas: PropostaManagerRow[]
+  eventos: EventoManagerRow[]
+}
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+export function decodificarPacoteUniverso(bruto: any): PacoteUniverso | null {
+  if (!bruto?.ok || !bruto.universo) return null
+  const universo = bruto.universo as Universo
+  const clubes: ClubeManagerRow[] = (bruto.clubes || []).map((c: any[]) => ({
+    id: c[0], universo_id: universo.id, nome: c[1], divisao: c[2],
+    forca: Number(c[3]), caixa: Number(c[4]),
+    moral_torcida: Number(c[5]), moral_elenco: Number(c[6]),
+    formacao: c[7], tatica: c[8], dono_usuario: c[9],
+    dono_manager_id: c[10], aberto_humano: !!c[11], uf: c[12],
+    divisao_regional: c[13], pais: c[14], liga_pais: c[15],
+    substituicoes: c[16] || [],
+  }))
+  const idClube = (idx: number) => clubes[idx]?.id || ''
+  const jogos: JogoManagerRow[] = (bruto.jogos || []).map((j: any[]) => ({
+    id: j[0], universo_id: universo.id, competicao: j[1], divisao: j[2],
+    temporada: universo.temporada, rodada: j[3],
+    mandante_id: idClube(j[4]), visitante_id: idClube(j[5]),
+    gols_mandante: j[6], gols_visitante: j[7],
+    vencedor_penaltis_id: j[8], artilheiros: j[9] || [], status: j[10],
+  }))
+  const elencos: ElencoManagerRow[] = (bruto.elencos || []).map((e: any[]) => ({
+    id: e[0], universo_id: universo.id, clube_id: idClube(e[1]),
+    nome: e[2], posicao: e[3], setor: SETOR_DA_POSICAO_PACOTE[e[3]] || 'MEI',
+    overall: Number(e[4]), titular: !!e[5], reserva: !!e[6],
+    posicao_escalacao: e[7], gols_temporada: Number(e[8] || 0),
+    origem_tipo: e[9] ? 'complemento_regional' : 'clube_real',
+  }))
+  const clubeCompeticoes: ClubeCompeticaoManagerRow[] =
+    (bruto.clube_competicoes || []).map((cc: any[], i: number) => ({
+      id: `pacote-cc-${i}`, universo_id: universo.id,
+      clube_id: idClube(cc[0]), competicao: cc[1],
+      temporada: universo.temporada, status: cc[2],
+      criterio: cc[3], fase_entrada: cc[4],
+    }))
+  return {
+    universo,
+    competicoes: bruto.competicoes || [],
+    clubes, jogos, elencos, clubeCompeticoes,
+    calendario: bruto.calendario || [],
+    rodadas: bruto.rodadas || [],
+    confirmacoes: bruto.confirmacoes || [],
+    propostas: bruto.propostas || [],
+    eventos: bruto.eventos || [],
+  }
 }
