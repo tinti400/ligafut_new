@@ -16,7 +16,7 @@ import {
   supabaseManager, type Universo, type CompeticaoManager,
   type ClubeManagerRow, type JogoManagerRow, type ElencoManagerRow,
   type PropostaManagerRow, type DireitoManagerRow, type EventoManagerRow, type ClubeCompeticaoManagerRow,
-  type RodadaManagerRow, type ConfirmacaoManagerRow,
+  type RodadaManagerRow, type ConfirmacaoManagerRow, type CalendarioAnualManagerRow,
 } from '@/utils/managerClient'
 import { precoJustoVendedor, valorMercadoManager } from '@/utils/managerTransferencias'
 import {
@@ -60,6 +60,10 @@ import {
   inscritosIntercontinental, regulamentoMundo, NOMES_COMPETICOES_MUNDO,
   classificarMundialClubes, confederacaoDoPais,
 } from '@/utils/managerMundo'
+import {
+  gerarCalendarioAnual, calendarioAnualDoClube, proximoStart,
+  formatarDataCalendario, statusDaData,
+} from '@/utils/managerCalendarioAnual'
 import {
   slotsDaFormacao, compativel, penalidadePosicao, overallEfetivo,
   validarEscalacao, forcaDaEscalacao, autoEscalar, escalacaoSalva, MAX_RESERVAS,
@@ -129,6 +133,8 @@ export default function ManagerPage() {
   const [rodadaSimultanea, setRodadaSimultanea] = useState<RodadaManagerRow | null>(null)
   const [ultimaRodadaSimulada, setUltimaRodadaSimulada] = useState<RodadaManagerRow | null>(null)
   const [confirmacoes, setConfirmacoes] = useState<ConfirmacaoManagerRow[]>([])
+  const [calendarioAnual, setCalendarioAnual] = useState<CalendarioAnualManagerRow[]>([])
+  const [filtroAgenda, setFiltroAgenda] = useState<'clube' | 'ano'>('clube')
   const [prazoHoras, setPrazoHoras] = useState('24')
   const [prazoDataHora, setPrazoDataHora] = useState('')
   const [autoAbrirProxima, setAutoAbrirProxima] = useState(true)
@@ -216,6 +222,10 @@ export default function ManagerPage() {
       supabaseManager.from('manager_direitos')
         .select('*').eq('universo_id', u.id).range(de, de + 999) as never)
     setDireitos(dirs)
+    const { data: agenda } = await supabaseManager.from('manager_calendario_anual')
+      .select('*').eq('universo_id', u.id).eq('temporada', u.temporada)
+      .order('ordem')
+    setCalendarioAnual((agenda as CalendarioAnualManagerRow[]) || [])
     const { data: rodadas } = await supabaseManager.from('manager_rodadas')
       .select('*').eq('universo_id', u.id)
       .order('created_at', { ascending: false }).limit(5)
@@ -421,6 +431,32 @@ export default function ManagerPage() {
   const confirmadosIds = new Set(confirmacoes.map((c) => c.clube_id))
   const estadoDaRodada = estadoRodada(rodadaSimultanea, confirmacoes.length, clubesHumanos.length, agoraTick)
   const euConfirmei = !!(meuClube && confirmadosIds.has(meuClube.id))
+  // Calendário anual pronto: agenda do banco ou gerada igual no cliente.
+  const progressoUniverso = {
+    fase_atual: universo?.fase_atual, rodada_fase: universo?.rodada_fase,
+    rodada_atual: universo?.rodada_atual,
+  }
+  const agendaAno = useMemo(() => {
+    if (calendarioAnual.length) {
+      return calendarioAnual.map((r) => ({
+        ordem: r.ordem, fase: r.fase as 'estadual' | 'nacional', rodada: r.rodada,
+        data: r.data_jogo, titulo: r.titulo, competicoes: r.competicoes || [],
+        status: statusDaData(r.ordem, progressoUniverso),
+      }))
+    }
+    return gerarCalendarioAnual(universo?.temporada || 2026)
+      .map((item) => ({ ...item, status: statusDaData(item.ordem, progressoUniverso) }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [calendarioAnual, universo?.temporada, universo?.fase_atual, universo?.rodada_fase, universo?.rodada_atual])
+  const proximaData = universo ? proximoStart(universo.temporada, progressoUniverso) : null
+  const agendaDoMeuClube = useMemo(
+    () => (clubeCalendario && universo
+      ? calendarioAnualDoClube(clubeCalendario, clubes, universo.temporada,
+          progressoUniverso, clubeCompeticoes.filter((cc) => cc.clube_id === clubeCalendario.id))
+      : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [clubeCalendario, clubes, universo?.temporada, universo?.fase_atual,
+     universo?.rodada_fase, universo?.rodada_atual, clubeCompeticoes])
 
   // Página inicial de cada clube: identidade, resumo e seções internas
   // (Escalação, Elenco, Calendário, Transferências do clube).
@@ -642,6 +678,29 @@ export default function ManagerPage() {
     if (!meuClube) return
     await supabaseManager.from('manager_clubes').update({ [campo]: valor }).eq('id', meuClube.id)
     carregar()
+  }
+
+  // START: o calendário do ano já vem pronto; o ADM só dá o start na
+  // próxima data. Sozinho na liga, simula na hora; com mais técnicos,
+  // abre a confirmação simultânea (prazo padrão 24h).
+  async function startRodada() {
+    if (!universo || !sessao || ocupado) return
+    setOcupado(true)
+    const { data, error } = await supabaseManager.rpc('manager_start_rodada', {
+      p_universo: universo.id, p_ator_manager_id: sessao.manager_usuario_id,
+    })
+    if (error || !data?.ok) {
+      setMsg(data?.erro === 'temporada_encerrada'
+        ? '🏁 Calendário do ano completo! Encerra a temporada pra gerar o calendário do ano seguinte.'
+        : data?.erro === 'sem_permissao'
+          ? 'Só o ADM desta liga dá o start.'
+          : 'Não consegui dar o start — confere se a rodada já está simulando.')
+      setOcupado(false); carregar(); return
+    }
+    setMsg(data.pronta
+      ? `▶ Start! ${data.fase === 'estadual' ? 'Estaduais' : 'Brasileiro'} rodada ${data.rodada} (${formatarDataCalendario(data.data_jogo)}) simulando de uma vez…`
+      : `▶ Start dado: ${data.fase === 'estadual' ? 'Estaduais' : 'Brasileiro'} rodada ${data.rodada} (${formatarDataCalendario(data.data_jogo)}). ${data.confirmados} de ${data.total_humanos} técnicos prontos — gira quando todos confirmarem ou o prazo vencer.`)
+    setOcupado(false); carregar()
   }
 
   // Rodada simultânea: ADM abre com prazo, técnicos confirmam "pronto",
@@ -1771,6 +1830,10 @@ export default function ManagerPage() {
     <div className="rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-white/15">
       <h3 className="text-xl font-black italic">📅 Calendário do {clube.nome} · temporada {universo?.temporada}</h3>
       <p className="mt-1 text-sm font-bold text-white/60">Próximo jogo: {proximoJogoDoClube(clube)}</p>
+      <p className="mt-1 text-xs font-bold text-white/50">
+        Ano inteiro agendado desde 01/01/{universo?.temporada}: mata-mata com vaga a definir,
+        preenchendo conforme os resultados. É só ir dando o start nas datas.
+      </p>
       <div className="mt-4 grid gap-2">
         {calendarioDoClube(clube, clubes, { temporada: universo?.temporada }).map((e, i) => {
           const registro = clubeCompeticoes.find(
@@ -1789,6 +1852,29 @@ export default function ManagerPage() {
             </div>
           )
         })}
+      </div>
+      <h4 className="mt-5 text-sm font-black uppercase italic tracking-wide text-emerald-300">
+        🗓️ Datas do {clube.nome} no ano
+      </h4>
+      <div className="mt-2 grid max-h-[28rem] gap-2 overflow-y-auto pr-1">
+        {(clube.id === clubeCalendario?.id ? agendaDoMeuClube
+          : calendarioAnualDoClube(clube, clubes, universo?.temporada || 2026,
+              progressoUniverso, clubeCompeticoes.filter((cc) => cc.clube_id === clube.id))
+        ).map((item) => (
+          <div key={item.ordem}
+            className={`flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3 ring-1 ${item.status === 'atual' ? 'bg-emerald-400/20 ring-emerald-300/60' : item.status === 'concluido' ? 'bg-white/[0.03] opacity-60 ring-white/10' : 'bg-white/5 ring-white/10'}`}>
+            <span className="w-24 shrink-0 text-sm font-black text-emerald-300">
+              {formatarDataCalendario(item.data)}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="font-black">{item.titulo}</p>
+              <p className="text-xs font-bold leading-relaxed text-white/55">{item.doClube.join(' · ')}</p>
+            </div>
+            <span className={`rounded-full px-3 py-1 text-xs font-black ${item.status === 'atual' ? 'bg-emerald-400 text-black' : 'bg-white/10 text-white/65'}`}>
+              {item.status === 'atual' ? '▶ Próxima — dar start' : item.status === 'concluido' ? '✅ Jogada' : '📅 Agendada'}
+            </span>
+          </div>
+        ))}
       </div>
     </div>
   )
@@ -3187,29 +3273,51 @@ export default function ManagerPage() {
           <section className="mt-6 flex flex-wrap gap-3 rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-yellow-300/45">
             <div className="w-full">
               <h2 className="text-xl font-black italic">👑 Administração do universo</h2>
-              <p className="text-sm font-bold text-white/60">Calendário real: estaduais primeiro (jan–mar), depois Brasileiro A–D com Copa do Brasil e continentais no meio do ano. Clube sem divisão só joga o regional.</p>
+              <p className="text-sm font-bold text-white/60">Calendário do ano inteiro pronto desde 01/01, com todas as competições nas suas datas. Não ativa fase: é só ir dando o start, rodada a rodada, na ordem.</p>
+            </div>
+            <div className="w-full rounded-2xl bg-emerald-400/10 p-4 ring-1 ring-emerald-300/40">
+              <p className="text-sm font-bold leading-relaxed text-white/75">
+                📅 Calendário de {universo?.temporada} pronto desde 01/01: 59 datas com todas as competições.
+                {proximaData
+                  ? <> Próxima data: <strong className="text-emerald-300">{proximaData.titulo} · {formatarDataCalendario(proximaData.data)}</strong> — {proximaData.competicoes.slice(0, 3).join(' · ')}. É só dar o start.</>
+                  : ' Ano completo — encerra a temporada pra gerar o calendário seguinte.'}
+              </p>
+              {proximaData && (
+                <button onClick={startRodada} disabled={ocupado}
+                  className="mt-3 rounded-full bg-emerald-400 px-8 py-3.5 text-lg font-black text-black transition hover:bg-emerald-300 disabled:opacity-50">
+                  ▶ START — {proximaData.titulo} ({formatarDataCalendario(proximaData.data)})
+                </button>
+              )}
+              <p className="mt-2 text-xs font-bold text-white/50">
+                Sozinho na liga, o start simula na hora. Com mais técnicos, abre a confirmação de todos (prazo 24h).
+              </p>
             </div>
             {!rodadaSimultanea && (
-              <span className="flex flex-wrap items-end gap-2">
-                <label className="text-xs font-black uppercase tracking-widest text-white/55">
-                  Prazo (horas)
-                  <input value={prazoHoras} onChange={(e) => setPrazoHoras(e.target.value)} inputMode="decimal"
-                    className="mt-1 block w-24 rounded-xl bg-white/10 px-3 py-2.5 text-sm font-black ring-1 ring-white/20" />
-                </label>
-                <label className="text-xs font-black uppercase tracking-widest text-white/55">
-                  Ou data/hora fixa
-                  <input type="datetime-local" value={prazoDataHora} onChange={(e) => setPrazoDataHora(e.target.value)}
-                    className="mt-1 block rounded-xl bg-white/10 px-3 py-2.5 text-sm font-black ring-1 ring-white/20 [color-scheme:dark]" />
-                </label>
-                <label className="flex items-center gap-2 pb-3 text-sm font-bold text-white/70">
-                  <input type="checkbox" checked={autoAbrirProxima} onChange={(e) => setAutoAbrirProxima(e.target.checked)} />
-                  Avanço automático
-                </label>
-                <button onClick={abrirRodadaSimultanea} disabled={ocupado}
-                  className="rounded-full bg-emerald-400 px-6 py-3 font-black text-black disabled:opacity-50">
-                  ⏱️ Abrir rodada {faseAtual === 'estadual' ? `${rodadaFase + 1} dos estaduais` : `${ultimaRodada + 1} do Brasileiro`}
-                </button>
-              </span>
+              <details className="w-full">
+                <summary className="cursor-pointer text-xs font-black uppercase tracking-widest text-white/45">
+                  Avançado: abrir com prazo personalizado
+                </summary>
+                <span className="mt-2 flex flex-wrap items-end gap-2">
+                  <label className="text-xs font-black uppercase tracking-widest text-white/55">
+                    Prazo (horas)
+                    <input value={prazoHoras} onChange={(e) => setPrazoHoras(e.target.value)} inputMode="decimal"
+                      className="mt-1 block w-24 rounded-xl bg-white/10 px-3 py-2.5 text-sm font-black ring-1 ring-white/20" />
+                  </label>
+                  <label className="text-xs font-black uppercase tracking-widest text-white/55">
+                    Ou data/hora fixa
+                    <input type="datetime-local" value={prazoDataHora} onChange={(e) => setPrazoDataHora(e.target.value)}
+                      className="mt-1 block rounded-xl bg-white/10 px-3 py-2.5 text-sm font-black ring-1 ring-white/20 [color-scheme:dark]" />
+                  </label>
+                  <label className="flex items-center gap-2 pb-3 text-sm font-bold text-white/70">
+                    <input type="checkbox" checked={autoAbrirProxima} onChange={(e) => setAutoAbrirProxima(e.target.checked)} />
+                    Avanço automático
+                  </label>
+                  <button onClick={abrirRodadaSimultanea} disabled={ocupado}
+                    className="rounded-full bg-white/10 px-6 py-3 font-black ring-1 ring-white/25 disabled:opacity-50">
+                    Abrir com esse prazo
+                  </button>
+                </span>
+              </details>
             )}
             <button onClick={() => definirJanela(!janelaAberta)} disabled={ocupado}
               className="rounded-full bg-fuchsia-300 px-6 py-3 font-black text-black disabled:opacity-50">
@@ -3231,9 +3339,11 @@ export default function ManagerPage() {
           <h2 className="text-xl font-black italic">⏱️ Rodada simultânea</h2>
           {!rodadaSimultanea ? (
             <p className="mt-2 text-sm font-bold leading-relaxed text-white/65">
-              Nenhuma rodada aberta. {ehAdminLiga
-                ? 'Abre a próxima rodada acima com prazo: cada técnico confirma "pronto" com formação e tática, e quando todos confirmarem — ou o prazo vencer — a rodada simula de uma vez pra todo mundo.'
-                : 'Quando o ADM abrir a rodada, você confirma "pronto" aqui e o resultado sai junto pra todo mundo.'}
+              {proximaData
+                ? <>Próxima data do calendário: <strong className="text-emerald-300">{proximaData.titulo} · {formatarDataCalendario(proximaData.data)}</strong>. {ehAdminLiga
+                    ? 'É só dar o start acima — sozinho simula na hora; com mais técnicos, cada um confirma "pronto" e gira junto.'
+                    : 'Quando o ADM der o start, você confirma "pronto" aqui e o resultado sai junto pra todo mundo.'}</>
+                : 'Calendário do ano completo.'}
               {ultimaRodadaSimulada?.jornal && (
                 <span className="mt-3 block rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">{ultimaRodadaSimulada.jornal}</span>
               )}
@@ -3347,7 +3457,7 @@ export default function ManagerPage() {
         {aba === 'calendario' && (
           <section className="mt-4 space-y-4">
             <div className="rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-emerald-300/35">
-              <h2 className="text-2xl font-black italic">📅 Calendário real da temporada {universo?.temporada}</h2>
+              <h2 className="text-2xl font-black italic">📅 Calendário de {universo?.temporada} — ano inteiro pronto</h2>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {FASES_CALENDARIO.map((f) => (
                   <div key={f.id} className={`rounded-2xl px-4 py-3 ring-1 ${faseAtual === f.id ? 'bg-emerald-400/20 ring-emerald-300/60' : 'bg-white/5 ring-white/10'}`}>
@@ -3357,10 +3467,47 @@ export default function ManagerPage() {
                 ))}
               </div>
               <p className="mt-3 text-sm font-bold leading-relaxed text-white/65">
-                Como na vida real: o ano abre com os estaduais — Palmeiras no Paulistão, Flamengo no Carioca,
-                Grêmio no Gaúcho. Depois o Brasileiro corre junto com Copa do Brasil, Libertadores e Sul-Americana.
-                Clube sem divisão nacional joga só o regional e busca a Série D pela campanha no estadual.
+                O ano inteiro já vem agendado desde 01/01: estaduais em jan–mar, Brasileiro, Copa do Brasil,
+                Libertadores, Sul-Americana, ligas do mundo, continentais e Intercontinental nas suas datas.
+                Mata-mata entra com vaga a definir e preenche conforme os resultados. Não ativa nada:
+                o ADM só dá o start na próxima data, na ordem.
               </p>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <button onClick={() => setFiltroAgenda('clube')}
+                  className={`rounded-full px-4 py-2 text-sm font-black ring-1 ${filtroAgenda === 'clube' ? 'bg-emerald-400 text-black ring-emerald-300' : 'bg-white/10 ring-white/20'}`}>
+                  🏟️ Datas do {clubeCalendario?.nome || 'meu clube'}
+                </button>
+                <button onClick={() => setFiltroAgenda('ano')}
+                  className={`rounded-full px-4 py-2 text-sm font-black ring-1 ${filtroAgenda === 'ano' ? 'bg-emerald-400 text-black ring-emerald-300' : 'bg-white/10 ring-white/20'}`}>
+                  🌎 Ano inteiro (59 datas)
+                </button>
+                {ehAdminLiga && proximaData && (
+                  <button onClick={startRodada} disabled={ocupado}
+                    className="ml-auto rounded-full bg-emerald-400 px-6 py-2.5 font-black text-black disabled:opacity-50">
+                    ▶ START — {proximaData.titulo} ({formatarDataCalendario(proximaData.data)})
+                  </button>
+                )}
+              </div>
+              <div className="mt-3 grid max-h-[32rem] gap-2 overflow-y-auto pr-1">
+                {(filtroAgenda === 'clube' && agendaDoMeuClube.length
+                  ? agendaDoMeuClube.map((item) => ({ ...item, rotulos: item.doClube }))
+                  : agendaAno.map((item) => ({ ...item, rotulos: item.competicoes }))
+                ).map((item) => (
+                  <div key={item.ordem}
+                    className={`flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3 ring-1 ${item.status === 'atual' ? 'bg-emerald-400/20 ring-emerald-300/60' : item.status === 'concluido' ? 'bg-white/[0.03] opacity-60 ring-white/10' : 'bg-white/5 ring-white/10'}`}>
+                    <span className="w-24 shrink-0 text-sm font-black text-emerald-300">
+                      {formatarDataCalendario(item.data)}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-black">{item.titulo}</p>
+                      <p className="text-xs font-bold leading-relaxed text-white/55">{item.rotulos.join(' · ')}</p>
+                    </div>
+                    <span className={`rounded-full px-3 py-1 text-xs font-black ${item.status === 'atual' ? 'bg-emerald-400 text-black' : item.status === 'concluido' ? 'bg-white/10 text-white/60' : 'bg-white/10 text-white/70'}`}>
+                      {item.status === 'atual' ? '▶ Próxima — dar start' : item.status === 'concluido' ? '✅ Jogada' : '📅 Agendada'}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
 
             {clubeCalendario && (
