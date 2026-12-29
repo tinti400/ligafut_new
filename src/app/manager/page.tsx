@@ -20,6 +20,10 @@ import {
 } from '@/utils/managerClient'
 import { precoJustoVendedor, valorMercadoManager } from '@/utils/managerTransferencias'
 import {
+  montarProximoConfronto, ordenarElencoBrasfoot, rotuloSituacao, formatarValorMi,
+  type ProximoConfronto,
+} from '@/utils/managerPaginaClube'
+import {
   LIGAS_SUL_AMERICA, ligaDoPais, ehClubeSulAmericano, zonaLigaSulAmerica,
 } from '@/utils/managerSulAmerica'
 import {
@@ -2341,6 +2345,28 @@ export default function ManagerPage() {
     return `${NOME_DIVISAO[clube.divisao]} · rodada ${rodada}: ${jogo.mandante.id === clube.id ? '🏠' : '✈️'} vs ${adversario.nome}`
   }
 
+  // Mesmo próximo jogo, estruturado pra tela: competição, rodada e os
+  // dois clubes (escudo do adversário também — Bruno, 2026-12-29).
+  const proximoConfrontoDoClube = (clube: ClubeManagerRow): ProximoConfronto<ClubeManagerRow> | null => {
+    if (faseAtual === 'estadual') {
+      const uf = ufDoClube(clube)
+      const doEstado = clubes.filter((c) => ufDoClube(c) === uf)
+        .sort((a, b) => b.forca - a.forca)
+      return montarProximoConfronto({
+        clube, grupo: doEstado, competicao: ESTADUAL_POR_UF[uf],
+        rodada: rodadaFase + 1, gerarRodada,
+      })
+    }
+    if (clube.divisao === 'SEM' || ultimaRodada + 1 > 38) return null
+    return montarProximoConfronto({
+      clube,
+      grupo: clubes.filter((c) => c.divisao === clube.divisao),
+      competicao: NOME_DIVISAO[clube.divisao],
+      rodada: ultimaRodada + 1,
+      gerarRodada,
+    })
+  }
+
   const renderCalendarioDoClube = (clube: ClubeManagerRow) => (
     <div className="rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-white/15">
       <h3 className="text-xl font-black italic">📅 Calendário do {clube.nome} · temporada {universo?.temporada}</h3>
@@ -3622,10 +3648,29 @@ export default function ManagerPage() {
               {barraMoral('🧠 Moral elenco', clube.moral_elenco)}
             </div>
           </div>
-          {/* Próximo jogo em destaque */}
+          {/* Próximo jogo em destaque: escudos dos dois clubes */}
           <div className="mt-4 flex flex-wrap items-center gap-3 border border-white/20 bg-black/60 px-4 py-3">
             <span className="bg-yellow-300 px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-black">Próximo jogo</span>
-            <p className="min-w-0 flex-1 font-black leading-snug">{proximoJogoDoClube(clube)}</p>
+            {(() => {
+              const confronto = proximoConfrontoDoClube(clube)
+              if (!confronto) {
+                return <p className="min-w-0 flex-1 font-black leading-snug">{proximoJogoDoClube(clube)}</p>
+              }
+              return (
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] font-black uppercase tracking-wider text-yellow-200">
+                    {confronto.competicao} · rodada {confronto.rodada} · {confronto.emCasa ? '🏠 em casa' : '✈️ fora'}
+                  </p>
+                  <p className="mt-1 flex items-center gap-2.5 font-black leading-snug">
+                    <EscudoClube clube={confronto.mandante.nome} className="h-10 w-10 shrink-0" />
+                    <span className="min-w-0 truncate">{confronto.mandante.nome}</span>
+                    <span className="shrink-0 text-white/50">×</span>
+                    <span className="min-w-0 truncate">{confronto.visitante.nome}</span>
+                    <EscudoClube clube={confronto.visitante.nome} className="h-10 w-10 shrink-0" />
+                  </p>
+                </div>
+              )
+            })()}
             {souTecnico && rodadaSimultanea && estadoDaRodada === 'aguardando' && (
               <span className="text-xs font-black text-yellow-200">
                 ⏱️ Rodada aberta · faltam {formatarTempoRestante(tempoRestanteMs(rodadaSimultanea.prazo_em, agoraTick))}
@@ -3675,41 +3720,83 @@ export default function ManagerPage() {
 
           <div className="min-w-0 space-y-3 p-3 sm:p-4">
             {secaoClube === 'inicio' && (
-              <>
-                {/* Central de notícias / resumo da rodada */}
-                <div className="border border-white/15 bg-black/50 p-4 sm:p-5">
-                  <h3 className="text-lg font-black uppercase italic tracking-wide">📰 Notícias do {clube.nome}</h3>
-                  {ultimaRodadaSimulada?.jornal && (
-                    <p className="mt-2 border-l-4 border-yellow-300 bg-white/[0.04] px-3 py-2 text-sm font-bold leading-relaxed text-white/85">
-                      {ultimaRodadaSimulada.jornal}
-                    </p>
-                  )}
-                  {noticias.length === 0 && !ultimaRodadaSimulada?.jornal
-                    ? <p className="mt-2 text-sm font-bold text-white/55">
-                        Pré-temporada: a bola rola primeiro pelos estaduais. Escala o time, confere a tabela
-                        e fica de olho na janela de transferências.
+              <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+                {/* Elenco em lista estilo Brasfoot/Excel, ao lado do cabeçalho */}
+                <div className="border border-white/15 bg-black/50">
+                  <div className="flex flex-wrap items-center gap-2 border-b border-white/15 px-4 py-3">
+                    <h3 className="text-lg font-black uppercase italic tracking-wide">👥 Elenco</h3>
+                    <span className="text-xs font-bold text-white/55">
+                      {elenco.length} jogadores · {elenco.filter((j) => j.titular).length} titulares ·{' '}
+                      {elenco.filter((j) => j.reserva && !j.titular).length} no banco
+                    </span>
+                    <button onClick={() => irPara('escalacao')}
+                      className="ml-auto bg-emerald-400 px-3 py-1.5 text-xs font-black text-black">
+                      📋 {souTecnico ? 'Montar escalação' : 'Ver escalação'}
+                    </button>
+                  </div>
+                  {elenco.length === 0
+                    ? <p className="px-4 py-3 text-sm font-bold text-white/55">
+                        Elenco ainda não pesquisado pra este clube (pendência dos clubes pequenos).
                       </p>
-                    : <div className="mt-2 divide-y divide-white/10">
-                        {noticias.map((ev) => (
-                          <p key={ev.id} className="py-2 text-sm font-bold leading-relaxed text-white/80">
-                            {ev.descricao}
-                            <span className="block text-xs font-bold text-white/40">
-                              {new Date(ev.created_at).toLocaleString('pt-BR')}
-                            </span>
-                          </p>
-                        ))}
+                    : <div className="overflow-x-auto">
+                        <table className="w-full border-collapse text-sm">
+                          <thead>
+                            <tr className="bg-white/[0.06] text-left text-[11px] font-black uppercase tracking-wider text-white/55">
+                              <th className="px-3 py-2">Pos</th>
+                              <th className="px-2 py-2">Jogador</th>
+                              <th className="px-2 py-2 text-center">OVR</th>
+                              <th className="px-2 py-2 text-center">⚽</th>
+                              <th className="px-2 py-2 text-right">Valor</th>
+                              <th className="px-3 py-2 text-right">Situação</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {ordenarElencoBrasfoot(elenco).map((j, i) => (
+                              <tr key={j.id}
+                                className={`border-t border-white/[0.07] ${i % 2 ? 'bg-white/[0.03]' : ''} ${j.titular ? '' : 'text-white/65'}`}>
+                                <td className="whitespace-nowrap px-3 py-1.5 font-black text-emerald-300">{j.posicao}</td>
+                                <td className="max-w-44 truncate px-2 py-1.5 font-bold">{j.nome}</td>
+                                <td className="px-2 py-1.5 text-center font-black tabular-nums">{j.overall}</td>
+                                <td className="px-2 py-1.5 text-center tabular-nums">{j.gols_temporada || '—'}</td>
+                                <td className="whitespace-nowrap px-2 py-1.5 text-right tabular-nums">
+                                  {formatarValorMi(j.valor ?? valorMercadoManager(j.overall))}
+                                </td>
+                                <td className="whitespace-nowrap px-3 py-1.5 text-right text-xs font-black">
+                                  {rotuloSituacao(j)}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
                       </div>}
                 </div>
-                <div className="border border-white/15 bg-black/50 p-4 sm:p-5">
-                  <h3 className="text-lg font-black uppercase italic tracking-wide">🎽 Pré-jogo</h3>
-                  <p className="mt-1 text-sm font-bold text-white/65">{proximoJogoDoClube(clube)}</p>
-                  {renderElencoCompletoPreJogo(
-                    clube,
-                    elenco.filter((j) => j.titular).map((j) => j.id),
-                    elenco.filter((j) => j.reserva && !j.titular).map((j) => j.id))}
-                </div>
-                <div className="grid gap-3 lg:grid-cols-2">
-                  <div className="border border-white/15 bg-black/50 p-4 sm:p-5">
+
+                <div className="space-y-3">
+                  {/* Central de notícias / resumo da rodada */}
+                  <div className="border border-white/15 bg-black/50 p-4">
+                    <h3 className="text-lg font-black uppercase italic tracking-wide">📰 Notícias do {clube.nome}</h3>
+                    {ultimaRodadaSimulada?.jornal && (
+                      <p className="mt-2 border-l-4 border-yellow-300 bg-white/[0.04] px-3 py-2 text-sm font-bold leading-relaxed text-white/85">
+                        {ultimaRodadaSimulada.jornal}
+                      </p>
+                    )}
+                    {noticias.length === 0 && !ultimaRodadaSimulada?.jornal
+                      ? <p className="mt-2 text-sm font-bold text-white/55">
+                          Pré-temporada: a bola rola primeiro pelos estaduais. Escala o time, confere a tabela
+                          e fica de olho na janela de transferências.
+                        </p>
+                      : <div className="mt-2 divide-y divide-white/10">
+                          {noticias.map((ev) => (
+                            <p key={ev.id} className="py-2 text-sm font-bold leading-relaxed text-white/80">
+                              {ev.descricao}
+                              <span className="block text-xs font-bold text-white/40">
+                                {new Date(ev.created_at).toLocaleString('pt-BR')}
+                              </span>
+                            </p>
+                          ))}
+                        </div>}
+                  </div>
+                  <div className="border border-white/15 bg-black/50 p-4">
                     <h3 className="text-lg font-black uppercase italic tracking-wide">⚽ Últimos jogos</h3>
                     {ultimos.length === 0
                       ? <p className="mt-2 text-sm font-bold text-white/55">Nenhum jogo ainda — a temporada abre pelos estaduais.</p>
@@ -3730,7 +3817,7 @@ export default function ManagerPage() {
                           ))}
                         </div>}
                   </div>
-                  <div className="border border-white/15 bg-black/50 p-4 sm:p-5">
+                  <div className="border border-white/15 bg-black/50 p-4">
                     <h3 className="text-lg font-black uppercase italic tracking-wide">👟 Artilheiros do clube</h3>
                     {artilheiros.length === 0
                       ? <p className="mt-2 text-sm font-bold text-white/55">Nenhum gol na temporada ainda.</p>
@@ -3744,10 +3831,6 @@ export default function ManagerPage() {
                           ))}
                         </div>}
                     <div className="mt-4 flex flex-wrap gap-2">
-                      <button onClick={() => irPara('escalacao')}
-                        className="bg-emerald-400 px-4 py-2 text-sm font-black text-black">
-                        📋 {souTecnico ? 'Montar tua escalação' : 'Ver a escalação'}
-                      </button>
                       <button onClick={() => irPara('tabela')}
                         className="border border-white/25 bg-white/10 px-4 py-2 text-sm font-black">
                         🏆 Tabela
@@ -3759,7 +3842,7 @@ export default function ManagerPage() {
                     </div>
                   </div>
                 </div>
-              </>
+              </div>
             )}
             {secaoClube === 'escalacao' && renderEscalacaoDoClube(clube)}
             {secaoClube === 'elenco' && renderElencoClube(clube, true)}
