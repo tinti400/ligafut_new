@@ -80,6 +80,18 @@ const { formato: fPq, jogos: jogosPq } = simulaEstadual(pequeno, 'SE', 1)
 confere('regional pequeno simplificado também coroa campeão',
   !!campeaoEstadual(jogosPq, fPq))
 
+// Divisão de 7 clubes em grupos (Cearense Série C / Goiano 3ª, Liga
+// Tinti rodada 7): grupo de 3 não tem 4º pra quartas — semifinal
+// cruzada, nunca confronto com clube undefined.
+for (const [uf, nivel] of [['CE', 3], ['GO', 3]]) {
+  const sete = Array.from({ length: 7 }, (_, i) => clube(uf + i, uf + ' ' + i, 'SEM', 64 - i))
+  const { formato: f7, jogos: jogos7 } = simulaEstadual(sete, uf, nivel)
+  confere(`${uf} nível ${nivel} com 7 clubes: nenhum confronto sem clube e coroa campeão`,
+    jogos7.length > 0 &&
+    jogos7.every((j) => j.mandante_id && j.visitante_id && j.mandante_id !== j.visitante_id) &&
+    !!campeaoEstadual(jogos7, f7))
+}
+
 // --- Copa do Brasil: 100 clubes, fases até o campeão ---
 const universo = [
   ...Array.from({ length: 20 }, (_, i) => clube('A' + i, 'A ' + i, 'A', 85 - i)),

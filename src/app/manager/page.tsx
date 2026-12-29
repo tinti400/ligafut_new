@@ -1388,7 +1388,9 @@ export default function ManagerPage() {
       mandante: ClubeManagerRow, visitante: ClubeManagerRow,
       opcoes: { decisivo?: boolean; final?: boolean } = {}
     ) => {
-      if (mandante.id === visitante.id) {
+      // Confronto sem clube (chaveamento de divisão pequena) nunca
+      // derruba a rodada inteira: pula o jogo inválido.
+      if (!mandante || !visitante || mandante.id === visitante.id) {
         return { gols_mandante: 0, gols_visitante: 0, vencedor_penaltis_id: null }
       }
       const suspM = suspensosDe(competicao, mandante.id, rodadaJogo)

@@ -285,8 +285,11 @@ export function chaveamentoEstadual<T extends ClubeManager>(
     const tb = tabelaManager(gb, jogosClassificatoria)
     const vagas = Math.min(4, ta.length, tb.length)
     if (vagas < 2) return []
-    if (vagas === 2) {
-      // Semifinal cruzada: 1ºA x 2ºB, 1ºB x 2ºA.
+    if (vagas < 4) {
+      // Grupo com 3 clubes (divisão de 7, ex.: Cearense Série C e
+      // Goiano 3ª na Liga Tinti): não há 4º pra quartas — semifinal
+      // cruzada com os 2 melhores de cada grupo. Antes caía nas
+      // quartas e gerava mandante_id undefined, derrubando a rodada.
       return [[ta[0].clube_id, tb[1].clube_id], [tb[0].clube_id, ta[1].clube_id]]
     }
     if (f.cruzamento === 'grupo') {
@@ -303,9 +306,14 @@ export function chaveamentoEstadual<T extends ClubeManager>(
     ]
   }
   const tab = tabelaManager(clubes, jogosClassificatoria)
-  const vagas = Math.min(8, tab.length - (tab.length % 2))
-  if (vagas < 4) return [[tab[0].clube_id, tab[1].clube_id]]
-  if (vagas === 4) return [[tab[0].clube_id, tab[3].clube_id], [tab[1].clube_id, tab[2].clube_id]]
+  if (tab.length < 4) return tab.length >= 2 ? [[tab[0].clube_id, tab[1].clube_id]] : []
+  if (tab.length < 8) {
+    // Divisão de 4–7 clubes (ex.: Cearense Série C e Goiano 3ª com 7
+    // na Liga Tinti): não há 8 pra quartas — semifinal com os 4
+    // melhores. Antes montava quartas com s[6]/s[7] undefined e a
+    // rodada inteira quebrava no registrar.
+    return [[tab[0].clube_id, tab[3].clube_id], [tab[1].clube_id, tab[2].clube_id]]
+  }
   const s = tab.slice(0, 8).map((l) => l.clube_id)
   return [[s[0], s[7]], [s[3], s[4]], [s[1], s[6]], [s[2], s[5]]]
 }
