@@ -12,7 +12,7 @@ import PartidaAoVivoManager, { type ResultadoPartidaAoVivoReal } from '@/compone
 import {
   ehCraque, mediaOverallElenco, energiaAposJogo, recuperarEnergia,
   diasEntreDatas, mesesSalarioDevidos, bonusArtilheiro, folhaMensal,
-  overallEfetivo as overallEfetivoEnergia,
+  overallEfetivo as overallEfetivoEnergia, corEnergia,
 } from '@/utils/managerEnergia'
 import {
   filtrarJogadoresTransferencia, enriquecerJogadoresTransferencia,
@@ -91,10 +91,14 @@ import {
   slotsDaFormacao, compativel, penalidadePosicao, overallEfetivo,
   validarEscalacao, forcaDaEscalacao, autoEscalar, escalacaoSalva, MAX_RESERVAS,
   validarSubstituicoes, filtrarSubstituicoesValidas, MAX_SUBSTITUICOES,
-  MINUTOS_SUBSTITUICAO, type SubstituicaoPlanejada,
+  MINUTOS_SUBSTITUICAO, FORMACOES_MANAGER, coordenadasCampinho,
+  trocarTitularReserva, type SubstituicaoPlanejada,
 } from '@/utils/managerEscalacao'
+import {
+  lerPacoteCacheado, salvarPacoteCacheado, cacheServe,
+} from '@/utils/managerCacheUniverso'
 
-const FORMACOES = ['4-4-2', '4-3-3', '3-5-2', '4-2-3-1', '5-3-2']
+const FORMACOES = FORMACOES_MANAGER
 const TATICAS: [string, string][] = [
   ['defensiva', '🛡️ Defensiva'], ['equilibrada', '⚖️ Equilibrada'],
   ['ofensiva', '⚔️ Ofensiva'], ['pressao_total', '🔥 Pressão total'],
@@ -133,12 +137,15 @@ export default function ManagerPage() {
   const [divisao, setDivisao] = useState<string>('A')
   const [aba, setAba] = useState<'calendario' | 'tabela' | 'rodada' | 'clubes' | 'elenco' | 'artilharia' | 'transferencias' | 'universo' | 'clube'>('calendario')
   const [clubePaginaId, setClubePaginaId] = useState<string>('')
-  const [secaoClube, setSecaoClube] = useState<'inicio' | 'escalacao' | 'elenco' | 'tatica' | 'financas' | 'estadio' | 'transferencias' | 'tabela' | 'calendario'>('inicio')
+  const [secaoClube, setSecaoClube] = useState<'inicio' | 'escalacao' | 'elenco' | 'financas' | 'estadio' | 'transferencias' | 'tabela' | 'calendario'>('inicio')
   const [escFormacao, setEscFormacao] = useState('4-4-2')
   const [escTatica, setEscTatica] = useState('equilibrada')
   const [escTitulares, setEscTitulares] = useState<(string | null)[]>([])
   const [escReservas, setEscReservas] = useState<string[]>([])
   const [escSubstituicoes, setEscSubstituicoes] = useState<SubstituicaoPlanejada[]>([])
+  // Campinho da Escalação: slot selecionado pra trocar com um reserva.
+  const [escSlotSelecionado, setEscSlotSelecionado] = useState<number | null>(null)
+  const [escAviso, setEscAviso] = useState('')
   const [filtroCompeticaoTabela, setFiltroCompeticaoTabela] = useState<string>('liga')
   // Divisão estadual escolhida no filtro (Paulistão A1/A2/A3…): nunca
   // consolidado de todas as divisões (Bruno, 2026-12-29).
@@ -150,6 +157,9 @@ export default function ManagerPage() {
   const [confedFiltroCompeticao, setConfedFiltroCompeticao] = useState('Todas')
   const [paisFiltroCompeticao, setPaisFiltroCompeticao] = useState('')
   const escCarregadaPara = useRef<string>('')
+  // Universo já pintado na tela: cache só pinta na primeira abertura
+  // (depois, revalidação por versão sem reverter a tela).
+  const universoCarregadoRef = useRef<string>('')
   const [busca, setBusca] = useState('')
   const [propostas, setPropostas] = useState<PropostaManagerRow[]>([])
   const [direitos, setDireitos] = useState<DireitoManagerRow[]>([])
@@ -222,14 +232,13 @@ export default function ManagerPage() {
   const carregar = useCallback(async (universoId?: string) => {
     const alvo = universoId || universo?.id
     if (!alvo) return
-    // Pacote do universo numa requisição só (RPC): o caminho paginado
-    // baixava 41 mil jogadores + 41 mil direitos em dezenas de
-    // páginas de 1.000 — no 4G o start ficava travado em "Carregando
-    // o universo…" por dezenas de segundos (Liga Tinti, rodada 4).
-    const { data: pacoteBruto, error: erroPacote } = await supabaseManager
-      .rpc('manager_pacote_universo', { p_universo: alvo })
-    const pacote = !erroPacote ? decodificarPacoteUniverso(pacoteBruto) : null
-    if (pacote) {
+    // Pacote do universo numa requisição só (RPC), com cache
+    // persistente no IndexedDB (Bruno, 2026-12-29): na abertura a
+    // tela pinta do cache na hora e a revalidação é uma consulta de
+    // ~50 bytes na versão do universo — pacote inteiro (9,65 MB de
+    // JSON na Liga Tinti) só baixa de novo se a versão mudou.
+    const aplicarPacote = (pacote: NonNullable<ReturnType<typeof decodificarPacoteUniverso>>) => {
+      universoCarregadoRef.current = alvo
       setUniverso(pacote.universo)
       setCompeticoes(pacote.competicoes)
       setClubes(pacote.clubes)
@@ -257,8 +266,30 @@ export default function ManagerPage() {
       setUltimaRodadaSimulada(
         pacote.rodadas.find((r) => r.status === 'simulada') || null)
       setConfirmacoes(aberta ? pacote.confirmacoes : [])
+    }
+    const cache = await lerPacoteCacheado(alvo)
+    const pacoteCache = cache ? decodificarPacoteUniverso(cache.pacote) : null
+    if (pacoteCache && universoCarregadoRef.current !== alvo) {
+      aplicarPacote(pacoteCache)
+    }
+    const { data: versaoRow, error: erroVersao } = await supabaseManager
+      .from('manager_universo_versoes').select('versao')
+      .eq('universo_id', alvo).maybeSingle()
+    const versaoAtual = !erroVersao && versaoRow
+      ? Number((versaoRow as { versao: number }).versao) : null
+    if (pacoteCache && cacheServe(cache, versaoAtual)) return
+    const { data: pacoteBruto, error: erroPacote } = await supabaseManager
+      .rpc('manager_pacote_universo', { p_universo: alvo })
+    const pacote = !erroPacote ? decodificarPacoteUniverso(pacoteBruto) : null
+    if (pacote) {
+      aplicarPacote(pacote)
+      const versaoPacote = Number(
+        (pacoteBruto as { versao?: number } | null)?.versao ?? versaoAtual ?? 0)
+      void salvarPacoteCacheado(alvo, versaoPacote, pacoteBruto)
       return
     }
+    // RPC falhou mas tem cache: fica no cache, sem tela travada.
+    if (pacoteCache) return
     // Reserva: caminho paginado antigo, se a RPC não responder.
     const { data: universos } = await supabaseManager
       .from('manager_universos').select('*').eq('id', alvo).limit(1)
@@ -355,7 +386,10 @@ export default function ManagerPage() {
       setClubePaginaId(clubeParam)
       setClubeElencoId(clubeParam)
       setAba('clube')
-      if (secaoParam && ['inicio', 'escalacao', 'elenco', 'tatica', 'financas', 'estadio', 'transferencias', 'tabela', 'calendario'].includes(secaoParam)) {
+      // Tática mora dentro da Escalação (Bruno, 2026-12-29): link
+      // antigo ?secao=tatica cai na Escalação.
+      if (secaoParam === 'tatica') setSecaoClube('escalacao')
+      else if (secaoParam && ['inicio', 'escalacao', 'elenco', 'financas', 'estadio', 'transferencias', 'tabela', 'calendario'].includes(secaoParam)) {
         setSecaoClube(secaoParam as typeof secaoClube)
       }
     }
@@ -822,11 +856,6 @@ export default function ManagerPage() {
     carregar()
   }
 
-  async function salvarTatica(campo: 'formacao' | 'tatica', valor: string) {
-    if (!meuClube) return
-    await supabaseManager.from('manager_clubes').update({ [campo]: valor }).eq('id', meuClube.id)
-    carregar()
-  }
 
   // START: o calendário do ano já vem pronto; o ADM só dá o start na
   // próxima data. A data do calendário (ex.: 14/01) é referência do
@@ -2762,10 +2791,148 @@ export default function ManagerPage() {
     )
   }
 
-  // Escalação: técnico do clube edita os 11 + reservas; visitante só lê.
+  // Escalação tática numa tela só (Bruno, 2026-12-29): campinho com
+  // todas as formações, tática dentro da escalação (nada de campo à
+  // parte), barrinha de cansaço em cada jogador, reservas ao lado do
+  // campinho e troca titular/reserva clicando. Visitante só lê.
   const renderEscalacaoDoClube = (clube: ClubeManagerRow) => {
     const elenco = elencoDoClube(clube.id)
     const souTecnico = meuClube?.id === clube.id
+    const mediaElenco = mediaOverallElenco(elenco)
+    const efeitosTatica: Record<string, string> = {
+      defensiva: 'Fecha a casinha: sofre menos, cria menos.',
+      equilibrada: 'Ataque e defesa no mesmo peso.',
+      ofensiva: 'Marca mais, deixa espaço atrás.',
+      pressao_total: 'Sufoca o adversário, vaza no contra-ataque.',
+    }
+    const barraCansaco = (j: ElencoManagerRow) => {
+      const energia = Math.max(0, Math.min(100, j.energia ?? 100))
+      return (
+        <span className="mt-0.5 block">
+          <span className="block h-1 overflow-hidden rounded-full bg-white/20">
+            <span className={`block h-full rounded-full bg-gradient-to-r ${corEnergia(energia)}`}
+              style={{ width: `${energia}%` }} />
+          </span>
+        </span>
+      )
+    }
+    // Campinho + reservas ao lado, compartilhado entre técnico e visitante.
+    const campinhoComReservas = (
+      formacao: string, titulares: (string | null)[], reservas: string[],
+      editavel: boolean,
+      aoClicarTitular?: (slotIdx: number) => void,
+      aoClicarReserva?: (j: ElencoManagerRow) => void,
+      aoAlternarBanco?: (j: ElencoManagerRow) => void
+    ) => {
+      const slots = slotsDaFormacao(formacao)
+      const coords = coordenadasCampinho(formacao)
+      const porId = new Map(elenco.map((j) => [j.id, j]))
+      const foraDoBanco = elenco
+        .filter((j) => !titulares.includes(j.id) && !reservas.includes(j.id))
+        .sort((a, b) => b.overall - a.overall)
+      const listaReservas = [
+        ...reservas.map((id) => porId.get(id)).filter(Boolean) as ElencoManagerRow[],
+        ...foraDoBanco,
+      ]
+      return (
+        <div className="mt-4 grid items-start gap-3 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+          {/* Campinho tático */}
+          <div className="relative h-[540px] overflow-hidden rounded-[1.5rem] bg-gradient-to-b from-emerald-800/90 via-emerald-900/90 to-emerald-950 ring-1 ring-emerald-300/35 sm:h-[580px]"
+            aria-label={`Campinho tático ${formacao}`}>
+            <div aria-hidden className="absolute inset-3 rounded-xl border-2 border-white/25" />
+            <div aria-hidden className="absolute left-3 right-3 top-1/2 border-t-2 border-white/25" />
+            <div aria-hidden className="absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/25" />
+            <div aria-hidden className="absolute left-1/2 top-3 h-14 w-44 -translate-x-1/2 border-2 border-t-0 border-white/25" />
+            <div aria-hidden className="absolute bottom-3 left-1/2 h-14 w-44 -translate-x-1/2 border-2 border-b-0 border-white/25" />
+            {slots.map((slot, i) => {
+              const j = titulares[i] ? porId.get(titulares[i] as string) : null
+              const selecionado = editavel && escSlotSelecionado === i
+              const pen = j ? penalidadePosicao(j.posicao, slot.posicao) : null
+              return (
+                <button key={i} type="button" disabled={!editavel || !j}
+                  onClick={() => aoClicarTitular?.(i)}
+                  aria-pressed={selecionado}
+                  aria-label={j ? `${slot.rotulo}: ${j.nome}, overall ${j.overall}, energia ${Math.round(j.energia ?? 100)}` : `${slot.rotulo}: vazio`}
+                  className={`absolute w-[30%] max-w-32 -translate-x-1/2 -translate-y-1/2 rounded-xl px-1.5 py-1 text-left ring-1 transition ${
+                    selecionado
+                      ? 'z-10 bg-yellow-300 text-black ring-yellow-100'
+                      : 'bg-black/55 text-white ring-white/25'} ${editavel && j ? 'hover:bg-black/75' : ''}`}
+                  style={{ left: `${coords[i]?.x ?? 50}%`, top: `${coords[i]?.y ?? 50}%` }}>
+                  <span className={`block text-[9px] font-black uppercase tracking-wider ${selecionado ? 'text-black/60' : 'text-emerald-300'}`}>
+                    {slot.rotulo}{pen ? ' · improv.' : ''}
+                  </span>
+                  <span className="block truncate text-[11px] font-black leading-tight">
+                    {j ? `${ehCraque(j.overall, mediaElenco) ? '⭐ ' : ''}${j.nome}` : '— vazio —'}
+                  </span>
+                  {j && (
+                    <>
+                      <span className={`block text-[10px] font-bold leading-tight ${selecionado ? 'text-black/70' : 'text-white/65'}`}>
+                        {j.posicao} · {j.overall} · ⚡{Math.round(j.energia ?? 100)}
+                      </span>
+                      {barraCansaco(j)}
+                    </>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+
+          {/* Reservas ao lado do campinho */}
+          <div className="rounded-[1.5rem] bg-black/50 p-3 ring-1 ring-white/15">
+            <h4 className="font-black italic">
+              🪑 Reservas ({reservas.length}/{MAX_RESERVAS})
+              <span className="ml-2 text-xs font-bold not-italic text-white/50">
+                {editavel
+                  ? escSlotSelecionado != null
+                    ? 'agora clica em quem entra'
+                    : 'clica num titular e depois no reserva'
+                  : 'banco do clube'}
+              </span>
+            </h4>
+            <div className="mt-2 max-h-[500px] space-y-1.5 overflow-y-auto pr-1">
+              {listaReservas.map((j) => {
+                const noBanco = reservas.includes(j.id)
+                return (
+                  <div key={j.id}
+                    className={`flex items-center gap-2 rounded-xl px-2.5 py-1.5 ring-1 ${
+                      noBanco ? 'bg-emerald-400/15 ring-emerald-300/40' : 'bg-white/[0.04] ring-white/10 opacity-75'}`}>
+                    <button type="button" disabled={!editavel}
+                      onClick={() => aoClicarReserva?.(j)}
+                      className="min-w-0 flex-1 text-left">
+                      <span className="block truncate text-sm font-black">
+                        {ehCraque(j.overall, mediaElenco) ? '⭐ ' : ''}{j.nome}
+                      </span>
+                      <span className="block text-[11px] font-bold text-white/55">
+                        {j.posicao} · overall {j.overall} · ⚡{Math.round(j.energia ?? 100)}
+                        {noBanco ? ' · no banco' : ' · fora do banco'}
+                      </span>
+                      {barraCansaco(j)}
+                    </button>
+                    {editavel && (
+                      <button type="button"
+                        aria-label={noBanco ? `Tirar ${j.nome} do banco` : `Pôr ${j.nome} no banco`}
+                        onClick={() => aoAlternarBanco?.(j)}
+                        className="shrink-0 rounded-full bg-white/10 px-2.5 py-1.5 text-xs font-black ring-1 ring-white/25">
+                        {noBanco ? '✅ banco' : '⬜ banco'}
+                      </button>
+                    )}
+                  </div>
+                )
+              })}
+              {listaReservas.length === 0 && (
+                <p className="text-sm font-bold text-white/50">Sem reservas no elenco.</p>
+              )}
+            </div>
+            {editavel && escAviso && (
+              <p className="mt-3 rounded-xl bg-yellow-300/15 px-3 py-2 text-xs font-bold text-yellow-100 ring-1 ring-yellow-300/40">
+                {escAviso}
+              </p>
+            )}
+          </div>
+        </div>
+      )
+    }
+
     if (!souTecnico) {
       const formacao = clube.dono_manager_id
         ? clube.formacao
@@ -2773,54 +2940,18 @@ export default function ManagerPage() {
       const esc = clube.dono_manager_id
         ? escalacaoSalva(elenco, formacao)
         : autoEscalar(elenco, formacao)
-      const slots = slotsDaFormacao(formacao)
-      const porId = new Map(elenco.map((j) => [j.id, j]))
       return (
         <div className="rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-white/15">
           <h3 className="text-xl font-black italic">
-            📋 Escalação do {clube.nome} · {formacao}
+            📋 Escalação tática do {clube.nome} · {formacao}
+            {' · '}{TATICAS.find(([v]) => v === clube.tatica)?.[1] || clube.tatica}
             {clube.dono_manager_id ? ` · técnico ${clube.dono_usuario}` : ' · 🤖 máquina escala'}
           </h3>
           <p className="mt-1 text-sm font-bold text-white/60">
             Força {forcaDaEscalacao(elenco, esc)} (média dos 11)
             {clube.dono_manager_id ? '' : ' · clube sem dono: a máquina põe o melhor XI da formação dela'}
           </p>
-          <div className="mt-4 grid gap-2 sm:grid-cols-2">
-            {slots.map((slot, i) => {
-              const j = esc.titulares[i] ? porId.get(esc.titulares[i] as string) : null
-              if (!j) return null
-              const pen = penalidadePosicao(j.posicao, slot.posicao)
-              return (
-                <div key={i} className="flex items-center gap-3 rounded-2xl bg-white/5 px-4 py-2.5 ring-1 ring-white/10">
-                  <span className="w-14 shrink-0 rounded-lg bg-emerald-400/20 px-2 py-1 text-center text-xs font-black text-emerald-200">{slot.rotulo}</span>
-                  {j.imagem_url
-                    ? <img src={j.imagem_url} alt="" referrerPolicy="no-referrer" loading="lazy"
-                        className="h-10 w-10 shrink-0 rounded-full object-cover object-[center_20%] ring-1 ring-white/25"
-                        onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none' }} />
-                    : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-sm ring-1 ring-white/20">👤</span>}
-                  <span className="min-w-0">
-                    <span className="block truncate font-black">{j.nome}</span>
-                    <span className="block text-xs font-bold text-white/55">
-                      {j.posicao} · overall {j.overall}
-                      {pen ? ` · improvisado de ${slot.posicao} (vale ${overallEfetivo(j, slot.posicao)})` : ''}
-                    </span>
-                  </span>
-                </div>
-              )
-            })}
-          </div>
-          <h4 className="mt-5 font-black italic">🪑 Reservas ({esc.reservas.length})</h4>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {esc.reservas.map((id) => {
-              const j = porId.get(id)
-              return j ? (
-                <span key={id} className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-black ring-1 ring-white/15">
-                  {j.posicao} {j.nome} · {j.overall}
-                </span>
-              ) : null
-            })}
-          </div>
-          {renderElencoCompletoPreJogo(clube, esc.titulares, esc.reservas)}
+          {campinhoComReservas(formacao, esc.titulares, esc.reservas, false)}
           {!clube.dono_manager_id && clube.aberto_humano && !meuClube && (
             <button onClick={() => assumir(clube)} disabled={ocupado}
               className="mt-5 rounded-full bg-emerald-400 px-6 py-3 font-black text-black disabled:opacity-50">
@@ -2831,114 +2962,91 @@ export default function ManagerPage() {
       )
     }
 
-    const slots = slotsDaFormacao(escFormacao)
     const escolha = { formacao: escFormacao, titulares: escTitulares, reservas: escReservas }
     const validacao = validarEscalacao(elenco, escolha)
     const forcaPrevista = forcaDaEscalacao(elenco, escolha)
-    const candidatosDoSlot = (posicaoSlot: string, atualId: string | null) =>
-      elenco
-        .filter((j) => compativel(j.posicao, posicaoSlot) &&
-          (j.id === atualId || !escTitulares.includes(j.id)))
-        .sort((a, b) => overallEfetivo(b, posicaoSlot) - overallEfetivo(a, posicaoSlot))
+    const clicarTitular = (slotIdx: number) => {
+      setEscAviso('')
+      setEscSlotSelecionado((atual) => atual === slotIdx ? null : slotIdx)
+    }
+    const clicarReserva = (j: ElencoManagerRow) => {
+      if (escSlotSelecionado == null) {
+        // Sem titular selecionado, clicar no reserva alterna o banco.
+        alternarBanco(j)
+        return
+      }
+      const nova = trocarTitularReserva(elenco, escolha, escSlotSelecionado, j.id)
+      if (!nova) {
+        const slot = slotsDaFormacao(escFormacao)[escSlotSelecionado]
+        setEscAviso(`${j.nome} (${j.posicao}) não pode jogar de ${slot?.rotulo}. Escolhe outro reserva ou outro titular.`)
+        return
+      }
+      const saiu = elenco.find((x) => x.id === escTitulares[escSlotSelecionado])
+      setEscTitulares(nova.titulares)
+      setEscReservas(nova.reservas)
+      setEscSubstituicoes(filtrarSubstituicoesValidas(elenco, nova, escSubstituicoes))
+      setEscSlotSelecionado(null)
+      setEscAviso(`🔁 ${j.nome} entra de titular${saiu ? `, ${saiu.nome} vai pro banco` : ''}. Salva pra valer.`)
+    }
+    const alternarBanco = (j: ElencoManagerRow) => {
+      const noBanco = escReservas.includes(j.id)
+      if (!noBanco && escReservas.length >= MAX_RESERVAS) {
+        setEscAviso(`Banco cheio: no máximo ${MAX_RESERVAS} reservas. Tira alguém antes.`)
+        return
+      }
+      const reservas = noBanco
+        ? escReservas.filter((id) => id !== j.id)
+        : [...escReservas, j.id]
+      setEscReservas(reservas)
+      setEscSubstituicoes(filtrarSubstituicoesValidas(
+        elenco, { ...escolha, reservas }, escSubstituicoes))
+      setEscAviso(noBanco ? `${j.nome} saiu do banco.` : `${j.nome} foi pro banco.`)
+    }
     return (
-      <div className="rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-emerald-300/35">
-        <h3 className="text-xl font-black italic">📋 Tua escalação · {clube.nome}</h3>
+      <div className="rounded-[1.75rem] bg-black/45 p-4 ring-1 ring-emerald-300/35 sm:p-5">
+        <h3 className="text-xl font-black italic">📋 Escalação tática · {clube.nome}</h3>
         <p className="mt-1 text-sm font-bold leading-relaxed text-white/65">
-          Escolhe formação, tática, os <strong className="text-emerald-300">11 titulares</strong> e os
-          <strong className="text-emerald-300"> reservas</strong>. Força prevista:{' '}
-          <strong className="text-emerald-300">{forcaPrevista}</strong> (média dos 11; improvisar fora
-          da posição custa overall). A simulação usa exatamente esse time.
+          Formação, tática, os <strong className="text-emerald-300">11 no campinho</strong> e os
+          <strong className="text-emerald-300"> reservas ao lado</strong> — tudo numa tela só.
+          Força prevista: <strong className="text-emerald-300">{forcaPrevista}</strong> (média dos 11;
+          improvisar custa overall, cansado rende menos). A simulação usa exatamente esse time.
         </p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <label className="text-xs font-black uppercase tracking-widest text-white/55">
-            Formação
-            <select value={escFormacao} onChange={(e) => trocarFormacaoEditor(e.target.value)}
-              className="mt-1 w-full rounded-xl bg-[#0a2418] p-3 text-base font-black text-white ring-1 ring-white/20">
-              {FORMACOES.map((f) => <option key={f} value={f}>{f}</option>)}
-            </select>
-          </label>
-          <label className="text-xs font-black uppercase tracking-widest text-white/55">
-            Tática
-            <select value={escTatica} onChange={(e) => setEscTatica(e.target.value)}
-              className="mt-1 w-full rounded-xl bg-[#0a2418] p-3 text-base font-black text-white ring-1 ring-white/20">
-              {TATICAS.map(([v, rotulo]) => <option key={v} value={v}>{rotulo}</option>)}
-            </select>
-          </label>
-        </div>
 
-        <h4 className="mt-5 font-black italic">⭐ Os 11 titulares</h4>
-        <div className="mt-2 grid gap-2 sm:grid-cols-2">
-          {slots.map((slot, i) => {
-            const atualId = escTitulares[i] || null
-            const atual = elenco.find((j) => j.id === atualId)
-            const pen = atual ? penalidadePosicao(atual.posicao, slot.posicao) : null
-            return (
-              <label key={i} className="flex items-center gap-3 rounded-2xl bg-white/5 px-3 py-2 ring-1 ring-white/10">
-                <span className="w-14 shrink-0 rounded-lg bg-emerald-400/20 px-2 py-1 text-center text-xs font-black text-emerald-200">{slot.rotulo}</span>
-                {atual?.imagem_url
-                  ? <img src={atual.imagem_url} alt="" referrerPolicy="no-referrer" loading="lazy"
-                      className="h-10 w-10 shrink-0 rounded-full object-cover object-[center_20%] ring-1 ring-white/25"
-                      onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none' }} />
-                  : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-sm ring-1 ring-white/20">👤</span>}
-                <span className="min-w-0 flex-1">
-                  <select value={atualId || ''}
-                    onChange={(e) => {
-                      const novo = [...escTitulares]
-                      novo[i] = e.target.value || null
-                      setEscTitulares(novo)
-                      setEscReservas(escReservas.filter((id) => id !== e.target.value))
-                    }}
-                    className="w-full rounded-xl bg-[#0a2418] p-2.5 font-black text-white ring-1 ring-white/20">
-                    <option value="">— escolher —</option>
-                    {candidatosDoSlot(slot.posicao, atualId).map((j) => {
-                      const p = penalidadePosicao(j.posicao, slot.posicao)
-                      return (
-                        <option key={j.id} value={j.id}>
-                          {j.nome} · {j.posicao} {j.overall}{p ? ` (improvisado, vale ${overallEfetivo(j, slot.posicao)})` : ''}
-                        </option>
-                      )
-                    })}
-                  </select>
-                  {atual && (
-                    <span className="mt-0.5 block text-[11px] font-bold text-white/50">
-                      {atual.posicao} · overall {atual.overall}
-                      {pen ? ` · fora da posição, vale ${overallEfetivo(atual, slot.posicao)}` : ' · na posição certa'}
-                    </span>
-                  )}
-                </span>
-              </label>
-            )
-          })}
-        </div>
-
-        <h4 className="mt-5 font-black italic">
-          🪑 Reservas ({escReservas.length}/{MAX_RESERVAS})
+        <h4 className="mt-4 text-xs font-black uppercase tracking-widest text-white/55">
+          Formação ({FORMACOES.length} disponíveis)
         </h4>
-        <p className="mt-1 text-xs font-bold text-white/55">
-          Reserva entra no 2º tempo e pode fazer gol; fora do banco quase não joga.
-        </p>
-        <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {elenco
-            .filter((j) => !escTitulares.includes(j.id))
-            .sort((a, b) => b.overall - a.overall)
-            .map((j) => {
-              const noBanco = escReservas.includes(j.id)
-              return (
-                <button key={j.id} type="button"
-                  onClick={() => setEscReservas(noBanco
-                    ? escReservas.filter((id) => id !== j.id)
-                    : escReservas.length >= MAX_RESERVAS ? escReservas : [...escReservas, j.id])}
-                  className={`flex items-center gap-2 rounded-2xl px-3 py-2 text-left ring-1 ${noBanco ? 'bg-emerald-400/20 ring-emerald-300/60' : 'bg-white/5 ring-white/10 opacity-70'}`}>
-                  <span className="text-sm">{noBanco ? '✅' : '⬜'}</span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-black">{j.nome}</span>
-                    <span className="block text-[11px] font-bold text-white/55">{j.posicao} · overall {j.overall}{noBanco ? ' · no banco' : ' · fora'}</span>
-                  </span>
-                </button>
-              )
-            })}
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {FORMACOES.map((f) => (
+            <button key={f} type="button"
+              onClick={() => { trocarFormacaoEditor(f); setEscSlotSelecionado(null); setEscAviso('') }}
+              aria-pressed={escFormacao === f}
+              className={`rounded-full px-3.5 py-2 text-sm font-black tabular-nums ring-1 ${
+                escFormacao === f
+                  ? 'bg-emerald-400 text-black ring-emerald-300'
+                  : 'bg-white/5 text-white/75 ring-white/20 hover:bg-white/10'}`}>
+              {f}
+            </button>
+          ))}
         </div>
 
+        <h4 className="mt-4 text-xs font-black uppercase tracking-widest text-white/55">Tática</h4>
+        <div className="mt-1.5 grid gap-1.5 sm:grid-cols-2 lg:grid-cols-4">
+          {TATICAS.map(([v, rotulo]) => (
+            <button key={v} type="button" onClick={() => setEscTatica(v)}
+              aria-pressed={escTatica === v}
+              className={`rounded-2xl px-3 py-2.5 text-left text-sm font-black ring-1 ${
+                escTatica === v
+                  ? 'bg-emerald-400/25 text-emerald-100 ring-emerald-300'
+                  : 'bg-white/5 text-white/75 ring-white/15 hover:bg-white/10'}`}>
+              {rotulo}
+              <span className="block text-[11px] font-bold text-white/55">{efeitosTatica[v]}</span>
+            </button>
+          ))}
+        </div>
+
+        {campinhoComReservas(
+          escFormacao, escTitulares, escReservas, true,
+          clicarTitular, clicarReserva, alternarBanco)}
 
         <h4 className="mt-5 font-black italic">
           🔁 Substituições planejadas ({escSubstituicoes.length}/{MAX_SUBSTITUICOES})
@@ -3016,12 +3124,13 @@ export default function ManagerPage() {
             {validacao.erros.join(' ')}
           </p>
         )}
-        {renderElencoCompletoPreJogo(clube, escTitulares, escReservas)}
         <div className="mt-5 flex flex-wrap gap-2">
           <button onClick={() => {
               const auto = autoEscalar(elenco, escFormacao)
               setEscTitulares(auto.titulares)
               setEscReservas(auto.reservas)
+              setEscSlotSelecionado(null)
+              setEscAviso('✨ Melhor XI sugerido no campinho. Salva pra valer.')
             }}
             className="rounded-full bg-white/10 px-5 py-3 text-sm font-black ring-1 ring-white/25">
             ✨ Sugerir melhor XI
@@ -3064,66 +3173,6 @@ export default function ManagerPage() {
       </div>
     </div>
   )
-
-  const renderTaticaDoClube = (clube: ClubeManagerRow) => {
-    const souTecnico = meuClube?.id === clube.id
-    const efeitos: Record<string, string> = {
-      defensiva: 'Fecha a casinha: sofre menos gols, mas cria menos chances.',
-      equilibrada: 'Sem exagero dos dois lados: ataque e defesa no mesmo peso.',
-      ofensiva: 'Time pra frente: marca mais, mas deixa espaço atrás.',
-      pressao_total: 'Pressão o jogo todo: sufoca o adversário e vaza mais no contra-ataque.',
-    }
-    return (
-      <div className="border border-white/15 bg-black/50 p-4 sm:p-5">
-        <h3 className="text-lg font-black uppercase italic tracking-wide">🎯 Tática · {clube.nome}</h3>
-        <p className="mt-1 text-sm font-bold text-white/60">
-          {clube.formacao} · {TATICAS.find(([v]) => v === clube.tatica)?.[1] || clube.tatica}
-          {clube.dono_manager_id ? ` · técnico ${clube.dono_usuario}` : ' · 🤖 a máquina escolhe pela força e moral'}
-        </p>
-        <p className="mt-2 text-sm font-bold leading-relaxed text-white/70">{efeitos[clube.tatica] || ''}</p>
-        {souTecnico ? (
-          <>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <label className="text-xs font-black uppercase tracking-widest text-white/55">
-                Formação
-                <select value={clube.formacao} onChange={(e) => salvarTatica('formacao', e.target.value)}
-                  className="mt-1 w-full rounded-md bg-[#0a2418] p-3 text-base font-black text-white ring-1 ring-white/20">
-                  {FORMACOES.map((f) => <option key={f} value={f}>{f}</option>)}
-                </select>
-              </label>
-              <label className="text-xs font-black uppercase tracking-widest text-white/55">
-                Postura
-                <select value={clube.tatica} onChange={(e) => salvarTatica('tatica', e.target.value)}
-                  className="mt-1 w-full rounded-md bg-[#0a2418] p-3 text-base font-black text-white ring-1 ring-white/20">
-                  {TATICAS.map(([v, rotulo]) => <option key={v} value={v}>{rotulo}</option>)}
-                </select>
-              </label>
-            </div>
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              {TATICAS.map(([v, rotulo]) => (
-                <button key={v} onClick={() => salvarTatica('tatica', v)}
-                  className={`border px-3 py-2.5 text-left text-sm font-black ${clube.tatica === v ? 'border-emerald-300 bg-emerald-400/20 text-emerald-100' : 'border-white/15 bg-white/5 text-white/70'}`}>
-                  {rotulo}
-                  <span className="block text-xs font-bold text-white/50">{efeitos[v]}</span>
-                </button>
-              ))}
-            </div>
-            <p className="mt-3 text-xs font-bold text-white/50">
-              Trocou a formação? Confere os 11 na Escalação — a simulação usa o time escalado lá.
-            </p>
-          </>
-        ) : (
-          <div className="mt-4 grid gap-2 sm:grid-cols-2">
-            {FORMACOES.map((f) => (
-              <p key={f} className={`border px-3 py-2 text-sm font-black tabular-nums ${clube.formacao === f ? 'border-emerald-300 bg-emerald-400/20' : 'border-white/10 bg-white/5 text-white/50'}`}>
-                {f}{clube.formacao === f ? ' · em uso' : ''}
-              </p>
-            ))}
-          </div>
-        )}
-      </div>
-    )
-  }
 
   const renderFinancasDoClube = (clube: ClubeManagerRow) => {
     const elenco = elencoDoClube(clube.id)
@@ -3909,7 +3958,7 @@ export default function ManagerPage() {
     const souTecnico = meuClube?.id === clube.id
     const menu: [typeof secaoClube, string, string][] = [
       ['inicio', '🏠', 'Início'], ['elenco', '👥', 'Elenco'], ['escalacao', '📋', 'Escalação'],
-      ['tatica', '🎯', 'Tática'], ['financas', '💵', 'Finanças'], ['estadio', '🏟️', 'Estádio'],
+      ['financas', '💵', 'Finanças'], ['estadio', '🏟️', 'Estádio'],
       ['transferencias', '💸', 'Transferências'], ['tabela', '🏆', 'Tabela'], ['calendario', '📅', 'Calendário'],
     ]
     const irPara = (v: typeof secaoClube) => {
@@ -4159,7 +4208,6 @@ export default function ManagerPage() {
             )}
             {secaoClube === 'escalacao' && renderEscalacaoDoClube(clube)}
             {secaoClube === 'elenco' && renderElencoClube(clube, true)}
-            {secaoClube === 'tatica' && renderTaticaDoClube(clube)}
             {secaoClube === 'financas' && renderFinancasDoClube(clube)}
             {secaoClube === 'estadio' && renderEstadioDoClube(clube)}
             {secaoClube === 'transferencias' && renderTransferenciasDoClube(clube)}

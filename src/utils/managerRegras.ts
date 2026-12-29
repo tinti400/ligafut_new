@@ -3,7 +3,7 @@
 // a rodada. Sem console, sem partida jogada. Funções puras e testáveis.
 
 export type Tatica = 'defensiva' | 'equilibrada' | 'ofensiva' | 'pressao_total'
-export type Formacao = '4-4-2' | '4-3-3' | '3-5-2' | '4-2-3-1' | '5-3-2'
+export type Formacao = '4-4-2' | '4-3-3' | '3-5-2' | '4-2-3-1' | '5-3-2' | '3-4-3' | '4-1-4-1' | '4-5-1' | '5-4-1' | '3-4-2-1' | '4-4-1-1' | '4-3-1-2' | '4-1-3-2'
 
 export type ClubeManager = {
   id: string
@@ -233,9 +233,13 @@ const EXPOSICAO: Record<string, number> = {
 }
 const FORMACAO_ATAQUE: Record<string, number> = {
   '4-4-2': 0, '4-3-3': 0.06, '3-5-2': 0.03, '4-2-3-1': 0.04, '5-3-2': -0.06,
+  '3-4-3': 0.07, '4-1-4-1': -0.02, '4-5-1': -0.04, '5-4-1': -0.08,
+  '3-4-2-1': 0.04, '4-4-1-1': 0.01, '4-3-1-2': 0.05, '4-1-3-2': 0.05,
 }
 const FORMACAO_EXPOSICAO: Record<string, number> = {
   '4-4-2': 0, '4-3-3': 0.03, '3-5-2': 0.02, '4-2-3-1': 0.02, '5-3-2': -0.04,
+  '3-4-3': 0.05, '4-1-4-1': -0.02, '4-5-1': -0.03, '5-4-1': -0.05,
+  '3-4-2-1': 0.03, '4-4-1-1': 0.01, '4-3-1-2': 0.03, '4-1-3-2': 0.03,
 }
 
 function poisson(lambda: number, rand: () => number): number {

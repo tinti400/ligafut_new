@@ -23,6 +23,7 @@ const {
   slotsDaFormacao, penalidadePosicao, compativel, overallEfetivo,
   validarEscalacao, forcaDaEscalacao, autoEscalar, escalacaoSalva, MAX_RESERVAS,
   validarSubstituicoes, filtrarSubstituicoesValidas, MAX_SUBSTITUICOES,
+  FORMACOES_MANAGER, coordenadasCampinho, trocarTitularReserva,
 } = mod
 
 let ok = 0
@@ -170,5 +171,50 @@ t('substituições planejadas: valida sai titular, entra banco, minuto e teto', 
   assert.equal(filtradas.length, 1)
   assert.equal(MAX_SUBSTITUICOES, 5)
 })
+
+t('13 formações disponíveis, todas com 11 slots, 1 goleiro e XI válido', () => {
+  assert.equal(FORMACOES_MANAGER.length, 13)
+  for (const f of FORMACOES_MANAGER) {
+    const slots = slotsDaFormacao(f)
+    assert.equal(slots.length, 11, f)
+    assert.equal(slots.filter((x) => x.posicao === 'GOL').length, 1, f)
+    const esc = autoEscalar(elenco, f)
+    assert.equal(validarEscalacao(elenco, esc).ok, true, f)
+  }
+})
+
+t('campinho: coordenadas dentro do campo, goleiro embaixo, ataque em cima', () => {
+  for (const f of FORMACOES_MANAGER) {
+    const coords = coordenadasCampinho(f)
+    assert.equal(coords.length, 11, f)
+    for (const c of coords) {
+      assert.ok(c.x > 0 && c.x < 100 && c.y > 0 && c.y < 100, f)
+    }
+    assert.equal(coords[0].y, 92, f) // goleiro
+    assert.ok(coords[10].y < 20, f) // último slot é ataque
+  }
+  // 4-2-3-1: linha de 2 volantes centrada
+  const c = coordenadasCampinho('4-2-3-1')
+  assert.deepEqual([c[5].x, c[6].x], [100 / 3, 200 / 3])
+})
+
+t('troca titular x reserva clicando: entra, sai pro banco, incompatível não troca', () => {
+  const esc = autoEscalar(elenco, '4-3-3')
+  const slotAta = slotsDaFormacao('4-3-3').findIndex((x) => x.posicao === 'ATA')
+  const reservaAta = esc.reservas
+    .map((id) => elenco.find((j) => j.id === id))
+    .find((j) => j.posicao === 'ATA')
+  const titularAntes = esc.titulares[slotAta]
+  const nova = trocarTitularReserva(elenco, esc, slotAta, reservaAta.id)
+  assert.equal(nova.titulares[slotAta], reservaAta.id)
+  assert.ok(nova.reservas.includes(titularAntes))
+  assert.ok(!nova.reservas.includes(reservaAta.id))
+  assert.equal(validarEscalacao(elenco, nova).ok, true)
+  // atacante no gol: null, nada muda
+  assert.equal(trocarTitularReserva(elenco, esc, 0, reservaAta.id), null)
+  // quem já é titular não "entra" de novo
+  assert.equal(trocarTitularReserva(elenco, esc, slotAta, titularAntes), null)
+})
+
 
 console.log(`\n${ok} testes de escalação passaram`)

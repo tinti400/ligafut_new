@@ -37,6 +37,36 @@ export const SLOTS_FORMACAO: Record<string, string[]> = {
   '3-5-2': ['GOL', 'ZAG', 'ZAG', 'ZAG', 'LD', 'VOL', 'MC', 'MEI', 'LE', 'ATA', 'ATA'],
   '4-2-3-1': ['GOL', 'LD', 'ZAG', 'ZAG', 'LE', 'VOL', 'VOL', 'PE', 'MEI', 'PD', 'ATA'],
   '5-3-2': ['GOL', 'LD', 'ZAG', 'ZAG', 'ZAG', 'LE', 'VOL', 'MC', 'MEI', 'ATA', 'ATA'],
+  '3-4-3': ['GOL', 'ZAG', 'ZAG', 'ZAG', 'LD', 'VOL', 'MC', 'LE', 'PE', 'ATA', 'PD'],
+  '4-1-4-1': ['GOL', 'LD', 'ZAG', 'ZAG', 'LE', 'VOL', 'PE', 'MC', 'MC', 'PD', 'ATA'],
+  '4-5-1': ['GOL', 'LD', 'ZAG', 'ZAG', 'LE', 'VOL', 'PE', 'MC', 'MEI', 'PD', 'ATA'],
+  '5-4-1': ['GOL', 'LD', 'ZAG', 'ZAG', 'ZAG', 'LE', 'PE', 'VOL', 'MC', 'PD', 'ATA'],
+  '3-4-2-1': ['GOL', 'ZAG', 'ZAG', 'ZAG', 'LD', 'VOL', 'MC', 'LE', 'MEI', 'MEI', 'ATA'],
+  '4-4-1-1': ['GOL', 'LD', 'ZAG', 'ZAG', 'LE', 'VOL', 'MC', 'MC', 'MEI', 'MEI', 'ATA'],
+  '4-3-1-2': ['GOL', 'LD', 'ZAG', 'ZAG', 'LE', 'VOL', 'MC', 'MC', 'MEI', 'ATA', 'ATA'],
+  '4-1-3-2': ['GOL', 'LD', 'ZAG', 'ZAG', 'LE', 'VOL', 'PE', 'MEI', 'PD', 'ATA', 'ATA'],
+}
+
+/** Todas as formações que o técnico pode escolher na Escalação. */
+export const FORMACOES_MANAGER = Object.keys(SLOTS_FORMACAO)
+
+/**
+ * Coordenadas (%) de cada slot no campinho tático, goleiro embaixo e
+ * ataque em cima. As linhas vêm dos números da formação (4-2-3-1 =
+ * linhas de 4, 2, 3 e 1), então qualquer formação nova desenha certa.
+ */
+export function coordenadasCampinho(formacao: string): { x: number; y: number }[] {
+  const linhas = (SLOTS_FORMACAO[formacao] ? formacao : '4-4-2')
+    .split('-').map(Number).filter((n) => n > 0)
+  const coords: { x: number; y: number }[] = [{ x: 50, y: 92 }]
+  linhas.forEach((qtd, linha) => {
+    const y = linhas.length === 1 ? 45
+      : 76 - (linha * 64) / (linhas.length - 1)
+    for (let i = 0; i < qtd; i++) {
+      coords.push({ x: ((i + 1) * 100) / (qtd + 1), y })
+    }
+  })
+  return coords.slice(0, 11)
 }
 
 export const MAX_RESERVAS = 12
@@ -306,4 +336,30 @@ export function filtrarSubstituicoesValidas(
     if (validarSubstituicoes(elenco, escolha, [...validas, sub]).ok) validas.push(sub)
   }
   return validas
+}
+
+/**
+ * Troca titular x reserva clicando (campinho da Escalação): o reserva
+ * entra no slot, o titular vai pro banco no lugar dele. Incompatível
+ * com o slot (ex.: atacante no gol) devolve null e nada muda.
+ */
+export function trocarTitularReserva(
+  elenco: JogadorEscalavel[],
+  escolha: EscalacaoEscolhida,
+  slotIdx: number,
+  reservaId: string
+): EscalacaoEscolhida | null {
+  const slots = slotsDaFormacao(escolha.formacao)
+  const slot = slots[slotIdx]
+  const reserva = elenco.find((j) => j.id === reservaId)
+  if (!slot || !reserva || escolha.titulares.includes(reservaId)) return null
+  if (!compativel(reserva.posicao, slot.posicao)) return null
+  const titularAtual = escolha.titulares[slotIdx]
+  const titulares = [...escolha.titulares]
+  titulares[slotIdx] = reservaId
+  let reservas = escolha.reservas.filter((id) => id !== reservaId)
+  if (titularAtual && !reservas.includes(titularAtual)) {
+    reservas = [titularAtual, ...reservas].slice(0, MAX_RESERVAS)
+  }
+  return { formacao: escolha.formacao, titulares, reservas }
 }
