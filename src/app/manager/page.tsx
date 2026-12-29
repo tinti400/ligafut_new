@@ -8,6 +8,15 @@ import Link from 'next/link'
 import CardJogador from '@/components/CardJogador'
 import CabecalhoClube from '@/components/CabecalhoClube'
 import RodadaAoVivoManager, { type GrupoExibicaoAoVivo } from '@/components/RodadaAoVivoManager'
+import PartidaAoVivoManager, { type ResultadoPartidaAoVivoReal } from '@/components/PartidaAoVivoManager'
+import {
+  ehCraque, mediaOverallElenco, energiaAposJogo, recuperarEnergia,
+  diasEntreDatas, mesesSalarioDevidos, bonusArtilheiro, folhaMensal,
+  overallEfetivo as overallEfetivoEnergia,
+} from '@/utils/managerEnergia'
+import {
+  filtrarJogadoresTransferencia, enriquecerJogadoresTransferencia,
+} from '@/utils/managerBuscaTransferencias'
 import { separarGruposAoVivo, notificacoesDoLado, type JogoAoVivo } from '@/utils/managerRodadaAoVivo'
 import EscudoClube from '@/components/EscudoClube'
 import { identidadeDoClube } from '@/utils/identidadeClube'
@@ -176,6 +185,24 @@ export default function ManagerPage() {
     titulo: string; erro: string | null; etapa?: string; desde?: number
   } | null>(null)
   const [tecnicosOnline, setTecnicosOnline] = useState(1)
+  // Partida ao vivo DE VERDADE do meu clube (Bruno, 2026-12-29):
+  // simularRodada pausa aqui, o técnico joga minuto a minuto com
+  // substituição a qualquer hora, e o resultado só grava no apito.
+  const [partidaReal, setPartidaReal] = useState<{
+    competicao: string
+    mandante: ClubeManagerRow; visitante: ClubeManagerRow
+    elencoMandante: ElencoManagerRow[]; elencoVisitante: ElencoManagerRow[]
+    resolver: (r: ResultadoPartidaAoVivoReal) => void
+  } | null>(null)
+  const [extrato, setExtrato] = useState<{
+    id: string; tipo: string; descricao: string; valor: number
+    saldo_apos?: number | null; data_calendario?: string | null; created_at: string
+  }[]>([])
+  const [filtroPosicaoTransf, setFiltroPosicaoTransf] = useState('')
+  const [filtroNacionalidadeTransf, setFiltroNacionalidadeTransf] = useState('')
+  const [filtroLigaTransf, setFiltroLigaTransf] = useState('')
+  const [filtroClubeTransf, setFiltroClubeTransf] = useState('')
+  const [filtroOverallTransf, setFiltroOverallTransf] = useState('')
   const [clubesOnlineIds, setClubesOnlineIds] = useState<string[]>([])
   const rodadaSimuladaVista = useRef<string | null>(null)
   const [msg, setMsg] = useState('')
@@ -1096,7 +1123,10 @@ export default function ManagerPage() {
       // universo inteiro fica pra quando fechar a exibição. A tela
       // fica aberta minuto a minuto até o Bruno fechar/pular.
       setSimulandoAoVivo(null)
-      if (abriuAoVivoCedo) {
+      if (resultado.jogouAoVivoReal) {
+        // Já vivi a partida minuto a minuto: sem replay por cima.
+        setAba('rodada'); carregar()
+      } else if (abriuAoVivoCedo) {
         setAoVivo((prev) => prev && prev.inicio === inicioAoVivo
           ? { ...prev, jogos: resultado.jogosAoVivo, jornal }
           : prev)
@@ -1174,7 +1204,7 @@ export default function ManagerPage() {
     faseAlvo?: string,
     onEtapa?: (etapa: string) => void,
     onAoVivoPronto?: (jogos: JogoAoVivo[]) => void
-  ): Promise<{ descricao: string; jogosJornal: JogoJornal[]; jogosAoVivo: JogoAoVivo[] } | null> {
+  ): Promise<{ descricao: string; jogosJornal: JogoJornal[]; jogosAoVivo: JogoAoVivo[]; jogouAoVivoReal: boolean } | null> {
     // Respira entre blocos do motor pra tela de progresso pintar.
     const respirar = () => new Promise((r) => setTimeout(r, 0))
     // Abre a exibição e espera ela pintar antes do resto do universo
@@ -1182,6 +1212,9 @@ export default function ManagerPage() {
     // depois dos ~800 jogos gravados).
     let aoVivoAberto = false
     const abrirAoVivoCedo = async () => {
+      // Meu jogo vai ser jogado ao vivo de verdade: nada de replay
+      // com placar pré-simulado abrindo antes.
+      if (pendentesAoVivoReal.length) return
       if (aoVivoAberto || !onAoVivoPronto || !novosJogos.length) return
       if (meuClube && !novosJogos.some((j) =>
         j.mandante_id === meuClube.id || j.visitante_id === meuClube.id)) return
@@ -1265,13 +1298,39 @@ export default function ManagerPage() {
     const forcaEfetivaDe = (clube: ClubeManagerRow, elenco: ElencoManagerRow[]) => {
       const cache = cacheForca.get(clube.id)
       if (cache != null) return cache
-      const forca = elenco.length ? forcaDoElenco(elenco) : clube.forca
+      // Energia pesa na força: cansado rende menos (managerEnergia).
+      const forca = elenco.length
+        ? forcaDoElenco(elenco.map((j) => ({
+            ...j, overall: overallEfetivoEnergia(j.overall, j.energia ?? 100),
+          })))
+        : clube.forca
       cacheForca.set(clube.id, forca)
       return forca
     }
     const novosJogos: Record<string, unknown>[] = []
     const atualizacoes = new Map<string, Partial<ClubeManagerRow>>()
     const golsPorJogador = new Map<string, number>()
+    // Partida ao vivo de verdade (Bruno, 2026-12-29): jogo do meu
+    // clube NÃO simula de uma vez — entra na fila, o resto do
+    // universo simula em segundo plano e, antes de gravar, eu jogo
+    // minuto a minuto substituindo a qualquer hora.
+    type PendenteAoVivoReal = {
+      competicao: string; divisaoJogo: string | null; rodadaJogo: number
+      mandante: ClubeManagerRow; visitante: ClubeManagerRow
+      elencoM: ElencoManagerRow[]; elencoV: ElencoManagerRow[]
+      decisivo: boolean; final: boolean
+      indiceJogo: number; indiceJornal: number
+    }
+    const pendentesAoVivoReal: PendenteAoVivoReal[] = []
+    // Minutos jogados por jogador na rodada (desgaste de energia).
+    const minutosPorJogador = new Map<string, { clube_id: string; minutos: number; posicao: string }>()
+    const registrarMinutos = (jogadorId: string, clubeId: string, minutos: number, posicao: string) => {
+      const atual = minutosPorJogador.get(jogadorId)
+      minutosPorJogador.set(jogadorId, {
+        clube_id: clubeId, posicao,
+        minutos: (atual?.minutos || 0) + minutos,
+      })
+    }
     const eliminados: { clube_id: string; competicao: string }[] = []
     const campeoes: { clube_id: string; competicao: string }[] = []
     const transferidos: { clube_id: string; fase_entrada: string }[] = []
@@ -1298,7 +1357,7 @@ export default function ManagerPage() {
     const registrar = (
       competicao: string, divisaoJogo: string | null, rodadaJogo: number,
       mandante: ClubeManagerRow, visitante: ClubeManagerRow,
-      opcoes: { decisivo?: boolean } = {}
+      opcoes: { decisivo?: boolean; final?: boolean } = {}
     ) => {
       if (mandante.id === visitante.id) {
         return { gols_mandante: 0, gols_visitante: 0, vencedor_penaltis_id: null }
@@ -1307,6 +1366,29 @@ export default function ManagerPage() {
       const suspV = suspensosDe(competicao, visitante.id, rodadaJogo)
       const elencoM = elencoEfetivoDe(mandante).filter((j) => !suspM.has(j.id))
       const elencoV = elencoEfetivoDe(visitante).filter((j) => !suspV.has(j.id))
+      // Meu jogo: fila do ao vivo real, placar provisório 0x0 que o
+      // apito final substitui antes de gravar. Moral/caixa/gols só
+      // entram com o resultado de verdade.
+      if (meuClube && (mandante.id === meuClube.id || visitante.id === meuClube.id)) {
+        pendentesAoVivoReal.push({
+          competicao, divisaoJogo, rodadaJogo, mandante, visitante,
+          elencoM, elencoV, decisivo: !!opcoes.decisivo,
+          final: !!opcoes.final || /final/i.test(divisaoJogo || ''),
+          indiceJogo: novosJogos.length, indiceJornal: jogosJornal.length,
+        })
+        jogosJornal.push({
+          competicao, mandante: mandante.nome, visitante: visitante.nome,
+          gols_mandante: 0, gols_visitante: 0,
+        })
+        novosJogos.push({
+          universo_id: universo.id, competicao, divisao: divisaoJogo,
+          temporada: universo.temporada, rodada: rodadaJogo,
+          mandante_id: mandante.id, visitante_id: visitante.id,
+          gols_mandante: 0, gols_visitante: 0, artilheiros: [],
+          eventos_partida: [], vencedor_penaltis_id: null,
+        })
+        return { gols_mandante: 0, gols_visitante: 0, vencedor_penaltis_id: null }
+      }
       const subsDe = (clube: ClubeManagerRow) => {
         const conf = confirmacoesPorClube.get(clube.id)
         return (conf?.substituicoes || clube.substituicoes || []) as SubstituicaoPlanejada[]
@@ -1349,6 +1431,22 @@ export default function ManagerPage() {
       for (const gol of artilheiros) {
         golsPorJogador.set(gol.jogador_id, (golsPorJogador.get(gol.jogador_id) || 0) + 1)
       }
+      // Minutos pra energia: titular 90, quem entrou/saiu/expulso
+      // pelo minuto do evento.
+      for (const [elenco, clube] of [[elencoM, mandante], [elencoV, visitante]] as const) {
+        const subs = subsDe(clube)
+        for (const j of elenco) {
+          let minutos = j.titular ? 90 : 0
+          for (const sub of subs) {
+            if (sub.sai_id === j.id) minutos = Math.min(minutos, sub.minuto)
+            if (sub.entra_id === j.id) minutos = 90 - sub.minuto
+          }
+          const expulso = partida.eventos.find((e) =>
+            e.tipo === 'cartao_vermelho' && e.jogador_id === j.id)
+          if (expulso) minutos = Math.min(minutos || 90, expulso.minuto)
+          if (minutos > 0) registrarMinutos(j.id, clube.id, minutos, j.posicao)
+        }
+      }
       jogosJornal.push({
         competicao, mandante: mandante.nome, visitante: visitante.nome,
         gols_mandante: placar.gols_mandante, gols_visitante: placar.gols_visitante,
@@ -1365,10 +1463,16 @@ export default function ManagerPage() {
       const resV = resM === 'vitoria' ? 'derrota' : resM === 'empate' ? 'empate' : 'vitoria'
       for (const [clube, res] of [[mandante, resM], [visitante, resV]] as const) {
         const anterior = atualizacoes.get(clube.id)
+        // Bônus de artilheiro (Bruno, 2026-12-29): gol paga "bicho"
+        // do caixa e levanta a moral do elenco.
+        const golsClube = artilheiros.filter((g) => g.clube_id === clube.id).length
+        const bonus = bonusArtilheiro(golsClube, clube.divisao)
         atualizacoes.set(clube.id, {
           moral_torcida: moralPosJogo(anterior?.moral_torcida ?? clube.moral_torcida, res),
-          moral_elenco: moralPosJogo(anterior?.moral_elenco ?? clube.moral_elenco, res),
-          caixa: Number(anterior?.caixa ?? clube.caixa) + premiacaoJogo(clube.divisao, res),
+          moral_elenco: Math.min(100,
+            moralPosJogo(anterior?.moral_elenco ?? clube.moral_elenco, res) + bonus.moralBonus),
+          caixa: Number(anterior?.caixa ?? clube.caixa) +
+            premiacaoJogo(clube.divisao, res) - bonus.valorMi,
         })
       }
       return { ...placar, vencedor_penaltis_id: vencedorPenaltisId }
@@ -1558,6 +1662,147 @@ export default function ManagerPage() {
       }
     }
 
+    // Joga as partidas do meu clube ao vivo de verdade, uma a uma,
+    // e injeta o resultado real no lugar do provisório antes de
+    // gravar a rodada. O resto do universo já simulou em segundo
+    // plano enquanto isso.
+    let jogouAoVivoReal = false
+    const jogarPendentesAoVivoReal = async () => {
+      for (const pend of pendentesAoVivoReal) {
+        onEtapa?.(`⚽ ${pend.mandante.nome} × ${pend.visitante.nome} ao vivo — você comanda!`)
+        const resultado = await new Promise<ResultadoPartidaAoVivoReal>((resolver) => {
+          setSimulandoAoVivo(null)
+          setPartidaReal({
+            competicao: pend.competicao,
+            mandante: escalacaoDe(pend.mandante) as ClubeManagerRow,
+            visitante: escalacaoDe(pend.visitante) as ClubeManagerRow,
+            elencoMandante: pend.elencoM, elencoVisitante: pend.elencoV,
+            resolver,
+          })
+        })
+        setPartidaReal(null)
+        jogouAoVivoReal = true
+        // Mata-mata decisivo empatado no agregado: pênaltis.
+        let vencedorPenaltisId: string | null = null
+        let aggM = resultado.gols_mandante; let aggV = resultado.gols_visitante
+        if (pend.decisivo) {
+          const ida = jogos
+            .filter((j) => j.competicao === pend.competicao && j.rodada < pend.rodadaJogo &&
+              ((j.mandante_id === pend.mandante.id && j.visitante_id === pend.visitante.id) ||
+               (j.mandante_id === pend.visitante.id && j.visitante_id === pend.mandante.id)))
+            .sort((a, b) => b.rodada - a.rodada)[0]
+          if (ida && ida.gols_mandante != null && ida.gols_visitante != null &&
+              (pend.divisaoJogo?.endsWith('-volta') || pend.final)) {
+            if (ida.mandante_id === pend.mandante.id) { aggM += ida.gols_mandante; aggV += ida.gols_visitante }
+            else { aggM += ida.gols_visitante; aggV += ida.gols_mandante }
+          }
+          if (aggM === aggV) {
+            vencedorPenaltisId =
+              pend.mandante.forca + Math.random() * 8 >= pend.visitante.forca + Math.random() * 8
+                ? pend.mandante.id : pend.visitante.id
+          }
+          // Campeão/eliminado calculados com o provisório saem e
+          // entram os do resultado real.
+          for (let i = campeoes.length - 1; i >= 0; i--) {
+            if (campeoes[i].competicao === pend.competicao &&
+                [pend.mandante.id, pend.visitante.id].includes(campeoes[i].clube_id)) {
+              campeoes.splice(i, 1)
+            }
+          }
+          for (let i = eliminados.length - 1; i >= 0; i--) {
+            if (eliminados[i].competicao === pend.competicao &&
+                [pend.mandante.id, pend.visitante.id].includes(eliminados[i].clube_id)) {
+              eliminados.splice(i, 1)
+            }
+          }
+          const vencedorId = vencedorPenaltisId || (aggM > aggV ? pend.mandante.id : pend.visitante.id)
+          eliminados.push({
+            clube_id: vencedorId === pend.mandante.id ? pend.visitante.id : pend.mandante.id,
+            competicao: pend.competicao,
+          })
+          if (pend.final) campeoes.push({ clube_id: vencedorId, competicao: pend.competicao })
+        }
+        novosJogos[pend.indiceJogo] = {
+          ...novosJogos[pend.indiceJogo],
+          gols_mandante: resultado.gols_mandante,
+          gols_visitante: resultado.gols_visitante,
+          artilheiros: resultado.artilheiros,
+          eventos_partida: resultado.eventos,
+          vencedor_penaltis_id: vencedorPenaltisId,
+        }
+        jogosJornal[pend.indiceJornal] = {
+          competicao: pend.competicao, mandante: pend.mandante.nome,
+          visitante: pend.visitante.nome,
+          gols_mandante: resultado.gols_mandante,
+          gols_visitante: resultado.gols_visitante,
+        }
+        for (const gol of resultado.artilheiros) {
+          golsPorJogador.set(gol.jogador_id, (golsPorJogador.get(gol.jogador_id) || 0) + 1)
+        }
+        for (const m of resultado.minutos) {
+          registrarMinutos(m.jogador_id, m.clube_id, m.minutos, m.posicao)
+        }
+        const resM = resultado.gols_mandante > resultado.gols_visitante ? 'vitoria'
+          : resultado.gols_mandante === resultado.gols_visitante ? 'empate' : 'derrota'
+        const resV = resM === 'vitoria' ? 'derrota' : resM === 'empate' ? 'empate' : 'vitoria'
+        for (const [clube, res] of [[pend.mandante, resM], [pend.visitante, resV]] as const) {
+          const anterior = atualizacoes.get(clube.id)
+          const golsClube = resultado.artilheiros.filter((g) => g.clube_id === clube.id).length
+          const bonus = bonusArtilheiro(golsClube, clube.divisao)
+          atualizacoes.set(clube.id, {
+            moral_torcida: moralPosJogo(anterior?.moral_torcida ?? clube.moral_torcida, res),
+            moral_elenco: Math.min(100,
+              moralPosJogo(anterior?.moral_elenco ?? clube.moral_elenco, res) + bonus.moralBonus),
+            caixa: Number(anterior?.caixa ?? clube.caixa) +
+              premiacaoJogo(clube.divisao, res) - bonus.valorMi,
+          })
+        }
+      }
+    }
+
+    // Energia + salário depois de gravar: desgaste de quem jogou,
+    // recuperação pelos dias de calendário até a próxima data e
+    // folha descontada no dia 5 (RPC idempotente por mês, extrato).
+    const persistirEnergiaESalario = async (fase: string, rodada: number) => {
+      const dataAtual = universo.data_atual || '2026-01-01'
+      const linhaCalendario = calendarioAnual.find(
+        (l) => l.fase === fase && l.rodada === rodada)
+      const dataJogo = linhaCalendario?.data_jogo || dataAtual
+      const proxima = calendarioAnual
+        .filter((l) => l.data_jogo > dataJogo)
+        .sort((a, b) => a.data_jogo.localeCompare(b.data_jogo))[0]
+      const diasRecuperacao = proxima ? diasEntreDatas(dataJogo, proxima.data_jogo) : 4
+      // Energia persistida dos clubes humanos (o que o técnico vê e
+      // comanda); máquina segue com a energia do pacote.
+      const loteEnergia: { jogador_id: string; energia: number }[] = []
+      for (const clube of clubes.filter((c) => c.dono_manager_id)) {
+        for (const j of elencoDoClube(clube.id)) {
+          const minutos = minutosPorJogador.get(j.id)?.minutos || 0
+          const aposJogo = minutos > 0
+            ? energiaAposJogo(j.energia ?? 100, minutos, { posicao: j.posicao, tatica: clube.tatica })
+            : (j.energia ?? 100)
+          const nova = Math.round(recuperarEnergia(aposJogo, diasRecuperacao))
+          if (nova !== Math.round(j.energia ?? 100)) {
+            loteEnergia.push({ jogador_id: j.id, energia: nova })
+          }
+        }
+      }
+      if (loteEnergia.length) {
+        await supabaseManager.rpc('manager_atualizar_energia', { p_lote: loteEnergia })
+      }
+      const meses = mesesSalarioDevidos(dataAtual, dataJogo)
+      const avisos: string[] = []
+      for (const referencia of meses) {
+        const { data } = await supabaseManager.rpc('manager_pagar_folha', {
+          p_universo: universo.id, p_referencia: referencia, p_data: dataJogo,
+        })
+        if (data?.ok && data.clubes_pagos > 0) {
+          avisos.push(`🧾 Salário de ${referencia.split('-').reverse().join('/')} descontado no dia 5: folha de ${data.clubes_pagos} clubes, R$ ${Number(data.total_mi).toFixed(1)} mi no total (extrato em Finanças).`)
+        }
+      }
+      return avisos
+    }
+
     let descricao = ''
     if ((faseAlvo || faseAtual) === 'estadual') {
       const rodada = rodadaAlvo ?? (rodadaFase + 1)
@@ -1610,7 +1855,7 @@ export default function ManagerPage() {
         for (const conf of confrontosEstadual(ordenados, previos, formato, rodada)) {
           const mandante = clubesPorId.get(conf.mandante_id)!
           const visitante = clubesPorId.get(conf.visitante_id)!
-          const placar = registrar(nomeComp, chave, rodada, mandante, visitante, { decisivo: conf.decisivo })
+          const placar = registrar(nomeComp, chave, rodada, mandante, visitante, { decisivo: conf.decisivo, final: conf.final })
           if (conf.final && conf.decisivo) {
             const ida = previos.find((j) =>
               (j.mandante_id === mandante.id && j.visitante_id === visitante.id) ||
@@ -1635,10 +1880,12 @@ export default function ManagerPage() {
       simularContinental('estadual', rodada)
       simularContinentaisMundo(rodada)
       await abrirAoVivoCedo()
+      await jogarPendentesAoVivoReal()
       const fimEstadual = rodada >= RODADAS_ESTADUAL
       if (!(await gravarSimulacao(novosJogos, atualizacoes, golsPorJogador, eliminados, campeoes, transferidos, onEtapa))) {
         setOcupado(false); return null
       }
+      const avisosSalarioEstadual = await persistirEnergiaESalario('estadual', rodada)
       await supabaseManager.from('manager_universos').update(
         fimEstadual
           ? { fase_atual: 'nacional', rodada_fase: 0 }
@@ -1647,6 +1894,7 @@ export default function ManagerPage() {
       descricao = fimEstadual
         ? `Estaduais encerrados com as finais (${novosJogos.length} jogos na rodada final). Agora começa o calendário nacional: Brasileiro, Copa do Brasil e continentais. Clube sem divisão para por aqui e espera a vaga na Série D pela campanha no regional.`
         : `Rodada ${rodada} dos estaduais simulada (${faseRodada === 'classificatoria' ? 'fase classificatória' : 'mata-mata: ' + faseRodada}): ${novosJogos.length} jogos em ${porUf.size} divisões regionais — Paulistão, Carioca, Mineiro e todos os regionais juntos, como em janeiro.`
+      if (avisosSalarioEstadual.length) descricao += ' ' + avisosSalarioEstadual.join(' ')
       setAba('calendario')
     } else {
       const rodada = rodadaAlvo ?? (universo.rodada_atual + 1)
@@ -1672,7 +1920,7 @@ export default function ManagerPage() {
         for (const conf of confrontosCopaBrasil(clubes, previosCopa, rodada, libertadoresIds)) {
           const mandante = clubesPorId.get(conf.mandante_id)!
           const visitante = clubesPorId.get(conf.visitante_id)!
-          const placar = registrar('Copa do Brasil', conf.fase, rodada, mandante, visitante, { decisivo: conf.decisivo })
+          const placar = registrar('Copa do Brasil', conf.fase, rodada, mandante, visitante, { decisivo: conf.decisivo, final: conf.final })
           if (conf.decisivo) {
             const ida = previosCopa.find((j) =>
               (j.mandante_id === mandante.id && j.visitante_id === visitante.id) ||
@@ -1693,12 +1941,15 @@ export default function ManagerPage() {
       simularContinental('nacional', rodada)
       simularContinentaisMundo(21 + rodada)
       await abrirAoVivoCedo()
+      await jogarPendentesAoVivoReal()
       if (!(await gravarSimulacao(novosJogos, atualizacoes, golsPorJogador, eliminados, campeoes, transferidos, onEtapa))) {
         setOcupado(false); return null
       }
+      const avisosSalarioNacional = await persistirEnergiaESalario('nacional', rodada)
       await supabaseManager.from('manager_universos')
         .update({ rodada_atual: rodada, rodada_fase: rodada }).eq('id', universo.id)
       descricao = `Rodada ${rodada} do Brasileiro simulada (Séries A a D, pontos corridos): ${novosJogos.length} jogos${faseCopa ? `, incluindo ${NOME_FASE_COPA[faseCopa.fase]}` : ''}${eliminados.length ? `, com ${eliminados.length} eliminados no mata-mata` : ''}.`
+      if (avisosSalarioNacional.length) descricao += ' ' + avisosSalarioNacional.join(' ')
       setAba('rodada')
     }
     setMsg(descricao)
@@ -1706,7 +1957,7 @@ export default function ManagerPage() {
     // Sem carregar() aqui: recarregar o universo inteiro antes de
     // abrir o ao vivo travava o fluxo no celular. Quem chama abre a
     // exibição e recarrega ao fechar.
-    return { descricao, jogosJornal, jogosAoVivo: novosJogos as unknown as JogoAoVivo[] }
+    return { descricao, jogosJornal, jogosAoVivo: novosJogos as unknown as JogoAoVivo[], jogouAoVivoReal }
   }
 
   async function gravarSimulacao(
@@ -2033,14 +2284,35 @@ export default function ManagerPage() {
     [direitos]
   )
   const semAcento = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  const temFiltroTransf = !!(filtroPosicaoTransf || filtroNacionalidadeTransf ||
+    filtroLigaTransf || filtroClubeTransf || filtroOverallTransf)
   const alvos = useMemo(() => {
-    if (!meuClube || buscaJogador.trim().length < 2) return []
-    const q = semAcento(buscaJogador.trim())
-    return elencos
-      .filter((j) => j.clube_id !== meuClube.id &&
-        (semAcento(j.nome).includes(q) || semAcento(nomeClube(j.clube_id)).includes(q)))
-      .sort((a, b) => b.overall - a.overall).slice(0, 20)
-  }, [elencos, meuClube, buscaJogador, nomeClube])
+    if (!meuClube) return []
+    if (buscaJogador.trim().length < 2 && !temFiltroTransf) return []
+    const enriquecidos = enriquecerJogadoresTransferencia(elencos, clubes, clubeCompeticoes)
+    return filtrarJogadoresTransferencia(enriquecidos, {
+      busca: buscaJogador.trim().length >= 2 ? buscaJogador : undefined,
+      posicao: filtroPosicaoTransf || undefined,
+      nacionalidade: filtroNacionalidadeTransf || undefined,
+      liga: filtroLigaTransf || undefined,
+      clube: filtroClubeTransf || undefined,
+      overallMin: filtroOverallTransf ? Number(filtroOverallTransf) : undefined,
+      excluirClubeId: meuClube.id,
+      limite: 30,
+    })
+  }, [elencos, clubes, clubeCompeticoes, meuClube, buscaJogador, temFiltroTransf,
+    filtroPosicaoTransf, filtroNacionalidadeTransf, filtroLigaTransf,
+    filtroClubeTransf, filtroOverallTransf])
+  const nacionalidadesTransf = useMemo(() => [...new Set(
+    elencos.map((j) => j.nacionalidade).filter(Boolean) as string[])].sort(), [elencos])
+  const ligasTransf = useMemo(() => [
+    { valor: 'A', rotulo: '🇧🇷 Brasileirão Série A' },
+    { valor: 'B', rotulo: '🇧🇷 Brasileirão Série B' },
+    { valor: 'C', rotulo: '🇧🇷 Brasileirão Série C' },
+    { valor: 'D', rotulo: '🇧🇷 Brasileirão Série D' },
+    ...[...new Set(clubes.map((c) => c.liga_pais).filter(Boolean) as string[])]
+      .sort().map((nome) => ({ valor: nome, rotulo: nome })),
+  ], [clubes])
   const jogadorAlvo = elencos.find((j) => j.id === jogadorAlvoId) || null
   const propostasDoMeuClube = meuClube
     ? propostas.filter((pr) => pr.clube_comprador_id === meuClube.id || pr.clube_vendedor_id === meuClube.id)
@@ -2097,6 +2369,20 @@ export default function ManagerPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [universo?.id, aba, secaoClube, clubePaginaId, clubeElencoId,
       meuClube?.id, alvos, jogadorAlvoId, elencos.length > 0])
+
+  // Extrato do meu clube (salário dia 5, bônus): carrega ao abrir
+  // Finanças, sem pesar o pacote do universo.
+  useEffect(() => {
+    if (!meuClube || secaoClube !== 'financas') return
+    let vivo = true
+    supabaseManager.from('manager_extrato')
+      .select('id, tipo, descricao, valor, saldo_apos, data_calendario, created_at')
+      .eq('clube_id', meuClube.id)
+      .order('created_at', { ascending: false }).limit(30)
+      .then(({ data }) => { if (vivo && data) setExtrato(data as typeof extrato) })
+    return () => { vivo = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [meuClube?.id, secaoClube])
 
   async function definirJanela(aberta: boolean) {
     if (!universo || !sessao || ocupado) return
@@ -2842,7 +3128,7 @@ export default function ManagerPage() {
   const renderFinancasDoClube = (clube: ClubeManagerRow) => {
     const elenco = elencoDoClube(clube.id)
     const valorElenco = elenco.reduce((s, j) => s + Number(j.valor || 0), 0)
-    const folha = elenco.reduce((s, j) => s + Number(j.salario || 0), 0)
+    const folha = folhaMensal(elenco)
     const maisCaros = [...elenco].sort((a, b) => Number(b.valor || 0) - Number(a.valor || 0)).slice(0, 5)
     const pendentes = propostas.filter((pr) => pr.status === 'pendente' &&
       (pr.clube_comprador_id === clube.id || pr.clube_vendedor_id === clube.id))
@@ -2864,11 +3150,32 @@ export default function ManagerPage() {
         <div className="border border-white/15 bg-black/50 p-4 sm:p-5">
           <h3 className="text-lg font-black uppercase italic tracking-wide">💵 Finanças · {clube.nome}</h3>
           <p className="mt-1 text-sm font-bold leading-relaxed text-white/60">
-            Premiação por jogo e bilheteria entram no caixa a cada rodada; salário é 0,75% do valor de
-            mercado de cada jogador. {pendentes.length > 0
+            Premiação por jogo e bilheteria entram no caixa a cada rodada; o salário de cada
+            jogador (2% do valor de mercado) é descontado todo dia 5 do calendário, e gol paga
+            bônus de artilheiro do caixa. {pendentes.length > 0
               ? `${pendentes.length} proposta(s) pendente(s) envolvendo o clube.`
               : 'Nenhuma proposta pendente envolvendo o clube.'}
           </p>
+          {clube.id === meuClube?.id && extrato.length > 0 && (
+            <>
+              <h4 className="mt-4 text-sm font-black uppercase tracking-wider text-white/60">🧾 Extrato (salário dia 5 e bônus)</h4>
+              <div className="mt-2 divide-y divide-white/10 border border-white/10">
+                {extrato.map((ev) => (
+                  <p key={ev.id} className="flex items-center gap-2 bg-white/[0.03] px-3 py-2 text-sm font-bold">
+                    <span className="min-w-0 flex-1 truncate">{ev.descricao}</span>
+                    <span className={`shrink-0 tabular-nums ${Number(ev.valor) < 0 ? 'text-red-300' : 'text-emerald-300'}`}>
+                      {Number(ev.valor) < 0 ? '−' : '+'}R$ {Math.abs(Number(ev.valor)).toFixed(2)} mi
+                    </span>
+                    {ev.saldo_apos != null && (
+                      <span className="hidden shrink-0 text-xs tabular-nums text-white/45 sm:block">
+                        saldo R$ {Number(ev.saldo_apos).toFixed(1)} mi
+                      </span>
+                    )}
+                  </p>
+                ))}
+              </div>
+            </>
+          )}
           <h4 className="mt-4 text-sm font-black uppercase tracking-wider text-white/60">Jogadores mais valiosos</h4>
           <div className="mt-2 divide-y divide-white/10 border border-white/10">
             {maisCaros.map((j) => (
@@ -3745,6 +4052,7 @@ export default function ManagerPage() {
                               <th className="px-3 py-2">Pos</th>
                               <th className="px-2 py-2">Jogador</th>
                               <th className="px-2 py-2 text-center">OVR</th>
+                              <th className="px-2 py-2 text-center">⚡</th>
                               <th className="px-2 py-2 text-center">⚽</th>
                               <th className="px-2 py-2 text-right">Valor</th>
                               <th className="px-3 py-2 text-right">Situação</th>
@@ -3755,8 +4063,13 @@ export default function ManagerPage() {
                               <tr key={j.id}
                                 className={`border-t border-white/[0.07] ${i % 2 ? 'bg-white/[0.03]' : ''} ${j.titular ? '' : 'text-white/65'}`}>
                                 <td className="whitespace-nowrap px-3 py-1.5 font-black text-emerald-300">{j.posicao}</td>
-                                <td className="max-w-44 truncate px-2 py-1.5 font-bold">{j.nome}</td>
+                                <td className="max-w-44 truncate px-2 py-1.5 font-bold">
+                                  {ehCraque(j.overall, mediaOverallElenco(elenco)) ? '⭐ ' : ''}{j.nome}
+                                </td>
                                 <td className="px-2 py-1.5 text-center font-black tabular-nums">{j.overall}</td>
+                                <td className={`px-2 py-1.5 text-center font-black tabular-nums ${(j.energia ?? 100) < 50 ? 'text-red-300' : (j.energia ?? 100) < 75 ? 'text-yellow-300' : 'text-emerald-300'}`}>
+                                  {Math.round(j.energia ?? 100)}
+                                </td>
                                 <td className="px-2 py-1.5 text-center tabular-nums">{j.gols_temporada || '—'}</td>
                                 <td className="whitespace-nowrap px-2 py-1.5 text-right tabular-nums">
                                   {formatarValorMi(j.valor ?? valorMercadoManager(j.overall))}
@@ -4196,7 +4509,19 @@ export default function ManagerPage() {
 
   return (
     <main className="min-h-screen bg-[#04140d] text-white">
-      {simulandoAoVivo && !aoVivo && (
+      {partidaReal && meuClube && (
+        <PartidaAoVivoManager
+          competicao={partidaReal.competicao}
+          mandante={partidaReal.mandante}
+          visitante={partidaReal.visitante}
+          elencoMandante={partidaReal.elencoMandante}
+          elencoVisitante={partidaReal.elencoVisitante}
+          meuClubeId={meuClube.id}
+          tecnicosOnline={tecnicosOnline}
+          onFim={partidaReal.resolver}
+        />
+      )}
+      {simulandoAoVivo && !aoVivo && !partidaReal && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-[#04120b]/97 p-3 text-white sm:p-5" role="dialog" aria-label="Simulando rodada ao vivo">
           <div className="mx-auto max-w-3xl pt-16 text-center">
             <p className="text-xs font-black uppercase tracking-[0.25em] text-emerald-300">🔴 Rodada ao vivo</p>
@@ -5018,6 +5343,58 @@ export default function ManagerPage() {
                 <input value={buscaJogador} onChange={(e) => setBuscaJogador(e.target.value)}
                   placeholder="Buscar jogador ou clube (ex.: Pedro, Flamengo)…"
                   className="mt-3 w-full rounded-2xl bg-white/10 p-4 font-bold ring-1 ring-white/20 placeholder:text-white/40" />
+                <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-5">
+                  <label className="text-[11px] font-black uppercase tracking-widest text-white/55">
+                    Posição
+                    <select value={filtroPosicaoTransf} onChange={(e) => setFiltroPosicaoTransf(e.target.value)}
+                      className="mt-1 w-full rounded-xl bg-[#0a2418] p-2.5 text-sm font-black normal-case tracking-normal text-white ring-1 ring-white/20">
+                      <option value="">Todas</option>
+                      {['GOL', 'LD', 'ZAG', 'LE', 'VOL', 'MC', 'MEI', 'PE', 'PD', 'ATA'].map((pos) =>
+                        <option key={pos} value={pos}>{pos}</option>)}
+                    </select>
+                  </label>
+                  <label className="text-[11px] font-black uppercase tracking-widest text-white/55">
+                    Nacionalidade
+                    <select value={filtroNacionalidadeTransf} onChange={(e) => setFiltroNacionalidadeTransf(e.target.value)}
+                      className="mt-1 w-full rounded-xl bg-[#0a2418] p-2.5 text-sm font-black normal-case tracking-normal text-white ring-1 ring-white/20">
+                      <option value="">Todas</option>
+                      {nacionalidadesTransf.map((nac) =>
+                        <option key={nac} value={nac}>{nac}</option>)}
+                    </select>
+                  </label>
+                  <label className="text-[11px] font-black uppercase tracking-widest text-white/55">
+                    Liga
+                    <select value={filtroLigaTransf} onChange={(e) => setFiltroLigaTransf(e.target.value)}
+                      className="mt-1 w-full rounded-xl bg-[#0a2418] p-2.5 text-sm font-black normal-case tracking-normal text-white ring-1 ring-white/20">
+                      <option value="">Todas</option>
+                      {ligasTransf.map((liga) =>
+                        <option key={liga.valor} value={liga.valor}>{liga.rotulo}</option>)}
+                    </select>
+                  </label>
+                  <label className="text-[11px] font-black uppercase tracking-widest text-white/55">
+                    Time
+                    <input value={filtroClubeTransf} onChange={(e) => setFiltroClubeTransf(e.target.value)}
+                      placeholder="Nome exato do clube"
+                      className="mt-1 w-full rounded-xl bg-[#0a2418] p-2.5 text-sm font-black normal-case tracking-normal text-white ring-1 ring-white/20 placeholder:text-white/35" />
+                  </label>
+                  <label className="text-[11px] font-black uppercase tracking-widest text-white/55">
+                    Overall mínimo
+                    <input value={filtroOverallTransf} onChange={(e) => setFiltroOverallTransf(e.target.value)}
+                      inputMode="numeric" placeholder="Ex.: 75"
+                      className="mt-1 w-full rounded-xl bg-[#0a2418] p-2.5 text-sm font-black normal-case tracking-normal text-white ring-1 ring-white/20 placeholder:text-white/35" />
+                  </label>
+                </div>
+                {temFiltroTransf && (
+                  <p className="mt-2 text-xs font-bold text-white/55">
+                    {alvos.length} jogador(es) com esses filtros (melhores primeiro).
+                    <button onClick={() => {
+                        setFiltroPosicaoTransf(''); setFiltroNacionalidadeTransf('')
+                        setFiltroLigaTransf(''); setFiltroClubeTransf(''); setFiltroOverallTransf('')
+                      }} className="ml-2 font-black text-fuchsia-300 underline">
+                      Limpar filtros
+                    </button>
+                  </p>
+                )}
                 {alvos.length > 0 && (
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
                     {alvos.map((j) => (
@@ -5029,7 +5406,7 @@ export default function ManagerPage() {
                         className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-left ring-1 ${jogadorAlvoId === j.id ? 'bg-fuchsia-400/25 ring-fuchsia-300' : 'bg-white/5 ring-white/10'}`}>
                         <EscudoClube clube={nomeClube(j.clube_id)} className="h-10 w-10 shrink-0" />
                         <span className="min-w-0">
-                          <span className="block truncate font-black">{j.nome} · {j.posicao} {j.overall}{j.titular ? ' ⭐' : ''}</span>
+                          <span className="block truncate font-black">{ehCraque(j.overall, mediaOverallElenco(elencoDoClube(j.clube_id))) ? '⭐ ' : ''}{j.nome} · {j.posicao} {j.overall} · ⚡{Math.round(j.energia ?? 100)}</span>
                           <span className="block text-xs font-bold text-white/55">
                             {nomeClube(j.clube_id)} · mercado R$ {valorMercadoManager(j.overall)} mi · direitos {direitosDoJogador(j.id).map((d) => `${nomeClube(d.clube_id)} ${d.percentual}%`).join(' · ')}
                           </span>

@@ -111,6 +111,8 @@ export type ElencoManagerRow = {
   reserva?: boolean
   posicao_escalacao?: string | null
   gols_temporada: number
+  /** Energia 0–100 (Bruno, 2026-12-29): desgasta jogando, recupera por dia. */
+  energia?: number | null
 }
 
 export type JogoManagerRow = {
@@ -243,6 +245,8 @@ export function decodificarPacoteUniverso(bruto: any): PacoteUniverso | null {
     overall: Number(e[4]), titular: !!e[5], reserva: !!e[6],
     posicao_escalacao: e[7], gols_temporada: Number(e[8] || 0),
     origem_tipo: e[9] ? 'complemento_regional' : 'clube_real',
+    energia: e[10] == null ? 100 : Number(e[10]),
+    nacionalidade: e[11] || null,
   }))
   const clubeCompeticoes: ClubeCompeticaoManagerRow[] =
     (bruto.clube_competicoes || []).map((cc: any[], i: number) => ({
