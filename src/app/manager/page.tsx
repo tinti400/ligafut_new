@@ -1885,7 +1885,17 @@ export default function ManagerPage() {
       if (loteEnergia.length) {
         await supabaseManager.rpc('manager_atualizar_energia', { p_lote: loteEnergia })
       }
-      const meses = mesesSalarioDevidos(dataAtual, dataJogo)
+      // Intervalo do salário é data anterior do calendário → data
+      // desta rodada. universo.data_atual já é a data DESTA rodada
+      // (o calendário sincroniza pra próxima data), então usar ela
+      // como início fazia o dia 5 nunca cair no intervalo e a folha
+      // nunca descontar (Liga Tinti, rodada 8 em 07/02).
+      const ordenado = [...calendarioAnual].sort((a, b) => a.ordem - b.ordem)
+      const idxLinha = linhaCalendario
+        ? ordenado.findIndex((l) => l.id === linhaCalendario.id) : -1
+      const dataAnterior = idxLinha > 0
+        ? ordenado[idxLinha - 1].data_jogo : '2026-01-01'
+      const meses = mesesSalarioDevidos(dataAnterior, dataJogo)
       const avisos: string[] = []
       for (const referencia of meses) {
         const { data } = await supabaseManager.rpc('manager_pagar_folha', {
@@ -1980,12 +1990,19 @@ export default function ManagerPage() {
       if (!(await gravarSimulacao(novosJogos, atualizacoes, golsPorJogador, eliminados, campeoes, transferidos, onEtapa))) {
         setOcupado(false); return null
       }
-      const avisosSalarioEstadual = await persistirEnergiaESalario('estadual', rodada)
+      // Contador avança ANTES de energia/salário e a conclusão no
+      // banco também avança (manager_concluir_rodada): se o celular
+      // cair no meio do resto, a rodada não repete (Liga Tinti,
+      // rodada 8 gravada com contador parado em 7).
       await supabaseManager.from('manager_universos').update(
         fimEstadual
           ? { fase_atual: 'nacional', rodada_fase: 0 }
           : { rodada_fase: rodada }
       ).eq('id', universo.id)
+      let avisosSalarioEstadual: string[] = []
+      try {
+        avisosSalarioEstadual = await persistirEnergiaESalario('estadual', rodada)
+      } catch { /* energia/salário não travam a conclusão da rodada */ }
       descricao = fimEstadual
         ? `Estaduais encerrados com as finais (${novosJogos.length} jogos na rodada final). Agora começa o calendário nacional: Brasileiro, Copa do Brasil e continentais. Clube sem divisão para por aqui e espera a vaga na Série D pela campanha no regional.`
         : `Rodada ${rodada} dos estaduais simulada (${faseRodada === 'classificatoria' ? 'fase classificatória' : 'mata-mata: ' + faseRodada}): ${novosJogos.length} jogos em ${porUf.size} divisões regionais — Paulistão, Carioca, Mineiro e todos os regionais juntos, como em janeiro.`
@@ -2040,9 +2057,12 @@ export default function ManagerPage() {
       if (!(await gravarSimulacao(novosJogos, atualizacoes, golsPorJogador, eliminados, campeoes, transferidos, onEtapa))) {
         setOcupado(false); return null
       }
-      const avisosSalarioNacional = await persistirEnergiaESalario('nacional', rodada)
       await supabaseManager.from('manager_universos')
         .update({ rodada_atual: rodada, rodada_fase: rodada }).eq('id', universo.id)
+      let avisosSalarioNacional: string[] = []
+      try {
+        avisosSalarioNacional = await persistirEnergiaESalario('nacional', rodada)
+      } catch { /* energia/salário não travam a conclusão da rodada */ }
       descricao = `Rodada ${rodada} do Brasileiro simulada (Séries A a D, pontos corridos): ${novosJogos.length} jogos${faseCopa ? `, incluindo ${NOME_FASE_COPA[faseCopa.fase]}` : ''}${eliminados.length ? `, com ${eliminados.length} eliminados no mata-mata` : ''}.`
       if (avisosSalarioNacional.length) descricao += ' ' + avisosSalarioNacional.join(' ')
       setAba('rodada')
@@ -2115,7 +2135,10 @@ export default function ManagerPage() {
       (async () => {
         const { error: erroLote } = await supabaseManager
           .rpc('manager_atualizar_clubes', { p_lote: loteClubes })
-        if (erroLote) {
+        // Fallback linha a linha só pra lote pequeno: com o universo
+        // inteiro são milhares de requisições no 4G e a conclusão da
+        // rodada nunca chega (rodada gravada repetindo no start).
+        if (erroLote && loteClubes.length <= 60) {
           await Promise.all(loteClubes.map(({ id, ...dados }) =>
             supabaseManager.from('manager_clubes').update(dados).eq('id', id)))
         }
@@ -2123,7 +2146,7 @@ export default function ManagerPage() {
       (async () => {
         const { error: erroGols } = await supabaseManager
           .rpc('manager_somar_gols', { p_lote: loteGols })
-        if (erroGols) {
+        if (erroGols && loteGols.length <= 60) {
           await Promise.all(loteGols.map(({ jogador_id, gols }) => {
             const atual = elencos.find((j) => j.id === jogador_id)
             return supabaseManager.from('manager_elencos')
