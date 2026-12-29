@@ -4,6 +4,7 @@
 // sem cadastro, brasão neutro com sigla nas cores reais do clube
 // (nunca um escudo oficial inventado).
 
+import { useState } from 'react'
 import { identidadeDoClube } from '@/utils/identidadeClube'
 
 export default function EscudoClube({
@@ -16,7 +17,8 @@ export default function EscudoClube({
   marcaDagua?: boolean
 }) {
   const id = identidadeDoClube(clube)
-  if (id.escudo) {
+  const [falhou, setFalhou] = useState(false)
+  if (id.escudo && !falhou) {
     return (
       <img
         src={id.escudo}
@@ -24,7 +26,7 @@ export default function EscudoClube({
         aria-hidden={marcaDagua || undefined}
         referrerPolicy="no-referrer"
         loading="lazy"
-        onError={(e) => { e.currentTarget.style.display = 'none' }}
+        onError={() => setFalhou(true)}
         className={`${className} object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.6)]`}
       />
     )
