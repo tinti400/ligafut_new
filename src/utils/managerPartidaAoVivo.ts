@@ -10,7 +10,7 @@
 // alteram o estado recebido; devolvem um estado novo (substituicao
 // inválida devolve o próprio estado recebido, sem cópia).
 
-import { forcaDoElenco, sortearCenarioGol } from './managerRegras'
+import { forcaDoElenco, sortearCenarioGol, sortearLesao } from './managerRegras'
 import type {
   ClubeManager, EventoPartidaManager, Formacao, GolManager,
   JogadorManager, Tatica,
@@ -43,6 +43,8 @@ export type JogadorPartidaAoVivo = {
   /** Substituído: saiu e não volta. */
   saiu: boolean
   expulso: boolean
+  /** Machucado na partida: não finaliza mais; técnico substitui. */
+  machucado: boolean
   amarelos: number
   minutos_jogados: number
   entrou_minuto: number | null
@@ -82,6 +84,16 @@ export type EstadoPartidaAoVivo = {
   eventos: EventoPartidaManager[]
   /** Finalizações acumuladas, em ordem de minuto. */
   chances: ChancePartidaAoVivo[]
+  /** Posse e bola no campinho (Bruno, 2026-12-29): quem tem a bola,
+   *  em que zona e onde ela está (x/y em % do campo, mandante ataca
+   *  pra cima). Narração lance a lance do minuto. */
+  posse: {
+    clube_id: string
+    zona: 'defesa' | 'meio' | 'ataque'
+    x: number
+    y: number
+    narracao: string
+  }
 }
 
 /** O que aconteceu no minuto que acabou de ser jogado. */
@@ -89,11 +101,12 @@ export type EventoMinutoAoVivo =
   | { tipo: 'gol'; minuto: number; clube_id: string; gol: GolManager }
   | { tipo: 'chance'; minuto: number; clube_id: string; chance: ChancePartidaAoVivo }
   | {
-      tipo: 'cartao_amarelo' | 'cartao_vermelho'
+      tipo: 'cartao_amarelo' | 'cartao_vermelho' | 'lesao'
       minuto: number
       clube_id: string
       evento: EventoPartidaManager
     }
+  | { tipo: 'posse'; minuto: number; clube_id: string; narracao: string }
 
 export type ResultadoAvancoMinuto = {
   estado: EstadoPartidaAoVivo
@@ -217,6 +230,7 @@ function clonarEstado(estado: EstadoPartidaAoVivo): EstadoPartidaAoVivo {
     gols: [...estado.gols],
     eventos: [...estado.eventos],
     chances: [...estado.chances],
+    posse: { ...estado.posse },
   }
 }
 
@@ -253,6 +267,7 @@ function montarLado(
       em_campo: idsEmCampo.has(j.id),
       saiu: false,
       expulso: false,
+      machucado: false,
       amarelos: 0,
       minutos_jogados: 0,
       entrou_minuto: idsEmCampo.has(j.id) ? 0 : null,
@@ -280,6 +295,10 @@ export function criarPartidaAoVivo(entrada: EntradaPartidaAoVivo): EstadoPartida
     gols: [],
     eventos: [],
     chances: [],
+    posse: {
+      clube_id: entrada.mandante.id, zona: 'meio', x: 50, y: 50,
+      narracao: 'Apita o árbitro, bola rolando!',
+    },
   }
 }
 
@@ -379,6 +398,67 @@ export function avancarMinuto(
     }
   }
 
+  // Lesões (Bruno, 2026-12-29): ~0,22 esperada por time por jogo,
+  // gravidade aleatória. Machucado continua em campo até o técnico
+  // substituir, mas não finaliza mais.
+  for (const { lado } of lados) {
+    if (rand() >= 0.22 / novo.duracao_minutos) continue
+    const jogador = escolherPonderado(
+      emCampo(lado).filter((j) => !j.machucado), () => 1, rand)
+    if (!jogador) continue
+    jogador.machucado = true
+    const lesao = sortearLesao(jogador.nome, rand)
+    const evento: EventoPartidaManager = {
+      tipo: 'lesao', clube_id: lado.clube.id,
+      jogador_id: jogador.id, nome: jogador.nome,
+      posicao: jogador.posicao, minuto,
+      lesao_tipo: lesao.tipo, lesao_rotulo: lesao.rotulo,
+      dias_fora: lesao.dias_fora, narracao: lesao.narracao,
+    }
+    novo.eventos.push(evento)
+    eventos.push({ tipo: 'lesao', minuto, clube_id: lado.clube.id, evento })
+  }
+
+  // Posse e bola no campinho: quem tem a bola neste minuto, a zona
+  // avança/recua e a narração acompanha o lance. Chance/gol abaixo
+  // sobrescrevem a posição da bola pra área do ataque.
+  {
+    const pesoM = Math.max(0.2, novo.mandante.clube.forca)
+    const pesoV = Math.max(0.2, novo.visitante.clube.forca)
+    const comBola = rand() < pesoM / (pesoM + pesoV) ? novo.mandante : novo.visitante
+    const ehMandante = comBola.clube.id === novo.mandante.clube.id
+    const zonas: ('defesa' | 'meio' | 'ataque')[] = ['defesa', 'meio', 'ataque']
+    const zonaAnterior = novo.posse.clube_id === comBola.clube.id
+      ? zonas.indexOf(novo.posse.zona) : 1
+    const passo = rand() < 0.45 ? 1 : rand() < 0.35 ? -1 : 0
+    const zonaIdx = Math.max(0, Math.min(2, zonaAnterior + passo))
+    const zona = zonas[zonaIdx]
+    // y: mandante ataca pra cima (y menor), visitante pra baixo.
+    const yBase = zona === 'ataque' ? 22 : zona === 'meio' ? 50 : 78
+    const y = ehMandante ? yBase + (rand() * 10 - 5) : 100 - yBase + (rand() * 10 - 5)
+    const x = 15 + rand() * 70
+    const nome = comBola.clube.nome
+    const narracoes: Record<string, string[]> = {
+      defesa: [
+        `${nome} troca passes na defesa, sem pressa.`,
+        `${nome} sai jogando de trás com calma.`,
+      ],
+      meio: [
+        `${nome} trabalha a bola no meio-campo.`,
+        `Bola com o ${nome} no círculo central, procurando espaço.`,
+      ],
+      ataque: [
+        `${nome} aperta no ataque, bola rondando a área!`,
+        `Lateral do ${nome} cruza na área… a defesa afasta!`,
+        `${nome} chega pela ponta e levanta na área!`,
+      ],
+    }
+    const opcoes = narracoes[zona]
+    const narracao = opcoes[Math.floor(rand() * opcoes.length) % opcoes.length]
+    novo.posse = { clube_id: comBola.clube.id, zona, x, y, narracao }
+    eventos.push({ tipo: 'posse', minuto, clube_id: comBola.clube.id, narracao })
+  }
+
   // Chance e gol num sorteio só: abaixo de pGol é gol, abaixo de
   // pChance (= CHANCES_POR_GOL_ESPERADO x pGol) é chance sem gol.
   // A média de gols do jogo inteiro continua sendo o lambda de
@@ -392,7 +472,8 @@ export function avancarMinuto(
     const pChance = Math.min(1, pGol * CHANCES_POR_GOL_ESPERADO)
     const sorteio = rand()
     if (sorteio >= pChance) continue
-    const finalizador = escolherPonderado(emCampo(lado), (j) =>
+    const finalizador = escolherPonderado(
+      emCampo(lado).filter((j) => !j.machucado), (j) =>
       (PESO_FINALIZACAO[j.posicao] ?? 2) *
       Math.max(0.2, (j.overall - 60) / 15) *
       (0.7 + 0.3 * (j.energia / 100)), rand)
@@ -405,6 +486,14 @@ export function avancarMinuto(
     }
     novo.chances.push(chance)
     eventos.push({ tipo: 'chance', minuto, clube_id: lado.clube.id, chance })
+    // A bola vai pra área do ataque de quem finalizou.
+    novo.posse = {
+      clube_id: lado.clube.id, zona: 'ataque',
+      x: 35 + rand() * 30, y: mandante ? 12 : 88,
+      narracao: converteu
+        ? (finalizador.nome + ' manda pra rede!')
+        : (finalizador.nome + ' finaliza… e a bola não entra!'),
+    }
     if (!converteu) continue
     const { cenario, narracao } = sortearCenarioGol(finalizador.nome, rand)
     const gol: GolManager = {
@@ -469,6 +558,7 @@ export function substituicao(
   if (saiAtual.expulso) return invalida('expulso não pode ser substituído')
   if (!saiAtual.em_campo) return invalida('quem sai não está em campo')
   if (entraAtual.expulso) return invalida('expulso não volta')
+  if (entraAtual.machucado) return invalida('machucado não entra')
   if (entraAtual.saiu) return invalida('quem já saiu não volta')
   if (entraAtual.em_campo) return invalida('quem entra já está em campo')
 

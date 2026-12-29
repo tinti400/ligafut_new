@@ -19,6 +19,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import EscudoClube from '@/components/EscudoClube'
+import { identidadeDoClube } from '@/utils/identidadeClube'
+import { tocarSomGol, somEstaMudo, definirMudo } from '@/utils/managerSomGol'
 import {
   MINUTO_FINAL, eventosAoVivo, eventosPorJogo, placarDosEventos,
   tabelaAoVivo, rotuloRelogio, filtrarGruposPorBusca, eventoNotificaGol,
@@ -101,6 +103,8 @@ export default function RodadaAoVivoManager({
   const [rodando, setRodando] = useState(true)
   const [velocidade, setVelocidade] = useState(1)
   const [mostrarTodosJogos, setMostrarTodosJogos] = useState(false)
+  const [mudo, setMudo] = useState(() => somEstaMudo())
+  const ultimoGolSonoro = useRef<string>('')
   const ultimoTick = useRef<number>(Date.now())
 
   const aplicarMinuto = (valor: number) => {
@@ -139,6 +143,22 @@ export default function RodadaAoVivoManager({
     }
     return null
   }, [eventosAteAgora, onlineSet, meuClubeId])
+  // Comemoração de gol (Bruno, 2026-12-29): som de narrador pro meu
+  // clube e pra outro técnico online; gol contra mim, grito de zoeira.
+  useEffect(() => {
+    if (!ultimoEvento || minuto - ultimoEvento.minuto >= 2 || acabou) return
+    const chave = `${ultimoEvento.jogo.mandante_id}|${ultimoEvento.jogo.visitante_id}|${ultimoEvento.minuto}|${ultimoEvento.gol.nome}`
+    if (ultimoGolSonoro.current === chave) return
+    ultimoGolSonoro.current = chave
+    const contraMim = !!meuClubeId && ultimoEvento.gol.clube_id !== meuClubeId &&
+      (ultimoEvento.jogo.mandante_id === meuClubeId ||
+        ultimoEvento.jogo.visitante_id === meuClubeId)
+    tocarSomGol(
+      ultimoEvento.gol.clube_id === meuClubeId ? 'meu' : contraMim ? 'rival' : 'online',
+      nomeClube(ultimoEvento.gol.clube_id), mudo)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ultimoEvento?.minuto, ultimoEvento?.gol.nome, minuto, acabou, mudo])
+
   const tabela = useMemo(
     () => (grupo?.mostrarTabela
       ? tabelaAoVivo(grupo.clubesTabela, grupo.jogosAnteriores, grupo.jogos, minuto)
@@ -177,8 +197,16 @@ export default function RodadaAoVivoManager({
                 {compartilhado ? ' · relógio igual pra todo mundo' : ''}
               </p>
             </div>
-            <button onClick={onFechar} aria-label="Fechar rodada ao vivo"
-              className="rounded-full bg-white/10 px-4 py-2 font-black ring-1 ring-white/25">✕ Fechar</button>
+            <span className="flex gap-2">
+              <button type="button"
+                onClick={() => { const novo = !mudo; setMudo(novo); definirMudo(novo) }}
+                aria-label={mudo ? 'Ligar som do gol' : 'Mutar som do gol'}
+                className="rounded-full bg-white/10 px-4 py-2 text-sm font-black ring-1 ring-white/25">
+                {mudo ? '🔇 Som desligado' : '🔊 Som do gol'}
+              </button>
+              <button onClick={onFechar} aria-label="Fechar rodada ao vivo"
+                className="rounded-full bg-white/10 px-4 py-2 font-black ring-1 ring-white/25">✕ Fechar</button>
+            </span>
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -273,12 +301,29 @@ export default function RodadaAoVivoManager({
         </header>
 
         {ultimoEvento && minuto - ultimoEvento.minuto < 4 && !acabou && (
-          <p className="mt-3 rounded-[1.5rem] bg-emerald-400 px-5 py-3 text-center text-lg font-black text-black">
-            ⚽ GOOOL do {nomeClube(ultimoEvento.gol.clube_id)}!
-            {ultimoEvento.gol.cenario ? ` ${ROTULO_CENARIO[ultimoEvento.gol.cenario] || ultimoEvento.gol.cenario}` : ''}
-            {' '}— {ultimoEvento.gol.narracao || `${ultimoEvento.gol.nome} aos ${ultimoEvento.minuto}'`}
-            {' '}{nomeClube(ultimoEvento.jogo.mandante_id)} {ultimoEvento.placar_mandante} × {ultimoEvento.placar_visitante} {nomeClube(ultimoEvento.jogo.visitante_id)}
-          </p>
+          <div className="pointer-events-none fixed inset-0 z-[60] flex items-center justify-center p-4"
+            role="status" aria-label={`Gol do ${nomeClube(ultimoEvento.gol.clube_id)}`}>
+            <div className="animate-bounce rounded-[2rem] px-8 py-6 text-center shadow-2xl ring-4 ring-white/60"
+              style={{ backgroundColor: identidadeDoClube(nomeClube(ultimoEvento.gol.clube_id)).primaria }}>
+              <div className="mx-auto w-fit origin-bottom -rotate-6">
+                <EscudoClube clube={nomeClube(ultimoEvento.gol.clube_id)} className="h-28 w-28 sm:h-36 sm:w-36" />
+              </div>
+              <p className="mt-2 text-4xl font-black italic text-white drop-shadow sm:text-5xl">
+                {meuClubeId && ultimoEvento.gol.clube_id !== meuClubeId &&
+                  (ultimoEvento.jogo.mandante_id === meuClubeId ||
+                    ultimoEvento.jogo.visitante_id === meuClubeId)
+                  ? 'Gol deles… 😤' : 'GOOOOL!'}
+              </p>
+              <p className="mt-1 text-lg font-black text-white">
+                {nomeClube(ultimoEvento.gol.clube_id)}
+                {ultimoEvento.gol.cenario ? ` · ${ROTULO_CENARIO[ultimoEvento.gol.cenario] || ultimoEvento.gol.cenario}` : ''}
+              </p>
+              <p className="mx-auto mt-1 max-w-md text-sm font-bold text-white/85">
+                {ultimoEvento.gol.narracao || `${ultimoEvento.gol.nome} aos ${ultimoEvento.minuto}'`}
+                {' '}— {nomeClube(ultimoEvento.jogo.mandante_id)} {ultimoEvento.placar_mandante} × {ultimoEvento.placar_visitante} {nomeClube(ultimoEvento.jogo.visitante_id)}
+              </p>
+            </div>
+          </div>
         )}
 
         <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.5fr_1fr]">

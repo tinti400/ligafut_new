@@ -16,7 +16,7 @@ export type GolAoVivo = {
 
 /** Cartão/substituição gravado em manager_jogos.eventos_partida. */
 export type EventoPartidaAoVivo = {
-  tipo: 'cartao_amarelo' | 'cartao_vermelho' | 'substituicao'
+  tipo: 'cartao_amarelo' | 'cartao_vermelho' | 'substituicao' | 'lesao'
   clube_id: string
   jogador_id: string
   nome: string
@@ -25,6 +25,10 @@ export type EventoPartidaAoVivo = {
   segundo_amarelo?: boolean
   sai_nome?: string
   entra_nome?: string
+  lesao_rotulo?: string
+  dias_fora?: number
+  retorno_data?: string
+  narracao?: string
 }
 
 export const ROTULO_CENARIO: Record<string, string> = {
@@ -419,7 +423,7 @@ export function placarDosEventos(
  * 2026-12-29): gol, cartão e substituição do mandante ficam embaixo do
  * escudo do mandante; os do visitante, embaixo do escudo visitante. */
 export type NotificacaoPartida = {
-  tipo: 'gol' | 'cartao_amarelo' | 'cartao_vermelho' | 'substituicao'
+  tipo: 'gol' | 'cartao_amarelo' | 'cartao_vermelho' | 'substituicao' | 'lesao'
   clube_id: string
   minuto: number
   texto: string
@@ -443,7 +447,9 @@ export function notificacoesDoJogo(jogo: JogoAoVivo): NotificacaoPartida[] {
       ? `🟨 ${e.nome} ${e.minuto}'`
       : e.tipo === 'cartao_vermelho'
         ? `🟥 ${e.nome} ${e.minuto}'${e.segundo_amarelo ? ' (2º amarelo)' : ''}`
-        : `🔁 ${e.entra_nome || e.nome} entra · ${e.sai_nome || ''} sai ${e.minuto}'`,
+        : e.tipo === 'lesao'
+          ? `🩹 ${e.nome} ${e.minuto}' (${e.lesao_rotulo || 'lesão'}${e.dias_fora ? `, ${e.dias_fora} dias fora` : ''})`
+          : `🔁 ${e.entra_nome || e.nome} entra · ${e.sai_nome || ''} sai ${e.minuto}'`,
   }))
   return [...gols, ...outros].sort((a, b) => a.minuto - b.minuto)
 }

@@ -131,10 +131,12 @@ export type JogoManagerRow = {
     minuto: number; cenario?: string; narracao?: string
   }[] | null
   eventos_partida?: {
-    tipo: 'cartao_amarelo' | 'cartao_vermelho' | 'substituicao'
+    tipo: 'cartao_amarelo' | 'cartao_vermelho' | 'substituicao' | 'lesao'
     clube_id: string; jogador_id: string; nome: string; posicao?: string
     minuto: number; segundo_amarelo?: boolean
     sai_nome?: string; entra_nome?: string
+    lesao_tipo?: string; lesao_rotulo?: string; dias_fora?: number
+    retorno_data?: string; narracao?: string
   }[] | null
   status: string
   vencedor_penaltis_id?: string | null

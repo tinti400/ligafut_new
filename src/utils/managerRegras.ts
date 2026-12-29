@@ -101,9 +101,67 @@ export function sortearCenarioGol(
   return { cenario, narracao }
 }
 
-/** Evento de partida além do gol: cartão ou substituição. */
+export type TipoLesao = 'leve' | 'media' | 'grave' | 'gravissima'
+
+export type LesaoSorteada = {
+  tipo: TipoLesao
+  rotulo: string
+  dias_fora: number
+  narracao: string
+}
+
+const LESOES: {
+  tipo: TipoLesao; peso: number; rotulos: string[]
+  dias: (rand: () => number) => number
+}[] = [
+  {
+    tipo: 'leve', peso: 0.55,
+    rotulos: ['pancada na coxa', 'torção leve no tornozelo', 'desconforto muscular'],
+    dias: (r) => 5 + Math.floor(r() * 6), // 5–10 dias (~1 semana)
+  },
+  {
+    tipo: 'media', peso: 0.3,
+    rotulos: ['lesão muscular na posterior', 'entorse no joelho', 'lesão na panturrilha'],
+    dias: (r) => 14 + Math.floor(r() * 15), // 14–28 dias (2–4 semanas)
+  },
+  {
+    tipo: 'grave', peso: 0.1,
+    rotulos: ['ruptura muscular grave', 'lesão no menisco', 'fratura no pé'],
+    dias: (r) => 60 + Math.floor(r() * 31), // 60–90 dias (2–3 meses)
+  },
+  {
+    tipo: 'gravissima', peso: 0.05,
+    rotulos: ['rompimento do ligamento cruzado', 'ruptura do tendão de Aquiles'],
+    dias: (r) => [180, 240, 300][Math.floor(r() * 3) % 3], // 6/8/10 meses
+  },
+]
+
+/** Lesão sorteada com gravidade aleatória (leve é o comum, gravíssima é rara). */
+export function sortearLesao(nome: string, rand: () => number = Math.random): LesaoSorteada {
+  let sorteio = rand()
+  let escolhida = LESOES[0]
+  for (const lesao of LESOES) {
+    sorteio -= lesao.peso
+    if (sorteio <= 0) { escolhida = lesao; break }
+  }
+  const rotulo = escolhida.rotulos[Math.floor(rand() * escolhida.rotulos.length) % escolhida.rotulos.length]
+  const dias_fora = escolhida.dias(rand)
+  const tempo = dias_fora >= 150
+    ? `${Math.round(dias_fora / 30)} meses — perdeu o ano`
+    : dias_fora >= 45
+      ? `${Math.round(dias_fora / 30)} meses fora`
+      : dias_fora >= 12
+        ? `${Math.round(dias_fora / 7)} semanas fora`
+        : `${dias_fora} dias fora`
+  return {
+    tipo: escolhida.tipo, rotulo, dias_fora,
+    narracao: `${nome} cai no gramado com ${rotulo} e não consegue continuar! Departamento médico estima ${tempo}.`,
+  }
+}
+
+/** Evento de partida além do gol: cartão, substituição ou lesão. */
 export type EventoPartidaManager = {
-  tipo: 'cartao_amarelo' | 'cartao_vermelho' | 'substituicao'
+  tipo: 'cartao_amarelo' | 'cartao_vermelho' | 'substituicao' | 'lesao'
   clube_id: string
   jogador_id: string
   nome: string
@@ -115,6 +173,12 @@ export type EventoPartidaManager = {
   sai_nome?: string
   entra_id?: string
   entra_nome?: string
+  /** Lesão (Bruno, 2026-12-29): tipo, tempo fora e retorno pelo calendário. */
+  lesao_tipo?: string
+  lesao_rotulo?: string
+  dias_fora?: number
+  retorno_data?: string
+  narracao?: string
 }
 
 /**
@@ -371,6 +435,50 @@ export function sortearCartoes(
   return eventos.sort((a, b) => a.minuto - b.minuto)
 }
 
+
+/**
+ * Lesões de um time (Bruno, 2026-12-29): ~0,22 esperada por time por
+ * jogo, gravidade aleatória (leve comum, gravíssima rara). Só quem
+ * está em campo no minuto se machuca; lesionado não marca depois.
+ */
+export function sortearLesoes(
+  elenco: JogadorManager[],
+  rand: () => number = Math.random,
+  substituicoes: SubstituicaoSimulacao[] = [],
+  expulsos: ExpulsoSimulacao[] = []
+): EventoPartidaManager[] {
+  if (!elenco.length) return []
+  const eventos: EventoPartidaManager[] = []
+  const machucados = new Set<string>()
+  const qtd = Math.min(3, poisson(0.22, rand))
+  const minutos = Array.from({ length: qtd }, () => 1 + Math.floor(rand() * 90))
+    .sort((a, b) => a - b)
+  for (const minuto of minutos) {
+    const candidatos = elenco.filter((j) => {
+      if (machucados.has(j.id)) return false
+      if (expulsos.some((e) => e.jogador_id === j.id && minuto >= e.minuto)) return false
+      let dentro = !!j.titular
+      for (const sub of substituicoes) {
+        if (sub.sai_id === j.id && minuto >= sub.minuto) dentro = false
+        if (sub.entra_id === j.id) dentro = minuto >= sub.minuto
+      }
+      return dentro
+    })
+    if (!candidatos.length) continue
+    const jogador = candidatos[Math.floor(rand() * candidatos.length) % candidatos.length]
+    machucados.add(jogador.id)
+    const lesao = sortearLesao(jogador.nome, rand)
+    eventos.push({
+      tipo: 'lesao', clube_id: jogador.clube_id,
+      jogador_id: jogador.id, nome: jogador.nome,
+      posicao: jogador.posicao, minuto,
+      lesao_tipo: lesao.tipo, lesao_rotulo: lesao.rotulo,
+      dias_fora: lesao.dias_fora, narracao: lesao.narracao,
+    })
+  }
+  return eventos
+}
+
 /**
  * Partida completa: cartões primeiro (expulsão muda o jogo), placar com
  * um a menos rendendo menos pelo tempo restante, artilheiros com
@@ -399,6 +507,10 @@ export function simularPartida(
       .map((c) => ({ jogador_id: c.jogador_id, minuto: c.minuto }))
   const expM = expulsosDe(cartoesM)
   const expV = expulsosDe(cartoesV)
+  const lesoesM = sortearLesoes(elencoM, rand, subsM, expM)
+  const lesoesV = sortearLesoes(elencoV, rand, subsV, expV)
+  const foraM = [...expM, ...lesoesM.map((e) => ({ jogador_id: e.jogador_id, minuto: e.minuto }))]
+  const foraV = [...expV, ...lesoesV.map((e) => ({ jogador_id: e.jogador_id, minuto: e.minuto }))]
   // Um a menos: rende menos e o adversário rende mais, proporcional
   // ao tempo que falta depois da expulsão.
   const pesoExpulsao = (expulsos: ExpulsoSimulacao[]) =>
@@ -408,8 +520,8 @@ export function simularPartida(
   const gols_mandante = poisson(esperadoGols(mandante, visitante, true, multM), rand)
   const gols_visitante = poisson(esperadoGols(visitante, mandante, false, multV), rand)
   const artilheiros = [
-    ...sortearArtilheiros(elencoM, gols_mandante, rand, subsM, expM),
-    ...sortearArtilheiros(elencoV, gols_visitante, rand, subsV, expV),
+    ...sortearArtilheiros(elencoM, gols_mandante, rand, subsM, foraM),
+    ...sortearArtilheiros(elencoV, gols_visitante, rand, subsV, foraV),
   ].sort((a, b) => a.minuto - b.minuto)
   const eventosSub = (
     elenco: JogadorManager[],
@@ -430,7 +542,7 @@ export function simularPartida(
     }]
   })
   const eventos = [
-    ...cartoesM, ...cartoesV,
+    ...cartoesM, ...cartoesV, ...lesoesM, ...lesoesV,
     ...eventosSub(elencoM, subsM, expM),
     ...eventosSub(elencoV, subsV, expV),
   ].sort((a, b) => a.minuto - b.minuto)

@@ -97,6 +97,10 @@ import {
 import {
   lerPacoteCacheado, salvarPacoteCacheado, cacheServe,
 } from '@/utils/managerCacheUniverso'
+import {
+  indisponiveisParaPartida, lesionadosAtivos, suspensoesDoClube,
+  adicionarDias, type Indisponivel,
+} from '@/utils/managerDisciplina'
 
 const FORMACOES = FORMACOES_MANAGER
 const TATICAS: [string, string][] = [
@@ -202,6 +206,10 @@ export default function ManagerPage() {
     competicao: string
     mandante: ClubeManagerRow; visitante: ClubeManagerRow
     elencoMandante: ElencoManagerRow[]; elencoVisitante: ElencoManagerRow[]
+    /** Jogos do campeonato dele já simulados em segundo plano: a tela
+     *  principal do ao vivo é a lista; clicar no jogo dele abre o
+     *  campinho com o tempo pausado (Bruno, 2026-12-29). */
+    listaJogos: JogoAoVivo[]
     resolver: (r: ResultadoPartidaAoVivoReal) => void
   } | null>(null)
   const [extrato, setExtrato] = useState<{
@@ -509,6 +517,16 @@ export default function ManagerPage() {
     (clubeId: string) => elencosPorClube.get(clubeId) || [],
     [elencosPorClube]
   )
+  // Indisponíveis do meu clube (Bruno, 2026-12-29): suspenso por
+  // 3 amarelos/vermelho e lesionado pelo calendário não iniciam.
+  const indisponiveisMeuClube = useMemo(() => {
+    const mapa = new Map<string, Indisponivel>()
+    if (!meuClube) return mapa
+    for (const ind of suspensoesDoClube(jogos, meuClube.id)) mapa.set(ind.jogador_id, ind)
+    for (const [id, ind] of lesionadosAtivos(
+      jogos, meuClube.id, universo?.data_atual || '2026-01-01')) mapa.set(id, ind)
+    return mapa
+  }, [jogos, meuClube, universo?.data_atual])
   const clubeElenco = clubes.find((c) => c.id === clubeElencoId) || meuClube || clubes[0] || null
   const artilharia = useMemo(
     () => [...elencos].filter((j) => j.gols_temporada > 0)
@@ -1027,6 +1045,16 @@ export default function ManagerPage() {
     const escolha = { formacao: escFormacao, titulares: escTitulares, reservas: escReservas }
     const validacao = validarEscalacao(elenco, escolha)
     if (!validacao.ok) { setMsg('Escalação inválida: ' + validacao.erros.join(' ')); return }
+    const foraEscalados = [...escTitulares, ...escReservas]
+      .filter(Boolean)
+      .map((id) => indisponiveisMeuClube.get(id as string))
+      .filter(Boolean) as Indisponivel[]
+    if (foraEscalados.length) {
+      setMsg('🚫 Indisponível não inicia: ' +
+        foraEscalados.map((i) => `${i.nome} (${i.detalhe})`).join('; ') +
+        '. Troca na escalação antes de salvar.')
+      return
+    }
     const subsValidas = filtrarSubstituicoesValidas(elenco, escolha, escSubstituicoes)
     const validacaoSubs = validarSubstituicoes(elenco, escolha, subsValidas)
     if (!validacaoSubs.ok) { setMsg('Substituição inválida: ' + validacaoSubs.erros.join(' ')); return }
@@ -1364,24 +1392,42 @@ export default function ManagerPage() {
     const campeoes: { clube_id: string; competicao: string }[] = []
     const transferidos: { clube_id: string; fase_entrada: string }[] = []
 
-    // Suspensão simples (Bruno, 2026-12-29): vermelho suspende na
-    // próxima partida da mesma competição. Último jogo de cada clube
-    // em cada competição, uma passada só.
-    const ultimoJogoComp = new Map<string, JogoManagerRow>()
-    for (const j of jogos) {
-      for (const clubeId of [j.mandante_id, j.visitante_id]) {
-        const chave = `${j.competicao}|${clubeId}`
-        const atual = ultimoJogoComp.get(chave)
-        if (!atual || j.rodada > atual.rodada) ultimoJogoComp.set(chave, j)
-      }
+    // Disciplina e lesões (Bruno, 2026-12-29): 3 amarelos ou
+    // vermelho suspendem do próximo jogo da competição; lesionado
+    // fica fora até a data de retorno do calendário. Indisponível
+    // não inicia nem entra — sai do elenco da partida e o XI é
+    // refeito com quem está disponível.
+    const dataJogoUniverso = universo.data_atual || '2026-01-01'
+    const cacheIndisponiveis = new Map<string, Map<string, Indisponivel>>()
+    const indisponiveisDe = (competicao: string, clubeId: string) => {
+      const chave = `${competicao}|${clubeId}`
+      const cache = cacheIndisponiveis.get(chave)
+      if (cache) return cache
+      const mapa = indisponiveisParaPartida(jogos, clubeId, competicao, dataJogoUniverso)
+      cacheIndisponiveis.set(chave, mapa)
+      return mapa
     }
-    const suspensosDe = (competicao: string, clubeId: string, rodadaJogo: number) => {
-      const ultimo = ultimoJogoComp.get(`${competicao}|${clubeId}`)
-      if (!ultimo || ultimo.rodada >= rodadaJogo) return new Set<string>()
-      return new Set((ultimo.eventos_partida || [])
-        .filter((e) => e.tipo === 'cartao_vermelho' && e.clube_id === clubeId)
-        .map((e) => e.jogador_id))
+    const elencoDisponivelDe = (clube: ClubeManagerRow, competicao: string) => {
+      const fora = indisponiveisDe(competicao, clube.id)
+      const elenco = elencoEfetivoDe(clube).filter((j) => !fora.has(j.id))
+      if (!fora.size || elenco.filter((j) => j.titular).length >= 11) return elenco
+      // Titular indisponível: refaz o XI com os disponíveis.
+      const formacao = escalacaoDe(clube).formacao || '4-4-2'
+      const esc = autoEscalar(elenco, formacao)
+      const slots = slotsDaFormacao(formacao)
+      return elenco.map((j) => {
+        const i = esc.titulares.indexOf(j.id)
+        return {
+          ...j, titular: i >= 0, reserva: esc.reservas.includes(j.id),
+          posicao_escalacao: i >= 0 ? slots[i].posicao : null,
+        }
+      })
     }
+    const comRetornoLesao = <T extends { tipo: string; dias_fora?: number; retorno_data?: string }>(
+      eventos: T[]
+    ): T[] => eventos.map((e) => e.tipo === 'lesao' && !e.retorno_data
+      ? { ...e, retorno_data: adicionarDias(dataJogoUniverso, e.dias_fora || 7) }
+      : e)
 
     const registrar = (
       competicao: string, divisaoJogo: string | null, rodadaJogo: number,
@@ -1393,10 +1439,8 @@ export default function ManagerPage() {
       if (!mandante || !visitante || mandante.id === visitante.id) {
         return { gols_mandante: 0, gols_visitante: 0, vencedor_penaltis_id: null }
       }
-      const suspM = suspensosDe(competicao, mandante.id, rodadaJogo)
-      const suspV = suspensosDe(competicao, visitante.id, rodadaJogo)
-      const elencoM = elencoEfetivoDe(mandante).filter((j) => !suspM.has(j.id))
-      const elencoV = elencoEfetivoDe(visitante).filter((j) => !suspV.has(j.id))
+      const elencoM = elencoDisponivelDe(mandante, competicao)
+      const elencoV = elencoDisponivelDe(visitante, competicao)
       // Meu jogo: fila do ao vivo real, placar provisório 0x0 que o
       // apito final substitui antes de gravar. Moral/caixa/gols só
       // entram com o resultado de verdade.
@@ -1473,7 +1517,7 @@ export default function ManagerPage() {
             if (sub.entra_id === j.id) minutos = 90 - sub.minuto
           }
           const expulso = partida.eventos.find((e) =>
-            e.tipo === 'cartao_vermelho' && e.jogador_id === j.id)
+            (e.tipo === 'cartao_vermelho' || e.tipo === 'lesao') && e.jogador_id === j.id)
           if (expulso) minutos = Math.min(minutos || 90, expulso.minuto)
           if (minutos > 0) registrarMinutos(j.id, clube.id, minutos, j.posicao)
         }
@@ -1487,7 +1531,7 @@ export default function ManagerPage() {
         temporada: universo.temporada, rodada: rodadaJogo,
         mandante_id: mandante.id, visitante_id: visitante.id,
         gols_mandante: placar.gols_mandante, gols_visitante: placar.gols_visitante, artilheiros,
-        eventos_partida: partida.eventos,
+        eventos_partida: comRetornoLesao(partida.eventos),
         vencedor_penaltis_id: vencedorPenaltisId,
       })
       const resM = placar.gols_mandante > placar.gols_visitante ? 'vitoria' : placar.gols_mandante === placar.gols_visitante ? 'empate' : 'derrota'
@@ -1708,6 +1752,10 @@ export default function ManagerPage() {
             mandante: escalacaoDe(pend.mandante) as ClubeManagerRow,
             visitante: escalacaoDe(pend.visitante) as ClubeManagerRow,
             elencoMandante: pend.elencoM, elencoVisitante: pend.elencoV,
+            listaJogos: novosJogos
+              .filter((j) => j.competicao === pend.competicao &&
+                (j.divisao || null) === pend.divisaoJogo)
+              .map((j) => j as unknown as JogoAoVivo),
             resolver,
           })
         })
@@ -1758,7 +1806,7 @@ export default function ManagerPage() {
           gols_mandante: resultado.gols_mandante,
           gols_visitante: resultado.gols_visitante,
           artilheiros: resultado.artilheiros,
-          eventos_partida: resultado.eventos,
+          eventos_partida: comRetornoLesao(resultado.eventos),
           vencedor_penaltis_id: vencedorPenaltisId,
         }
         jogosJornal[pend.indiceJornal] = {
@@ -2864,8 +2912,13 @@ export default function ManagerPage() {
                     {slot.rotulo}{pen ? ' · improv.' : ''}
                   </span>
                   <span className="block truncate text-[11px] font-black leading-tight">
-                    {j ? `${ehCraque(j.overall, mediaElenco) ? '⭐ ' : ''}${j.nome}` : '— vazio —'}
+                    {j ? `${ehCraque(j.overall, mediaElenco) ? '⭐ ' : ''}${indisponiveisMeuClube.has(j.id) ? '🚫 ' : ''}${j.nome}` : '— vazio —'}
                   </span>
+                  {j && indisponiveisMeuClube.has(j.id) && (
+                    <span className="block truncate text-[9px] font-black leading-tight text-red-300">
+                      {indisponiveisMeuClube.get(j.id)?.detalhe}
+                    </span>
+                  )}
                   {j && (
                     <>
                       <span className={`block text-[10px] font-bold leading-tight ${selecionado ? 'text-black/70' : 'text-white/65'}`}>
@@ -2902,11 +2955,13 @@ export default function ManagerPage() {
                       onClick={() => aoClicarReserva?.(j)}
                       className="min-w-0 flex-1 text-left">
                       <span className="block truncate text-sm font-black">
-                        {ehCraque(j.overall, mediaElenco) ? '⭐ ' : ''}{j.nome}
+                        {ehCraque(j.overall, mediaElenco) ? '⭐ ' : ''}{indisponiveisMeuClube.has(j.id) ? '🚫 ' : ''}{j.nome}
                       </span>
                       <span className="block text-[11px] font-bold text-white/55">
                         {j.posicao} · overall {j.overall} · ⚡{Math.round(j.energia ?? 100)}
                         {noBanco ? ' · no banco' : ' · fora do banco'}
+                        {indisponiveisMeuClube.has(j.id)
+                          ? ` · ${indisponiveisMeuClube.get(j.id)?.detalhe}` : ''}
                       </span>
                       {barraCansaco(j)}
                     </button>
@@ -3013,6 +3068,23 @@ export default function ManagerPage() {
           Força prevista: <strong className="text-emerald-300">{forcaPrevista}</strong> (média dos 11;
           improvisar custa overall, cansado rende menos). A simulação usa exatamente esse time.
         </p>
+
+        {indisponiveisMeuClube.size > 0 && (
+          <div className="mt-3 rounded-2xl bg-red-400/15 p-3 ring-1 ring-red-300/40">
+            <p className="text-sm font-black text-red-100">🚫 Indisponíveis — não podem iniciar a partida</p>
+            <ul className="mt-1 grid gap-0.5 text-sm font-bold text-red-100/85">
+              {[...indisponiveisMeuClube.values()].map((ind) => (
+                <li key={ind.jogador_id}>
+                  {ind.motivo === 'lesionado' ? '🩹' : '🟥'} {ind.nome} — {ind.detalhe}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1 text-xs font-bold text-red-100/70">
+              Tira da escalação pra salvar: 3 amarelos ou vermelho suspendem do próximo jogo;
+              lesionado volta na data do calendário.
+            </p>
+          </div>
+        )}
 
         <h4 className="mt-4 text-xs font-black uppercase tracking-widest text-white/55">
           Formação ({FORMACOES.length} disponíveis)
@@ -4568,6 +4640,9 @@ export default function ManagerPage() {
           elencoVisitante={partidaReal.elencoVisitante}
           meuClubeId={meuClube.id}
           tecnicosOnline={tecnicosOnline}
+          clubesOnlineIds={clubesOnlineIds}
+          listaJogos={partidaReal.listaJogos}
+          nomeClube={nomeClube}
           onFim={partidaReal.resolver}
         />
       )}
