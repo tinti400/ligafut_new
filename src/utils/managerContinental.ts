@@ -200,11 +200,14 @@ export const NOME_ETAPA_CONTINENTAL: Record<string, string> = {
   'pre2-ida': '2ª fase preliminar (ida)', 'pre2-volta': '2ª fase preliminar (volta)',
   'pre3-ida': '3ª fase preliminar (ida)', 'pre3-volta': '3ª fase preliminar (volta)',
   primeira: '1ª fase',
-  'playoff-ida': 'playoffs (ida)', 'playoff-volta': 'playoffs (volta)',
-  'oitavas-ida': 'oitavas de final (ida)', 'oitavas-volta': 'oitavas de final (volta)',
-  'quartas-ida': 'quartas de final (ida)', 'quartas-volta': 'quartas de final (volta)',
-  'semi-ida': 'semifinal (ida)', 'semi-volta': 'semifinal (volta)',
-  final: 'final',
+  'playoff-ida': 'Playoffs (ida)', 'playoff-volta': 'Playoffs (volta)',
+  'grupo-1': 'Grupos · rodada 1', 'grupo-2': 'Grupos · rodada 2',
+  'grupo-3': 'Grupos · rodada 3', 'grupo-4': 'Grupos · rodada 4',
+  'grupo-5': 'Grupos · rodada 5', 'grupo-6': 'Grupos · rodada 6',
+  'oitavas-ida': 'Oitavas de final (ida)', 'oitavas-volta': 'Oitavas de final (volta)',
+  'quartas-ida': 'Quartas de final (ida)', 'quartas-volta': 'Quartas de final (volta)',
+  'semi-ida': 'Semifinal (ida)', 'semi-volta': 'Semifinal (volta)',
+  final: 'Final',
 }
 
 export type ClubeContinentalInfo = { id: string; nome: string; pais?: string | null; forca: number }

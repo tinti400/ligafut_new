@@ -280,10 +280,54 @@ export function nomeEtapaExibicao(etapa: string): string {
   }
   if (etapa.startsWith('copa-')) return nomeEtapaExibicao(etapa.slice('copa-'.length))
   const base = etapa.replace(/-(ida|volta|unica)$/, '')
+  // Jogo único não ganha sufixo: rodada 10 do Paulistão é só
+  // "Semifinal", como o Bruno pediu (2026-12-29).
   const perna = etapa.endsWith('-ida') ? ' (ida)'
-    : etapa.endsWith('-volta') ? ' (volta)'
-    : etapa.endsWith('-unica') ? ' (jogo único)' : ''
+    : etapa.endsWith('-volta') ? ' (volta)' : ''
   return `${nomes[base] || base}${perna}`
+}
+
+/** A etapa gravada em `divisao` é fase de mata-mata/grupos (não divisão)? */
+export function ehEtapaDeFase(divisao: string | null | undefined): boolean {
+  return /^(pre\d|primeira|playoff|grupo-\d|fase-liga-\d|oitavas|quartas|semi|semifinal|final|copa-|africa-asia-pacifico|derbi-americas|challenger)/.test(divisao || '')
+}
+
+export type JogoRotuloFase = {
+  competicao: string
+  divisao?: string | null
+  rodada: number
+}
+
+/**
+ * Rótulo da rodada/fase DO JOGO, na contagem da própria competição
+ * (Bruno, 2026-12-29): mata-mata e grupos mostram o nome da fase no
+ * lugar do número; pontos corridos mostra a rodada daquela liga.
+ * Estadual grava a chave da divisão em `divisao`, então a etapa vem
+ * de fora (`etapaEstadual`: 'classificatoria' | 'quartas' |
+ * 'semifinal' | 'final-ida' | 'final-volta' | 'encerrado').
+ * Nunca vaza contador global: acabou o Paulistão, o Brasileirão
+ * começa na rodada 1 e a Libertadores na pré-fase dela.
+ */
+export function rotuloFaseDoJogo(
+  jogo: JogoRotuloFase, opcoes: { etapaEstadual?: string } = {}
+): string {
+  if (opcoes.etapaEstadual) {
+    if (opcoes.etapaEstadual === 'classificatoria') {
+      return `Fase classificatória · rodada ${jogo.rodada}`
+    }
+    if (opcoes.etapaEstadual === 'encerrado') return 'Encerrado'
+    return nomeEtapaExibicao(opcoes.etapaEstadual)
+  }
+  if (ehEtapaDeFase(jogo.divisao)) return nomeEtapaExibicao(jogo.divisao || '')
+  return `Rodada ${jogo.rodada}`
+}
+
+/** "Paulistão · Quartas de final", "Libertadores · 1ª fase preliminar (ida)". */
+export function tituloCompeticaoFase(
+  nomeCompeticao: string, jogo: JogoRotuloFase,
+  opcoes: { etapaEstadual?: string } = {}
+): string {
+  return `${nomeCompeticao} · ${rotuloFaseDoJogo(jogo, opcoes)}`
 }
 
 /** Jogos de uma seção (por etapa gravada ou faixa de rodadas do estadual). */

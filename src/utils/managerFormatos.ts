@@ -428,14 +428,14 @@ export const NOME_FASE_COPA: Record<string, string> = {
   'copa-2a-fase': 'Copa do Brasil · 2ª fase',
   'copa-3a-fase-ida': 'Copa do Brasil · 3ª fase (ida)',
   'copa-3a-fase-volta': 'Copa do Brasil · 3ª fase (volta)',
-  'copa-oitavas-ida': 'Copa do Brasil · oitavas (ida)',
-  'copa-oitavas-volta': 'Copa do Brasil · oitavas (volta)',
-  'copa-quartas-ida': 'Copa do Brasil · quartas (ida)',
-  'copa-quartas-volta': 'Copa do Brasil · quartas (volta)',
-  'copa-semifinal-ida': 'Copa do Brasil · semifinal (ida)',
-  'copa-semifinal-volta': 'Copa do Brasil · semifinal (volta)',
-  'copa-final-ida': 'Copa do Brasil · final (ida)',
-  'copa-final-volta': 'Copa do Brasil · final (volta)',
+  'copa-oitavas-ida': 'Copa do Brasil · Oitavas de final (ida)',
+  'copa-oitavas-volta': 'Copa do Brasil · Oitavas de final (volta)',
+  'copa-quartas-ida': 'Copa do Brasil · Quartas de final (ida)',
+  'copa-quartas-volta': 'Copa do Brasil · Quartas de final (volta)',
+  'copa-semifinal-ida': 'Copa do Brasil · Semifinal (ida)',
+  'copa-semifinal-volta': 'Copa do Brasil · Semifinal (volta)',
+  'copa-final-ida': 'Copa do Brasil · Final (ida)',
+  'copa-final-volta': 'Copa do Brasil · Final (volta)',
 }
 
 const PESO_DIVISAO: Record<string, number> = { A: 50, B: 35, C: 20, D: 10, SEM: 0 }

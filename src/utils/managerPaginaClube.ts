@@ -7,6 +7,8 @@ export type ClubeMinimo = { id: string; nome: string }
 export type ProximoConfronto<T extends ClubeMinimo = ClubeMinimo> = {
   competicao: string
   rodada: number
+  /** Nome da fase na contagem da competição ("Quartas de final"). */
+  fase?: string
   mandante: T
   visitante: T
   /** true quando o clube da página joga em casa. */
@@ -26,9 +28,10 @@ export function montarProximoConfronto<T extends ClubeMinimo>(opcoes: {
   grupo: T[]
   competicao: string
   rodada: number
+  fase?: string
   gerarRodada: (grupo: T[], rodada: number) => JogoGerado<T>[]
 }): ProximoConfronto<T> | null {
-  const { clube, grupo, competicao, rodada, gerarRodada } = opcoes
+  const { clube, grupo, competicao, rodada, fase, gerarRodada } = opcoes
   if (grupo.length < 2) return null
   const jogo = gerarRodada(grupo, rodada)
     .find((j) => j.mandante.id === clube.id || j.visitante.id === clube.id)
@@ -37,6 +40,7 @@ export function montarProximoConfronto<T extends ClubeMinimo>(opcoes: {
   return {
     competicao,
     rodada,
+    fase,
     mandante: jogo.mandante,
     visitante: jogo.visitante,
     emCasa,

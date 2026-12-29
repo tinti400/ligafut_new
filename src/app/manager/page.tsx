@@ -13,7 +13,7 @@ import { desbloquearSomGol, instalarDesbloqueioSomGol } from '@/utils/managerSom
 import {
   ehCraque, mediaOverallElenco, energiaAposJogo, recuperarEnergia,
   diasEntreDatas, mesesSalarioDevidos, bonusArtilheiro, folhaMensal,
-  overallEfetivo as overallEfetivoEnergia, corEnergia,
+  overallEfetivo as overallEfetivoEnergia, corEnergia, faixaEtariaJogador,
 } from '@/utils/managerEnergia'
 import {
   filtrarJogadoresTransferencia, enriquecerJogadoresTransferencia,
@@ -64,7 +64,7 @@ import {
 } from '@/utils/managerRodadaSimultanea'
 import {
   formatoEstadual, confrontosEstadual, confrontosCopaBrasil, faseEstadualDaRodada,
-  etapasEstadual, gruposEstadual,
+  etapasEstadual, gruposEstadual, ultimaRodadaEstadual,
   finalistasEstadual, regulamentoCopaBrasil, regulamentoBrasileirao, zonaBrasileirao,
   RODADAS_ESTADUAL, FASES_COPA_BRASIL, NOME_FASE_COPA,
 } from '@/utils/managerFormatos'
@@ -78,7 +78,7 @@ import {
 } from '@/utils/managerMundo'
 import {
   secoesDaCompeticao, jogosDaSecao, agruparConfrontos, inscritosDaSecao,
-  nomeEtapaExibicao, type SecaoExibicao,
+  nomeEtapaExibicao, rotuloFaseDoJogo, tituloCompeticaoFase, type SecaoExibicao,
 } from '@/utils/managerExibicaoFases'
 import {
   gerarCalendarioAnual, calendarioAnualDoClube, proximoStart,
@@ -205,6 +205,7 @@ export default function ManagerPage() {
   // substituição a qualquer hora, e o resultado só grava no apito.
   const [partidaReal, setPartidaReal] = useState<{
     competicao: string
+    fase?: string
     mandante: ClubeManagerRow; visitante: ClubeManagerRow
     elencoMandante: ElencoManagerRow[]; elencoVisitante: ElencoManagerRow[]
     /** Jogos do campeonato dele já simulados em segundo plano: a tela
@@ -616,6 +617,108 @@ export default function ManagerPage() {
     [clubeCalendario, clubes, universo?.temporada, universo?.fase_atual,
      universo?.rodada_fase, universo?.rodada_atual, clubeCompeticoes])
 
+
+  // Nome da fase na contagem da PRÓPRIA competição (Bruno,
+  // 2026-12-29): rodada 9 do Paulistão é Quartas de final, 10
+  // Semifinal, 11/12 Final ida/volta; acabou o estadual, o
+  // Brasileirão começa na rodada 1 e a Libertadores na pré-fase
+  // dela. Nada de contador global vazando entre competições.
+  const etapaEstadualDoJogo = (jogo: { competicao: string; divisao?: string | null; rodada: number }): string | undefined => {
+    if (!ehCompeticaoEstadual(jogo.competicao)) return undefined
+    const chave = (jogo.divisao || '').match(/^([A-Z]{2})-(\d)$/)
+    let uf = chave?.[1]; let nivel = chave ? Number(chave[2]) : 0
+    if (!uf || !nivel) {
+      const entrada = Object.entries(ESTADUAL_POR_UF).find(([, nome]) =>
+        jogo.competicao === nome || jogo.competicao.startsWith(`${nome} `))
+      if (!entrada) return undefined
+      uf = entrada[0]
+      const doEstado = clubes.filter((c) => ufDoClube(c) === uf)
+      nivel = nomesDivisoesRegionais(uf, doEstado.length).indexOf(jogo.competicao) + 1 || 1
+    }
+    const participantes = new Set(
+      jogos.filter((j) => j.competicao === jogo.competicao)
+        .flatMap((j) => [j.mandante_id, j.visitante_id])).size
+    const formato = formatoEstadual(uf, nivel, participantes || 16)
+    return faseEstadualDaRodada(formato, jogo.rodada)
+  }
+  const rotuloDoJogo = (jogo: { competicao: string; divisao?: string | null; rodada: number }): string => {
+    if (jogo.competicao === 'liga') {
+      return `${NOME_DIVISAO[jogo.divisao || 'A'] || 'Brasileirão'} · rodada ${jogo.rodada}`
+    }
+    const etapaEstadual = etapaEstadualDoJogo(jogo)
+    if (etapaEstadual) {
+      return tituloCompeticaoFase(jogo.competicao, jogo, { etapaEstadual })
+    }
+    // Playoff de liga sul-americana/do mundo: rodada além da liga
+    // vira Quartas/Semifinal/Final, não "rodada 31".
+    const sul = LIGAS_SUL_AMERICA.find((l) => l.competicao === jogo.competicao)
+    const mundo = ligaMundoPorNome(jogo.competicao)
+    const rodadasLiga = sul ? sul.rodadasLiga
+      : mundo ? rodadasLigaMundo(mundo,
+          clubes.filter((c) => c.liga_pais === mundo.nome).length).liga
+      : 0
+    if (rodadasLiga && jogo.rodada > rodadasLiga) {
+      const etapa = ['quartas', 'semifinal', 'final'][jogo.rodada - rodadasLiga - 1]
+      if (etapa) return `${jogo.competicao} · ${nomeEtapaExibicao(etapa)}`
+    }
+    return tituloCompeticaoFase(jogo.competicao, jogo)
+  }
+  // Título da data visto pelo clube do técnico: a competição dele
+  // naquela data, com a fase dela (start, ao vivo, cabeçalhos).
+  const tituloDataDoClube = (
+    fase: string, rodada: number, clube = meuClube || clubeCalendario
+  ): string => {
+    if (fase === 'estadual') {
+      if (clube && (!clube.pais || clube.pais === 'Brasil')) {
+        const uf = ufDoClube(clube)
+        const nivel = divisaoRegionalDoClube(clube, clubes)
+        const total = clubes.filter((c) => ufDoClube(c) === uf &&
+          divisaoRegionalDoClube(c, clubes) === nivel).length
+        const formato = formatoEstadual(uf, nivel, total)
+        const regional = competicaoRegionalDoClube(clube, clubes)
+        if (rodada <= ultimaRodadaEstadual(formato)) {
+          return tituloCompeticaoFase(regional,
+            { competicao: regional, rodada },
+            { etapaEstadual: faseEstadualDaRodada(formato, rodada) })
+        }
+        // Estadual dele acabou: a próxima competição tem nome e
+        // contagem próprios (Libertadores na fase dele ou
+        // Brasileirão rodada 1), sem continuar contando estadual.
+        const cont = CALENDARIO_CONTINENTAL[`estadual:${rodada}`]
+        const inscrito = clubeCompeticoes.find((cc) => cc.clube_id === clube.id &&
+          (cc.competicao === 'Libertadores' || cc.competicao === 'Sul-Americana') &&
+          cc.status !== 'eliminado')
+        const etapaCont = inscrito && cont
+          ? (inscrito.competicao === 'Libertadores' ? cont.libertadores : cont.sulAmericana)
+          : null
+        if (inscrito && etapaCont) {
+          return tituloCompeticaoFase(inscrito.competicao,
+            { competicao: inscrito.competicao, divisao: etapaCont, rodada })
+        }
+        return clube.divisao !== 'SEM' && clube.divisao !== 'EXT'
+          ? `${NOME_DIVISAO[clube.divisao]} · rodada 1`
+          : 'Estaduais · mata-mata'
+      }
+      return rodada <= 6
+        ? `Estaduais · fase classificatória · rodada ${rodada}`
+        : 'Estaduais · mata-mata'
+    }
+    if (clube && clube.divisao !== 'SEM' && clube.divisao !== 'EXT') {
+      return `${NOME_DIVISAO[clube.divisao]} · rodada ${rodada}`
+    }
+    if (clube?.liga_pais) return `${clube.liga_pais} · rodada ${rodada}`
+    return `Brasileiro · rodada ${rodada}`
+  }
+  const tituloDataGenerica = (fase: string, rodada: number): string =>
+    fase === 'estadual'
+      ? (rodada <= 6
+        ? `Estaduais · fase classificatória · rodada ${rodada}`
+        : 'Estaduais · mata-mata')
+      : `Brasileiro · rodada ${rodada}`
+  const tituloProximoStart = proximaData
+    ? tituloDataDoClube(proximaData.fase, proximaData.rodada)
+    : ''
+
   // Hooks sempre antes dos retornos antecipados (login/escolha/ligas):
   // hook depois de return condicional derruba a página ao entrar na liga.
   // Tela ao vivo: competição dos times online na frente; o resto do
@@ -644,9 +747,7 @@ export default function ManagerPage() {
       return {
         ...g,
         online: ehOnline,
-        rotulo: g.competicao === 'liga'
-          ? `${NOME_DIVISAO[g.divisao || 'A']} · Rodada ${g.rodada}`
-          : `${g.competicao} · Rodada ${g.rodada}`,
+        rotulo: rotuloDoJogo(g),
         clubesTabela,
         jogosAnteriores: anteriores,
         mostrarTabela: clubesTabela.length >= 4 && (
@@ -898,7 +999,7 @@ export default function ManagerPage() {
     // sem esperar o universo inteiro simular e gravar.
     if (proximaData) {
       setSimulandoAoVivo({
-        titulo: `${proximaData.fase === 'estadual' ? 'Estaduais' : 'Brasileiro'} · Rodada ${proximaData.rodada}`,
+        titulo: tituloProximoStart,
         erro: null, etapa: 'Dando o start…', desde: Date.now(),
       })
     }
@@ -920,8 +1021,8 @@ export default function ManagerPage() {
     }
     setPrazoDataHora('')
     setMsg(data.pronta
-      ? `▶ Start agora! ${data.fase === 'estadual' ? 'Estaduais' : 'Brasileiro'} rodada ${data.rodada} simulando de uma vez${data.solo_online ? ' — você é o único técnico online, a data do calendário (' + formatarDataCalendario(data.data_jogo) + ') é só referência e não trava' : ''}${data.destravada ? ' (rodada estava travada em simulação e foi destravada)' : ''}…`
-      : `▶ Start dado: ${data.fase === 'estadual' ? 'Estaduais' : 'Brasileiro'} rodada ${data.rodada}. ${data.confirmados} de ${data.total_humanos} técnicos prontos (${data.tecnicos_online} online) — gira quando todos confirmarem ou até ${new Date(data.prazo_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}, limite que você definiu como ADM.`)
+      ? `▶ Start agora! ${tituloDataDoClube(data.fase, data.rodada)} simulando de uma vez${data.solo_online ? ' — você é o único técnico online, a data do calendário (' + formatarDataCalendario(data.data_jogo) + ') é só referência e não trava' : ''}${data.destravada ? ' (rodada estava travada em simulação e foi destravada)' : ''}…`
+      : `▶ Start dado: ${tituloDataDoClube(data.fase, data.rodada)}. ${data.confirmados} de ${data.total_humanos} técnicos prontos (${data.tecnicos_online} online) — gira quando todos confirmarem ou até ${new Date(data.prazo_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}, limite que você definiu como ADM.`)
     setOcupado(false)
     if (data.pronta && data.rodada_id) {
       // Direto pra tela ao vivo do teu clube: overlay já, simulação
@@ -930,7 +1031,7 @@ export default function ManagerPage() {
       if (data.solo_online) setTecnicosOnline(1)
       else if (data.tecnicos_online) setTecnicosOnline(data.tecnicos_online)
       setSimulandoAoVivo({
-        titulo: `${data.fase === 'estadual' ? 'Estaduais' : 'Brasileiro'} · Rodada ${data.rodada}`,
+        titulo: tituloDataDoClube(data.fase, data.rodada),
         erro: null, etapa: 'Reivindicando a rodada…', desde: Date.now(),
       })
       setRodadaSimultanea({
@@ -989,7 +1090,7 @@ export default function ManagerPage() {
       ? data?.erro === 'rodada_ja_aberta' ? 'Já tem uma rodada aberta aguardando confirmação.'
         : data?.erro === 'prazo_passado' ? 'Esse prazo já passou — escolhe um horário futuro.'
         : 'Não consegui abrir a rodada (só ADM do Manager).'
-      : `⏱️ Rodada ${data.rodada} (${data.fase === 'estadual' ? 'estaduais' : 'Brasileiro'}) aberta! Técnicos confirmam "pronto" até ${new Date(data.prazo_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}. Todos prontos ou prazo vencido, simula de uma vez.`)
+      : `⏱️ ${tituloDataDoClube(data.fase, data.rodada)} aberta! Técnicos confirmam "pronto" até ${new Date(data.prazo_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}. Todos prontos ou prazo vencido, simula de uma vez.`)
     setOcupado(false); carregar()
   }
 
@@ -1117,7 +1218,7 @@ export default function ManagerPage() {
     }
     simulandoRef.current = true
     setSimulandoAoVivo((s) => s ? { ...s, etapa: 'Reivindicando a rodada…' } : s)
-    const tituloRodada = `${rodadaSimultanea.fase === 'estadual' ? 'Estaduais' : 'Brasileiro'} · Rodada ${rodadaSimultanea.rodada}`
+    const tituloRodada = tituloDataDoClube(rodadaSimultanea.fase, rodadaSimultanea.rodada)
     try {
       const { data, error } = await supabaseManager.rpc('manager_reivindicar_simulacao', {
         p_rodada: rodadaSimultanea.id, p_ator_manager_id: sessao.manager_usuario_id,
@@ -1252,7 +1353,7 @@ export default function ManagerPage() {
     // Só entra ao vivo se girou há pouco; rodada antiga é replay manual.
     if (r.simulada_em && Date.now() - new Date(r.simulada_em).getTime() > 180000) return
     setAoVivo({
-      titulo: `${r.fase === 'estadual' ? 'Estaduais' : 'Brasileiro'} · Rodada ${r.rodada}`,
+      titulo: tituloDataDoClube(r.fase, r.rodada),
       jogos: jogosRodada as unknown as JogoAoVivo[], jornal: r.jornal || null,
       modo: 'ao_vivo', inicio: r.simulada_em || new Date().toISOString(),
     })
@@ -1757,6 +1858,8 @@ export default function ManagerPage() {
           setSimulandoAoVivo(null)
           setPartidaReal({
             competicao: pend.competicao,
+            fase: rotuloDoJogo(
+              { competicao: pend.competicao, divisao: pend.divisaoJogo, rodada: pend.rodadaJogo }),
             mandante: escalacaoDe(pend.mandante) as ClubeManagerRow,
             visitante: escalacaoDe(pend.visitante) as ClubeManagerRow,
             elencoMandante: pend.elencoM, elencoVisitante: pend.elencoV,
@@ -1874,9 +1977,11 @@ export default function ManagerPage() {
         for (const j of elencoDoClube(clube.id)) {
           const minutos = minutosPorJogador.get(j.id)?.minutos || 0
           const aposJogo = minutos > 0
-            ? energiaAposJogo(j.energia ?? 100, minutos, { posicao: j.posicao, tatica: clube.tatica })
+            ? energiaAposJogo(j.energia ?? 100, minutos,
+                { posicao: j.posicao, setor: j.setor, tatica: clube.tatica, id: j.id, nome: j.nome })
             : (j.energia ?? 100)
-          const nova = Math.round(recuperarEnergia(aposJogo, diasRecuperacao))
+          const nova = Math.round(recuperarEnergia(aposJogo, diasRecuperacao,
+            { posicao: j.posicao, setor: j.setor, id: j.id, nome: j.nome }))
           if (nova !== Math.round(j.energia ?? 100)) {
             loteEnergia.push({ jogador_id: j.id, energia: nova })
           }
@@ -2005,7 +2110,7 @@ export default function ManagerPage() {
       } catch { /* energia/salário não travam a conclusão da rodada */ }
       descricao = fimEstadual
         ? `Estaduais encerrados com as finais (${novosJogos.length} jogos na rodada final). Agora começa o calendário nacional: Brasileiro, Copa do Brasil e continentais. Clube sem divisão para por aqui e espera a vaga na Série D pela campanha no regional.`
-        : `Rodada ${rodada} dos estaduais simulada (${faseRodada === 'classificatoria' ? 'fase classificatória' : 'mata-mata: ' + faseRodada}): ${novosJogos.length} jogos em ${porUf.size} divisões regionais — Paulistão, Carioca, Mineiro e todos os regionais juntos, como em janeiro.`
+        : `${tituloDataDoClube('estadual', rodada)} simulado: ${novosJogos.length} jogos em ${porUf.size} divisões regionais — Paulistão, Carioca, Mineiro e todos os regionais juntos, como em janeiro.`
       if (avisosSalarioEstadual.length) descricao += ' ' + avisosSalarioEstadual.join(' ')
       setAba('calendario')
     } else {
@@ -2063,7 +2168,7 @@ export default function ManagerPage() {
       try {
         avisosSalarioNacional = await persistirEnergiaESalario('nacional', rodada)
       } catch { /* energia/salário não travam a conclusão da rodada */ }
-      descricao = `Rodada ${rodada} do Brasileiro simulada (Séries A a D, pontos corridos): ${novosJogos.length} jogos${faseCopa ? `, incluindo ${NOME_FASE_COPA[faseCopa.fase]}` : ''}${eliminados.length ? `, com ${eliminados.length} eliminados no mata-mata` : ''}.`
+      descricao = `Brasileirão · rodada ${rodada} simulada (Séries A a D, pontos corridos): ${novosJogos.length} jogos${faseCopa ? `, incluindo ${NOME_FASE_COPA[faseCopa.fase]}` : ''}${eliminados.length ? `, com ${eliminados.length} eliminados no mata-mata` : ''}.`
       if (avisosSalarioNacional.length) descricao += ' ' + avisosSalarioNacional.join(' ')
       setAba('rodada')
     }
@@ -2722,53 +2827,84 @@ export default function ManagerPage() {
     return i >= 0 ? `${i + 1}º no ${ESTADUAL_POR_UF[uf]}` : 'Sem divisão nacional'
   }
 
-  // Próximo compromisso pelo calendário real (mesma geração da simulação).
-  const proximoJogoDoClube = (clube: ClubeManagerRow): string => {
-    if (faseAtual === 'estadual') {
-      const uf = ufDoClube(clube)
-      const doEstado = clubes.filter((c) => ufDoClube(c) === uf)
-        .sort((a, b) => b.forca - a.forca)
-      if (doEstado.length < 2) return `${ESTADUAL_POR_UF[uf]}: sem adversário regional no universo`
-      const rodada = rodadaFase + 1
-      const jogo = gerarRodada(doEstado, rodada)
-        .find((j) => j.mandante.id === clube.id || j.visitante.id === clube.id)
-      if (!jogo) return `${ESTADUAL_POR_UF[uf]} · rodada ${rodada}: folga`
-      const adversario = jogo.mandante.id === clube.id ? jogo.visitante : jogo.mandante
-      return `${ESTADUAL_POR_UF[uf]} · rodada ${rodada}: ${jogo.mandante.id === clube.id ? '🏠' : '✈️'} vs ${adversario.nome}`
-    }
-    if (clube.divisao === 'SEM') {
-      return 'Sem divisão nacional: aguarda a vaga na Série D pela campanha no estadual'
-    }
-    const rodada = ultimaRodada + 1
-    if (rodada > 38) return 'Temporada nacional encerrada'
-    const daDivisao = clubes.filter((c) => c.divisao === clube.divisao)
-    const jogo = gerarRodada(daDivisao, rodada)
-      .find((j) => j.mandante.id === clube.id || j.visitante.id === clube.id)
-    if (!jogo) return `${NOME_DIVISAO[clube.divisao]} · rodada ${rodada}`
-    const adversario = jogo.mandante.id === clube.id ? jogo.visitante : jogo.mandante
-    return `${NOME_DIVISAO[clube.divisao]} · rodada ${rodada}: ${jogo.mandante.id === clube.id ? '🏠' : '✈️'} vs ${adversario.nome}`
-  }
-
-  // Mesmo próximo jogo, estruturado pra tela: competição, rodada e os
-  // dois clubes (escudo do adversário também — Bruno, 2026-12-29).
+  // Próximo compromisso pelo calendário real (mesma geração da
+  // simulação), com nome da fase na contagem da própria competição:
+  // Paulistão Quartas/Semifinal/Final, depois Brasileirão rodada 1
+  // ou Libertadores na pré-fase dele (Bruno, 2026-12-29).
   const proximoConfrontoDoClube = (clube: ClubeManagerRow): ProximoConfronto<ClubeManagerRow> | null => {
-    if (faseAtual === 'estadual') {
+    if (faseAtual === 'estadual' && (!clube.pais || clube.pais === 'Brasil')) {
       const uf = ufDoClube(clube)
-      const doEstado = clubes.filter((c) => ufDoClube(c) === uf)
-        .sort((a, b) => b.forca - a.forca)
-      return montarProximoConfronto({
-        clube, grupo: doEstado, competicao: ESTADUAL_POR_UF[uf],
-        rodada: rodadaFase + 1, gerarRodada,
-      })
+      const nivel = divisaoRegionalDoClube(clube, clubes)
+      const grupo = clubes.filter((c) => ufDoClube(c) === uf &&
+        divisaoRegionalDoClube(c, clubes) === nivel)
+        .sort((a, b) => b.forca - a.forca || a.nome.localeCompare(b.nome))
+      if (grupo.length < 2) return null
+      const formato = formatoEstadual(uf, nivel, grupo.length)
+      const regional = competicaoRegionalDoClube(clube, clubes)
+      const rodada = rodadaFase + 1
+      if (rodada > ultimaRodadaEstadual(formato)) return null
+      const etapa = faseEstadualDaRodada(formato, rodada)
+      const previos = jogos.filter((j) =>
+        j.competicao === regional || (nivel === 1 && j.competicao === ESTADUAL_POR_UF[uf]))
+      const conf = confrontosEstadual(grupo, previos, formato, rodada)
+        .find((c) => c.mandante_id === clube.id || c.visitante_id === clube.id)
+      if (!conf) return null
+      const mandante = clubesPorId.get(conf.mandante_id)
+      const visitante = clubesPorId.get(conf.visitante_id)
+      if (!mandante || !visitante) return null
+      const emCasa = mandante.id === clube.id
+      return {
+        competicao: regional, rodada,
+        fase: rotuloFaseDoJogo({ competicao: regional, rodada }, { etapaEstadual: etapa }),
+        mandante, visitante, emCasa,
+        adversario: emCasa ? visitante : mandante,
+      }
     }
-    if (clube.divisao === 'SEM' || ultimaRodada + 1 > 38) return null
+    if (clube.divisao === 'SEM' || clube.divisao === 'EXT' || ultimaRodada + 1 > 38) return null
     return montarProximoConfronto({
       clube,
       grupo: clubes.filter((c) => c.divisao === clube.divisao),
       competicao: NOME_DIVISAO[clube.divisao],
       rodada: ultimaRodada + 1,
+      fase: `rodada ${ultimaRodada + 1}`,
       gerarRodada,
     })
+  }
+
+  const proximoJogoDoClube = (clube: ClubeManagerRow): string => {
+    const confronto = proximoConfrontoDoClube(clube)
+    if (confronto) {
+      return `${confronto.competicao} · ${confronto.fase || `rodada ${confronto.rodada}`}: ${confronto.emCasa ? '🏠' : '✈️'} vs ${confronto.adversario.nome}`
+    }
+    if (faseAtual === 'estadual') {
+      // Sem jogo no estadual (eliminado ou estadual dele acabou):
+      // a próxima competição vem com nome e contagem próprios.
+      const inscrito = clubeCompeticoes.find((cc) => cc.clube_id === clube.id &&
+        (cc.competicao === 'Libertadores' || cc.competicao === 'Sul-Americana') &&
+        cc.status !== 'eliminado')
+      if (inscrito?.fase_entrada?.startsWith('pre')) {
+        return `${inscrito.competicao} · ${nomeEtapaExibicao(`${inscrito.fase_entrada}-ida`)}: adversário a definir`
+      }
+      if (clube.divisao !== 'SEM' && clube.divisao !== 'EXT') {
+        const daDivisao = clubes.filter((c) => c.divisao === clube.divisao)
+        const jogo = gerarRodada(daDivisao, 1)
+          .find((j) => j.mandante.id === clube.id || j.visitante.id === clube.id)
+        const adversario = jogo
+          ? (jogo.mandante.id === clube.id ? jogo.visitante : jogo.mandante) : null
+        return `${NOME_DIVISAO[clube.divisao]} · rodada 1${adversario ? `: ${jogo!.mandante.id === clube.id ? '🏠' : '✈️'} vs ${adversario.nome}` : ''}`
+      }
+      if (clube.liga_pais) return `${clube.liga_pais}: próximo jogo no calendário da liga`
+      return 'Sem divisão nacional: aguarda a vaga na Série D pela campanha no estadual'
+    }
+    if (clube.divisao === 'SEM') {
+      return 'Sem divisão nacional: aguarda a vaga na Série D pela campanha no estadual'
+    }
+    if (clube.divisao === 'EXT') {
+      return clube.liga_pais
+        ? `${clube.liga_pais}: próximo jogo no calendário da liga`
+        : 'Próximo jogo no calendário da liga do país'
+    }
+    return 'Temporada nacional encerrada'
   }
 
   const renderCalendarioDoClube = (clube: ClubeManagerRow) => (
@@ -2812,7 +2948,7 @@ export default function ManagerPage() {
               {formatarDataCalendario(item.data)}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="font-black">{item.titulo}</p>
+              <p className="font-black">{tituloDataDoClube(item.fase, item.rodada, clube)}</p>
               <p className="text-xs font-bold leading-relaxed text-white/55">{item.doClube.join(' · ')}</p>
             </div>
             <span className={`rounded-full px-3 py-1 text-xs font-black ${item.status === 'atual' ? 'bg-emerald-400 text-black' : 'bg-white/10 text-white/65'}`}>
@@ -3932,10 +4068,13 @@ export default function ManagerPage() {
       )
     }
 
+    const ultimoJogoComp = jogosComp.length
+      ? [...jogosComp].sort((a, b) => b.rodada - a.rodada)[0] : null
     return (
       <div>
         <p className="mt-1 text-sm font-bold text-white/60">
           {participantes.length} clubes · {jogosComp.length} jogos
+          {ultimoJogoComp ? ` · agora: ${rotuloDoJogo(ultimoJogoComp)}` : ''}
           {campeao ? ` · 🏆 Campeão: ${nomeClube(campeao.clube_id)}` : ''}
           {jogosComp.length === 0 && inscritos.length === 0
             ? ' · ainda sem inscritos nesta temporada — a vaga sai do critério da competição'
@@ -4128,7 +4267,7 @@ export default function ManagerPage() {
               return (
                 <div className="min-w-0 flex-1">
                   <p className="text-[11px] font-black uppercase tracking-wider text-yellow-200">
-                    {confronto.competicao} · rodada {confronto.rodada} · {confronto.emCasa ? '🏠 em casa' : '✈️ fora'}
+                    {confronto.competicao} · {confronto.fase || `rodada ${confronto.rodada}`} · {confronto.emCasa ? '🏠 em casa' : '✈️ fora'}
                   </p>
                   <p className="mt-1 flex items-center gap-2.5 font-black leading-snug">
                     <EscudoClube clube={confronto.mandante.nome} className="h-10 w-10 shrink-0" />
@@ -4182,7 +4321,7 @@ export default function ManagerPage() {
               </button>
             ))}
             <div className="mt-1 hidden border border-white/10 bg-white/[0.03] p-3 text-xs font-bold leading-relaxed text-white/55 sm:block">
-              {faseInfo.nome} ({faseInfo.periodo}) · rodada {faseAtual === 'estadual' ? rodadaFase : ultimaRodada}
+              {tituloDataDoClube(faseAtual, Math.max(1, faseAtual === 'estadual' ? rodadaFase : ultimaRodada))} · {faseInfo.periodo}
               <span className="mt-1 block">Janela de transferências: {janelaAberta ? '🟢 aberta' : '🔴 fechada'}</span>
             </div>
           </nav>
@@ -4197,6 +4336,7 @@ export default function ManagerPage() {
                     <span className="text-xs font-bold text-white/55">
                       {elenco.length} jogadores · {elenco.filter((j) => j.titular).length} titulares ·{' '}
                       {elenco.filter((j) => j.reserva && !j.titular).length} no banco
+                      <span className="block">⚡ energia pelo calendário: 🌱~ jovem recupera rápido · ⏳~ veterano cansa muito · goleiro cansa pouco (~ faixa estimada: idade real não existe nas bases EA FC/eFootball)</span>
                     </span>
                     <button onClick={() => irPara('escalacao')}
                       className="ml-auto bg-emerald-400 px-3 py-1.5 text-xs font-black text-black">
@@ -4227,6 +4367,11 @@ export default function ManagerPage() {
                                 <td className="whitespace-nowrap px-3 py-1.5 font-black text-emerald-300">{j.posicao}</td>
                                 <td className="max-w-44 truncate px-2 py-1.5 font-bold">
                                   {ehCraque(j.overall, mediaOverallElenco(elenco)) ? '⭐ ' : ''}{j.nome}
+                                  {(() => { const f = faixaEtariaJogador(j); return f.faixa !== 'media'
+                                    ? <span className="ml-1 text-[10px] font-black text-white/50"
+                                        title={`${f.rotulo}${f.estimada ? ' (faixa estimada: idade real não existe nas bases EA FC/eFootball)' : ''} — ${f.faixa === 'jovem' ? 'recupera rápido, aguenta 3 em 3 dias' : 'cansa muito no 3 em 3 dias'}`}>
+                                        {f.faixa === 'jovem' ? '🌱~' : '⏳~'}
+                                      </span> : null })()}
                                 </td>
                                 <td className="px-2 py-1.5 text-center font-black tabular-nums">{j.overall}</td>
                                 <td className={`px-2 py-1.5 text-center font-black tabular-nums ${(j.energia ?? 100) < 50 ? 'text-red-300' : (j.energia ?? 100) < 75 ? 'text-yellow-300' : 'text-emerald-300'}`}>
@@ -4279,7 +4424,7 @@ export default function ManagerPage() {
                           {ultimos.map((j) => (
                             <p key={j.id} className="py-2 text-sm font-bold">
                               <span className="text-xs uppercase tracking-wide text-white/45">
-                                {j.competicao === 'liga' ? NOME_DIVISAO[j.divisao || ''] : j.competicao} · rodada {j.rodada}
+                                {rotuloDoJogo(j)}
                               </span>
                               <span className="flex items-center gap-2 font-black">
                                 <EscudoClube clube={nomeClube(j.mandante_id)} className="h-6 w-6 shrink-0" />
@@ -4586,8 +4731,11 @@ export default function ManagerPage() {
           <div className="min-w-0">
             <h3 className="text-xl font-black italic">{liga.nome}</h3>
             <p className="mt-1 text-sm font-bold text-white/55">
-              Temporada {liga.temporada} · {liga.fase_atual === 'nacional' ? 'Brasileiro' : 'Estaduais'} ·
-              rodada {liga.fase_atual === 'nacional' ? liga.rodada_atual : (liga.rodada_fase || 0)} ·
+              Temporada {liga.temporada} · {liga.fase_atual === 'nacional'
+                ? `Brasileirão · rodada ${liga.rodada_atual || 0}`
+                : (liga.rodada_fase || 0) <= 6
+                  ? `Estaduais · fase classificatória · rodada ${liga.rodada_fase || 0}`
+                  : 'Estaduais · mata-mata'} ·
               {' '}{liga.tecnicos} técnico{liga.tecnicos === 1 ? '' : 's'} · {liga.vagas} clube{liga.vagas === 1 ? '' : 's'} livre{liga.vagas === 1 ? '' : 's'}
             </p>
             {liga.meuClube
@@ -4673,6 +4821,7 @@ export default function ManagerPage() {
       {partidaReal && meuClube && (
         <PartidaAoVivoManager
           competicao={partidaReal.competicao}
+          fase={partidaReal.fase}
           mandante={partidaReal.mandante}
           visitante={partidaReal.visitante}
           elencoMandante={partidaReal.elencoMandante}
@@ -4794,7 +4943,7 @@ export default function ManagerPage() {
               ProLiga <span className="text-emerald-300">Manager</span>
             </h1>
             <p className="mt-1 text-xs font-bold text-white/55">
-              Liga {universo?.nome || '—'} · Temporada {universo?.temporada || 2026} · 📅 {(universo?.data_atual || '2026-01-01').split('-').reverse().join('/')} · {faseInfo.nome} · rodada {faseAtual === 'estadual' ? rodadaFase : ultimaRodada}
+              Liga {universo?.nome || '—'} · Temporada {universo?.temporada || 2026} · 📅 {(universo?.data_atual || '2026-01-01').split('-').reverse().join('/')} · {tituloDataDoClube(faseAtual, Math.max(1, faseAtual === 'estadual' ? rodadaFase : ultimaRodada))}
             </p>
           </div>
           <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
@@ -4867,13 +5016,13 @@ export default function ManagerPage() {
               <p className="text-sm font-bold leading-relaxed text-white/75">
                 📅 Calendário de {universo?.temporada} pronto desde 01/01: 59 datas com todas as competições.
                 {proximaData
-                  ? <> Próxima: <strong className="text-emerald-300">{proximaData.titulo}</strong> — {proximaData.competicoes.slice(0, 3).join(' · ')}. Data no calendário: {formatarDataCalendario(proximaData.data)} (referência do universo, não trava o start).</>
+                  ? <> Próxima: <strong className="text-emerald-300">{tituloProximoStart}</strong> — {proximaData.competicoes.slice(0, 3).join(' · ')}. Data no calendário: {formatarDataCalendario(proximaData.data)} (referência do universo, não trava o start).</>
                   : ' Ano completo — encerra a temporada pra gerar o calendário seguinte.'}
               </p>
               {proximaData && (
                 <button onClick={startRodada} disabled={ocupado}
                   className="mt-3 rounded-full bg-emerald-400 px-8 py-3.5 text-lg font-black text-black transition hover:bg-emerald-300 disabled:opacity-50">
-                  ▶ START AGORA — {proximaData.titulo}
+                  ▶ START AGORA — {tituloProximoStart}
                 </button>
               )}
               <p className="mt-2 text-xs font-bold text-white/50">
@@ -4935,7 +5084,7 @@ export default function ManagerPage() {
           {!rodadaSimultanea ? (
             <p className="mt-2 text-sm font-bold leading-relaxed text-white/65">
               {proximaData
-                ? <>Próxima data do calendário: <strong className="text-emerald-300">{proximaData.titulo} · {formatarDataCalendario(proximaData.data)}</strong>. {ehAdminLiga
+                ? <>Próxima data do calendário: <strong className="text-emerald-300">{tituloProximoStart} · {formatarDataCalendario(proximaData.data)}</strong>. {ehAdminLiga
                     ? 'É só dar o start acima — sozinho simula na hora; com mais técnicos, cada um confirma "pronto" e gira junto.'
                     : 'Quando o ADM der o start, você confirma "pronto" aqui e o resultado sai junto pra todo mundo.'}</>
                 : 'Calendário do ano completo.'}
@@ -4946,7 +5095,7 @@ export default function ManagerPage() {
           ) : (
             <div className="mt-3 space-y-3">
               <p className="text-sm font-bold leading-relaxed text-white/75">
-                Rodada {rodadaSimultanea.rodada} ({rodadaSimultanea.fase === 'estadual' ? 'estaduais' : 'Brasileiro'}) ·{' '}
+                {tituloDataDoClube(rodadaSimultanea.fase, rodadaSimultanea.rodada)} ·{' '}
                 {estadoDaRodada === 'aguardando' && <>aguardando confirmações — faltam <strong className="text-emerald-300">{formatarTempoRestante(tempoRestanteMs(rodadaSimultanea.prazo_em, agoraTick))}</strong> pro prazo ({new Date(rodadaSimultanea.prazo_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })})</>}
                 {estadoDaRodada === 'pronta' && <strong className="text-emerald-300">todos prontos — simulando de uma vez pra todo mundo…</strong>}
                 {estadoDaRodada === 'vencida' && <strong className="text-yellow-300">prazo vencido — simulando com a última escalação de quem não confirmou…</strong>}
@@ -5061,7 +5210,7 @@ export default function ManagerPage() {
                 {FASES_CALENDARIO.map((f) => (
                   <div key={f.id} className={`rounded-2xl px-4 py-3 ring-1 ${faseAtual === f.id ? 'bg-emerald-400/20 ring-emerald-300/60' : 'bg-white/5 ring-white/10'}`}>
                     <p className="font-black">{faseAtual === f.id ? '▶️ ' : ''}{f.nome}</p>
-                    <p className="text-xs font-bold text-white/60">{f.periodo} · {f.rodadas} rodadas{faseAtual === f.id ? ` · estamos na rodada ${faseAtual === 'estadual' ? rodadaFase : ultimaRodada}` : ''}</p>
+                    <p className="text-xs font-bold text-white/60">{f.periodo} · {f.rodadas} rodadas{faseAtual === f.id ? ` · estamos em ${tituloDataDoClube(faseAtual, Math.max(1, faseAtual === 'estadual' ? rodadaFase : ultimaRodada))}` : ''}</p>
                   </div>
                 ))}
               </div>
@@ -5083,7 +5232,7 @@ export default function ManagerPage() {
                 {ehAdminLiga && proximaData && (
                   <button onClick={startRodada} disabled={ocupado}
                     className="ml-auto rounded-full bg-emerald-400 px-6 py-2.5 font-black text-black disabled:opacity-50">
-                    ▶ START AGORA — {proximaData.titulo}
+                    ▶ START AGORA — {tituloProximoStart}
                   </button>
                 )}
               </div>
@@ -5098,7 +5247,9 @@ export default function ManagerPage() {
                       {formatarDataCalendario(item.data)}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="font-black">{item.titulo}</p>
+                      <p className="font-black">{filtroAgenda === 'clube' && clubeCalendario
+                        ? tituloDataDoClube(item.fase, item.rodada, clubeCalendario)
+                        : tituloDataGenerica(item.fase, item.rodada)}</p>
                       <p className="text-xs font-bold leading-relaxed text-white/55">{item.rotulos.join(' · ')}</p>
                     </div>
                     <span className={`rounded-full px-3 py-1 text-xs font-black ${item.status === 'atual' ? 'bg-emerald-400 text-black' : item.status === 'concluido' ? 'bg-white/10 text-white/60' : 'bg-white/10 text-white/70'}`}>
@@ -5329,11 +5480,11 @@ export default function ManagerPage() {
         {aba === 'rodada' && (
           <section className="mt-4 rounded-[1.75rem] bg-black/45 p-5 ring-1 ring-white/15">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-2xl font-black italic">{ligaMundo ? `${ligaMundo.nome} · ${ligaMundo.pais}` : ligaEstrangeira ? ligaEstrangeira.competicao : NOME_DIVISAO[divisao]}{ligaEstrangeira || ligaMundo ? '' : ` · Rodada ${ultimaRodada}`}</h2>
+              <h2 className="text-2xl font-black italic">{jogosUltima[0] ? rotuloDoJogo(jogosUltima[0]) : ligaMundo ? `${ligaMundo.nome} · ${ligaMundo.pais}` : ligaEstrangeira ? ligaEstrangeira.competicao : `${NOME_DIVISAO[divisao]} · rodada ${ultimaRodada}`}</h2>
               {jogosUltima.length > 0 && (
                 <button
                   onClick={() => { desbloquearSomGol(); setAoVivo({
-                    titulo: `${faseAtual === 'estadual' ? 'Estaduais' : 'Brasileiro'} · Rodada ${faseAtual === 'estadual' ? rodadaFase : ultimaRodada}`,
+                    titulo: tituloDataDoClube(faseAtual, Math.max(1, faseAtual === 'estadual' ? rodadaFase : ultimaRodada)),
                     jogos: jogos.filter((j) => j.rodada === (faseAtual === 'estadual' ? rodadaFase : ultimaRodada) &&
                       (faseAtual !== 'estadual' || ehCompeticaoEstadual(j.competicao))) as unknown as JogoAoVivo[],
                     jornal: ultimaRodadaSimulada?.jornal || null, modo: 'replay', inicio: null,

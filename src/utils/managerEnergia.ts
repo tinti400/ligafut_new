@@ -3,9 +3,21 @@
 //
 // ENERGIA (0–100): todo jogador começa em 100. Jogar desgasta conforme os
 // minutos (titular de linha 90 min perde 30; goleiro perde bem menos,
-// 12). Entre rodadas recupera +12 por dia de calendário até 100 — ou
-// seja, domingo→quarta (3 dias) já volta ao topo; o desgaste morde na
-// maratona (jogo a cada 2 dias ou pressão total toda rodada).
+// 12). A recuperação segue o calendário e a FAIXA ETÁRIA (Bruno,
+// 2026-12-29): jovem recupera rápido e aguenta jogar de 3 em 3 dias
+// (+16/dia), idade média cansa um pouco no 3 em 3 (+9/dia: não volta
+// ao topo), veterano 35+ cansa muito (+5/dia e desgasta 15% mais) e
+// goleiro cansa pouco (desgaste 12, recupera +12/dia).
+//
+// IDADE — fonte honesta: idade NÃO existe nas bases EA FC
+// (jogadores_base_liga) nem eFootball (jogadores_base_efootball),
+// conferido no banco em 2026-12-29; o `potencial` da base eFootball
+// também não serve de proxy (Hulk, 39 anos, tem potencial 90). Sem
+// idade real, a faixa é ESTIMADA e marcada como estimada na tela
+// (🌱 jovem~ / ⏳ veterano~): distribuição de elenco real (~25%
+// jovem, ~60% média, ~15% veterano) por hash determinístico do
+// jogador — mesmo jogador, mesma faixa, nunca apresentada como
+// idade de verdade. Se um dia a idade real entrar no dado, ela manda.
 // Energia baixa derruba o rendimento: fator 1,00 em 100, ≈0,92 em 50,
 // ≈0,82 em 20 (interpolação linear entre os pontos).
 //
@@ -49,8 +61,12 @@ export const ENERGIA_MAX = 100
 export const DESGASTE_90_LINHA = 30
 /** Desgaste do goleiro em 90 minutos (corre bem menos). */
 export const DESGASTE_90_GOLEIRO = 12
-/** Recuperação por dia de calendário entre rodadas. */
-export const RECUPERACAO_POR_DIA = 12
+/** Recuperação por dia de calendário, por faixa etária. */
+export const RECUPERACAO_POR_DIA_FAIXA = {
+  jovem: 16, media: 9, veterano: 5, goleiro: 12,
+} as const
+/** Recuperação padrão (idade média) por dia de calendário. */
+export const RECUPERACAO_POR_DIA = RECUPERACAO_POR_DIA_FAIXA.media
 
 export const CRAQUE_OVERALL_MIN = 80
 export const CRAQUE_ACIMA_MEDIA = 6
@@ -73,11 +89,48 @@ const clampEnergia = (v: number) =>
 const round2 = (v: number) => Math.round(v * 100) / 100
 
 export type JogadorEnergia = {
+  id?: string
+  nome?: string
   overall: number
   posicao?: string | null
   setor?: string | null
   energia?: number | null
   salario?: number | null
+  /** Idade real, se um dia existir no dado (hoje não existe). */
+  idade?: number | null
+}
+
+export type FaixaEtaria = 'jovem' | 'media' | 'veterano'
+
+/**
+ * Faixa etária do jogador pra energia. Idade real manda quando
+ * existe (≤23 jovem, 35+ veterano); sem ela, faixa ESTIMADA por
+ * hash determinístico do id/nome, marcada `estimada: true` pra
+ * tela nunca vender como idade de verdade.
+ */
+export function faixaEtariaJogador(
+  jogador?: { id?: string; nome?: string; idade?: number | null } | null
+): { faixa: FaixaEtaria; estimada: boolean; rotulo: string } {
+  const idade = Number(jogador?.idade)
+  if (Number.isFinite(idade) && idade >= 14 && idade <= 50) {
+    const faixa: FaixaEtaria = idade <= 23 ? 'jovem' : idade >= 35 ? 'veterano' : 'media'
+    return { faixa, estimada: false, rotulo: rotuloFaixa(faixa, false) }
+  }
+  const chave = String(jogador?.id || jogador?.nome || 'jogador')
+  let hash = 0
+  for (let i = 0; i < chave.length; i++) {
+    hash = (hash * 31 + chave.charCodeAt(i)) >>> 0
+  }
+  const bucket = hash % 100
+  const faixa: FaixaEtaria = bucket < 25 ? 'jovem' : bucket < 85 ? 'media' : 'veterano'
+  return { faixa, estimada: true, rotulo: rotuloFaixa(faixa, true) }
+}
+
+function rotuloFaixa(faixa: FaixaEtaria, estimada: boolean): string {
+  const til = estimada ? '~' : ''
+  if (faixa === 'jovem') return `🌱 jovem${til}`
+  if (faixa === 'veterano') return `⏳ veterano${til}`
+  return `idade média${til}`
 }
 
 function ehGoleiro(jogador?: { posicao?: string | null; setor?: string | null } | null): boolean {
@@ -96,36 +149,56 @@ const FATOR_TATICA: Record<string, number> = {
  * Proporcional: reserva que entra e joga 30 min perde 10 (linha);
  * titular expulso aos 30 perde o mesmo. 0 min = 0 (não jogou).
  */
+const FATOR_DESGASTE_FAIXA: Record<FaixaEtaria, number> = {
+  jovem: 0.9, media: 1, veterano: 1.15,
+}
+
 export function desgasteEnergia(
   minutos: number,
-  opcoes?: { posicao?: string | null; setor?: string | null; tatica?: string | null }
+  opcoes?: {
+    posicao?: string | null; setor?: string | null; tatica?: string | null
+    id?: string; nome?: string; idade?: number | null; faixa?: FaixaEtaria
+  }
 ): number {
   const min = Math.max(0, Math.min(120, Number(minutos) || 0))
   if (!min) return 0
   const goleiro = ehGoleiro(opcoes)
   const base90 = goleiro ? DESGASTE_90_GOLEIRO : DESGASTE_90_LINHA
   const fatorTatica = goleiro ? 1 : (FATOR_TATICA[String(opcoes?.tatica || '')] ?? 1)
-  return round2((base90 * min) / 90 * fatorTatica)
+  const faixa = opcoes?.faixa || faixaEtariaJogador(opcoes).faixa
+  const fatorFaixa = goleiro ? 1 : FATOR_DESGASTE_FAIXA[faixa]
+  return round2((base90 * min) / 90 * fatorTatica * fatorFaixa)
 }
 
 /** Energia depois da partida (nunca abaixo de 0). */
 export function energiaAposJogo(
   energiaAtual: number | null | undefined,
   minutos: number,
-  opcoes?: { posicao?: string | null; setor?: string | null; tatica?: string | null }
+  opcoes?: Parameters<typeof desgasteEnergia>[1]
 ): number {
   const atual = energiaAtual == null ? ENERGIA_INICIAL : clampEnergia(Number(energiaAtual))
   return round2(clampEnergia(atual - desgasteEnergia(minutos, opcoes)))
 }
 
-/** Recuperação entre rodadas: +12/dia de calendário, teto 100. */
+/**
+ * Recuperação entre rodadas pelos dias de calendário, por faixa:
+ * jovem +16/dia (3 em 3 dias aguenta), média +9/dia (cansa um
+ * pouco), veterano +5/dia (cansa muito), goleiro +12/dia.
+ */
 export function recuperarEnergia(
   energiaAtual: number | null | undefined,
-  dias: number
+  dias: number,
+  opcoes?: {
+    posicao?: string | null; setor?: string | null
+    id?: string; nome?: string; idade?: number | null; faixa?: FaixaEtaria
+  }
 ): number {
   const atual = energiaAtual == null ? ENERGIA_INICIAL : clampEnergia(Number(energiaAtual))
   const d = Math.max(0, Number(dias) || 0)
-  return round2(clampEnergia(atual + RECUPERACAO_POR_DIA * d))
+  const porDia = ehGoleiro(opcoes)
+    ? RECUPERACAO_POR_DIA_FAIXA.goleiro
+    : RECUPERACAO_POR_DIA_FAIXA[opcoes?.faixa || faixaEtariaJogador(opcoes).faixa]
+  return round2(clampEnergia(atual + porDia * d))
 }
 
 /**

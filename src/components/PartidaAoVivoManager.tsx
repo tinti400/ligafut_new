@@ -48,11 +48,13 @@ const nomeCurto = (nome: string) => {
 }
 
 export default function PartidaAoVivoManager({
-  competicao, mandante, visitante, elencoMandante, elencoVisitante,
+  competicao, fase, mandante, visitante, elencoMandante, elencoVisitante,
   meuClubeId, tecnicosOnline, clubesOnlineIds = [], listaJogos = [],
   nomeClube, onFim,
 }: {
   competicao: string
+  /** Rótulo completo competição + fase ("Paulistão · Quartas de final"). */
+  fase?: string
   mandante: ClubeManagerRow
   visitante: ClubeManagerRow
   elencoMandante: ElencoManagerRow[]
@@ -359,7 +361,7 @@ export default function PartidaAoVivoManager({
       <div className="mx-auto max-w-4xl">
         <div className="flex flex-wrap items-center justify-center gap-2">
           <p className="text-center text-xs font-black uppercase tracking-[0.25em] text-emerald-300">
-            🔴 Ao vivo de verdade · {competicao}
+            🔴 Ao vivo de verdade · {fase || competicao}
           </p>
           <button type="button"
             onClick={() => { const novo = !mudo; setMudo(novo); definirMudo(novo); if (!novo) tocarTesteSomGol() }}
@@ -457,7 +459,7 @@ export default function PartidaAoVivoManager({
             <section className="mt-4 grid gap-2" aria-label={`Jogos do ${competicao}`}>
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <h3 className="text-sm font-black uppercase tracking-widest text-emerald-300">
-                  🏟️ {competicao} · rodada ao vivo
+                  🏟️ {fase || competicao} · ao vivo
                 </h3>
                 <p className="text-xs font-bold text-white/55">
                   {jogosLista.length} jogo{jogosLista.length === 1 ? '' : 's'} do campeonato · placar andando

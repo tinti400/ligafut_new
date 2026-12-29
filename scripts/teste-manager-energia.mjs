@@ -5,6 +5,7 @@ import {
   fatorRendimentoEnergia, overallEfetivo, mediaOverallElenco, ehCraque,
   craquesDoElenco, bonusArtilheiro, salarioMensalJogador, folhaMensal,
   deveDescontarSalario, mesesSalarioDevidos, diasEntreDatas,
+  faixaEtariaJogador, RECUPERACAO_POR_DIA_FAIXA,
 } from '../src/utils/managerEnergia.ts'
 
 let falhas = 0
@@ -14,26 +15,57 @@ const perto = (a, b, tol = 0.011) => Math.abs(a - b) <= tol
 // Energia inicial e desgaste
 confere('energia inicial = 100', ENERGIA_INICIAL === 100)
 confere('titular de linha 90 min perde 30 (100 → 70)',
-  desgasteEnergia(90, { posicao: 'ATA' }) === 30 && energiaAposJogo(100, 90, { setor: 'ATA' }) === 70)
+  desgasteEnergia(90, { posicao: 'ATA', faixa: 'media' }) === 30 && energiaAposJogo(100, 90, { setor: 'ATA', faixa: 'media' }) === 70)
 confere('reserva proporcional: 30 min perde 10, 45 min perde 15',
-  desgasteEnergia(30, { posicao: 'MC' }) === 10 && desgasteEnergia(45, { posicao: 'MC' }) === 15)
+  desgasteEnergia(30, { posicao: 'MC', faixa: 'media' }) === 10 && desgasteEnergia(45, { posicao: 'MC', faixa: 'media' }) === 15)
 confere('não jogou = não desgasta', desgasteEnergia(0, { posicao: 'ATA' }) === 0)
 confere('goleiro desgasta bem menos (12 em 90 min, setor ou posição)',
   desgasteEnergia(90, { setor: 'GOL' }) === 12 && desgasteEnergia(90, { posicao: 'GL' }) === 12)
 confere('pressão total cansa mais, defensiva menos (34,5 / 27 em 90 min)',
-  perto(desgasteEnergia(90, { posicao: 'ATA', tatica: 'pressao_total' }), 34.5) &&
-  perto(desgasteEnergia(90, { posicao: 'ATA', tatica: 'defensiva' }), 27))
+  perto(desgasteEnergia(90, { posicao: 'ATA', tatica: 'pressao_total', faixa: 'media' }), 34.5) &&
+  perto(desgasteEnergia(90, { posicao: 'ATA', tatica: 'defensiva', faixa: 'media' }), 27))
 confere('energia nunca fica negativa nem passa de 100',
-  energiaAposJogo(10, 90, { posicao: 'ATA' }) === 0 && recuperarEnergia(95, 3) === 100)
+  energiaAposJogo(10, 90, { posicao: 'ATA', faixa: 'media' }) === 0 && recuperarEnergia(95, 3, { faixa: 'media' }) === 100)
 confere('energia ausente (null) é tratada como 100',
-  energiaAposJogo(null, 90, { posicao: 'ATA' }) === 70 && recuperarEnergia(null, 2) === 100)
+  energiaAposJogo(null, 90, { posicao: 'ATA', faixa: 'media' }) === 70 && recuperarEnergia(null, 2, { faixa: 'media' }) === 100)
 
-// Recuperação entre rodadas: +12/dia
-confere('recuperação +12/dia: 70 → 82 (1 dia) → 94 (2) → 100 (3, teto)',
-  recuperarEnergia(70, 1) === 82 && recuperarEnergia(70, 2) === 94 && recuperarEnergia(70, 3) === 100)
-confere('maratona: jogo a cada 2 dias acumula cansaço (100 → 94 → 88)',
-  recuperarEnergia(energiaAposJogo(100, 90, { posicao: 'ATA' }), 2) === 94 &&
-  recuperarEnergia(energiaAposJogo(94, 90, { posicao: 'ATA' }), 2) === 88)
+// Recuperação por faixa etária seguindo o calendário (Bruno,
+// 2026-12-29): jovem aguenta 3 em 3, média cansa um pouco,
+// veterano 35+ cansa muito, goleiro cansa pouco.
+confere('recuperação por faixa: jovem +16, média +9, veterano +5, goleiro +12',
+  RECUPERACAO_POR_DIA_FAIXA.jovem === 16 && RECUPERACAO_POR_DIA_FAIXA.media === 9 &&
+  RECUPERACAO_POR_DIA_FAIXA.veterano === 5 && RECUPERACAO_POR_DIA_FAIXA.goleiro === 12)
+confere('jovem aguenta 3 em 3 dias: joga 90, 3 dias depois volta ao topo',
+  recuperarEnergia(energiaAposJogo(100, 90, { posicao: 'ATA', faixa: 'jovem' }), 3, { faixa: 'jovem' }) === 100)
+confere('idade média cansa um pouco no 3 em 3: não volta ao topo',
+  recuperarEnergia(energiaAposJogo(100, 90, { posicao: 'ATA', faixa: 'media' }), 3, { faixa: 'media' }) === 97)
+confere('veterano 35+ cansa muito no 3 em 3 e desgasta mais',
+  desgasteEnergia(90, { posicao: 'ATA', faixa: 'veterano' }) === 34.5 &&
+  recuperarEnergia(energiaAposJogo(100, 90, { posicao: 'ATA', faixa: 'veterano' }), 3, { faixa: 'veterano' }) === 80.5)
+confere('goleiro cansa pouco em qualquer faixa',
+  desgasteEnergia(90, { setor: 'GOL', faixa: 'veterano' }) === 12 &&
+  recuperarEnergia(88, 1, { setor: 'GOL', faixa: 'veterano' }) === 100)
+confere('idade real manda quando existe (20 jovem, 38 veterano, sem estimativa)',
+  faixaEtariaJogador({ idade: 20 }).faixa === 'jovem' &&
+  faixaEtariaJogador({ idade: 20 }).estimada === false &&
+  faixaEtariaJogador({ idade: 38 }).faixa === 'veterano' &&
+  faixaEtariaJogador({ idade: 28 }).faixa === 'media')
+confere('sem idade real: faixa estimada marcada, determinística',
+  faixaEtariaJogador({ id: 'abc', nome: 'Fulano' }).estimada === true &&
+  faixaEtariaJogador({ id: 'abc', nome: 'Fulano' }).faixa ===
+    faixaEtariaJogador({ id: 'abc', nome: 'Fulano' }).faixa &&
+  faixaEtariaJogador({ id: 'abc' }).rotulo.includes('~') ===
+    (faixaEtariaJogador({ id: 'abc' }).faixa !== 'media' ||
+     faixaEtariaJogador({ id: 'abc' }).rotulo.includes('~')))
+confere('distribuição estimada de elenco: jovem/média/veterano plausível',
+  (() => {
+    const faixas = Array.from({ length: 1000 }, (_, i) =>
+      faixaEtariaJogador({ id: `jogador-${i}` }).faixa)
+    const pct = (f) => faixas.filter((x) => x === f).length / 10
+    return pct('jovem') > 15 && pct('jovem') < 35 &&
+      pct('media') > 50 && pct('media') < 70 &&
+      pct('veterano') > 5 && pct('veterano') < 25
+  })())
 confere('diasEntreDatas conta dias de calendário',
   diasEntreDatas('2026-01-04', '2026-01-07') === 3 &&
   diasEntreDatas('2026-01-30', '2026-02-02') === 3 &&

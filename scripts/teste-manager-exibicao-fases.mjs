@@ -16,7 +16,7 @@ const { outputText } = ts.transpileModule(src, {
 writeFileSync(join(dir, 'managerExibicaoFases.mjs'), outputText)
 const {
   secoesDaCompeticao, jogosDaSecao, agruparConfrontos, inscritosDaSecao,
-  nomeEtapaExibicao,
+  nomeEtapaExibicao, rotuloFaseDoJogo, tituloCompeticaoFase,
 } = await import(pathToFileURL(join(dir, 'managerExibicaoFases.mjs')).href)
 
 let falhas = 0
@@ -128,6 +128,39 @@ confere('nome da etapa da Copa do Brasil',
   nomeEtapaExibicao('copa-3a-fase-ida') === '3ª fase (ida)')
 confere('nome da rodada de grupos',
   nomeEtapaExibicao('grupo-4') === 'Grupos · rodada 4')
+
+// Nome da fase no lugar do número, contagem da própria competição
+// (Bruno, 2026-12-29): Paulistão 9 quartas, 10 semi, 11/12 final.
+confere('Paulistão rodada 9 = Quartas de final',
+  tituloCompeticaoFase('Paulistão Série A1',
+    { competicao: 'Paulistão Série A1', divisao: 'SP-1', rodada: 9 },
+    { etapaEstadual: 'quartas' }) === 'Paulistão Série A1 · Quartas de final')
+confere('Paulistão rodada 10 = Semifinal, 11/12 = Final ida/volta',
+  rotuloFaseDoJogo({ competicao: 'Paulistão Série A1', rodada: 10 },
+    { etapaEstadual: 'semifinal' }) === 'Semifinal' &&
+  rotuloFaseDoJogo({ competicao: 'Paulistão Série A1', rodada: 11 },
+    { etapaEstadual: 'final-ida' }) === 'Final (ida)' &&
+  rotuloFaseDoJogo({ competicao: 'Paulistão Série A1', rodada: 12 },
+    { etapaEstadual: 'final-volta' }) === 'Final (volta)')
+confere('classificatória estadual mantém rodada da própria competição',
+  rotuloFaseDoJogo({ competicao: 'Paulistão Série A1', rodada: 5 },
+    { etapaEstadual: 'classificatoria' }) === 'Fase classificatória · rodada 5')
+confere('Libertadores pré-fase com nome próprio, sem contador global',
+  tituloCompeticaoFase('Libertadores',
+    { competicao: 'Libertadores', divisao: 'pre1-ida', rodada: 4 }) ===
+    'Libertadores · 1ª fase preliminar (ida)' &&
+  tituloCompeticaoFase('Libertadores',
+    { competicao: 'Libertadores', divisao: 'grupo-1', rodada: 23 }) ===
+    'Libertadores · Grupos · rodada 1')
+confere('Copa do Brasil oitavas e UEFA playoff/fase de liga',
+  rotuloFaseDoJogo({ competicao: 'Copa do Brasil', divisao: 'copa-oitavas-volta', rodada: 16 }) === 'Oitavas de final (volta)' &&
+  rotuloFaseDoJogo({ competicao: 'Champions League', divisao: 'playoff-ida', rodada: 44 }) === 'Playoffs (ida)' &&
+  rotuloFaseDoJogo({ competicao: 'Champions League', divisao: 'fase-liga-3', rodada: 16 }) === 'Fase de liga · rodada 3')
+confere('pontos corridos conta a rodada da liga (Brasileirão do zero)',
+  rotuloFaseDoJogo({ competicao: 'liga', divisao: 'A', rodada: 1 }) === 'Rodada 1')
+confere('jogo único sem sufixo: semifinal é só Semifinal',
+  nomeEtapaExibicao('semi-unica') === 'Semifinal' &&
+  nomeEtapaExibicao('final-ida') === 'Final (ida)')
 
 console.log(falhas ? `\n${falhas} falha(s)` : '\nTodos os testes passaram')
 process.exit(falhas ? 1 : 0)
