@@ -156,6 +156,19 @@ export type ConfirmacaoManagerRow = {
   confirmado_em: string
 }
 
+export type CalendarioAnualManagerRow = {
+  id: string
+  universo_id: string
+  temporada: number
+  ordem: number
+  fase: string
+  rodada: number
+  data_jogo: string
+  titulo: string
+  competicoes: string[]
+  status: string
+}
+
 export type ClubeCompeticaoManagerRow = {
   id: string
   universo_id: string
