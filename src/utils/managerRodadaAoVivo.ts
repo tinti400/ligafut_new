@@ -27,6 +27,40 @@ export type JogoAoVivo = {
 
 export const MINUTO_FINAL = 90
 
+/**
+ * Relógio da exibição. Solo/replay sempre começa do 0' e anda no
+ * ritmo da velocidade (1x = 1 minuto de jogo por segundo real, 90
+ * minutos em ~90s). Compartilhado (2+ online) segue o instante do
+ * giro — mas só se o giro foi agora: início velho (rodada simulada
+ * há mais de 90s) nunca abre a tela já no fim; vira exibição livre
+ * do 0', com pular/velocidade liberados.
+ */
+export function estadoRelogioAoVivo(
+  modo: 'ao_vivo' | 'replay',
+  tecnicosOnline: number,
+  inicioCompartilhadoEm: string | null | undefined,
+  agoraMs: number = Date.now()
+): { compartilhado: boolean; minutoInicial: number } {
+  if (modo !== 'ao_vivo' || tecnicosOnline < 2 || !inicioCompartilhadoEm) {
+    return { compartilhado: false, minutoInicial: 0 }
+  }
+  const decorridoSeg = (agoraMs - new Date(inicioCompartilhadoEm).getTime()) / 1000
+  if (!Number.isFinite(decorridoSeg) || decorridoSeg < 0 || decorridoSeg >= MINUTO_FINAL) {
+    return { compartilhado: false, minutoInicial: 0 }
+  }
+  return { compartilhado: true, minutoInicial: decorridoSeg }
+}
+
+/** Avanço do relógio livre: delta real × velocidade, teto no 90'. */
+export function avancarMinutoAoVivo(
+  minutoAtual: number,
+  deltaSegundosReais: number,
+  velocidade: number
+): number {
+  const delta = Math.max(0, deltaSegundosReais) * Math.max(0, velocidade)
+  return Math.max(0, Math.min(MINUTO_FINAL, minutoAtual + delta))
+}
+
 /** Chave do grupo de jogos exibido junto (uma divisão/liga/competição). */
 export function chaveGrupoAoVivo(jogo: JogoAoVivo): string {
   return `${jogo.competicao}|${jogo.divisao || ''}`

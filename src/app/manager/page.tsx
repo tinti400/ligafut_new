@@ -941,7 +941,11 @@ export default function ManagerPage() {
   // Disparo da simulação simultânea: reivindica no banco (só um cliente
   // simula), roda a rodada inteira e conclui com jornal + avanço automático.
   const tentarSimularSimultanea = useCallback(async (forcar = false) => {
-    if (!rodadaSimultanea || !sessao || simulandoRef.current) return
+    // Tela ao vivo aberta: nunca re-simula por trás da exibição. Sem
+    // esta trava, o relógio de 1s re-disparava a simulação com a
+    // rodada local ainda "aberta" depois de concluir.
+    if (aoVivo) return
+    if (!rodadaSimultanea || rodadaSimultanea.status === 'simulada' || !sessao || simulandoRef.current) return
     // Depois de um erro, só tenta de novo pelo botão — sem loop.
     if (!forcar && simulandoAoVivo?.erro) return
     if (!podeSimular(rodadaSimultanea, confirmacoes.length, clubesHumanos.length)) return
@@ -952,8 +956,16 @@ export default function ManagerPage() {
         p_rodada: rodadaSimultanea.id, p_ator_manager_id: sessao.manager_usuario_id,
       })
       if (error || !data?.ok) {
-        // Outro cliente simulando: espera o polling trazer o resultado.
-        if (data?.erro !== 'simulando') {
+        if (data?.erro === 'ja_simulada') {
+          // Já girou (outro cliente ou esta tela): marca local e sai
+          // sem erro — a exibição abre pelo efeito da última rodada
+          // simulada assim que o carregar() trouxer os jogos.
+          setRodadaSimultanea((r) => r && r.id === rodadaSimultanea.id
+            ? { ...r, status: 'simulada' } : r)
+          setSimulandoAoVivo(null)
+          carregar()
+        } else if (data?.erro !== 'simulando') {
+          // Outro cliente simulando: espera o polling trazer o resultado.
           setSimulandoAoVivo((s) => s ? { ...s, erro: 'Não consegui reivindicar a simulação. Tenta de novo.' } : s)
         }
         return
@@ -974,8 +986,15 @@ export default function ManagerPage() {
         ? ` ⏭️ Próxima rodada (${fim.proxima_rodada}) já aberta pra confirmação.`
         : ''}`)
       rodadaSimuladaVista.current = rodadaSimultanea.id
+      // Rodada local nasce "simulada": sem isso ela seguia "aberta"
+      // com prazo vencido e o efeito tentava simular de novo a cada
+      // segundo por trás da tela ao vivo.
+      setRodadaSimultanea((r) => r && r.id === rodadaSimultanea.id
+        ? { ...r, status: 'simulada', simulada_em: new Date().toISOString(), jornal }
+        : r)
       // Abre o ao vivo NA HORA com os jogos simulados — recarregar o
-      // universo inteiro fica pra quando fechar a exibição.
+      // universo inteiro fica pra quando fechar a exibição. A tela
+      // fica aberta minuto a minuto até o Bruno fechar/pular.
       setSimulandoAoVivo(null)
       setAoVivo({
         titulo: tituloRodada,
@@ -1002,7 +1021,7 @@ export default function ManagerPage() {
       setOcupado(false)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rodadaSimultanea?.id, rodadaSimultanea?.status, confirmacoes.length, clubesHumanos.length, sessao?.manager_usuario_id, agoraTick, simulandoAoVivo?.erro])
+  }, [rodadaSimultanea?.id, rodadaSimultanea?.status, confirmacoes.length, clubesHumanos.length, sessao?.manager_usuario_id, agoraTick, simulandoAoVivo?.erro, !!aoVivo])
 
   useEffect(() => { tentarSimularSimultanea() }, [tentarSimularSimultanea])
 
@@ -3367,8 +3386,25 @@ export default function ManagerPage() {
           </div>
         </div>
       )}
+      {aoVivo && gruposExibicaoAoVivo.length === 0 && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#04120b]/97 p-3 text-white sm:p-5" role="dialog" aria-label="Rodada ao vivo">
+          <div className="mx-auto max-w-3xl pt-16 text-center">
+            <p className="text-xs font-black uppercase tracking-[0.25em] text-emerald-300">🔴 Rodada ao vivo</p>
+            <h2 className="mt-2 text-3xl font-black italic">{aoVivo.titulo}</h2>
+            <p className="mx-auto mt-6 max-w-md rounded-2xl bg-white/10 px-5 py-4 font-bold ring-1 ring-white/25">
+              A rodada foi simulada, mas nenhum jogo veio pra exibição.
+              Fecha aqui e usa “▶️ Assistir rodada minuto a minuto” na aba Última rodada.
+            </p>
+            <button onClick={() => { setAoVivo(null); setAba('rodada'); carregar() }}
+              className="mt-5 rounded-full bg-emerald-400 px-6 py-3 font-black text-black">
+              Ver última rodada
+            </button>
+          </div>
+        </div>
+      )}
       {aoVivo && gruposExibicaoAoVivo.length > 0 && (
         <RodadaAoVivoManager
+          key={`${aoVivo.titulo}-${aoVivo.inicio || aoVivo.modo}`}
           titulo={aoVivo.titulo}
           grupos={gruposExibicaoAoVivo}
           meuClubeId={meuClube?.id || null}

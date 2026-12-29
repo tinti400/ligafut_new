@@ -18,7 +18,7 @@ const {
   agruparJogosAoVivo, gruposDoUsuario, separarGruposAoVivo,
   filtrarGruposPorBusca, placarParcial, eventosAoVivo,
   tabelaAoVivo, rotuloRelogio, eventoNotificaGol, eventosPorJogo,
-  placarDosEventos,
+  placarDosEventos, estadoRelogioAoVivo, avancarMinutoAoVivo,
 } = await import(pathToFileURL(arquivo).href)
 
 let ok = 0
@@ -173,6 +173,38 @@ t('placar dos eventos agrupados bate com placar parcial', () => {
     assert.deepEqual(
       placarDosEventos(j, porJogo.get(j), minuto), placarParcial(j, minuto))
   }
+})
+
+t('relógio solo/replay começa do 0 e nunca abre no fim', () => {
+  const agora = Date.now()
+  const velho = new Date(agora - 10 * 60 * 1000).toISOString()
+  // solo online: livre do 0', mesmo com início velho
+  assert.deepEqual(estadoRelogioAoVivo('ao_vivo', 1, velho, agora),
+    { compartilhado: false, minutoInicial: 0 })
+  // replay: livre do 0'
+  assert.deepEqual(estadoRelogioAoVivo('replay', 5, velho, agora),
+    { compartilhado: false, minutoInicial: 0 })
+  // 2+ online e giro velho: não abre no 90', vira exibição livre
+  assert.deepEqual(estadoRelogioAoVivo('ao_vivo', 2, velho, agora),
+    { compartilhado: false, minutoInicial: 0 })
+  // 2+ online e giro agora: compartilhado no minuto decorrido
+  const recente = new Date(agora - 30 * 1000).toISOString()
+  const estado = estadoRelogioAoVivo('ao_vivo', 2, recente, agora)
+  assert.equal(estado.compartilhado, true)
+  assert.ok(Math.abs(estado.minutoInicial - 30) < 0.01)
+})
+
+t('velocidades 1x/2x/4x avançam o relógio no ritmo certo', () => {
+  // 1x: 90 minutos de jogo em ~90 segundos reais
+  assert.equal(avancarMinutoAoVivo(0, 90, 1), 90)
+  assert.equal(avancarMinutoAoVivo(0, 45, 1), 45)
+  // 2x e 4x: metade e um quarto do tempo real
+  assert.equal(avancarMinutoAoVivo(0, 45, 2), 90)
+  assert.equal(avancarMinutoAoVivo(0, 22.5, 4), 90)
+  assert.equal(avancarMinutoAoVivo(10, 5, 2), 20)
+  // teto no 90' e nunca anda pra trás
+  assert.equal(avancarMinutoAoVivo(89, 10, 4), 90)
+  assert.equal(avancarMinutoAoVivo(30, -5, 1), 30)
 })
 
 console.log(`\n${ok} testes passaram`)

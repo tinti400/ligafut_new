@@ -22,6 +22,7 @@ import EscudoClube from '@/components/EscudoClube'
 import {
   MINUTO_FINAL, eventosAoVivo, eventosPorJogo, placarDosEventos,
   tabelaAoVivo, rotuloRelogio, filtrarGruposPorBusca, eventoNotificaGol,
+  estadoRelogioAoVivo, avancarMinutoAoVivo,
   type GrupoAoVivo, type JogoAoVivo,
 } from '@/utils/managerRodadaAoVivo'
 
@@ -73,7 +74,16 @@ export default function RodadaAoVivoManager({
     gruposUniverso, buscaCompeticao, (g) => g.rotulo).slice(0, 30)
 
   // Com 2+ online na rodada ao vivo: relógio compartilhado e travado.
-  const compartilhado = modo === 'ao_vivo' && tecnicosOnline >= 2
+  // Solo/replay: do 0', no ritmo 1x/2x/4x. Início velho nunca abre a
+  // tela já no fim (estadoRelogioAoVivo devolve exibição livre do 0').
+  const relogioInicial = useMemo(
+    () => estadoRelogioAoVivo(modo, tecnicosOnline, inicioCompartilhadoEm),
+    // Só na abertura da tela: presença mudando no meio não reinicia
+    // nem pula o relógio de quem já está assistindo.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  )
+  const compartilhado = relogioInicial.compartilhado
   const podeControlar = !compartilhado
 
   const minutoCompartilhado = () => {
@@ -85,7 +95,7 @@ export default function RodadaAoVivoManager({
   // Performance: o relógio anda num ref e o estado (que re-renderiza a
   // tela inteira) só muda quando o minuto inteiro vira — 1 render por
   // minuto de jogo, não 5 por segundo.
-  const minutoRef = useRef(compartilhado ? minutoCompartilhado() : 0)
+  const minutoRef = useRef(relogioInicial.minutoInicial)
   const [minuto, setMinuto] = useState(() => Math.floor(minutoRef.current))
   const [rodando, setRodando] = useState(true)
   const [velocidade, setVelocidade] = useState(1)
@@ -106,8 +116,8 @@ export default function RodadaAoVivoManager({
       ultimoTick.current = agora
       if (document.hidden) return
       if (compartilhado) aplicarMinuto(minutoCompartilhado())
-      else if (rodando) aplicarMinuto(minutoRef.current + deltaSeg * velocidade)
-    }, 250)
+      else if (rodando) aplicarMinuto(avancarMinutoAoVivo(minutoRef.current, deltaSeg, velocidade))
+    }, 200)
     return () => clearInterval(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [compartilhado, rodando, velocidade, inicioCompartilhadoEm])
@@ -154,13 +164,13 @@ export default function RodadaAoVivoManager({
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-[#04120b]/97 p-3 text-white sm:p-5" role="dialog" aria-label="Rodada ao vivo">
       <div className="mx-auto max-w-5xl">
-        <header className="rounded-[1.75rem] bg-black/55 p-5 ring-1 ring-emerald-300/35">
+        <header className="rounded-[1.75rem] bg-black/55 p-4 ring-1 ring-emerald-300/35 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="text-xs font-black uppercase tracking-[0.25em] text-emerald-300">
                 {modo === 'ao_vivo' ? '🔴 Rodada ao vivo' : '▶️ Replay da rodada'}
               </p>
-              <h2 className="mt-1 text-2xl font-black italic sm:text-3xl">{titulo}</h2>
+              <h2 className="mt-1 text-xl font-black italic sm:text-3xl">{titulo}</h2>
               <p className="mt-1 text-sm font-bold text-white/65">
                 {grupo.rotulo} · {tecnicosOnline} técnico{tecnicosOnline === 1 ? '' : 's'} online na liga
                 {compartilhado ? ' · relógio igual pra todo mundo' : ''}
@@ -187,10 +197,10 @@ export default function RodadaAoVivoManager({
             <p className="text-[11px] font-black uppercase tracking-widest text-emerald-300">
               🟢 Competições com time online
             </p>
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div className="mt-2 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
               {gruposOnline.map((g) => (
                 <button key={g.chave} onClick={() => setGrupoChave(g.chave)}
-                  className={`rounded-full px-4 py-2 text-sm font-black ring-1 ${g.chave === grupo.chave ? 'bg-emerald-400 text-black ring-emerald-300' : 'bg-white/10 ring-white/25'}`}>
+                  className={`shrink-0 rounded-full px-4 py-2 text-sm font-black ring-1 ${g.chave === grupo.chave ? 'bg-emerald-400 text-black ring-emerald-300' : 'bg-white/10 ring-white/25'}`}>
                   {g.rotulo}
                 </button>
               ))}
