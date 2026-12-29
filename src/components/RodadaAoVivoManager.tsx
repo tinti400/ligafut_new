@@ -20,7 +20,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import EscudoClube from '@/components/EscudoClube'
 import { identidadeDoClube } from '@/utils/identidadeClube'
-import { tocarSomGol, somEstaMudo, definirMudo } from '@/utils/managerSomGol'
+import {
+  tocarSomGol, tocarApito, tocarTesteSomGol, somEstaMudo, definirMudo,
+  instalarDesbloqueioSomGol,
+} from '@/utils/managerSomGol'
 import {
   MINUTO_FINAL, eventosAoVivo, eventosPorJogo, placarDosEventos,
   tabelaAoVivo, rotuloRelogio, filtrarGruposPorBusca, eventoNotificaGol,
@@ -105,6 +108,32 @@ export default function RodadaAoVivoManager({
   const [mostrarTodosJogos, setMostrarTodosJogos] = useState(false)
   const [mudo, setMudo] = useState(() => somEstaMudo())
   const ultimoGolSonoro = useRef<string>('')
+  const minutoAnteriorSom = useRef<number | null>(null)
+  const apitosTocados = useRef<Set<string>>(new Set())
+
+  // Áudio: desbloqueia no primeiro toque nesta tela (o START já
+  // desbloqueia no clique; isto cobre replay/entrada direta).
+  useEffect(() => instalarDesbloqueioSomGol(), [])
+
+  // Apitos do árbitro nos marcos da exibição: inicial (se pegou o
+  // começo), fim do 1º tempo (45'), começo do 2º (46') e final.
+  useEffect(() => {
+    const anterior = minutoAnteriorSom.current
+    minutoAnteriorSom.current = minuto
+    const apitar = (chave: string, tipo: 'inicial' | 'intervalo' | 'segundo_tempo' | 'final') => {
+      if (apitosTocados.current.has(chave)) return
+      apitosTocados.current.add(chave)
+      tocarApito(tipo, mudo)
+    }
+    if (anterior === null) {
+      if (minuto <= 1) apitar('inicial', 'inicial')
+      return
+    }
+    if (minuto < anterior) { apitosTocados.current.clear(); return } // replay reiniciado
+    if (anterior < 45 && minuto >= 45) apitar('intervalo', 'intervalo')
+    if (anterior < 46 && minuto >= 46) apitar('segundo_tempo', 'segundo_tempo')
+    if (anterior < MINUTO_FINAL && minuto >= MINUTO_FINAL) apitar('final', 'final')
+  }, [minuto, mudo])
   const ultimoTick = useRef<number>(Date.now())
 
   const aplicarMinuto = (valor: number) => {
@@ -199,7 +228,7 @@ export default function RodadaAoVivoManager({
             </div>
             <span className="flex gap-2">
               <button type="button"
-                onClick={() => { const novo = !mudo; setMudo(novo); definirMudo(novo) }}
+                onClick={() => { const novo = !mudo; setMudo(novo); definirMudo(novo); if (!novo) tocarTesteSomGol() }}
                 aria-label={mudo ? 'Ligar som do gol' : 'Mutar som do gol'}
                 className="rounded-full bg-white/10 px-4 py-2 text-sm font-black ring-1 ring-white/25">
                 {mudo ? '🔇 Som desligado' : '🔊 Som do gol'}

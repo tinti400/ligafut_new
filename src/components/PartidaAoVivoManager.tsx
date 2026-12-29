@@ -24,7 +24,10 @@ import {
 import { ehCraque, mediaOverallElenco, corEnergia } from '@/utils/managerEnergia'
 import { posicionarJogadoresCampinho } from '@/utils/managerEscalacao'
 import { identidadeDoClube } from '@/utils/identidadeClube'
-import { tocarSomGol, somEstaMudo, definirMudo, type TipoSomGol } from '@/utils/managerSomGol'
+import {
+  tocarSomGol, tocarApito, tocarTesteSomGol, somEstaMudo, definirMudo,
+  instalarDesbloqueioSomGol, type TipoSomGol,
+} from '@/utils/managerSomGol'
 import type { ClubeManagerRow, ElencoManagerRow } from '@/utils/managerClient'
 import type { GolManager, EventoPartidaManager } from '@/utils/managerRegras'
 import { notificacoesDoLado, selecionarJogosCompeticaoAoVivo, type JogoAoVivo } from '@/utils/managerRodadaAoVivo'
@@ -85,6 +88,18 @@ export default function PartidaAoVivoManager({
   const mudoRef = useRef(mudo)
   mudoRef.current = mudo
   const golsListaVistos = useRef<Set<string>>(new Set())
+  const apitoInicialTocou = useRef(false)
+
+  // Áudio: desbloqueia no primeiro toque nesta tela (o START já
+  // desbloqueia no clique; isto cobre replay/entrada direta) e
+  // apita o começo do jogo uma vez só.
+  useEffect(() => instalarDesbloqueioSomGol(), [])
+  useEffect(() => {
+    if (apitoInicialTocou.current) return
+    apitoInicialTocou.current = true
+    tocarApito('inicial', mudoRef.current)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // Tempo pausa na página da partida (substituir com calma) e no
   // pause manual solo. Fechar a página volta o relógio.
@@ -125,6 +140,17 @@ export default function PartidaAoVivoManager({
       const { estado: novo, eventos } = avancarMinuto(estadoRef.current)
       setEstado(novo)
       const linhas: string[] = []
+      // Apitos do árbitro nos marcos do jogo.
+      if (novo.minuto === 45) {
+        tocarApito('intervalo', mudoRef.current)
+        linhas.push(`⏸ 45' Apita o árbitro: fim do primeiro tempo!`)
+      } else if (novo.minuto === 46) {
+        tocarApito('segundo_tempo', mudoRef.current)
+        linhas.push(`▶ 46' Começa o segundo tempo!`)
+      } else if (novo.encerrada) {
+        tocarApito('final', mudoRef.current)
+        linhas.push(`🏁 ${novo.minuto}' Apito final!`)
+      }
       for (const ev of eventos) {
         if (ev.tipo === 'gol') {
           linhas.push(`⚽ ${ev.minuto}' GOOOL do ${nomeDoClube(ev.clube_id)}! ${ev.gol.narracao || `${ev.gol.nome} marca!`}`)
@@ -187,6 +213,7 @@ export default function PartidaAoVivoManager({
 
   function pularProFinal() {
     if (!solo) return
+    tocarApito('final', mudoRef.current)
     setEstado((atual) => {
       let e = atual
       while (!e.encerrada) e = avancarMinuto(e).estado
@@ -335,7 +362,7 @@ export default function PartidaAoVivoManager({
             🔴 Ao vivo de verdade · {competicao}
           </p>
           <button type="button"
-            onClick={() => { const novo = !mudo; setMudo(novo); definirMudo(novo) }}
+            onClick={() => { const novo = !mudo; setMudo(novo); definirMudo(novo); if (!novo) tocarTesteSomGol() }}
             aria-label={mudo ? 'Ligar som do gol' : 'Mutar som do gol'}
             className="rounded-full bg-white/10 px-3 py-1 text-xs font-black ring-1 ring-white/25">
             {mudo ? '🔇 Som desligado' : '🔊 Som do gol'}

@@ -9,6 +9,7 @@ import CardJogador from '@/components/CardJogador'
 import CabecalhoClube from '@/components/CabecalhoClube'
 import RodadaAoVivoManager, { type GrupoExibicaoAoVivo } from '@/components/RodadaAoVivoManager'
 import PartidaAoVivoManager, { type ResultadoPartidaAoVivoReal } from '@/components/PartidaAoVivoManager'
+import { desbloquearSomGol, instalarDesbloqueioSomGol } from '@/utils/managerSomGol'
 import {
   ehCraque, mediaOverallElenco, energiaAposJogo, recuperarEnergia,
   diasEntreDatas, mesesSalarioDevidos, bonusArtilheiro, folhaMensal,
@@ -376,6 +377,10 @@ export default function ManagerPage() {
       setConfirmacoes([])
     }
   }, [universo?.id])
+
+  // Áudio do gol/apitos: primeiro toque em qualquer lugar do
+  // Manager já libera (Chrome Android barra som sem gesto).
+  useEffect(() => instalarDesbloqueioSomGol(), [])
 
   useEffect(() => {
     const salva = lerSessaoManager()
@@ -882,6 +887,9 @@ export default function ManagerPage() {
   // (input abaixo, salvo no banco): gira quando todos confirmarem ou
   // o prazo vencer.
   async function startRodada() {
+    // Dentro do clique do START: libera o áudio (gol/apitos) no
+    // Chrome Android, que barra som sem gesto do usuário.
+    desbloquearSomGol()
     if (!universo || !sessao || ocupado) return
     const horas = Number(prazoHoras.replace(',', '.'))
     setOcupado(true)
@@ -5301,12 +5309,12 @@ export default function ManagerPage() {
               <h2 className="text-2xl font-black italic">{ligaMundo ? `${ligaMundo.nome} · ${ligaMundo.pais}` : ligaEstrangeira ? ligaEstrangeira.competicao : NOME_DIVISAO[divisao]}{ligaEstrangeira || ligaMundo ? '' : ` · Rodada ${ultimaRodada}`}</h2>
               {jogosUltima.length > 0 && (
                 <button
-                  onClick={() => setAoVivo({
+                  onClick={() => { desbloquearSomGol(); setAoVivo({
                     titulo: `${faseAtual === 'estadual' ? 'Estaduais' : 'Brasileiro'} · Rodada ${faseAtual === 'estadual' ? rodadaFase : ultimaRodada}`,
                     jogos: jogos.filter((j) => j.rodada === (faseAtual === 'estadual' ? rodadaFase : ultimaRodada) &&
                       (faseAtual !== 'estadual' || ehCompeticaoEstadual(j.competicao))) as unknown as JogoAoVivo[],
                     jornal: ultimaRodadaSimulada?.jornal || null, modo: 'replay', inicio: null,
-                  })}
+                  }) }}
                   className="rounded-full bg-emerald-400 px-4 py-2 text-sm font-black text-black">
                   ▶️ Assistir rodada minuto a minuto
                 </button>
