@@ -98,6 +98,22 @@ t('máquina escala sozinha conforme a força', () => {
   assert.equal(escalacaoMaquina(65).formacao, '5-3-2')
 })
 
+t('máquina tem identidade por clube, sem todo forte em pressão total', () => {
+  const taticasFortes = new Set()
+  for (let i = 0; i < 200; i++) {
+    const e = escalacaoMaquina(82, 50, 'clube-forte-' + i)
+    taticasFortes.add(e.tatica)
+    // Determinístico: mesmo clube, mesma identidade.
+    assert.deepEqual(escalacaoMaquina(82, 50, 'clube-forte-' + i), e)
+  }
+  assert.ok(taticasFortes.has('pressao_total'))
+  assert.ok(taticasFortes.has('ofensiva'))
+  assert.ok(taticasFortes.has('equilibrada'))
+  const taticasFracas = new Set()
+  for (let i = 0; i < 200; i++) taticasFracas.add(escalacaoMaquina(65, 50, 'clube-fraco-' + i).tatica)
+  assert.ok(taticasFracas.has('defensiva') && taticasFracas.has('equilibrada'))
+})
+
 t('jornal sai com manchete, goleada e média de gols', () => {
   const jornal = gerarJornalRodada('Estaduais', 1, [
     { competicao: 'Paulistão', mandante: 'Palmeiras', visitante: 'Santos', gols_mandante: 4, gols_visitante: 0 },

@@ -214,14 +214,28 @@ export type JogoManager = {
   status?: string
 }
 
+// Calibração de gols (Bruno, 2026-12-29: "tem saído muitos gols").
+// Medido na Liga Tinti: 4.119 jogos, média 3,18 — mas polarizada:
+// força média 78+ (pressão total dos dois lados) = 5,43 gols/jogo e
+// Paulistão A1 = 4,69, contra 1,03 entre clubes fracos (defensiva dos
+// dois lados). A causa: bônus de ataque + exposição somavam nos dois
+// times ao mesmo tempo. Agora tática/formação mexem pouco no total e
+// mais na repartição: ofensiva marca mais e cede espaço atrás,
+// defensiva fecha os dois lados. Simulação com os pares reais de
+// força da Liga Tinti: média 3,18 -> 2,63, faixa forte 5,36 -> 3,12,
+// faixa fraca 1,04 -> 2,14 (futebol real: ~2,5-2,8 no geral).
 const ATAQUE: Record<string, number> = {
-  defensiva: -0.35, equilibrada: 0, ofensiva: 0.35, pressao_total: 0.55,
+  defensiva: -0.16, equilibrada: 0, ofensiva: 0.13, pressao_total: 0.18,
 }
-const DEFESA: Record<string, number> = {
-  defensiva: 0.4, equilibrada: 0, ofensiva: -0.3, pressao_total: -0.5,
+/** Quanto a tática do defensor abre espaço pro ataque adversário. */
+const EXPOSICAO: Record<string, number> = {
+  defensiva: -0.1, equilibrada: 0, ofensiva: 0.07, pressao_total: 0.1,
 }
 const FORMACAO_ATAQUE: Record<string, number> = {
-  '4-4-2': 0, '4-3-3': 0.25, '3-5-2': 0.1, '4-2-3-1': 0.15, '5-3-2': -0.25,
+  '4-4-2': 0, '4-3-3': 0.06, '3-5-2': 0.03, '4-2-3-1': 0.04, '5-3-2': -0.06,
+}
+const FORMACAO_EXPOSICAO: Record<string, number> = {
+  '4-4-2': 0, '4-3-3': 0.03, '3-5-2': 0.02, '4-2-3-1': 0.02, '5-3-2': -0.04,
 }
 
 function poisson(lambda: number, rand: () => number): number {
@@ -242,15 +256,17 @@ function esperadoGols(
   mandante: boolean,
   multiplicador = 1
 ): number {
-  const diffForca = (Number(ataque.forca) - Number(defesa.forca)) * 0.055
+  const diffForca = (Number(ataque.forca) - Number(defesa.forca)) * 0.04
   const moral =
-    ((Number(ataque.moral_elenco ?? 50) - 50) + (Number(ataque.moral_torcida ?? 50) - 50) / 2) * 0.004
+    ((Number(ataque.moral_elenco ?? 50) - 50) + (Number(ataque.moral_torcida ?? 50) - 50) / 2) * 0.003
   const tatica =
     (ATAQUE[ataque.tatica || 'equilibrada'] ?? 0) +
-    (DEFESA[defesa.tatica || 'equilibrada'] ?? 0) * -1 +
-    (FORMACAO_ATAQUE[ataque.formacao || '4-4-2'] ?? 0)
-  const base = 1.32 + (mandante ? 0.28 : 0)
-  return Math.min(4.2, Math.max(0.15, (base + diffForca + moral + tatica) * multiplicador))
+    (EXPOSICAO[defesa.tatica || 'equilibrada'] ?? 0) +
+    (FORMACAO_ATAQUE[ataque.formacao || '4-4-2'] ?? 0) +
+    (FORMACAO_EXPOSICAO[defesa.formacao || '4-4-2'] ?? 0)
+  // Times iguais e equilibrados: 1,45 x 1,18 = 2,63 gols esperados.
+  const base = 1.18 + (mandante ? 0.27 : 0)
+  return Math.min(3.6, Math.max(0.18, (base + diffForca + moral + tatica) * multiplicador))
 }
 
 /** Simula um jogo. rand injetável pra teste determinístico. */

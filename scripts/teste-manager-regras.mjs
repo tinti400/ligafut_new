@@ -133,5 +133,46 @@ confere('partida: eventos ordenados por minuto',
   partida.eventos.every((e, i, arr) => i === 0 || arr[i - 1].minuto <= e.minuto))
 
 
+// Calibração de gols (Bruno, 2026-12-29): média realista em massa,
+// sem polarizar forte x forte (era 5,4/jogo) nem fraco x fraco (1,0).
+{
+  let semente5 = 2026
+  const rand5 = () => { semente5 = (semente5 * 1103515245 + 12345) % 2147483648; return semente5 / 2147483648 }
+  const media = (mandante, visitante, n = 20000) => {
+    let total = 0, empates = 0, zeroZero = 0, quatroMais = 0
+    for (let i = 0; i < n; i++) {
+      const j = simularJogo(mandante, visitante, rand5)
+      total += j.gols_mandante + j.gols_visitante
+      if (j.gols_mandante === j.gols_visitante) empates++
+      if (j.gols_mandante + j.gols_visitante === 0) zeroZero++
+      if (j.gols_mandante + j.gols_visitante >= 4) quatroMais++
+    }
+    return { media: total / n, empates: empates / n, zeroZero: zeroZero / n, quatroMais: quatroMais / n }
+  }
+  const iguais = media(clube('a', 75), clube('b', 75))
+  confere(`calibração: iguais equilibrados ~2,6 gols/jogo (${iguais.media.toFixed(2)})`,
+    iguais.media > 2.4 && iguais.media < 2.85)
+  confere(`calibração: empate e 0x0 realistas (${(iguais.empates * 100).toFixed(0)}% / ${(iguais.zeroZero * 100).toFixed(0)}%)`,
+    iguais.empates > 0.2 && iguais.empates < 0.3 && iguais.zeroZero > 0.04 && iguais.zeroZero < 0.11)
+  const fortes = media(
+    clube('a', 80, { tatica: 'pressao_total', formacao: '4-3-3' }),
+    clube('b', 80, { tatica: 'pressao_total', formacao: '4-3-3' }))
+  confere(`calibração: pressão x pressão não explode (${fortes.media.toFixed(2)}/jogo)`,
+    fortes.media > 2.9 && fortes.media < 3.7)
+  const fracos = media(
+    clube('a', 65, { tatica: 'defensiva', formacao: '5-3-2' }),
+    clube('b', 65, { tatica: 'defensiva', formacao: '5-3-2' }))
+  confere(`calibração: defensiva x defensiva não seca (${fracos.media.toFixed(2)}/jogo)`,
+    fracos.media > 1.7 && fracos.media < 2.5)
+  // Zebra continua existindo: fraco visitante vence o forte às vezes.
+  let zebras = 0
+  for (let i = 0; i < 20000; i++) {
+    const j = simularJogo(clube('forte', 88), clube('fraco', 68), rand5)
+    if (j.gols_visitante > j.gols_mandante) zebras++
+  }
+  confere(`calibração: zebra existe mas é rara (${(zebras / 200).toFixed(1)}%)`,
+    zebras / 20000 > 0.01 && zebras / 20000 < 0.12)
+}
+
 console.log(falhas ? `\n${falhas} falha(s)` : '\nTodos os testes passaram')
 process.exit(falhas ? 1 : 0)

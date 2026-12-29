@@ -98,15 +98,48 @@ export function formatarTempoRestante(ms: number): string {
 }
 
 /**
- * Máquina escala sozinha: clube forte pressiona, clube fraco se fecha.
- * Determinístico por força/moral pra não virar loteria a cada rodada.
+ * Máquina escala sozinha: clube forte pressiona mais, clube fraco se
+ * fecha mais — mas com identidade própria por clube (semente = id do
+ * clube), não todo mundo da mesma faixa com a mesma tática. Sem isso,
+ * liga de clubes fortes virava pressão total x pressão total e a
+ * média ia a 5,4 gols/jogo (Bruno, 2026-12-29). Determinístico:
+ * mesmo clube, mesma identidade a cada rodada.
  */
-export function escalacaoMaquina(forca: number, moralElenco = 50): { formacao: string; tatica: string } {
-  if (forca >= 78) return { formacao: '4-3-3', tatica: 'pressao_total' }
-  if (forca >= 74) return { formacao: '4-2-3-1', tatica: 'ofensiva' }
-  if (forca >= 70) return { formacao: '4-4-2', tatica: moralElenco >= 60 ? 'ofensiva' : 'equilibrada' }
-  if (forca >= 67) return { formacao: '3-5-2', tatica: 'equilibrada' }
-  return { formacao: '5-3-2', tatica: 'defensiva' }
+export function escalacaoMaquina(
+  forca: number,
+  moralElenco = 50,
+  semente = ''
+): { formacao: string; tatica: string } {
+  // Hash estável da semente -> 0..99 (sem semente, 0 = opção principal).
+  let hash = 0
+  for (let i = 0; i < semente.length; i++) {
+    hash = (hash * 31 + semente.charCodeAt(i)) >>> 0
+  }
+  const sorteio = semente ? hash % 100 : 0
+  if (forca >= 78) {
+    if (sorteio < 40) return { formacao: '4-3-3', tatica: 'pressao_total' }
+    if (sorteio < 80) return { formacao: '4-2-3-1', tatica: 'ofensiva' }
+    return { formacao: '4-2-3-1', tatica: 'equilibrada' }
+  }
+  if (forca >= 74) {
+    return sorteio < 50
+      ? { formacao: '4-2-3-1', tatica: 'ofensiva' }
+      : { formacao: '4-4-2', tatica: 'equilibrada' }
+  }
+  if (forca >= 70) {
+    return {
+      formacao: '4-4-2',
+      tatica: moralElenco >= 60 || sorteio < 25 ? 'ofensiva' : 'equilibrada',
+    }
+  }
+  if (forca >= 67) {
+    return sorteio < 70
+      ? { formacao: '3-5-2', tatica: 'equilibrada' }
+      : { formacao: '5-3-2', tatica: 'defensiva' }
+  }
+  return sorteio < 60
+    ? { formacao: '5-3-2', tatica: 'defensiva' }
+    : { formacao: '5-3-2', tatica: 'equilibrada' }
 }
 
 export type JogoJornal = {

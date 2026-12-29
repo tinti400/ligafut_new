@@ -1213,7 +1213,7 @@ export default function ManagerPage() {
       if (conf) resultado = { ...clube, formacao: conf.formacao, tatica: conf.tatica }
       else if (clube.dono_manager_id) resultado = clube
       else {
-        const maq = escalacaoMaquina(clube.forca, clube.moral_elenco)
+        const maq = escalacaoMaquina(clube.forca, clube.moral_elenco, clube.id)
         resultado = { ...clube, formacao: maq.formacao, tatica: maq.tatica }
       }
       cacheEscalacao.set(clube.id, resultado)
@@ -1240,7 +1240,7 @@ export default function ManagerPage() {
         })
       }
       else if (!clube.dono_manager_id) {
-        const maq = escalacaoMaquina(clube.forca, clube.moral_elenco)
+        const maq = escalacaoMaquina(clube.forca, clube.moral_elenco, clube.id)
         const esc = autoEscalar(elenco, maq.formacao)
         const slots = slotsDaFormacao(maq.formacao)
         resultado = elenco.map((j) => {
@@ -2457,7 +2457,7 @@ export default function ManagerPage() {
     if (!souTecnico) {
       const formacao = clube.dono_manager_id
         ? clube.formacao
-        : escalacaoMaquina(clube.forca, clube.moral_elenco).formacao
+        : escalacaoMaquina(clube.forca, clube.moral_elenco, clube.id).formacao
       const esc = clube.dono_manager_id
         ? escalacaoSalva(elenco, formacao)
         : autoEscalar(elenco, formacao)
