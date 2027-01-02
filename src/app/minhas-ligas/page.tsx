@@ -28,6 +28,7 @@ import {
   type PlataformaSolicitacao,
 } from '@/utils/plataforma'
 import BotaoSair from '@/components/BotaoSair'
+import BotaoOficializarLiga from '@/components/BotaoOficializarLiga'
 import { lerSessao, ativarClube, ativarLigaComoDono, clubeDaLiga, PAGINA_DO_TIME, type ClubeDoUsuario } from '@/utils/sessao'
 import { formatarTelefone, whatsappValido } from '@/utils/moeda'
 
@@ -607,6 +608,7 @@ export default function MinhasLigasPage() {
                   Entrar nesta liga →
                 </button>
               )}
+              <BotaoOficializarLiga ligaId={liga.id} />
               <details className="mt-3 rounded-2xl bg-black/30 px-3 py-2 ring-1 ring-white/10">
                 <summary className="cursor-pointer text-xs font-black text-white/65">🪙 Número de pagamento</summary>
                 <div className="mt-2 flex gap-2">

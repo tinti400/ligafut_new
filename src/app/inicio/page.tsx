@@ -189,6 +189,20 @@ export default function InicioPage() {
             ))}
           </div>
 
+          <Link href="/liga-das-ligas"
+            className="group mt-6 flex items-center gap-3 rounded-3xl bg-black/45 px-5 py-4 ring-1 ring-yellow-300/50 backdrop-blur transition hover:-translate-y-0.5 hover:ring-yellow-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300">
+            <span className="text-3xl" aria-hidden>🏆</span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-lg font-black uppercase italic leading-tight">
+                Liga das <span className="bg-gradient-to-r from-yellow-200 to-[#22ff88] bg-clip-text text-transparent">Ligas</span>
+              </span>
+              <span className="block truncate text-sm font-semibold text-white/75">
+                Ranking nacional de técnicos · seu card, sua posição no Brasil
+              </span>
+            </span>
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-r from-yellow-300 to-[#22ff88] text-lg font-black text-black transition group-hover:translate-x-1" aria-hidden>→</span>
+          </Link>
+
           <div className="mt-6 flex items-center justify-center gap-4">
             <Link href={ehAdm ? '/minhas-ligas' : '/administrador'}
               className="rounded-full bg-black/35 px-4 py-2 text-xs font-black text-yellow-200/90 ring-1 ring-yellow-300/40 backdrop-blur transition hover:bg-yellow-300 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300">

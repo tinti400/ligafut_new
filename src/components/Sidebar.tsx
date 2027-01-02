@@ -264,6 +264,9 @@ export default function Sidebar() {
             <NavLink href="/vitrine">
               <Item emoji="🏟️" label="Vitrine de Ligas" curto="Vitrine" />
             </NavLink>
+            <NavLink href="/liga-das-ligas">
+              <Item emoji="🏆" label="Liga das Ligas" curto="Ranking" />
+            </NavLink>
             <NavLink href="/minhas-ligas">
               <Item emoji="👑" label="Minhas Ligas" curto="Ligas" />
             </NavLink>
