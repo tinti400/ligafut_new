@@ -16,24 +16,24 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Usuário e senha são obrigatórios." }, { status: 400 });
     }
 
-    const { data, error } = await supabase
-      .from("usuarios")
-      .select("id, usuario, nome, id_time, nome_time")
-      .eq("usuario", usuario)
-      .eq("senha", senha)
-      .single();
+    // Via RPC (hash no banco); tabela usuarios sem acesso direto com RLS.
+    const { data, error } = await supabase.rpc("autenticar_usuario", {
+      p_usuario: String(usuario).trim().toLowerCase(),
+      p_senha: String(senha),
+    });
 
-    if (error || !data) {
+    if (error || !data?.ok) {
       return NextResponse.json({ error: "Usuário ou senha inválidos." }, { status: 401 });
     }
 
     return NextResponse.json({
       sucesso: true,
-      id: data.id,
+      id: data.usuario_id,
       usuario: data.usuario,
       nome: data.nome,
-      id_time: data.id_time,
-      nome_time: data.nome_time
+      administrador: data.administrador,
+      clubes: data.clubes,
+      precisa_trocar_senha: data.precisa_trocar_senha
     });
   } catch (err: any) {
     console.error("Erro inesperado na API de login:", err.message);
