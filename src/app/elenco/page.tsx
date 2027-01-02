@@ -6,7 +6,7 @@ import OlheiroElenco from '@/components/OlheiroElenco'
 import CabecalhoClube from '@/components/CabecalhoClube'
 import { proxyFoto } from '@/utils/fotoJogador'
 import { calcularSalario } from '@/utils/salario'
-import { divisaoVendaMercado } from '@/utils/mercadoRegras'
+import { divisaoVendaMercado, validarVendaMercado } from '@/utils/mercadoRegras'
 import { clubeRealComLiga } from '@/utils/ligaClubeReal'
 import { MULTA, multaRescisoria, multiplicadorMulta, statusJanela, calcularRenovacao, validarRenovacao, bloqueadoVendaMercado } from '@/utils/multa'
 import { useEffect, useMemo, useState } from 'react'
@@ -580,28 +580,45 @@ export default function ElencoPage() {
   const renovarJogador = async (jogador: Jogador, pct: number) => {
     const { id_time } = getTimeLogadoLocal()
     if (!id_time) { toast.error('Time não identificado.'); return }
-    const { data: cfg } = await supabase.from('configuracoes').select('aberto, abre_em, fecha_em').eq('id', 'estado_mercado').maybeSingle()
+    // Relê janela, temporada, contagem e o jogador na hora: a contagem da
+    // tela ficava velha e duas abas furavam o limite de 3 (o banco também
+    // trava via trigger validar_renovacao_contrato).
+    const [{ data: cfg }, { data: rod }, { data: jogadorFresh }] = await Promise.all([
+      supabase.from('configuracoes').select('aberto, abre_em, fecha_em').eq('id', 'estado_mercado').maybeSingle(),
+      supabase.from('rodadas').select('temporada').order('temporada', { ascending: false }).limit(1),
+      supabase.from('elenco').select('id, valor, overall, renovado_temporada').eq('id', jogador.id).maybeSingle(),
+    ])
     const st = statusJanela(cfg); setJanela(st)
+    const temporada = Number(rod?.[0]?.temporada || temporadaAtual || 1)
+    setTemporadaAtual(temporada)
+    const { count: usadasAgora } = await supabase
+      .from('renovacoes_contrato')
+      .select('id', { count: 'exact', head: true })
+      .eq('id_time', id_time)
+      .eq('temporada', temporada)
+    const usadas = usadasAgora ?? renovacoesUsadas
+    setRenovacoesUsadas(usadas)
     const validacao = validarRenovacao({
       janelaAberta: st.aberta, pct,
-      renovacoesNaTemporada: renovacoesUsadas,
-      jaRenovouNaTemporada: Number(jogador.renovado_temporada || 0) === temporadaAtual,
+      renovacoesNaTemporada: usadas,
+      jaRenovouNaTemporada: Number(jogadorFresh?.renovado_temporada ?? jogador.renovado_temporada ?? 0) === temporada,
     })
     if (!validacao.ok) { toast.error(validacao.erro || 'Renovação bloqueada.'); return }
-    const calc = calcularRenovacao(Number(jogador.valor || 0), jogador.overall, pct)
-    if (!window.confirm(`Renovar ${jogador.nome} com +${pct}% no valor?\nValor: ${formatBRL(jogador.valor)} → ${formatBRL(calc.novoValor)}\nSalário: ${formatBRL(calc.novoSalario)}/mês\nMulta nova: ${formatBRL(calc.novaMulta)}\nEle só poderá ser vendido ao mercado na próxima temporada.`)) return
+    const valorAtual = Number(jogadorFresh?.valor ?? jogador.valor ?? 0)
+    const calc = calcularRenovacao(valorAtual, jogadorFresh?.overall ?? jogador.overall, pct)
+    if (!window.confirm(`Renovar ${jogador.nome} com +${pct}% no valor?\nValor: ${formatBRL(valorAtual)} → ${formatBRL(calc.novoValor)}\nSalário: ${formatBRL(calc.novoSalario)}/mês\nMulta nova: ${formatBRL(calc.novaMulta)}\nEle só poderá ser vendido ao mercado na próxima temporada.`)) return
     setRenovandoId(jogador.id)
     try {
       const { error: errRen } = await supabase.from('renovacoes_contrato').insert({
         id_time, elenco_id: jogador.id, nome_jogador: jogador.nome,
-        temporada: temporadaAtual, percentual: pct,
-        valor_antes: Number(jogador.valor || 0), valor_depois: calc.novoValor,
+        temporada, percentual: pct,
+        valor_antes: valorAtual, valor_depois: calc.novoValor,
       })
       if (errRen) throw errRen
       const { error } = await supabase.from('elenco').update({
         valor: calc.novoValor, salario: calc.novoSalario,
-        renovado_temporada: temporadaAtual,
-        bloqueado_mercado_ate_temporada: temporadaAtual,
+        renovado_temporada: temporada,
+        bloqueado_mercado_ate_temporada: temporada,
       }).eq('id', jogador.id)
       if (error) throw error
       await registrarNoBID({ tipo_evento: 'renovacao_contrato', descricao: `📄 ${nomeTime || 'Clube'} renovou com ${jogador.nome}: valor +${pct}% (${formatBRL(calc.novoValor)}), multa agora é ${formatBRL(calc.novaMulta)}.`, id_time1: id_time, valor: calc.novoValor })
@@ -641,18 +658,27 @@ export default function ElencoPage() {
       return
     }
 
-    const bloqueadosPorJogos = jogadoresSelecionados.filter((j) => Number(j.jogos || 0) < 3)
-
-    if (bloqueadosPorJogos.length > 0) {
-      const nomesBloqueados = bloqueadosPorJogos
-        .map((j) => `${j.nome} (${Number(j.jogos || 0)}/3 jogos)`)
-        .join(', ')
-
-      toast.error(
-        `Venda bloqueada: ${nomesBloqueados}. O jogador precisa ter pelo menos 3 jogos para ser vendido ao mercado.`,
-        { duration: 7000 }
-      )
-
+    // Mesma validação da venda individual, agora também no lote: janela
+    // (rebuscada na hora, não o estado local), bloqueio de renovado e
+    // 3 jogos. Antes a seleção múltipla furava janela e renovado.
+    const { data: cfgJanela } = await supabase
+      .from('configuracoes')
+      .select('aberto, abre_em, fecha_em')
+      .eq('id', 'estado_mercado')
+      .maybeSingle()
+    const stJanela = statusJanela(cfgJanela)
+    setJanela(stJanela)
+    const validacaoVenda = validarVendaMercado({
+      janelaAberta: stJanela.aberta,
+      motivoJanela: stJanela.motivo,
+      jogadores: jogadoresSelecionados.map((j) => ({
+        nome: j.nome,
+        jogos: j.jogos,
+        bloqueadoRenovado: bloqueadoVendaMercado(j.bloqueado_mercado_ate_temporada, temporadaAtual),
+      })),
+    })
+    if (!validacaoVenda.ok) {
+      toast.error(validacaoVenda.erro || 'Venda bloqueada.', { duration: 7000 })
       return
     }
 

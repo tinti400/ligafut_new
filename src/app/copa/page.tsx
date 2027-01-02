@@ -15,6 +15,7 @@ import {
   simularPenaltis,
   premiacaoCopaJogo,
   premiosFinaisCopa,
+  liquidacaoCopaJogo,
 } from "@/utils/copaRegras";
 import {
   FiRefreshCw,
@@ -1705,33 +1706,6 @@ export default function CopaPage() {
     );
   }
 
-  async function premiarTime(
-    timeId: string,
-    golsPro: number,
-    golsContra: number,
-  ) {
-    const valor = premiacaoCopaJogo(golsPro, golsContra);
-
-    await supabase.rpc("atualizar_saldo", { id_time: timeId, valor });
-    await supabase.from("movimentacoes").insert({
-      id_time: timeId,
-      tipo: "premiacao_copa",
-      valor,
-      descricao: "Premiação por desempenho na Copa",
-      data: new Date().toISOString(),
-    });
-
-    await supabase.from("bid").insert({
-      tipo_evento: "bonus",
-      descricao: "Premiação por desempenho na Copa",
-      id_time1: timeId,
-      valor,
-      data_evento: new Date().toISOString(),
-    });
-
-    return valor;
-  }
-
   async function salvarPlacar(
     jogo: Jogo,
     g1: number,
@@ -1887,86 +1861,85 @@ export default function CopaPage() {
 
       const participacaoTime1 = COPA_PARTICIPACAO_POR_JOGO;
       const participacaoTime2 = COPA_PARTICIPACAO_POR_JOGO;
+      const premiacaoTime1 = premiacaoCopaJogo(g1, g2);
+      const premiacaoTime2 = premiacaoCopaJogo(g2, g1);
+      const folhaTime1 = await somarSalarios(jogo.id_time1);
+      const folhaTime2 = await somarSalarios(jogo.id_time2);
 
-      // 3. Só premiação + participação. Estádio/renda removidos.
-      const premiacaoTime1 = await premiarTime(jogo.id_time1, g1, g2);
-      const premiacaoTime2 = await premiarTime(jogo.id_time2, g2, g1);
-
-      await supabase.rpc("atualizar_saldo", {
-        id_time: jogo.id_time1,
-        valor: participacaoTime1,
+      // Liquidação com piso de saldo em zero (liquidacaoCopaJogo): créditos
+      // entram primeiro, salário cobra só até onde o caixa alcança e o
+      // restante vira dívida registrada — eliminado nos grupos não fica
+      // negativo sem trava, e nenhum dinheiro é inventado/perdoado calado.
+      const { data: saldosAntes } = await supabase
+        .from("times")
+        .select("id, saldo")
+        .in("id", [jogo.id_time1, jogo.id_time2]);
+      const saldoDe = (id: string) =>
+        Number((saldosAntes || []).find((t: any) => t.id === id)?.saldo || 0);
+      const liq1 = liquidacaoCopaJogo({
+        saldoAntes: saldoDe(jogo.id_time1),
+        participacao: participacaoTime1,
+        premiacao: premiacaoTime1,
+        salarios: folhaTime1,
       });
-
-      await supabase.rpc("atualizar_saldo", {
-        id_time: jogo.id_time2,
-        valor: participacaoTime2,
+      const liq2 = liquidacaoCopaJogo({
+        saldoAntes: saldoDe(jogo.id_time2),
+        participacao: participacaoTime2,
+        premiacao: premiacaoTime2,
+        salarios: folhaTime2,
       });
+      // salarios_time* guarda o COBRADO: o estorno de excluirPlacar fica exato.
+      const salariosTime1 = liq1.salarioCobrado;
+      const salariosTime2 = liq2.salarioCobrado;
 
-      const salariosTime1 = await somarSalarios(jogo.id_time1);
-      const salariosTime2 = await somarSalarios(jogo.id_time2);
-
-      await supabase.rpc("atualizar_saldo", {
-        id_time: jogo.id_time1,
-        valor: -salariosTime1,
-      });
-
-      await supabase.rpc("atualizar_saldo", {
-        id_time: jogo.id_time2,
-        valor: -salariosTime2,
-      });
+      await supabase.rpc("atualizar_saldo", { id_time: jogo.id_time1, valor: liq1.delta });
+      await supabase.rpc("atualizar_saldo", { id_time: jogo.id_time2, valor: liq2.delta });
 
       await ajustarJogosElenco(jogo.id_time1, 1);
       await ajustarJogosElenco(jogo.id_time2, 1);
 
       const agora = new Date().toISOString();
+      const fmt = (v: number) => v.toLocaleString("pt-BR");
 
-      await supabase.from("movimentacoes").insert([
-        {
-          id_time: jogo.id_time1,
-          tipo: "participacao_copa",
-          valor: participacaoTime1,
-          descricao: "Participação fixa por jogo da Copa",
-          data: agora,
-        },
-        {
-          id_time: jogo.id_time2,
-          tipo: "participacao_copa",
-          valor: participacaoTime2,
-          descricao: "Participação fixa por jogo da Copa",
-          data: agora,
-        },
-        {
-          id_time: jogo.id_time1,
-          tipo: "salario_copa",
-          valor: salariosTime1,
-          descricao: "Desconto de salários após jogo da Copa",
-          data: agora,
-        },
-        {
-          id_time: jogo.id_time2,
-          tipo: "salario_copa",
-          valor: salariosTime2,
-          descricao: "Desconto de salários após jogo da Copa",
-          data: agora,
-        },
-      ]);
+      const movs: any[] = [
+        { id_time: jogo.id_time1, tipo: "participacao_copa", valor: participacaoTime1, descricao: "Participação fixa por jogo da Copa", data: agora },
+        { id_time: jogo.id_time2, tipo: "participacao_copa", valor: participacaoTime2, descricao: "Participação fixa por jogo da Copa", data: agora },
+        { id_time: jogo.id_time1, tipo: "premiacao_copa", valor: premiacaoTime1, descricao: "Premiação por desempenho na Copa", data: agora },
+        { id_time: jogo.id_time2, tipo: "premiacao_copa", valor: premiacaoTime2, descricao: "Premiação por desempenho na Copa", data: agora },
+        // Débito com sinal negativo (antes gravava positivo = entrada no extrato).
+        { id_time: jogo.id_time1, tipo: "salario_copa", valor: -salariosTime1, descricao: "Desconto de salários após jogo da Copa", data: agora },
+        { id_time: jogo.id_time2, tipo: "salario_copa", valor: -salariosTime2, descricao: "Desconto de salários após jogo da Copa", data: agora },
+      ];
+      if (liq1.salarioPendente > 0) {
+        movs.push({ id_time: jogo.id_time1, tipo: "divida_salario_copa", valor: -liq1.salarioPendente, descricao: `Folha da Copa não coberta pelo caixa (piso zero): dívida de R$ ${fmt(liq1.salarioPendente)} registrada`, data: agora });
+      }
+      if (liq2.salarioPendente > 0) {
+        movs.push({ id_time: jogo.id_time2, tipo: "divida_salario_copa", valor: -liq2.salarioPendente, descricao: `Folha da Copa não coberta pelo caixa (piso zero): dívida de R$ ${fmt(liq2.salarioPendente)} registrada`, data: agora });
+      }
+      await supabase.from("movimentacoes").insert(movs);
 
       await supabase.from("bid").insert([
         {
           tipo_evento: "bonus",
-          descricao: `Premiação da Copa: ${nomeTime(jogo.id_time1)}`,
+          descricao: `Premiação da Copa: ${nomeTime(jogo.id_time1)}${liq1.salarioPendente > 0 ? ` (folha pendente de R$ ${fmt(liq1.salarioPendente)} registrada como dívida)` : ""}`,
           id_time1: jogo.id_time1,
-          valor: participacaoTime1 + premiacaoTime1 - salariosTime1,
+          valor: liq1.delta,
           data_evento: agora,
         },
         {
           tipo_evento: "bonus",
-          descricao: `Premiação da Copa: ${nomeTime(jogo.id_time2)}`,
+          descricao: `Premiação da Copa: ${nomeTime(jogo.id_time2)}${liq2.salarioPendente > 0 ? ` (folha pendente de R$ ${fmt(liq2.salarioPendente)} registrada como dívida)` : ""}`,
           id_time1: jogo.id_time2,
-          valor: participacaoTime2 + premiacaoTime2 - salariosTime2,
+          valor: liq2.delta,
           data_evento: agora,
         },
       ]);
+      if (liq1.salarioPendente > 0 || liq2.salarioPendente > 0) {
+        toast(
+          "⚠️ Caixa insuficiente pra folha da Copa: salário cobrado até o piso zero e o restante ficou registrado como dívida no extrato.",
+          { duration: 7000 }
+        );
+      }
 
       // Valorização (utils/valorizacao): gol +1%, assistência +0,5%; goleiro gol +3%, assistência +1,5%.
       // Também valoriza/desvaloriza goleiros, zagueiros e laterais pelo desempenho defensivo.

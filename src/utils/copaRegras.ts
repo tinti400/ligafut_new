@@ -175,6 +175,43 @@ export function simularPenaltis(
   return { pen1, pen2, vencedor: pen1 > pen2 ? 1 : 2 }
 }
 
+export type LiquidacaoCopaJogo = {
+  credito: number
+  salarioCobrado: number
+  /** Parte da folha que o caixa não cobriu: vira dívida registrada, não some. */
+  salarioPendente: number
+  delta: number
+  saldoDepois: number
+}
+
+/**
+ * Liquidação financeira de um jogo da copa, com piso de saldo em zero.
+ *
+ * A folha por jogo (~R$ 11,7 mi) supera participação+premiação de quem
+ * perde, e o saldo ficava negativo sem trava. Regra honesta, sem inventar
+ * dinheiro: os créditos do jogo entram primeiro e o salário é cobrado só
+ * até onde o caixa alcança (piso zero pra quem estava positivo; quem já
+ * estava negativo não afunda mais por salário da copa). O restante NÃO é
+ * perdoado em silêncio: volta como `salarioPendente` pra ser registrado
+ * como dívida no extrato (tipo divida_salario_copa) e cobrado quando o
+ * clube tiver caixa — a tela avisa e o BID mostra o líquido real.
+ */
+export function liquidacaoCopaJogo(a: {
+  saldoAntes: number
+  participacao: number
+  premiacao: number
+  salarios: number
+}): LiquidacaoCopaJogo {
+  const saldoAntes = Number(a.saldoAntes || 0)
+  const credito = Math.max(0, Number(a.participacao || 0)) + Math.max(0, Number(a.premiacao || 0))
+  const salarios = Math.max(0, Number(a.salarios || 0))
+  const disponivel = Math.max(0, saldoAntes + credito)
+  const salarioCobrado = Math.min(salarios, disponivel)
+  const salarioPendente = salarios - salarioCobrado
+  const delta = credito - salarioCobrado
+  return { credito, salarioCobrado, salarioPendente, delta, saldoDepois: saldoAntes + delta }
+}
+
 /** Premiação por desempenho de um clube num jogo da copa. */
 export function premiacaoCopaJogo(golsPro: number, golsContra: number): number {
   const base =

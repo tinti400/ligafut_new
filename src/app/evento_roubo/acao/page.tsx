@@ -5,8 +5,8 @@ import { useEffect, useMemo, useState, ReactNode, useCallback, useRef } from 're
 import { createClient } from '@/lib/supabaseLiga'
 import toast from 'react-hot-toast'
 import { useAdmin } from '@/hooks/useAdmin'
-import { ROUBO, validarRoubo, dividirPrecoRoubo } from '@/utils/rouboRegras'
-import { registrarMovimentacao } from '@/utils/registrarMovimentacao'
+import { ROUBO, ROUBO_CONFIG_ID, validarRoubo, jogadorProtegidoRoubo, embaralharOrdemRoubo } from '@/utils/rouboRegras'
+import { getLigaAtivaId } from '@/utils/ligaAtiva'
 
 /** ===== Supabase ===== */
 const supabase = createClient(
@@ -41,7 +41,7 @@ type ConfigEvento = {
 }
 
 /** ===== Regras/Constantes ===== */
-const CONFIG_ID = '56f3af29-a4ac-4a76-aeb3-35400aa2a773'
+const CONFIG_ID = ROUBO_CONFIG_ID
 const TEMPO_POR_VEZ = ROUBO.tempoPorVezSeg
 const LIMITE_POR_ALVO_POR_TIME = ROUBO.limitePorAlvoPorTime
 const LIMITE_PERDA_DEFAULT = ROUBO.limitePerdaPadrao
@@ -191,6 +191,8 @@ export default function EventoRouboPage() {
 
   // banner pós-finalização
   const [eventoFinalizado, setEventoFinalizado] = useState(false)
+  const [faseEvento, setFaseEvento] = useState<string | null>(null)
+  const [eventoAtivo, setEventoAtivo] = useState(false)
 
   /** ===== Init / Realtime ===== */
   useEffect(() => {
@@ -218,11 +220,13 @@ export default function EventoRouboPage() {
       .from('configuracoes')
       .select('ordem, vez, roubos, bloqueios, limite_perda, limite_roubo, limite_roubos_por_time, roubo_evento_num, bloqueios_persistentes, fase, vez_started_at, pausado, pausado_em, pausa_acumulada, ativo')
       .eq('id', CONFIG_ID)
-      .single<ConfigEvento>()
+      .maybeSingle<ConfigEvento>()
 
-    if (error) {
+    if (error || !data) {
       setLoading(false)
-      toast.error('Erro ao carregar evento.')
+      setFaseEvento(null)
+      setEventoAtivo(false)
+      toast.error('Evento Roubo sem estado nesta liga. O administrador precisa iniciar o evento.')
       return
     }
 
@@ -236,6 +240,8 @@ export default function EventoRouboPage() {
     setEventoNum(Number(data.roubo_evento_num ?? 0))
     setBloqPersist((data.bloqueios_persistentes || {}) as BloqPersistMap)
     setEventoFinalizado((data.fase || '') === 'finalizado')
+    setFaseEvento(data.fase ?? null)
+    setEventoAtivo(!!data.ativo)
 
     setVezStartedAt(data.vez_started_at ?? null)
     setPausado(!!data.pausado)
@@ -326,36 +332,14 @@ export default function EventoRouboPage() {
     else toast.success(`✅ ${filtrados.length} jogador(es) disponíveis.`)
   }
 
-  /** ===== Saldo: CAS com retry ===== */
-  async function ajustarSaldoCompareAndSwap(timeId: string, delta: number, saldoAtualEsperado?: number) {
-    let esperado = saldoAtualEsperado
-    if (esperado == null) {
-      const { data: t } = await supabase.from('times').select('saldo').eq('id', timeId).single()
-      esperado = t?.saldo ?? 0
-    }
-    const { data: upd, error } = await supabase
-      .from('times')
-      .update({ saldo: (esperado || 0) + delta })
-      .eq('id', timeId)
-      .eq('saldo', esperado)
-      .select('id')
-    if (!error && upd && upd.length === 1) return true
-
-    const { data: fresh } = await supabase.from('times').select('saldo').eq('id', timeId).single()
-    const freshSaldo = fresh?.saldo ?? 0
-    const { data: upd2 } = await supabase
-      .from('times')
-      .update({ saldo: freshSaldo + delta })
-      .eq('id', timeId)
-      .eq('saldo', freshSaldo)
-      .select('id')
-    return !!(upd2 && upd2.length === 1)
-  }
-
   /** ===== Modal confirmar ===== */
   function abrirConfirmacao(j: Jogador) {
+    if (!eventoAtivo || faseEvento !== 'acao') { toast.error('O Evento Roubo não está na fase de ação.'); return }
     if (!minhaVez) { toast.error('Não é a sua vez.'); return }
     if (pausado) { toast('Evento está pausado.'); return }
+    if (jogadorProtegidoRoubo({ jogadorId: j.id, jogadorNome: j.nome, bloqueiosDoAlvo: bloqueados[j.id_time], bloqueiosPersistentes: bloqPersist, eventoNum })) {
+      toast.error('Esse jogador está protegido no bloqueio e não pode ser roubado.'); return
+    }
     if (!podeRoubar(j.id_time)) { toast.error('Limites atingidos para este alvo.'); return }
     const valor = Math.floor(Number(j.valor || 0) * PERCENTUAL_ROUBO)
     setConfirmJogador(j); setConfirmValor(valor)
@@ -371,179 +355,83 @@ export default function EventoRouboPage() {
   async function roubarJogador(jogador: Jogador, valorPagoCalculado?: number) {
     if (bloqueioBotao || processandoRoubo) return
     if (!idTime) { toast.error('Identidade do time não encontrada.'); fecharConfirmacao(); return }
+    if (!eventoAtivo || faseEvento !== 'acao') { toast.error('O Evento Roubo não está na fase de ação.'); fecharConfirmacao(); return }
     const timeDaVez = ordem[vez]?.id
     if (!timeDaVez || timeDaVez !== idTime) { toast.error('Não é a sua vez.'); fecharConfirmacao(); return }
     if (pausado) { toast('Evento está pausado.'); fecharConfirmacao(); return }
+    const ligaId = getLigaAtivaId()
+    if (!ligaId) { toast.error('Liga ativa não identificada. Entre pela sua liga e tente de novo.'); fecharConfirmacao(); return }
+
+    // Espelho client-side das travas (avisa antes); quem decide é o servidor.
+    const validacaoLocal = validarRoubo({
+      idTime, idAlvo: jogador.id_time, minhaVez: true, pausado: false,
+      ativo: eventoAtivo, fase: faseEvento,
+      protegido: jogadorProtegidoRoubo({
+        jogadorId: jogador.id, jogadorNome: jogador.nome,
+        bloqueiosDoAlvo: bloqueados[jogador.id_time],
+        bloqueiosPersistentes: bloqPersist, eventoNum,
+      }),
+      saldo: Number.MAX_SAFE_INTEGER, valorJogador: jogador.valor, tamanhoElenco: 0,
+      perdasDoAlvo: totalPerdasDoAlvo(jogador.id_time), limitePerda,
+      roubosContraAlvo: jaRoubouDesseAlvo(jogador.id_time),
+      roubosTotais: totalRoubosDoMeuTime(), limiteRoubosPorTime,
+    })
+    if (!validacaoLocal.ok) { toast.error(validacaoLocal.motivo); fecharConfirmacao(); return }
+    void valorPagoCalculado
 
     setProcessandoRoubo(true); setBloqueioBotao(true)
     try {
-      const { data: cfg, error: cfgErr } = await supabase
-        .from('configuracoes')
-        .select('ordem, vez, roubos, bloqueios, limite_perda, limite_roubo, limite_roubos_por_time, roubo_evento_num, bloqueios_persistentes, pausado')
-        .eq('id', CONFIG_ID)
-        .single<ConfigEvento>()
-      if (cfgErr) { toast.error('Falha ao ler configuração.'); fecharConfirmacao(); return }
-      if (cfg?.pausado) { toast('Evento está pausado.'); fecharConfirmacao(); return }
-
-      const vezAtual = Number(cfg?.vez ?? 0)
-      const ordemIds = cfg?.ordem || []
-      const idDaVezServidor = ordemIds?.[vezAtual]
-      if (!idDaVezServidor || idDaVezServidor !== idTime) { toast.error('A vez mudou. Atualize a página.'); fecharConfirmacao(); return }
-
-      const roubosSrv = (cfg?.roubos || {}) as RoubosMap
-      const totalPerdasSrv = Object.values(roubosSrv).map((r) => r[jogador.id_time] || 0).reduce((a, b) => a + b, 0)
-      const limitePerdaSrv = cfg?.limite_perda ?? LIMITE_PERDA_DEFAULT
-      const limiteRoubosPorTimeSrv =
-        (cfg as any).limite_roubos_por_time ?? (cfg as any).limite_roubo ?? LIMITE_ROUBOS_POR_TIME_DEFAULT
-      const jaRoubouDesseSrv = (roubosSrv[idTime]?.[jogador.id_time] || 0)
-      const totalMeuSrv = Object.values(roubosSrv[idTime] || {}).reduce((a, b) => a + b, 0)
-      if (totalPerdasSrv + 1 > limitePerdaSrv) { toast.error('Esse time não pode perder mais jogadores neste evento.'); fecharConfirmacao(); return }
-      if (jaRoubouDesseSrv + 1 > LIMITE_POR_ALVO_POR_TIME) { toast.error('Você já atingiu o limite contra esse alvo (2).'); fecharConfirmacao(); return }
-      if (totalMeuSrv + 1 > limiteRoubosPorTimeSrv) { toast.error('Você atingiu o limite total de roubos neste evento.'); fecharConfirmacao(); return }
-
-      const valorPago = valorPagoCalculado != null ? valorPagoCalculado : Math.floor((jogador.valor || 0) * PERCENTUAL_ROUBO)
-
-      const [{ data: alvoInfo }, { data: meuInfo }, { count: qtdElenco }] = await Promise.all([
-        supabase.from('times').select('saldo,nome,logo_url,id').eq('id', jogador.id_time).single(),
-        supabase.from('times').select('saldo,nome,logo_url,id').eq('id', idTime).single(),
-        supabase.from('elenco').select('id', { count: 'exact', head: true }).eq('id_time', idTime)
-      ])
-      const nomeAlvo = alvoInfo?.nome || 'Time Alvo'
-      const nomeMeu = meuInfo?.nome || 'Seu Time'
-      const saldoAlvoAntes = Number(alvoInfo?.saldo || 0)
-      const saldoMeuAntes = Number(meuInfo?.saldo || 0)
-
-      // Validação completa (saldo, elenco, limites) antes de mexer em qualquer coisa
-      const validacao = validarRoubo({
-        idTime, idAlvo: jogador.id_time, minhaVez: true, pausado: false,
-        saldo: saldoMeuAntes, valorJogador: jogador.valor, tamanhoElenco: qtdElenco ?? 0,
-        perdasDoAlvo: totalPerdasSrv, limitePerda: limitePerdaSrv,
-        roubosContraAlvo: jaRoubouDesseSrv, roubosTotais: totalMeuSrv,
-        limiteRoubosPorTime: limiteRoubosPorTimeSrv,
+      // Roubo inteiro no servidor (RPC atômica): fase/ativo/vez, proteção,
+      // limites, elenco, saldo, divisão entre donos, BID e extrato. Cliente
+      // adulterado não fura a proteção por esta rota.
+      const { data, error } = await supabase.rpc('roubar_jogador_evento', {
+        p_liga_id: ligaId,
+        p_id_time: idTime,
+        p_elenco_id: jogador.id,
       })
-      if (!validacao.ok) { toast.error(validacao.motivo); fecharConfirmacao(); return }
-
-      // Claim dos contadores primeiro (anti-duplo-clique/duas abas): só passa quem
-      // conseguir gravar sobre o estado lido; o outro aborta sem mexer em nada.
-      const atualizadoClaim: RoubosMap = JSON.parse(JSON.stringify(cfg?.roubos || {}))
-      if (!atualizadoClaim[idTime]) atualizadoClaim[idTime] = {}
-      atualizadoClaim[idTime][jogador.id_time] = (atualizadoClaim[idTime][jogador.id_time] || 0) + 1
-      const { data: claim } = await supabase.from('configuracoes')
-        .update({ roubos: atualizadoClaim })
-        .eq('id', CONFIG_ID)
-        .eq('roubos', JSON.stringify(cfg?.roubos || {}))
-        .select('id')
-      if (!claim || claim.length === 0) { toast.error('Outro roubo foi processado agora. Atualize e tente de novo.'); fecharConfirmacao(); return }
-      const desfazerClaim = async () => {
-        await supabase.from('configuracoes').update({ roubos: cfg?.roubos || {} }).eq('id', CONFIG_ID)
+      if (error) {
+        toast.error(`Não foi possível processar o roubo: ${error.message}`)
+        fecharConfirmacao()
+        return
+      }
+      if (!data?.ok) {
+        toast.error(data?.erro || 'Roubo bloqueado pelas regras do evento.')
+        fecharConfirmacao()
+        await carregarEvento()
+        return
       }
 
-      // 1) Débito do ladrão ANTES da transferência (sem saldo = sem roubo)
-      const debitei = await ajustarSaldoCompareAndSwap(idTime, -valorPago, saldoMeuAntes)
-      if (!debitei) { await desfazerClaim(); toast.error('Não foi possível debitar seu caixa. Roubo cancelado.'); fecharConfirmacao(); return }
-
-      // 2) Transferência do jogador (condicional no id_time); falhou = estorna débito e claim
-      const { data: updJog, error: errJog } = await supabase
-        .from('elenco')
-        .update({ id_time: idTime, percentual: 100 })
-        .eq('id', jogador.id)
-        .eq('id_time', jogador.id_time)
-        .select('id')
-      if (errJog || !updJog || updJog.length === 0) {
-        await ajustarSaldoCompareAndSwap(idTime, +valorPago)
-        await desfazerClaim()
-        toast.error('Outro time levou esse jogador primeiro.'); fecharConfirmacao(); return
-      }
-
-      // 3) Crédito dividido entre os donos dos direitos (vítima e sócio, se fracionado)
-      const { data: donos } = await supabase.from('direitos_federativos')
-        .select('id_time, percentual').eq('elenco_id', jogador.id)
-      const partes = dividirPrecoRoubo(valorPago, (donos || []) as any, jogador.id_time)
-      for (const parte of partes) {
-        if (parte.valor > 0) await ajustarSaldoCompareAndSwap(parte.id_time, +parte.valor)
-      }
-      await supabase.from('direitos_federativos').delete().eq('elenco_id', jogador.id)
-
-      const { data: timesFresh } = await supabase
-        .from('times')
-        .select('id,nome,logo_url,saldo')
-        .in('id', [idTime, jogador.id_time])
-
-      const freshMeu = timesFresh?.find(t => t.id === idTime)
-      const freshAlvo = timesFresh?.find(t => t.id === jogador.id_time)
-      const saldoMeuDepois = Number(freshMeu?.saldo ?? (saldoMeuAntes - valorPago))
-      const saldoAlvoDepois = Number(freshAlvo?.saldo ?? (saldoAlvoAntes + valorPago))
-
-      // 3) Atualiza contadores/bloqueios
-      const atualizado: RoubosMap = atualizadoClaim
-
-      const bloqAtual: BloqueadosMap = { ...(cfg?.bloqueios || {}) }
-      const listaNovo = Array.isArray(bloqAtual[idTime]) ? bloqAtual[idTime] : []
-      const existe = listaNovo.some((b) => (b.id ? b.id === jogador.id : b.nome === jogador.nome))
-      if (!existe) {
-        listaNovo.push({ id: jogador.id, nome: jogador.nome, posicao: jogador.posicao })
-        bloqAtual[idTime] = listaNovo
-      }
-
-      const persist: BloqPersistMap = { ...(cfg?.bloqueios_persistentes || {}) }
-      const atualEvento = Number(cfg?.roubo_evento_num ?? 0)
-      persist[jogador.id] = atualEvento + 1
-
-      await supabase.from('configuracoes')
-        .update({ bloqueios: bloqAtual, bloqueios_persistentes: persist })
-        .eq('id', CONFIG_ID)
-
-      // 4) BID
-      await supabase.from('bid').insert({
-        tipo_evento: 'roubo',
-        descricao: `${jogador.nome} foi roubado por ${nomeMeu} de ${nomeAlvo} por ${brl(valorPago)}`,
-        id_time1: idTime,
-        id_time2: jogador.id_time,
-        valor: valorPago
-      })
-
-      // Extrato dos dois lados + aviso à vítima
-      await registrarMovimentacao({ id_time: idTime, tipo: 'saida', descricao: `Evento Roubo: ${jogador.nome} roubado de ${nomeAlvo}`, valor: valorPago, origem: 'evento_roubo', saldo_antes: saldoMeuAntes, saldo_depois: saldoMeuDepois })
-      for (const parte of partes) {
-        if (parte.valor > 0) await registrarMovimentacao({ id_time: parte.id_time, tipo: 'entrada', descricao: `Evento Roubo: ${jogador.nome} roubado por ${nomeMeu}`, valor: parte.valor, origem: 'evento_roubo' })
-      }
-      await supabase.from('notificacoes').insert({
-        id_time: jogador.id_time,
-        titulo: '⚔️ Seu jogador foi roubado!',
-        mensagem: `${nomeMeu} roubou ${jogador.nome} no Evento Roubo e pagou ${brl(valorPago)} (50% do valor). Veja no BID.`,
-      })
-
-      // 5) UI
+      const valorPago = Number(data.preco || 0)
+      const nomeMeu = data.para?.nome || 'Seu Time'
+      const nomeAlvo = data.de?.nome || 'Time Alvo'
       setUltimoRoubo({ jogador: jogador.nome, de: nomeAlvo, para: nomeMeu, valor: valorPago })
       setRoubosDaRodada((prev) => [...prev, { id: jogador.id, nome: jogador.nome, posicao: jogador.posicao, de: nomeAlvo, para: nomeMeu, valor: valorPago }])
-
       setComparativo({
-        jogador: { id: jogador.id, nome: jogador.nome, posicao: jogador.posicao, valor: jogador.valor },
+        jogador: { id: jogador.id, nome: jogador.nome, posicao: jogador.posicao, valor: Number(data.jogador?.valor ?? jogador.valor) },
         de: {
           id: jogador.id_time,
           nome: nomeAlvo,
-          logo_url: freshAlvo?.logo_url ?? (ordem.find(t => t.id === jogador.id_time)?.logo_url ?? null),
-          saldoAntes: saldoAlvoAntes,
-          saldoDepois: saldoAlvoDepois
+          logo_url: data.de?.logo_url ?? (ordem.find(t => t.id === jogador.id_time)?.logo_url ?? null),
+          saldoAntes: Number(data.de?.saldo_antes || 0),
+          saldoDepois: Number(data.de?.saldo_depois || 0),
         },
         para: {
           id: idTime,
           nome: nomeMeu,
-          logo_url: freshMeu?.logo_url ?? (ordem.find(t => t.id === idTime)?.logo_url ?? null),
-          saldoAntes: saldoMeuAntes,
-          saldoDepois: saldoMeuDepois
+          logo_url: data.para?.logo_url ?? (ordem.find(t => t.id === idTime)?.logo_url ?? null),
+          saldoAntes: Number(data.para?.saldo_antes || 0),
+          saldoDepois: Number(data.para?.saldo_depois || 0),
         },
-        valorPago
+        valorPago,
       })
-
-      setRoubos(atualizado)
+      if (data.roubos) setRoubos(data.roubos as RoubosMap)
       setMostrarJogadores(false)
       setAlvoSelecionado('')
       setJogadoresAlvo([])
       setFiltroJogador('')
       fecharConfirmacao()
-
       toast.success(`✅ Você roubou o jogador ${jogador.nome}.`)
+      await carregarEvento()
     } catch (e) {
       console.error(e)
       toast.error('Erro ao processar roubo.')
@@ -556,60 +444,92 @@ export default function EventoRouboPage() {
 
   /** ===== Admin: ordem/vez/pausa/limpar/finalizar ===== */
   async function sortearOrdem() {
+    const ligaId = getLigaAtivaId()
+    if (!ligaId) { toast.error('Liga ativa não identificada.'); return }
     const { data: times, error } = await supabase.from('times').select('id, nome, logo_url')
-    if (error || !times) { toast.error('Erro ao buscar times.'); return }
+    if (error || !times?.length) { toast.error('Erro ao buscar times.'); return }
 
-    const { data: cfg } = await supabase.from('configuracoes').select('roubo_evento_num').eq('id', CONFIG_ID).single()
-    const novoNum = Number(cfg?.roubo_evento_num ?? 0) + 1
+    const { data: cfg } = await supabase
+      .from('configuracoes')
+      .select('roubo_evento_num, fase, bloqueios, limite_bloqueios, limite_perda, limite_roubo, limite_roubos_por_time')
+      .eq('id', CONFIG_ID)
+      .maybeSingle()
 
-    const embaralhado: Time[] = [...times]
-      .map((t) => ({ ...t, r: Math.random() }))
-      .sort((a, b) => a.r - b.r)
-      .map(({ r, ...rest }) => rest)
+    // Vindo da fase de bloqueio: é o MESMO evento — mantém as proteções e o
+    // número do evento (persistentes continuam valendo). Fora dela, sortear
+    // abre um evento novo: avança o número e limpa bloqueios/contadores.
+    const transicaoDoBloqueio = cfg?.fase === 'bloqueio'
+    const novoNum = transicaoDoBloqueio
+      ? Number(cfg?.roubo_evento_num ?? 0)
+      : Number(cfg?.roubo_evento_num ?? 0) + 1
+    if (!transicaoDoBloqueio && cfg?.fase === 'acao') {
+      if (!confirm('Sortear nova ordem no meio da ação abre um evento novo e apaga bloqueios e contadores atuais. Continuar?')) return
+    }
 
+    const embaralhado: Time[] = embaralharOrdemRoubo(times as Time[])
     const ids = embaralhado.map((t) => t.id)
     const nowIso = new Date().toISOString()
-    const { error: errUpd } = await supabase
+    // Upsert + confirmação de linha: sem estado, nada de sucesso falso.
+    const { data: gravado, error: errUpd } = await supabase
       .from('configuracoes')
-      .update({
-        ordem: ids,
-        vez: '0',
-        roubo_evento_num: novoNum,
-        ativo: true,
-        fase: 'acao',
-        // cronômetro/pausa
-        vez_started_at: nowIso,
-        pausado: false,
-        pausado_em: null,
-        pausa_acumulada: 0,
-        // limpa histórico para novo evento
-        roubos: {},
-        bloqueios: {}
-      })
-      .eq('id', CONFIG_ID)
-    if (errUpd) { console.error(errUpd); toast.error(errUpd.message || 'Erro ao sortear a ordem.'); return }
+      .upsert(
+        {
+          id: CONFIG_ID,
+          liga_id: ligaId,
+          ordem: ids,
+          vez: '0',
+          roubo_evento_num: novoNum,
+          ativo: true,
+          fase: 'acao',
+          vez_started_at: nowIso,
+          pausado: false,
+          pausado_em: null,
+          pausa_acumulada: 0,
+          roubos: {},
+          bloqueios: transicaoDoBloqueio ? (cfg?.bloqueios || {}) : {},
+          limite_bloqueios: cfg?.limite_bloqueios ?? ROUBO.bloqueiosPadrao,
+          limite_perda: cfg?.limite_perda ?? LIMITE_PERDA_DEFAULT,
+          limite_roubo: cfg?.limite_roubos_por_time ?? cfg?.limite_roubo ?? LIMITE_ROUBOS_POR_TIME_DEFAULT,
+          limite_roubos_por_time: cfg?.limite_roubos_por_time ?? cfg?.limite_roubo ?? LIMITE_ROUBOS_POR_TIME_DEFAULT,
+        },
+        { onConflict: 'id,liga_id' }
+      )
+      .select('id, fase')
+    if (errUpd || !gravado?.length) {
+      console.error(errUpd)
+      toast.error(errUpd?.message || 'Erro ao sortear a ordem. Nada foi alterado.')
+      return
+    }
 
     setEventoFinalizado(false)
-    setResumoFinal([])
-    setRoubosDaRodada([])
-    setUltimoRoubo(null)
-
+    setFaseEvento('acao')
+    setEventoAtivo(true)
+    if (!transicaoDoBloqueio) {
+      setResumoFinal([])
+      setRoubosDaRodada([])
+      setUltimoRoubo(null)
+      setBloqueados({})
+    }
     setOrdem(embaralhado); setVez(0); setOrdemSorteada(true); setEventoNum(novoNum)
     setVezStartedAt(nowIso); setPausado(false); setPausadoEm(null); setPausaAcumulada(0)
-    setRoubos({}); setBloqueados({})
-    toast.success('🎲 Ordem sorteada! Boa sorte.')
+    setRoubos({})
+    toast.success(transicaoDoBloqueio
+      ? '🎲 Ordem sorteada! Proteções do bloqueio mantidas. Boa sorte.'
+      : '🎲 Ordem sorteada! Boa sorte.')
+    await carregarEvento()
   }
 
   async function passarVez() {
     const novaVez = vez + 1
     const nowIso = new Date().toISOString()
-    await supabase.from('configuracoes').update({
+    const { data: vezGravada, error: errVez } = await supabase.from('configuracoes').update({
       vez: String(novaVez),
       vez_started_at: nowIso,
       pausado: false,
       pausado_em: null,
       pausa_acumulada: 0
-    }).eq('id', CONFIG_ID)
+    }).eq('id', CONFIG_ID).select('id')
+    if (errVez || !vezGravada?.length) { toast.error('Não foi possível passar a vez (estado não encontrado nesta liga).'); return }
     setVez(novaVez)
     setVezStartedAt(nowIso)
     setPausado(false); setPausadoEm(null); setPausaAcumulada(0)
@@ -625,33 +545,33 @@ export default function EventoRouboPage() {
       .from('configuracoes')
       .select('pausado, pausado_em, pausa_acumulada')
       .eq('id', CONFIG_ID)
-      .single<ConfigEvento>()
-    if (error) { toast.error('Erro ao ler pausa.'); return }
+      .maybeSingle<ConfigEvento>()
+    if (error || !cfg) { toast.error('Erro ao ler pausa (estado não encontrado nesta liga).'); return }
 
     const agora = Date.now()
     if (cfg?.pausado) {
       const pausadoEmMs = cfg.pausado_em ? new Date(cfg.pausado_em).getTime() : agora
       const delta = Math.max(0, Math.floor((agora - pausadoEmMs) / 1000))
       const novoAcum = Number(cfg.pausa_acumulada || 0) + delta
-      const { error: err } = await supabase.from('configuracoes').update({
+      const { data: gravado, error: err } = await supabase.from('configuracoes').update({
         pausado: false, pausado_em: null, pausa_acumulada: novoAcum
-      }).eq('id', CONFIG_ID)
-      if (err) { toast.error('Não foi possível retomar.'); return }
+      }).eq('id', CONFIG_ID).select('id')
+      if (err || !gravado?.length) { toast.error('Não foi possível retomar.'); return }
       setPausado(false); setPausadoEm(null); setPausaAcumulada(novoAcum)
       toast('▶ Evento retomado.')
     } else {
       const nowIso = new Date().toISOString()
-      const { error: err } = await supabase.from('configuracoes').update({
+      const { data: gravado, error: err } = await supabase.from('configuracoes').update({
         pausado: true, pausado_em: nowIso
-      }).eq('id', CONFIG_ID)
-      if (err) { toast.error('Não foi possível pausar.'); return }
+      }).eq('id', CONFIG_ID).select('id')
+      if (err || !gravado?.length) { toast.error('Não foi possível pausar.'); return }
       setPausado(true); setPausadoEm(nowIso)
       toast('⏸ Evento pausado.')
     }
   }
 
   async function limparSorteio() {
-    const { error: err } = await supabase.from('configuracoes').update({
+    const { data: limpo, error: err } = await supabase.from('configuracoes').update({
       ordem: null,
       vez: '0',
       ativo: false,
@@ -664,9 +584,12 @@ export default function EventoRouboPage() {
       pausado_em: null,
       pausa_acumulada: 0,
       // reset default
-      limite_perda: LIMITE_PERDA_DEFAULT
-    }).eq('id', CONFIG_ID)
-    if (err) { toast.error('Erro ao limpar sorteio.'); return }
+      limite_perda: LIMITE_PERDA_DEFAULT,
+      limite_roubo: LIMITE_ROUBOS_POR_TIME_DEFAULT,
+      limite_roubos_por_time: LIMITE_ROUBOS_POR_TIME_DEFAULT
+    }).eq('id', CONFIG_ID).select('id')
+    if (err || !limpo?.length) { toast.error('Erro ao limpar sorteio (estado não encontrado nesta liga).'); return }
+    setFaseEvento(null); setEventoAtivo(false)
 
     setOrdem([]); setOrdemSorteada(false); setVez(0)
     setResumoFinal([]); setRoubosDaRodada([]); setUltimoRoubo(null)
@@ -690,7 +613,7 @@ export default function EventoRouboPage() {
     const novoPersist: BloqPersistMap = {}
     for (const [jid, ate] of Object.entries(persist)) if (ate >= ev) novoPersist[jid] = ate
 
-    const { error: updErr } = await supabase
+    const { data: finalizadoRows, error: updErr } = await supabase
       .from('configuracoes')
       .update({
         ativo: false,
@@ -706,7 +629,9 @@ export default function EventoRouboPage() {
         pausa_acumulada: 0
       })
       .eq('id', CONFIG_ID)
-    if (updErr) { toast.error('Erro ao finalizar evento.'); return }
+      .select('id')
+    if (updErr || !finalizadoRows?.length) { toast.error('Erro ao finalizar evento (estado não encontrado nesta liga).'); return }
+    setFaseEvento('finalizado'); setEventoAtivo(false)
 
     setLimitePerda(LIMITE_PERDA_DEFAULT)
     setEventoFinalizado(true)

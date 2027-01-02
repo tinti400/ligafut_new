@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
 import { useAdmin } from '@/hooks/useAdmin'
 import toast from 'react-hot-toast'
+import { ROUBO_CONFIG_ID } from '@/utils/rouboRegras'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || '',
@@ -24,8 +25,8 @@ export default function RelatorioBloqueiosPage() {
     const { data: config } = await supabase
       .from('configuracoes')
       .select('*')
-      .eq('id', '56f3af29-a4ac-4a76-aeb3-35400aa2a773')
-      .single()
+      .eq('id', ROUBO_CONFIG_ID)
+      .maybeSingle()
 
     if (config?.bloqueios) setBloqueios(config.bloqueios)
     else setBloqueios({})
@@ -49,12 +50,13 @@ export default function RelatorioBloqueiosPage() {
     const novoBloqueios = { ...bloqueios }
     delete novoBloqueios[idTime]
 
-    const { error } = await supabase
+    const { data: gravado, error } = await supabase
       .from('configuracoes')
       .update({ bloqueios: novoBloqueios })
-      .eq('id', '56f3af29-a4ac-4a76-aeb3-35400aa2a773')
+      .eq('id', ROUBO_CONFIG_ID)
+      .select('id')
 
-    if (error) {
+    if (error || !gravado?.length) {
       toast.error('Erro ao remover bloqueios.')
       return
     }

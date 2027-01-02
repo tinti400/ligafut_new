@@ -590,6 +590,11 @@ export default function LeilaoDeJogadoresPage() {
       .channel('leiloes_realtime')
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'leiloes_sistema' }, (payload) => {
         const novo = payload.new as any
+        // Isolamento por liga: ignora leilão de outra liga.
+        try {
+          const ligaAtiva = localStorage.getItem('liga_id')
+          if (ligaAtiva && novo?.liga_id && String(novo.liga_id) !== ligaAtiva) return
+        } catch {}
         const antigo = payload.old as any
         const aumentou = Number(novo?.valor_atual ?? 0) > Number(antigo?.valor_atual ?? 0)
         if (novo?.status !== 'ativo' || !aumentou) return
@@ -667,9 +672,13 @@ export default function LeilaoDeJogadoresPage() {
     }
     if (!confirm('Tem certeza que deseja excluir este item do leilão?')) return
 
-    const { error } = await supabase.from('leiloes_sistema').update({ status: 'cancelado' }).eq('id', leilaoId)
+    // Cancelar antes do fim só pela RPC (o trigger barra update direto).
+    const { data, error } = await supabase.rpc('cancelar_leilao_sistema', {
+      p_leilao_id: String(leilaoId),
+    })
 
-    if (error) toast.error('Erro ao excluir: ' + (error.message || ''))
+    if (error || !(data as any)?.ok)
+      toast.error('Erro ao excluir: ' + (error?.message || (data as any)?.erro || ''))
     else {
       toast.success('Leilão excluído.')
       await buscarLeiloesAtivos()

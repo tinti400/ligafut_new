@@ -7,6 +7,7 @@ import {
   simularPenaltis,
   premiacaoCopaJogo,
   COPA_PREMIOS,
+  liquidacaoCopaJogo,
 } from '../src/utils/copaRegras.ts'
 
 let falhas = 0
@@ -64,6 +65,23 @@ confere('8 pênaltis: 500 disputas, sempre vencedor', penOk, true)
 confere('9 vitória 2x0', premiacaoCopaJogo(2, 0), COPA_PREMIOS.vitoria + 2 * COPA_PREMIOS.golMarcado)
 confere('9 empate 1x1', premiacaoCopaJogo(1, 1), COPA_PREMIOS.empate + COPA_PREMIOS.golMarcado - COPA_PREMIOS.golSofrido)
 confere('9 derrota 0x3', premiacaoCopaJogo(0, 3), COPA_PREMIOS.derrota - 3 * COPA_PREMIOS.golSofrido)
+
+// 10) Liquidação com piso zero: eliminado nos grupos não fica negativo
+// Caixa 2mi + participação 3mi + premiação derrota 2,42mi = 7,42mi disponíveis;
+// folha 11,76mi cobra só 7,42mi e registra 4,34mi de dívida.
+const liq = liquidacaoCopaJogo({ saldoAntes: 2_000_000, participacao: 3_000_000, premiacao: 2_420_000, salarios: 11_760_000 })
+confere('10 piso zero: saldo depois', liq.saldoDepois, 0)
+confere('10 piso zero: salário cobrado', liq.salarioCobrado, 7_420_000)
+confere('10 piso zero: dívida registrada', liq.salarioPendente, 4_340_000)
+confere('10 piso zero: delta fecha', liq.delta, 5_420_000 - 7_420_000)
+
+// 11) Caixa folgado: folha inteira, sem dívida (delta = créditos - folha)
+const liq2 = liquidacaoCopaJogo({ saldoAntes: 100_000_000, participacao: 3_000_000, premiacao: 8_800_000, salarios: 11_760_000 })
+confere('11 sem dívida com caixa', [liq2.salarioCobrado, liq2.salarioPendente, liq2.saldoDepois], [11_760_000, 0, 100_040_000])
+
+// 12) Já negativo por outros débitos: copa não afunda mais por salário
+const liq3 = liquidacaoCopaJogo({ saldoAntes: -5_000_000, participacao: 3_000_000, premiacao: 2_420_000, salarios: 11_760_000 })
+confere('12 já negativo: piso zero, cobra só o que passa do zero', [liq3.salarioCobrado, liq3.saldoDepois], [420_000, 0])
 
 console.log(falhas ? `\n❌ ${falhas} falha(s)` : '\n✅ Todos os testes da copa passaram')
 process.exit(falhas ? 1 : 0)

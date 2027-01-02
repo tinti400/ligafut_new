@@ -3,6 +3,7 @@
 // Renovação sobe o VALOR do jogador (+5% a +25%); multa e salário
 // (0,75% do valor novo) recalculam sozinhos.
 import { calcularSalario } from './salario'
+import { precoPorOverall } from './precoOverall'
 
 export const MULTA = {
   opcoesRenovacao: [5, 10, 15, 20, 25], // % de aumento do valor
@@ -35,9 +36,17 @@ export function divisaoMulta(multa: number, percentualDono: number) {
 
 export type StatusJanela = { aberta: boolean; motivo: string; fechaEm: string | null }
 
-/** Janela = estado_mercado da liga (aberto manual + abre_em/fecha_em). */
+/**
+ * Janela = estado_mercado da liga (aberto manual + abre_em/fecha_em).
+ * Sem linha de estado a janela é FECHADA (não aberta por omissão): liga
+ * nova nasce com a linha semeada aberta (gerar_mundo_liga /
+ * inicializar_estado_liga), e o toggle do admin faz upsert — se a linha
+ * sumiu, o certo é travar e o admin reabrir, não liberar geral.
+ */
 export function statusJanela(config: any, agora = new Date()): StatusJanela {
-  const abertoManual = config ? !!config.aberto : true
+  if (!config)
+    return { aberta: false, motivo: 'Janela sem estado configurado — o administrador precisa abrir a janela', fechaEm: null }
+  const abertoManual = !!config.aberto
   const abreEm = config?.abre_em ?? null
   const fechaEm = config?.fecha_em ?? null
   if (!abertoManual) return { aberta: false, motivo: 'Janela fechada pelo administrador', fechaEm }
@@ -71,6 +80,49 @@ export function validarRenovacao(p: {
   if (p.renovacoesNaTemporada >= MULTA.maxRenovacoesTemporada)
     return { ok: false, erro: `Limite de ${MULTA.maxRenovacoesTemporada} renovações por temporada atingido.` }
   return { ok: true }
+}
+
+/** Jogos mínimos pra poder pagar multa (mesma trava das outras negociações). */
+export const JOGOS_MINIMOS_MULTA = 3
+
+/**
+ * Trava do pagamento de multa: janela aberta, jogador com ao menos 3 jogos
+ * pelo clube dono (recém-contratado não pode ser levado via multa), saldo e
+ * vaga no elenco. Antes a multa ignorava os 3 jogos.
+ */
+export function validarPagamentoMulta(p: {
+  janelaAberta: boolean
+  motivoJanela?: string
+  jogosJogador: number
+  saldo: number
+  multa: number
+  tamanhoElenco: number
+  limiteElenco?: number
+}): { ok: boolean; erro?: string } {
+  if (!p.janelaAberta)
+    return { ok: false, erro: `🔒 ${p.motivoJanela || 'Janela fechada'}. Multa só com a janela aberta.` }
+  if (Number(p.jogosJogador || 0) < JOGOS_MINIMOS_MULTA)
+    return {
+      ok: false,
+      erro: `Jogador ainda não pode sair via multa: precisa de ao menos ${JOGOS_MINIMOS_MULTA} jogos pelo clube dono (tem ${Number(p.jogosJogador || 0)}).`,
+    }
+  if (p.saldo < p.multa) return { ok: false, erro: 'Saldo insuficiente para pagar a multa.' }
+  if (p.tamanhoElenco >= (p.limiteElenco ?? 25))
+    return { ok: false, erro: 'Elenco cheio (25). Venda alguém antes de pagar a multa.' }
+  return { ok: true }
+}
+
+/**
+ * Normalização do jogador levado via multa: jogos zeram (como em qualquer
+ * transferência) e o valor volta a ser pelo menos o valor base da tabela do
+ * overall — sem isso, jogador comprado barato numa transação (valor
+ * deprimido) podia ser levado via multa barata em cadeia, com salário
+ * abaixo do padrão. Valorização acima da tabela é preservada.
+ * Salário = 0,75% do valor normalizado.
+ */
+export function normalizarAposMulta(valorAtual: number | null | undefined, overall: number | null | undefined) {
+  const novoValor = Math.max(Math.max(0, Number(valorAtual || 0)), precoPorOverall(overall))
+  return { novoValor, novoSalario: calcularSalario(novoValor), jogos: 0 }
 }
 
 /** Jogador renovado só volta ao mercado na temporada seguinte. */

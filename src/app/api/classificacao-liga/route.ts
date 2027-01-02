@@ -101,16 +101,25 @@ export async function GET(req: NextRequest) {
   const candidatas = Array.from(new Set([temporadaParam, temporadaLiga]))
 
   for (const temporada of candidatas) {
-    let queryLiga = supabase.from('liga').select('id, temporada').eq('temporada', temporada)
+    let queryLiga = supabase
+      .from('liga')
+      .select('id, temporada')
+      .eq('temporada', temporada)
+      .order('criado_em', { ascending: false })
+      .limit(1)
     if (ligaId) queryLiga = queryLiga.eq('liga_id', ligaId)
-    const { data: liga } = await queryLiga.maybeSingle()
+    const { data: ligas } = await queryLiga
+    const liga = ligas?.[0]
 
     if (!liga?.id) continue
 
+    // liga_jogos.liga_id é o id da LINHA `liga` (quem gera as rodadas grava
+    // assim), não o id da liga da plataforma que o cliente manda em ligaId.
+    // Filtrar pelo ligaId zerava a tabela no fluxo real.
     const { data: jogosLiga, error: errorJogos } = await supabase
       .from('liga_jogos')
       .select('id_time1, id_time2, gols_time1, gols_time2')
-      .eq('liga_id', ligaId || liga.id)
+      .eq('liga_id', liga.id)
 
     if (errorJogos || !jogosLiga?.length) continue
 

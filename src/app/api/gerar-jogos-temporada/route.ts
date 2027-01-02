@@ -1,6 +1,7 @@
 // app/api/gerar-jogos-temporada/route.ts
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabaseLiga'
+import { ligaIdValido, buscarLigaPlataforma, ERRO_LIGA_ID_OBRIGATORIO } from '@/utils/rotaLiga'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -53,10 +54,20 @@ function roundRobin(teamIds: string[], duploTurno: boolean) {
 
 export async function POST(req: Request) {
   try {
-    const { temporada, divisoes = [1,2,3], duploTurno = true } = await req.json()
+    const body = await req.json().catch(() => ({}))
+    const { temporada, divisoes = [1,2,3], duploTurno = true } = body
 
-    if (!temporada) {
-      return NextResponse.json({ erro: 'Informe temporada.' }, { status: 400 })
+    // Exclusivo por liga: sem liga_id válido e existente, nada é gerado
+    // (antes varria/apagava rodadas de todas as ligas).
+    const ligaId = ligaIdValido(body?.liga_id ?? body?.ligaId)
+    if (!ligaId) {
+      return NextResponse.json({ erro: ERRO_LIGA_ID_OBRIGATORIO }, { status: 400 })
+    }
+    if (!(await buscarLigaPlataforma(supabase, ligaId))) {
+      return NextResponse.json({ erro: 'Liga não encontrada.' }, { status: 404 })
+    }
+    if (!temporada || !Number.isInteger(Number(temporada)) || Number(temporada) <= 0) {
+      return NextResponse.json({ erro: 'Informe temporada válida.' }, { status: 400 })
     }
 
     // pega times por divisão
@@ -66,7 +77,8 @@ export async function POST(req: Request) {
       const { data: times, error: errTimes } = await supabase
         .from('times')
         .select('id')
-        .eq('divisao', divisao)
+        .eq('liga_id', ligaId)
+        .eq('divisao', String(divisao))
         .order('id', { ascending: true })
 
       if (errTimes) return NextResponse.json({ erro: errTimes.message }, { status: 500 })
@@ -78,6 +90,7 @@ export async function POST(req: Request) {
       const { error: errDel } = await supabase
         .from('rodadas')
         .delete()
+        .eq('liga_id', ligaId)
         .eq('temporada', temporada)
         .eq('divisao', divisao)
       if (errDel) return NextResponse.json({ erro: errDel.message }, { status: 500 })
@@ -88,6 +101,7 @@ export async function POST(req: Request) {
         numero: i + 1,
         temporada,
         divisao,
+        liga_id: ligaId,
         jogos // [{ mandante, visitante }]
       }))
 
@@ -104,7 +118,7 @@ export async function POST(req: Request) {
       }
     }
 
-    return NextResponse.json({ ok: true, temporada, duploTurno, ...resumo, total_rodadas: Object.values(resumo).reduce((a, r) => a + r.rodadas, 0), total_jogos: Object.values(resumo).reduce((a, r) => a + r.jogos, 0) })
+    return NextResponse.json({ ok: true, liga_id: ligaId, temporada, duploTurno, ...resumo, total_rodadas: Object.values(resumo).reduce((a, r) => a + r.rodadas, 0), total_jogos: Object.values(resumo).reduce((a, r) => a + r.jogos, 0) })
   } catch (e: any) {
     return NextResponse.json({ erro: e?.message ?? 'Falha ao gerar jogos.' }, { status: 500 })
   }

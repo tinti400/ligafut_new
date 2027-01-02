@@ -646,16 +646,21 @@ export default function PropostasRecebidasPage() {
 
         const extraTroca = isTrocaComposta && offeredNamesForBid.length ? ` + ${offeredNamesForBid.join(', ')}` : ''
         const textoDonos = divisao && divisao.ok ? ` Direitos: ${textoDireitos(divisao.novosDonos, nomesTimes)}.` : ''
-        await supabase.from('bid').insert({
+        // Schema real do bid: sem nome_jogador/foto_jogador_url (o nome vai
+        // na descricao). Antes o insert falhava com 42703 e o erro era
+        // ignorado: negociação entre clubes nunca entrava no BID.
+        const { error: erroBid } = await supabase.from('bid').insert({
           tipo_evento: 'transferencia',
           descricao: `O ${vendedor?.nome} vendeu ${percProposta}% dos direitos de ${jogadorData.nome} ao ${comprador?.nome} por ${toBRL(valorTransacao)}${extraTroca}.${textoDonos}`,
           id_time1: idVendedor,
           id_time2: idComprador,
           valor: valorTransacao,
-          nome_jogador: jogadorData.nome,
-          foto_jogador_url: jogadorData.imagem_url || jogadorData.foto || null,
           data_evento: new Date().toISOString(),
         })
+        if (erroBid) {
+          console.error('Erro ao registrar transferência no BID:', erroBid)
+          toast.error('⚠️ Transferência feita, mas falhou o registro no BID.')
+        }
         toast(`Caixa do ${comprador?.nome}: ${toBRL(saldoCompradorAntes)} → ${toBRL(saldoCompradorDepois)}`, { icon: '🏦' })
       } else {
         const [rComprador, rVendedor] = await Promise.all([
@@ -667,16 +672,18 @@ export default function PropostasRecebidasPage() {
         nomesTimes[idComprador] = comprador?.nome || 'Clube'
         nomesTimes[idVendedor] = vendedor?.nome || 'Clube'
         const listaTroca = offeredNamesForBid.length ? ` + ${offeredNamesForBid.join(', ')}` : ''
-        await supabase.from('bid').insert({
+        const { error: erroBidTroca } = await supabase.from('bid').insert({
           tipo_evento: 'transferencia',
           descricao: `Troca: ${vendedor?.nome || 'time A'} ↔ ${comprador?.nome || 'time B'} envolvendo ${jogadorData.nome}${listaTroca}.`,
           id_time1: idVendedor,
           id_time2: idComprador,
           valor: 0,
-          nome_jogador: jogadorData.nome,
-          foto_jogador_url: jogadorData.imagem_url || jogadorData.foto || null,
           data_evento: new Date().toISOString(),
         })
+        if (erroBidTroca) {
+          console.error('Erro ao registrar troca no BID:', erroBidTroca)
+          toast.error('⚠️ Troca feita, mas falhou o registro no BID.')
+        }
         toast('Troca realizada sem movimentação de caixa.', { icon: '🤝' })
       }
 

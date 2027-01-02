@@ -13,6 +13,7 @@ import { validarEnvio, ehDuplicada } from '@/utils/propostasRegras'
 import { multaRescisoria } from '@/utils/multa'
 import { proxyFoto } from '@/utils/fotoJogador'
 import { clubeRealComLiga } from '@/utils/ligaClubeReal'
+import { getLigaAtivaId } from '@/utils/ligaAtiva'
 import ImagemComFallback from '@/components/ImagemComFallback'
 import * as XLSX from 'xlsx'
 import toast, { Toaster } from 'react-hot-toast'
@@ -141,7 +142,9 @@ type StatusMercadoCalculado = {
 }
 
 const calcularStatusMercado = (config: any): StatusMercadoCalculado => {
-  const abertoManual = config ? !!config.aberto : true // liga nova sem config: mercado nasce aberto
+  // Sem linha de estado a janela é fechada: liga nova nasce com a linha
+  // semeada aberta e o toggle faz upsert (nada de aberta por omissão).
+  const abertoManual = config ? !!config.aberto : false
   const abreEm = config?.abre_em ?? null
   const fechaEm = config?.fecha_em ?? null
 
@@ -608,15 +611,18 @@ export default function MercadoPage() {
     setLoadingSalvarHorario(true)
 
     try {
-      const { error } = await supabase
+      const ligaId = getLigaAtivaId()
+      if (!ligaId) throw new Error('Liga ativa não identificada.')
+      const { data: gravado, error } = await supabase
         .from('configuracoes')
-        .update({
-          abre_em: abreEmISO,
-          fecha_em: fechaEmISO,
-        })
-        .eq('id', 'estado_mercado')
+        .upsert(
+          { id: 'estado_mercado', liga_id: ligaId, aberto: mercadoAbertoManual, abre_em: abreEmISO, fecha_em: fechaEmISO },
+          { onConflict: 'id,liga_id' }
+        )
+        .select('id')
 
       if (error) throw error
+      if (!gravado?.length) throw new Error('Horário não gravado (0 linhas).')
 
       await recarregarStatusMercado()
       toast.success('Horário do mercado salvo com sucesso!')
@@ -634,15 +640,18 @@ export default function MercadoPage() {
     setLoadingSalvarHorario(true)
 
     try {
-      const { error } = await supabase
+      const ligaId = getLigaAtivaId()
+      if (!ligaId) throw new Error('Liga ativa não identificada.')
+      const { data: gravado, error } = await supabase
         .from('configuracoes')
-        .update({
-          abre_em: null,
-          fecha_em: null,
-        })
-        .eq('id', 'estado_mercado')
+        .upsert(
+          { id: 'estado_mercado', liga_id: ligaId, aberto: mercadoAbertoManual, abre_em: null, fecha_em: null },
+          { onConflict: 'id,liga_id' }
+        )
+        .select('id')
 
       if (error) throw error
+      if (!gravado?.length) throw new Error('Horários não removidos (0 linhas).')
 
       await recarregarStatusMercado()
       toast.success('Horários removidos. O mercado agora depende apenas do botão abrir/fechar.')
@@ -835,24 +844,9 @@ export default function MercadoPage() {
   }) => {
     const descricaoCompra = `${nomeTimeComprador} comprou ${jogadorMercado.nome} no Mercado de Transferências por ${formatarValor(valorCompra)}.`
 
-    const payloadCompleto = {
-      tipo_evento: 'compra_mercado',
-      descricao: descricaoCompra,
-      id_time1: idTimeComprador,
-      id_time2: null,
-      valor: valorCompra,
-      nome_jogador: jogadorMercado.nome,
-      foto_jogador_url: jogadorMercado.imagem_url || jogadorMercado.foto || null,
-      data_evento: new Date().toISOString(),
-    }
-
-    const { error } = await supabase.from('bid').insert(payloadCompleto)
-
-    if (!error) return
-
-    console.warn('⚠️ Erro ao registrar BID completo. Tentando payload básico:', error)
-
-    const { error: errorBasico } = await supabase.from('bid').insert({
+    // Schema real do bid: sem nome_jogador/foto_jogador_url (nome vai na
+    // descricao). Antes tentava o payload invalido e caia no basico.
+    const { error } = await supabase.from('bid').insert({
       tipo_evento: 'compra_mercado',
       descricao: descricaoCompra,
       id_time1: idTimeComprador,
@@ -860,8 +854,9 @@ export default function MercadoPage() {
       data_evento: new Date().toISOString(),
     })
 
-    if (errorBasico) {
-      console.warn('⚠️ Compra mantida, mas não foi possível registrar no BID:', errorBasico)
+    if (error) {
+      console.error('Erro ao registrar compra no BID:', error)
+      toast.error('⚠️ Compra feita, mas falhou o registro no BID.')
     }
   }
 
@@ -1149,12 +1144,22 @@ export default function MercadoPage() {
     setLoading(true)
     try {
       const novoStatus = !mercadoAbertoManual
-      const { error } = await supabase
+      const ligaId = getLigaAtivaId()
+      if (!ligaId) throw new Error('Liga ativa não identificada.')
+      // Upsert + confirmação: em liga sem linha de estado o update antigo
+      // mexia em 0 linhas e anunciava sucesso com a janela ainda aberta.
+      const { data: gravado, error } = await supabase
         .from('configuracoes')
-        .update({ aberto: novoStatus })
-        .eq('id', 'estado_mercado')
+        .upsert(
+          { id: 'estado_mercado', liga_id: ligaId, aberto: novoStatus },
+          { onConflict: 'id,liga_id' }
+        )
+        .select('id, aberto')
 
       if (error) throw error
+      if (!gravado?.length || gravado[0].aberto !== novoStatus) {
+        throw new Error('Estado da janela não gravado. Tente de novo.')
+      }
       await recarregarStatusMercado()
       toast.success(`Mercado ${novoStatus ? 'liberado pelo admin' : 'fechado manualmente'} com sucesso!`)
     } catch (error) {
