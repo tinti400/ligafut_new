@@ -6,6 +6,7 @@ import { clubeRealComLiga } from '@/utils/ligaClubeReal'
 import { lemaDoClube } from '@/utils/identidadeClube'
 import { createClient } from '@/lib/supabaseLiga'
 import { lerSessao } from '@/utils/sessao'
+import { usePollingLiga } from '@/hooks/usePollingLiga'
 import { nomeBase, seloPlataforma } from '@/utils/plataforma'
 import { UniformesClube, coresDoClube } from '@/components/CamisaClube'
 import { useRouter } from 'next/navigation'
@@ -1132,19 +1133,16 @@ export default function HomePage() {
     })()
   }, [nomeTime])
 
-  useEffect(() => {
-    const ch = supabase
-      .channel('bid-inserts-home')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'bid' }, (payload) => {
-        setEventosBID((prev) => [payload.new as BidEvent, ...prev].slice(0, 10))
-        setIndexAtual(0)
-      })
-      .subscribe()
-
-    return () => {
-      supabase.removeChannel(ch)
-    }
-  }, [])
+  // BID ao vivo por polling autenticado (ver hooks/usePollingLiga)
+  usePollingLiga(async () => {
+    const { data, error } = await supabase
+      .from('bid')
+      .select('id, descricao, data_evento, tipo_evento, id_time1, id_time2, valor, jogador_id, jogador_nome, jogador_imagem_url')
+      .order('data_evento', { ascending: false })
+      .limit(10)
+    if (error) throw error
+    if (data) setEventosBID(data as BidEvent[])
+  }, { intervaloMs: 8000 })
 
   useEffect(() => setIndexAtual(0), [eventosBID.length])
   useEffect(() => {

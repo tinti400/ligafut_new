@@ -18,6 +18,7 @@ import {
 } from 'react-icons/fa'
 import { motion } from 'framer-motion'
 import { corMoral } from '@/utils/moral'
+import { usePollingLiga } from '@/hooks/usePollingLiga'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -120,20 +121,17 @@ export default function HomePage() {
     })()
   }, [])
 
-  // ===== Realtime BID (INSERT)
-  useEffect(() => {
-    const ch = supabase
-      .channel('bid-inserts')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'bid' }, (payload) => {
-        setEventosBID((prev) => [payload.new as BidEvent, ...prev].slice(0, 10))
-        setIndexAtual(0)
-      })
-      .subscribe()
-
-    return () => {
-      supabase.removeChannel(ch)
-    }
-  }, [])
+  // ===== BID ao vivo por polling autenticado (websocket não carrega a
+  // sessão x-proliga-sessao; ver hooks/usePollingLiga)
+  usePollingLiga(async () => {
+    const { data, error } = await supabase
+      .from('bid')
+      .select('id, descricao, data_evento, tipo_evento, id_time1, id_time2, valor, jogador_id, jogador_nome, jogador_imagem_url')
+      .order('data_evento', { ascending: false })
+      .limit(10)
+    if (error) throw error
+    if (data) setEventosBID(data as BidEvent[])
+  }, { intervaloMs: 8000 })
 
   // ===== Carrossel seguro
   useEffect(() => setIndexAtual(0), [eventosBID.length])

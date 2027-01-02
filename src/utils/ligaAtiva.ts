@@ -51,6 +51,7 @@ export const TABELAS_ISOLADAS = new Set([
   'estatisticas', 'evento_roubo_ordem', 'extrato_financeiro', 'fila_leilao',
   'fundos', 'grupos_copa', 'historico_copa', 'historico_temporadas',
   'jogadores_base', 'jogadores_base_liga', 'jogadores_bloqueados_roubo',
+  'leilao_evento_feed', 'leilao_evento_presenca', 'leilao_eventos',
   'leiloes', 'leiloes_escuros', 'leiloes_escuros_lances',
   'leiloes_finalizados', 'leiloes_sistema', 'liga', 'liga_jogos',
   'liga_participantes', 'match_goals', 'match_photos',

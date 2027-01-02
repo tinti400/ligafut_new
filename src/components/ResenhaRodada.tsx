@@ -6,7 +6,7 @@
 // custo de API externa. O jornal NÃO é publicado no BID (Bruno, 2026-12-24).
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
-import { gerarJornalRodada, selecaoDaRodada, type CandidatoSelecao, type JogoJornal } from '@/utils/jornalIA'
+import { gerarJornalRodada, selecaoDaRodada, type CandidatoSelecao, type JogoJornal, type JornalRodada, type SlotSelecao } from '@/utils/jornalIA'
 import { proxyFoto } from '@/utils/fotoJogador'
 
 const supabase = createClient(
@@ -23,20 +23,31 @@ export type JogoResenha = {
 }
 export type TimeResenha = { nome: string; logo_url?: string | null; moral_torcida?: number | null }
 
+export type DadosResenha = {
+  jornal: JornalRodada
+  selecao: SlotSelecao[]
+  /** true quando a busca do elenco terminou (seleção pode vir vazia) */
+  selecaoPronta: boolean
+}
+
 export default function ResenhaRodada({
   numeroRodada,
   jogos,
   timesMap,
   mostrarJornal = true,
   mostrarSelecao = true,
+  children,
 }: {
   numeroRodada: number
   jogos: JogoResenha[]
   timesMap: Record<string, TimeResenha>
   mostrarJornal?: boolean
   mostrarSelecao?: boolean
+  /** ações sobre o jornal já calculado (ex.: botão "Mandar no grupo") */
+  children?: (dados: DadosResenha) => React.ReactNode
 }) {
   const [elenco, setElenco] = useState<any[]>([])
+  const [elencoCarregado, setElencoCarregado] = useState(false)
 
   const idsClubes = useMemo(
     () => [...new Set(jogos.flatMap((j) => [j.mandanteId, j.visitanteId]))],
@@ -45,12 +56,16 @@ export default function ResenhaRodada({
 
   useEffect(() => {
     let vivo = true
+    setElencoCarregado(false)
     ;(async () => {
       const { data } = await supabase
         .from('elenco')
         .select('id,nome,posicao,overall,imagem_url,id_time')
         .in('id_time', idsClubes)
-      if (vivo && data) setElenco(data)
+      if (vivo) {
+        if (data) setElenco(data)
+        setElencoCarregado(true)
+      }
     })()
     return () => { vivo = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -144,6 +159,7 @@ export default function ResenhaRodada({
 
   return (
     <div className="space-y-4">
+      {children?.({ jornal, selecao, selecaoPronta: elencoCarregado })}
       {mostrarJornal && (
         <section className="rounded-[1.6rem] border border-yellow-300/25 bg-gradient-to-b from-yellow-300/[0.07] to-white/[0.03] p-4 sm:p-6 shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
           <p className="text-[11px] font-black uppercase tracking-[0.3em] text-yellow-300">📰 Jornal da Master Liga</p>

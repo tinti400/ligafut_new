@@ -5,6 +5,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
 import ResenhaRodada, { type JogoResenha, type TimeResenha } from '@/components/ResenhaRodada'
+import BotaoMandarJornal from '@/components/BotaoMandarJornal'
+import { getLigaAtivaId } from '@/utils/ligaAtiva'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -18,9 +20,20 @@ export default function Jornal() {
   const [rodadas, setRodadas] = useState<RodadaJornal[]>([])
   const [selecionada, setSelecionada] = useState<number | null>(null)
   const [carregando, setCarregando] = useState(true)
+  const [nomeLiga, setNomeLiga] = useState<string | null>(null)
 
   useEffect(() => {
     ;(async () => {
+      // Nome da liga ativa pra arte compartilhável (escopo é o da sessão/RLS)
+      const ligaId = getLigaAtivaId()
+      if (ligaId) {
+        supabase
+          .from('plataforma_ligas')
+          .select('nome')
+          .eq('id', ligaId)
+          .maybeSingle()
+          .then(({ data }) => { if (data?.nome) setNomeLiga(data.nome) })
+      }
       const { data: times } = await supabase.from('times').select('id, nome, logo_url, moral_torcida')
       const map: Record<string, TimeResenha> = {}
       ;(times || []).forEach((t: any) => { map[t.id] = t })
@@ -117,7 +130,19 @@ export default function Jornal() {
                 </button>
               ))}
             </div>
-            <ResenhaRodada numeroRodada={atual.numero} jogos={atual.jogos} timesMap={timesMap} />
+            <ResenhaRodada numeroRodada={atual.numero} jogos={atual.jogos} timesMap={timesMap}>
+              {({ jornal, selecao, selecaoPronta }) => (
+                <BotaoMandarJornal
+                  numeroRodada={atual.numero}
+                  nomeLiga={nomeLiga}
+                  jogos={atual.jogos}
+                  timesMap={timesMap}
+                  jornal={jornal}
+                  selecao={selecao}
+                  selecaoPronta={selecaoPronta}
+                />
+              )}
+            </ResenhaRodada>
           </>
         )}
       </main>

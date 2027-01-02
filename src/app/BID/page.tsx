@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabaseLiga'
 import { useAutoAnimate } from '@formkit/auto-animate/react'
 import classNames from 'classnames'
 import { useAdmin } from '@/hooks/useAdmin'
+import { usePollingLiga } from '@/hooks/usePollingLiga'
 import toast from 'react-hot-toast'
 
 const supabase = createClient(
@@ -538,41 +539,51 @@ export default function BIDPage() {
     })
   }, [sortOrder])
 
-  useEffect(() => {
-    const channel = supabase
-      .channel('bid-realtime-premium')
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'bid',
-        },
-        async (payload: any) => {
-          const novoEvento = payload.new as EventoBID
+  // BID ao vivo por polling autenticado (6s, aba visível): o websocket do
+  // Realtime não carrega o header x-proliga-sessao, então a RLS pode_liga
+  // barrava todo evento e a tela nunca atualizava sozinha. O polling REST
+  // passa pelo mesmo caminho das leituras (sessão + liga_id + RLS).
+  const eventosRef = useRef<EventoBID[]>([])
+  eventosRef.current = eventos
+  const buscaFiltroRef = useRef({ buscaAtiva, filtroGlobalAtivo })
+  buscaFiltroRef.current = { buscaAtiva, filtroGlobalAtivo }
 
-          setEventos((prev) => {
-            const jaExiste = prev.some(
-              (ev) => String(ev.id) === String(novoEvento.id)
-            )
-            if (jaExiste) return prev
-            return [novoEvento, ...prev]
-          })
+  usePollingLiga(async () => {
+    const { data, error } = await supabase
+      .from('bid')
+      .select('*')
+      .order('data_evento', { ascending: false })
+      .limit(30)
+    if (error) throw error
 
-          await carregarJogadoresParaEventos([novoEvento])
-          await carregarComentariosParaEventos([String(novoEvento.id)])
-          await carregarReacoesParaEventos([String(novoEvento.id)])
+    const atuais = eventosRef.current
+    const idsAtuais = new Set(atuais.map((ev) => String(ev.id)))
+    const novos = ((data as EventoBID[]) || []).filter(
+      (ev) => !idsAtuais.has(String(ev.id))
+    )
 
-          toast.success('Novo evento no BID!', { icon: '📰' })
-        }
-      )
-      .subscribe()
-
-    return () => {
-      supabase.removeChannel(channel)
+    // Com busca/filtro ativo a lista é outra consulta: não injeta evento
+    // fora do filtro, mas comentários/reações dos visíveis seguem ao vivo.
+    if (novos.length && !buscaFiltroRef.current.buscaAtiva && !buscaFiltroRef.current.filtroGlobalAtivo) {
+      setEventos((prev) => {
+        const ids = new Set(prev.map((ev) => String(ev.id)))
+        const injetar = novos.filter((ev) => !ids.has(String(ev.id)))
+        return injetar.length ? [...injetar, ...prev] : prev
+      })
+      await carregarJogadoresParaEventos(novos)
+      toast.success(novos.length === 1 ? 'Novo evento no BID!' : `${novos.length} novos eventos no BID!`, { icon: '📰' })
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [idTimeLogado])
+
+    const idsVisiveis = Array.from(
+      new Set([...atuais.map((ev) => String(ev.id)), ...novos.map((ev) => String(ev.id))])
+    )
+    if (idsVisiveis.length) {
+      await Promise.all([
+        carregarComentariosParaEventos(idsVisiveis),
+        carregarReacoesParaEventos(idsVisiveis),
+      ])
+    }
+  }, { intervaloMs: 6000 })
 
   async function carregarDados(paginaAtual = 1) {
     if (buscaAtiva || filtroGlobalAtivo) return
@@ -883,6 +894,8 @@ export default function BIDPage() {
     }
 
     const agrupado: Record<string, Comentario[]> = {}
+    // Começa vazio pros ids consultados: comentário excluído some no polling.
+    for (const id of idsEventoStr) agrupado[id] = []
 
     for (const c of data as any[]) {
       const cfix: Comentario = { ...c, id_evento: String(c.id_evento) }
@@ -1000,6 +1013,11 @@ export default function BIDPage() {
 
     const countMap: Record<string, Record<Emoji, number>> = {}
     const mineMap: Record<string, Record<Emoji, boolean>> = {}
+    // Começa zerado pros ids consultados: reação removida some no polling.
+    for (const id of idsEventoStr) {
+      countMap[id] = {} as Record<Emoji, number>
+      mineMap[id] = {} as Record<Emoji, boolean>
+    }
 
     for (const r of data as any[]) {
       const ev = String(r.id_evento)

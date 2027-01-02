@@ -10,6 +10,7 @@ import {
   Banknote,
   BookOpen,
   Coins,
+  Crown,
   Database,
   Gavel,
   History,
@@ -423,6 +424,20 @@ export default function AdminHome() {
               descricao: 'Pacotes, saldo e como o jogador compra.',
               Icone: Wallet,
               cor: 'from-amber-300 to-orange-500',
+            },
+            {
+              href: '/admin/comercial',
+              titulo: 'Comercial · Planos e Fundadores',
+              descricao: 'Período, WhatsApp de cobrança, validar pedidos de plano e conceder vitalício aos fundadores.',
+              Icone: Crown,
+              cor: 'from-yellow-300 to-amber-600',
+            },
+            {
+              href: '/meu-plano',
+              titulo: 'Meu Plano',
+              descricao: 'Seu plano de administrador, status e pedidos.',
+              Icone: Wallet,
+              cor: 'from-emerald-300 to-teal-600',
             },
             {
               href: '/vitrine',

@@ -439,34 +439,9 @@ export default function LeilaoSistemaPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idTime, nomeTime])
 
-  // realtime: notificação única + dedupe
-  useEffect(() => {
-    const channel = supabase
-      .channel('leiloes_realtime')
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'leiloes_sistema' }, (payload) => {
-        const novo = payload.new as any
-        // Isolamento por liga: ignora leilão de outra liga.
-        try {
-          const ligaAtiva = localStorage.getItem('liga_id')
-          if (ligaAtiva && novo?.liga_id && String(novo.liga_id) !== ligaAtiva) return
-        } catch {}
-        const antigo = payload.old as any
-        const aumentou = Number(novo?.valor_atual ?? 0) > Number(antigo?.valor_atual ?? 0)
-        if (novo?.status !== 'ativo' || !aumentou) return
-
-        const novoValor = Number(novo?.valor_atual ?? 0)
-        if ((lastToastValorRef.current[novo.id] || 0) >= novoValor) return
-        lastToastValorRef.current[novo.id] = novoValor
-
-        showLanceToast(novo?.nome_time_vencedor, novo?.nome, novoValor)
-        efeitoPorDelta(novo.id, novoValor - Number(antigo?.valor_atual ?? 0))
-      })
-      .subscribe()
-
-    return () => {
-      supabase.removeChannel(channel)
-    }
-  }, [])
+  // Sem canal realtime: o websocket não carrega a sessão x-proliga-sessao
+  // e a RLS barraria os eventos; o polling de 1s acima já atualiza a
+  // lista e dispara toast/efeito por delta de valor.
 
   const travadoPorIdentidade = useMemo(() => {
     if (!idTime || !isUuid(idTime) || !nomeTime) return 'Identificação do time inválida. Faça login novamente.'

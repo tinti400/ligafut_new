@@ -6,7 +6,7 @@ import OlheiroElenco from '@/components/OlheiroElenco'
 import CabecalhoClube from '@/components/CabecalhoClube'
 import { proxyFoto } from '@/utils/fotoJogador'
 import { calcularSalario } from '@/utils/salario'
-import { divisaoVendaMercado, validarVendaMercado } from '@/utils/mercadoRegras'
+import { validarVendaMercado } from '@/utils/mercadoRegras'
 import { clubeRealComLiga } from '@/utils/ligaClubeReal'
 import { MULTA, multaRescisoria, multiplicadorMulta, statusJanela, calcularRenovacao, validarRenovacao, bloqueadoVendaMercado } from '@/utils/multa'
 import { useEffect, useMemo, useState } from 'react'
@@ -609,20 +609,22 @@ export default function ElencoPage() {
     if (!window.confirm(`Renovar ${jogador.nome} com +${pct}% no valor?\nValor: ${formatBRL(valorAtual)} → ${formatBRL(calc.novoValor)}\nSalário: ${formatBRL(calc.novoSalario)}/mês\nMulta nova: ${formatBRL(calc.novaMulta)}\nEle só poderá ser vendido ao mercado na próxima temporada.`)) return
     setRenovandoId(jogador.id)
     try {
-      const { error: errRen } = await supabase.from('renovacoes_contrato').insert({
-        id_time, elenco_id: jogador.id, nome_jogador: jogador.nome,
-        temporada, percentual: pct,
-        valor_antes: valorAtual, valor_depois: calc.novoValor,
+      // Frente 5: renovação atômica no servidor (valor/salário/BID).
+      const { data: resultado, error } = await supabase.rpc('renovar_contrato_jogador', {
+        p_elenco_id: jogador.id, p_pct: pct, p_temporada: temporada,
       })
-      if (errRen) throw errRen
-      const { error } = await supabase.from('elenco').update({
-        valor: calc.novoValor, salario: calc.novoSalario,
-        renovado_temporada: temporada,
-        bloqueado_mercado_ate_temporada: temporada,
-      }).eq('id', jogador.id)
       if (error) throw error
-      await registrarNoBID({ tipo_evento: 'renovacao_contrato', descricao: `📄 ${nomeTime || 'Clube'} renovou com ${jogador.nome}: valor +${pct}% (${formatBRL(calc.novoValor)}), multa agora é ${formatBRL(calc.novaMulta)}.`, id_time1: id_time, valor: calc.novoValor })
-      toast.success(`✅ ${jogador.nome} renovado! Valor ${formatBRL(calc.novoValor)}, multa ${formatBRL(calc.novaMulta)}.`)
+      if (!resultado?.ok) {
+        const mensagens: Record<string, string> = {
+          janela_fechada: 'Janela de transferências fechada.',
+          ja_renovou_na_temporada: 'Esse jogador já renovou nesta temporada.',
+          limite_renovacoes: 'Limite de 3 renovações por temporada atingido.',
+          sem_permissao: 'Sem permissão para renovar jogador de outro clube.',
+        }
+        toast.error(mensagens[String(resultado?.erro)] || 'Erro ao renovar.')
+        return
+      }
+      toast.success(`✅ ${jogador.nome} renovado! Valor ${formatBRL(Number(resultado.novo_valor || calc.novoValor))}, multa ${formatBRL(calc.novaMulta)}.`)
       fetchElenco()
     } catch (e: any) {
       toast.error(e?.message || 'Erro ao renovar.')
@@ -697,160 +699,31 @@ Regra: o jogador vai ao mercado pelo valor cheio e o clube recebe apenas 30%.`
       return
     }
 
-    let saldoAtualizado = saldo
-
+    // Frente 5: cada venda é atômica no servidor (anúncio, saída do elenco,
+    // crédito dono/sócio, direitos, movimentações e BID).
     for (const jogador of jogadoresSelecionados) {
       try {
-        if (Number(jogador.jogos || 0) < 3) {
-          toast.error(`${jogador.nome} precisa de pelo menos 3 jogos para ser vendido.`)
-          continue
-        }
-
-        const percentualAtual = Number(jogador.percentual ?? 100)
-
-        if (!Number.isFinite(percentualAtual) || percentualAtual <= 0) {
-          toast.error(`Percentual inválido para ${jogador.nome}.`)
-          continue
-        }
-
-        // Venda direta ao mercado será sempre de 100% do percentual disponível.
-        const percentualNum = percentualAtual
-
-        const baseValor = Number(jogador.valor || 0)
-
-        // REGRA OFICIAL:
-        // Mercado recebe pelo valor proporcional cheio.
-        // Clube recebe só 30% desse valor.
-        const divisao = divisaoVendaMercado(baseValor, percentualNum)
-        const valorMercado = divisao.valorAnuncio
-        const valorRecebidoClube = divisao.recebidoDono
-
-        const { data: jaExiste, error: erroBuscaMercado } = await supabase
-          .from('mercado_transferencias')
-          .select('id')
-          .eq('jogador_id', jogador.id)
-          .eq('status', 'disponivel')
-          .maybeSingle()
-
-        if (erroBuscaMercado) throw erroBuscaMercado
-
-        if (jaExiste) {
-          toast.error(`${jogador.nome} já está anunciado no mercado.`)
-          continue
-        }
-
-        const payloadMercado = {
-          jogador_id: jogador.id,
-          nome: jogador.nome,
-          posicao: jogador.posicao,
-          overall: jogador.overall,
-          valor: valorMercado,
-          imagem_url: jogador.imagem_url || '',
-          salario: calcularSalario(valorMercado),
-          link_sofifa: jogador.link_sofifa || '',
-          id_time_origem: jogador.id_time || id_time,
-          time_origem: nomeTime || nome_time || '',
-          status: 'disponivel',
-          percentual: percentualNum,
-          data_listagem: new Date().toISOString(),
-        }
-
-        // 1) Primeiro anuncia no mercado.
-        const { error: erroMercado } = await supabase
-          .from('mercado_transferencias')
-          .insert(payloadMercado)
-
-        if (erroMercado) {
-          console.error('Erro ao inserir no mercado:', {
-            message: erroMercado.message,
-            details: erroMercado.details,
-            hint: erroMercado.hint,
-            code: erroMercado.code,
-            payloadMercado,
-          })
-          toast.error(`Falha ao anunciar ${jogador.nome}: ${erroMercado.message}`)
-          continue
-        }
-
-        // 2) Remove do elenco, pois vendeu 100% do percentual disponível.
-        const { error: erroRemove } = await supabase
-          .from('elenco')
-          .delete()
-          .eq('id', jogador.id)
-
-        if (erroRemove) {
-          console.error('Erro ao remover do elenco:', erroRemove)
-          toast.error(`${jogador.nome} foi anunciado, mas não saiu do elenco.`)
-          continue
-        }
-
-        // 3) Atualiza saldo direto na tabela times.
-        saldoAtualizado += valorRecebidoClube
-
-        const { error: erroSaldo } = await supabase
-          .from('times')
-          .update({ saldo: saldoAtualizado })
-          .eq('id', id_time)
-
-        if (erroSaldo) {
-          console.error('Erro ao atualizar saldo:', erroSaldo)
-          toast.error(`${jogador.nome} foi anunciado, mas o saldo não atualizou.`)
-        } else {
-          setSaldo(saldoAtualizado)
-        }
-
-        // 3b) Sócio fracionado recebe sua parte dos 30% e os direitos são encerrados.
-        if (divisao.recebidoSocio > 0) {
-          try {
-            const { data: direitos } = await supabase
-              .from('direitos_federativos')
-              .select('id_time, percentual')
-              .eq('elenco_id', jogador.id)
-            const socio = (direitos || []).find((d: any) => String(d.id_time) !== String(id_time))
-            if (socio) {
-              const { data: timeSocio } = await supabase
-                .from('times')
-                .select('saldo')
-                .eq('id', socio.id_time)
-                .maybeSingle()
-              if (timeSocio) {
-                await supabase
-                  .from('times')
-                  .update({ saldo: Number(timeSocio.saldo || 0) + divisao.recebidoSocio })
-                  .eq('id', socio.id_time)
-              }
-            }
-            await supabase.from('direitos_federativos').delete().eq('elenco_id', jogador.id)
-          } catch (e) {
-            console.warn('Falha ao pagar sócio fracionado, venda mantida:', e)
+        const { data: resultado, error } = await supabase.rpc('vender_jogador_mercado', {
+          p_elenco_id: jogador.id,
+        })
+        if (error) throw error
+        if (!resultado?.ok) {
+          const mensagens: Record<string, string> = {
+            janela_fechada: 'Janela de transferências fechada.',
+            jogos_insuficientes: `${jogador.nome} precisa de pelo menos 3 jogos para ser vendido.`,
+            renovado_bloqueado: `${jogador.nome} renovou nesta temporada e só pode ser vendido ao mercado na próxima.`,
+            ja_anunciado: `${jogador.nome} já está anunciado no mercado.`,
+            percentual_invalido: `Percentual inválido para ${jogador.nome}.`,
+            sem_permissao: `Sem permissão para vender ${jogador.nome}.`,
           }
-        } else {
-          try {
-            await supabase.from('direitos_federativos').delete().eq('elenco_id', jogador.id)
-          } catch {}
+          toast.error(mensagens[String(resultado?.erro)] || `Erro ao vender ${jogador.nome}.`)
+          continue
         }
-
-        // 4) BID não trava a venda.
-        try {
-          await registrarNoBID({
-            tipo_evento: 'venda_mercado',
-            descricao: `${nomeTime || nome_time || 'Clube'} colocou ${jogador.nome} no mercado por ${formatBRL(valorMercado)} e recebeu ${formatBRL(valorRecebidoClube)}.`,
-            id_time1: id_time,
-            valor: valorRecebidoClube,
-          })
-        } catch (e) {
-          console.warn('Falha ao registrar BID, mas venda mantida:', e)
-        }
-
         toast.success(
-          `${jogador.nome} foi para o mercado por ${formatBRL(valorMercado)}. Clube recebeu ${formatBRL(valorRecebidoClube)}.`
+          `${jogador.nome} foi para o mercado por ${formatBRL(Number(resultado.valor_anuncio || 0))}. Clube recebeu ${formatBRL(Number(resultado.recebido_dono || 0))}.`
         )
-
         setAnimacaoVenda(jogador)
-
-        setTimeout(() => {
-          setAnimacaoVenda(null)
-        }, 2400)
+        setTimeout(() => { setAnimacaoVenda(null) }, 2400)
       } catch (err: any) {
         console.error('Erro na venda:', err)
         toast.error(`Erro ao vender ${jogador.nome}: ${err?.message || 'erro desconhecido'}`)

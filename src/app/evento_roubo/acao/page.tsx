@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState, ReactNode, useCallback, useRef } from 're
 import { createClient } from '@/lib/supabaseLiga'
 import toast from 'react-hot-toast'
 import { useAdmin } from '@/hooks/useAdmin'
+import { usePollingLiga } from '@/hooks/usePollingLiga'
 import { ROUBO, ROUBO_CONFIG_ID, validarRoubo, jogadorProtegidoRoubo, embaralharOrdemRoubo } from '@/utils/rouboRegras'
 import { getLigaAtivaId } from '@/utils/ligaAtiva'
 
@@ -194,28 +195,21 @@ export default function EventoRouboPage() {
   const [faseEvento, setFaseEvento] = useState<string | null>(null)
   const [eventoAtivo, setEventoAtivo] = useState(false)
 
-  /** ===== Init / Realtime ===== */
+  /** ===== Init + polling do estado do evento ===== */
   useEffect(() => {
     const id = localStorage.getItem('id_time') || localStorage.getItem('idTime') || ''
     if (id) setIdTime(id)
     carregarEvento()
-
-    const canal = supabase
-      .channel('evento-roubo')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'configuracoes', filter: `id=eq.${CONFIG_ID}` },
-        () => carregarEvento()
-      )
-      .subscribe()
-
-    return () => { supabase.removeChannel(canal) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // Estado do evento ao vivo por polling autenticado silencioso (websocket
+  // não carrega a sessão x-proliga-sessao; ver hooks/usePollingLiga).
+  usePollingLiga(() => carregarEvento(true), { intervaloMs: 4000 })
+
   /** ===== Carregar estado do evento ===== */
-  async function carregarEvento() {
-    setLoading(true)
+  async function carregarEvento(silencioso = false) {
+    if (!silencioso) setLoading(true)
     const { data, error } = await supabase
       .from('configuracoes')
       .select('ordem, vez, roubos, bloqueios, limite_perda, limite_roubo, limite_roubos_por_time, roubo_evento_num, bloqueios_persistentes, fase, vez_started_at, pausado, pausado_em, pausa_acumulada, ativo')
@@ -224,9 +218,11 @@ export default function EventoRouboPage() {
 
     if (error || !data) {
       setLoading(false)
-      setFaseEvento(null)
-      setEventoAtivo(false)
-      toast.error('Evento Roubo sem estado nesta liga. O administrador precisa iniciar o evento.')
+      if (!silencioso) {
+        setFaseEvento(null)
+        setEventoAtivo(false)
+        toast.error('Evento Roubo sem estado nesta liga. O administrador precisa iniciar o evento.')
+      }
       return
     }
 

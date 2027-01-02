@@ -249,59 +249,26 @@ export default function PatrociniosPage() {
         : true
       if (!ok) { toast('Operação cancelada.', { icon: '🛑' }); setIsSaving(false); return }
 
-      toast.success('✅ Patrocínios salvos! Aplicando ajustes de caixa…', { duration: 3000 })
-
-      // Lê saldo atual
-      const { data: trowNow, error: tSelErr } = await supabase
-        .from('times')
-        .select('saldo')
-        .eq('id', user.id_time)
-        .single()
-      if (tSelErr) { toast.error(`Erro lendo saldo: ${tSelErr.message}`); return }
-      const saldoAtual = Number(trowNow?.saldo || 0)
-      const novoSaldo = saldoAtual + Number(delta)
-
-      // UPDATE direto na tabela times (3 colunas + saldo)
-      const { error: updErr } = await supabase
-        .from('times')
-        .update({
-          patrocinio_master_id: escolhas.master,
-          patrocinio_fornecedor_id: escolhas.fornecedor,
-          patrocinio_secundario_id: escolhas.secundario,
-          saldo: novoSaldo,
-        } as any)
-        .eq('id', user.id_time)
-
-      if (updErr) { toast.error(`Erro atualizando times: ${updErr.message}`); return }
-
-      await supabase.from('patrocinios_escolhidos').upsert({
-        id_time: user.id_time,
-        id_patrocinio_master: escolhas.master,
-        id_patrocinio_fornecedor: escolhas.fornecedor,
-        id_patrocinio_secundario: escolhas.secundario,
-      } as any, { onConflict: 'id_time' })
-
-      // Logs
-      const now = new Date().toISOString()
-      const { error: movErr } = await supabase.from('movimentacoes').insert({
-        id_time: user.id_time,
-        tipo: 'troca_patrocinio',
-        valor: delta,
-        descricao: `Troca/definição de patrocinadores. Delta: ${formatarBRL(delta)}`,
-        data: now,
+      // Frente 5: escolha + crédito da primeira assinatura são atômicos no
+      // servidor (RPC definir_patrocinios).
+      const { data: resultado, error: rpcErr } = await supabase.rpc('definir_patrocinios', {
+        p_id_time: user.id_time,
+        p_master: escolhas.master,
+        p_fornecedor: escolhas.fornecedor,
+        p_secundario: escolhas.secundario,
       })
-      if (movErr) toast.error(`Log (movimentações) falhou: ${movErr.message}`)
+      if (rpcErr) { toast.error(`Erro salvando patrocínios: ${rpcErr.message}`); return }
+      if (!resultado?.ok) {
+        toast.error(resultado?.erro === 'janela_fechada'
+          ? 'Troca de patrocínio só com a janela de transferências aberta.'
+          : 'Erro salvando patrocínios.')
+        return
+      }
+      const deltaReal = Number(resultado.delta ?? delta)
+      const { data: trowDepois } = await supabase
+        .from('times').select('saldo').eq('id', user.id_time).maybeSingle()
+      const novoSaldo = Number(trowDepois?.saldo ?? 0)
 
-      const { error: bidErr } = await supabase.from('bid').insert({
-        tipo_evento: 'patrocinio_troca',
-        descricao: `Troca/definição de patrocinadores. Delta: ${formatarBRL(delta)}`,
-        id_time1: user.id_time,
-        valor: delta,
-        data_evento: now,
-      })
-      if (bidErr) toast.error(`Log (BID) falhou: ${bidErr.message}`)
-
-      // UI
       setTimesRow(prev => prev ? ({
         ...prev,
         patrocinio_master_id: escolhas.master,
@@ -322,7 +289,7 @@ export default function PatrociniosPage() {
         const bonusTxt = partes.length ? ` | Bônus: ${partes.join(' + ')}` : ''
         return `${p.nome} (${p.categoria}) — Fixo ${formatarBRL(p.valor_fixo)}${bonusTxt}`
       }).join('\n')
-      toast.success(`✅ Tudo pronto!\n${linhas}\nCrédito no caixa: ${formatarBRL(delta)}\nSaldo: ${formatarBRL(novoSaldo)}`, { duration: 9000 })
+      toast.success(`✅ Tudo pronto!\n${linhas}\nCrédito no caixa: ${formatarBRL(deltaReal)}\nSaldo: ${formatarBRL(novoSaldo)}`, { duration: 9000 })
 
     } catch (e: any) {
       console.error(e)

@@ -2,8 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { validarEnvio, ehDuplicada } from '@/utils/propostasRegras'
-import { multaRescisoria, multiplicadorMulta, divisaoMulta, statusJanela, validarPagamentoMulta, normalizarAposMulta } from '@/utils/multa'
-import { registrarMovimentacao } from '@/utils/registrarMovimentacao'
+import { multaRescisoria, multiplicadorMulta, statusJanela, validarPagamentoMulta, normalizarAposMulta } from '@/utils/multa'
 import { proxyFoto } from '@/utils/fotoJogador'
 import { createClient } from '@/lib/supabaseLiga'
 import toast from 'react-hot-toast'
@@ -419,10 +418,11 @@ export default function NegociacoesPage() {
         return
       }
 
-      await supabase.from('notificacoes').insert({
-        id_time: jogadorAlvo.id_time,
-        titulo: '📩 Nova proposta recebida',
-        mensagem: `${nome_time} enviou uma proposta por ${jogadorAlvo.nome}. Veja em Propostas Recebidas.`,
+      // Notificar clube rival é via RPC (insert direto só no próprio clube).
+      await supabase.rpc('notificar_clube', {
+        p_id_time: jogadorAlvo.id_time,
+        p_titulo: '📩 Nova proposta recebida',
+        p_mensagem: `${nome_time} enviou uma proposta por ${jogadorAlvo.nome}. Veja em Propostas Recebidas.`,
       })
       toast.success('✅ Proposta enviada!')
 
@@ -458,43 +458,26 @@ export default function NegociacoesPage() {
     if (!window.confirm(`Pagar a multa rescisória de ${formatBRL(multa)} por ${jogadorAlvo.nome}? Ele vem sem precisar de aceite do clube dono, com valor de ${formatBRL(normalizado.novoValor)} e salário de ${formatBRL(normalizado.novoSalario)}.`)) return
     setPagandoMulta((prev) => ({ ...prev, [jogadorAlvo.id]: true }))
     try {
-      const { data: atual } = await supabase.from('elenco').select('*').eq('id', jogadorAlvo.id).maybeSingle()
-      if (!atual || String(atual.id_time) !== String(jogadorAlvo.id_time)) { toast.error('Jogador não está mais nesse clube.'); return }
-      // Recheca com o dado fresco: 3 jogos e multa sobre o valor atual.
-      if (Number(atual.jogos || 0) < 3) { toast.error('Jogador ainda não tem 3 jogos pelo clube dono e não pode sair via multa.'); return }
-      multa = multaRescisoria(atual.valor, atual.overall)
-      if (saldoMeu < multa) { toast.error(`Saldo insuficiente: multa de ${formatBRL(multa)}, seu saldo é ${formatBRL(saldoMeu)}.`); return }
-      const posMulta = normalizarAposMulta(atual.valor, atual.overall)
-      const pctDono = Number(atual.percentual ?? 100)
-      const divisao = divisaoMulta(multa, pctDono)
-      const { data: direitos } = await supabase.from('direitos_federativos').select('id_time, percentual').eq('elenco_id', jogadorAlvo.id)
-      const socio = (direitos || []).find((d: any) => String(d.id_time) !== String(jogadorAlvo.id_time))
-      // debita comprador
-      const { error: erroDebito } = await supabase.from('times').update({ saldo: saldoMeu - multa }).eq('id', id_time)
-      if (erroDebito) throw erroDebito
-      // credita dono e sócio
-      const { data: dono } = await supabase.from('times').select('saldo, nome').eq('id', jogadorAlvo.id_time).single()
-      const { error: erroCredito } = await supabase.from('times').update({ saldo: Number(dono?.saldo || 0) + divisao.recebidoDono }).eq('id', jogadorAlvo.id_time)
-      if (erroCredito) throw erroCredito
-      if (socio && divisao.recebidoSocio > 0) {
-        const { data: ts } = await supabase.from('times').select('saldo').eq('id', socio.id_time).maybeSingle()
-        if (ts) await supabase.from('times').update({ saldo: Number(ts.saldo || 0) + divisao.recebidoSocio }).eq('id', socio.id_time)
+      // Frente 5: débito/crédito/transferência/BID/notificação são atômicos
+      // no servidor (RPC pagar_multa_rescisoria) — o cliente não escreve mais
+      // no clube dono nem no sócio.
+      const { data: resultado, error: erroRpc } = await supabase.rpc('pagar_multa_rescisoria', {
+        p_elenco_id: jogadorAlvo.id,
+        p_id_time_comprador: id_time,
+      })
+      if (erroRpc) throw erroRpc
+      if (!resultado?.ok) {
+        const mensagens: Record<string, string> = {
+          janela_fechada: 'Janela de transferências fechada.',
+          jogos_insuficientes: 'Jogador ainda não tem 3 jogos pelo clube dono e não pode sair via multa.',
+          saldo_insuficiente: `Saldo insuficiente para a multa de ${formatBRL(Number(resultado?.multa || multa))}.`,
+          elenco_cheio: 'Seu elenco está cheio.',
+          jogador_ja_e_do_clube: 'Esse jogador já é do seu clube.',
+          sem_permissao: 'Sem permissão para pagar multa em nome desse clube.',
+        }
+        toast.error(mensagens[String(resultado?.erro)] || 'Não foi possível pagar a multa.')
+        return
       }
-      // Transfere normalizando: jogos zeram, valor volta ao menos ao base
-      // da tabela do overall e salário recalcula (0,75% do valor novo).
-      const { error: erroElenco } = await supabase.from('elenco').update({
-        id_time, nome_time, percentual: 100,
-        jogos: posMulta.jogos, valor: posMulta.novoValor, salario: posMulta.novoSalario,
-      }).eq('id', jogadorAlvo.id)
-      if (erroElenco) throw erroElenco
-      await supabase.from('direitos_federativos').delete().eq('elenco_id', jogadorAlvo.id)
-      await registrarMovimentacao({ id_time, tipo: 'saida', descricao: `Multa rescisória de ${jogadorAlvo.nome}`, valor: multa, origem: 'multa_rescisoria', saldo_antes: saldoMeu, saldo_depois: saldoMeu - multa })
-      await registrarMovimentacao({ id_time: jogadorAlvo.id_time, tipo: 'entrada', descricao: `Multa rescisória recebida por ${jogadorAlvo.nome}`, valor: divisao.recebidoDono, origem: 'multa_rescisoria' })
-      if (socio && divisao.recebidoSocio > 0)
-        await registrarMovimentacao({ id_time: String(socio.id_time), tipo: 'entrada', descricao: `Parte da multa rescisória de ${jogadorAlvo.nome}`, valor: divisao.recebidoSocio, origem: 'multa_rescisoria' })
-      const { error: erroBid } = await supabase.from('bid').insert({ tipo_evento: 'multa_rescisoria', descricao: `💸 ${nome_time} pagou a multa de ${formatBRL(multa)} e levou ${jogadorAlvo.nome} do ${dono?.nome || 'clube dono'} sem negociação!`, id_time1: id_time, id_time2: jogadorAlvo.id_time, valor: multa, data_evento: new Date().toISOString() })
-      if (erroBid) { console.error('Erro ao registrar multa no BID:', erroBid); toast.error('⚠️ Multa paga, mas falhou o registro no BID.') }
-      await supabase.from('notificacoes').insert({ id_time: jogadorAlvo.id_time, titulo: '💸 Multa paga!', mensagem: `${nome_time} pagou a multa de ${formatBRL(multa)} por ${jogadorAlvo.nome}. Ele saiu do seu elenco.` })
       fetch('/api/atualizar-moral').catch(() => null)
       toast.success(`✅ Multa paga! ${jogadorAlvo.nome} é do ${nome_time}.`)
       setElencoAdversario((prev) => prev.filter((j) => j.id !== jogadorAlvo.id))

@@ -7,8 +7,7 @@ import { useRouter } from 'next/navigation'
 import { limiteElencoLiga } from '@/utils/regrasLigaAtual'
 import { createClient } from '@/lib/supabaseLiga'
 import { useAdmin } from '@/hooks/useAdmin'
-import { registrarMovimentacao } from '@/utils/registrarMovimentacao'
-import { precoEfetivo, salarioCompra, podeComprar, validarPercentualProposta, PERCENTUAL_COMPRA_LIVRE } from '@/utils/mercadoRegras'
+import { precoEfetivo, salarioCompra, validarPercentualProposta } from '@/utils/mercadoRegras'
 import { validarEnvio, ehDuplicada } from '@/utils/propostasRegras'
 import { multaRescisoria } from '@/utils/multa'
 import { proxyFoto } from '@/utils/fotoJogador'
@@ -800,272 +799,55 @@ export default function MercadoPage() {
     setModalComprarVisivel(true)
   }
 
-  const registrarFinanceiroCompraMercado = async ({
-    idTimeComprador,
-    jogadorMercado,
-    valorCompra,
-    saldoAtual,
-    novoSaldo,
-  }: {
-    idTimeComprador: string
-    jogadorMercado: any
-    valorCompra: number
-    saldoAtual: number
-    novoSaldo: number
-  }) => {
-    const registrar = registrarMovimentacao as unknown as (payload: any) => Promise<boolean>
-
-    const ok = await registrar({
-      id_time: idTimeComprador,
-      tipo: 'saida',
-      valor: valorCompra,
-      descricao: `Compra no mercado: ${jogadorMercado.nome}`,
-      origem: 'mercado_transferencias',
-      id_referencia: String(jogadorMercado.id),
-      saldo_antes: saldoAtual,
-      saldo_depois: novoSaldo,
-    })
-
-    if (!ok) {
-      console.warn('⚠️ Compra mantida, mas a movimentação financeira não foi registrada.')
-    }
-  }
-
-  const registrarBIDCompraMercado = async ({
-    idTimeComprador,
-    nomeTimeComprador,
-    jogadorMercado,
-    valorCompra,
-  }: {
-    idTimeComprador: string
-    nomeTimeComprador: string
-    jogadorMercado: any
-    valorCompra: number
-  }) => {
-    const descricaoCompra = `${nomeTimeComprador} comprou ${jogadorMercado.nome} no Mercado de Transferências por ${formatarValor(valorCompra)}.`
-
-    // Schema real do bid: sem nome_jogador/foto_jogador_url (nome vai na
-    // descricao). Antes tentava o payload invalido e caia no basico.
-    const { error } = await supabase.from('bid').insert({
-      tipo_evento: 'compra_mercado',
-      descricao: descricaoCompra,
-      id_time1: idTimeComprador,
-      valor: valorCompra,
-      data_evento: new Date().toISOString(),
-    })
-
-    if (error) {
-      console.error('Erro ao registrar compra no BID:', error)
-      toast.error('⚠️ Compra feita, mas falhou o registro no BID.')
-    }
-  }
-
   const confirmarCompra = async () => {
     if (!jogadorParaComprar || !user) {
       setModalComprarVisivel(false)
       return
     }
-
     const identidade = getTimeLogadoLocal(user)
-
     const idTimeComprador = identidade.id_time
     const nomeTimeComprador = identidade.nome_time || 'clube'
-
     if (!idTimeComprador) {
       toast.error('Time comprador não identificado.')
       setModalComprarVisivel(false)
       setJogadorParaComprar(null)
       return
     }
-
-    let idElencoInserido: string | number | null = null
-
     try {
       setLoadingComprarId(jogadorParaComprar.id)
-
-      const [resTime, resMarketStatus, resJogadorMercado] = await Promise.all([
-        supabase.from('times').select('saldo').eq('id', idTimeComprador).single(),
-        supabase.from('configuracoes').select('aberto, abre_em, fecha_em').eq('id', 'estado_mercado').maybeSingle(),
-        supabase.from('mercado_transferencias').select('*').eq('id', jogadorParaComprar.id).maybeSingle(),
-      ])
-
-      if (resTime.error) throw resTime.error
-      if (resMarketStatus.error) throw resMarketStatus.error
-      if (resJogadorMercado.error) throw resJogadorMercado.error
-
-      const statusCalculado = calcularStatusMercado(resMarketStatus.data)
-      const saldoAtual = Number(resTime.data?.saldo ?? 0)
-      const jogadorMercado = resJogadorMercado.data as any
-
-      setSaldo(saldoAtual)
-      setMarketStatus(statusCalculado.abertoAgora ? 'aberto' : 'fechado')
-      setMercadoAbertoManual(statusCalculado.abertoManual)
-      setMercadoMotivoFechado(statusCalculado.motivoFechado)
-      setMercadoAbreEm(statusCalculado.abreEm)
-      setMercadoFechaEm(statusCalculado.fechaEm)
-
-      if (!statusCalculado.abertoAgora) {
-        toast.error(statusCalculado.motivoFechado || 'O mercado está fechado. Não é possível comprar agora.')
-        return
-      }
-
-      if (!jogadorMercado) {
-        toast.error('Esse jogador já foi comprado por outro clube.')
-        setJogadores((prev) => prev.filter((j) => j.id !== jogadorParaComprar.id))
-        return
-      }
-
-      const valorCompra = calcularValorComDesgaste(
-        Number(jogadorMercado.valor || 0),
-        jogadorMercado.data_listagem ?? null
-      )
-
-      if (valorCompra > saldoAtual) {
-        toast.error(podeComprar({ saldo: saldoAtual, preco: valorCompra, tamanhoElenco: 0, jaNoElenco: false }).motivo)
-        return
-      }
-
-      const { data: elencoAtual, error: errorElenco } = await supabase
-        .from('elenco')
-        .select('id')
-        .eq('id_time', idTimeComprador)
-
-      if (errorElenco) throw errorElenco
-
-      const limiteElenco = await limiteElencoLiga(supabase)
-      if ((elencoAtual?.length || 0) >= limiteElenco) {
-        toast.error(`🚫 Você tem ${limiteElenco} ou mais jogadores no seu elenco (limite desta liga). Venda para comprar do mercado!`)
-        return
-      }
-
-      const { data: jaNoElenco, error: erroDuplicado } = await supabase
-        .from('elenco')
-        .select('id')
-        .eq('id_time', idTimeComprador)
-        .eq('nome', jogadorMercado.nome)
-        .maybeSingle()
-
-      if (erroDuplicado) throw erroDuplicado
-
-      if (jaNoElenco) {
-        toast.error('Esse jogador já está no seu elenco.')
-        return
-      }
-
-      // CLAIM anti-dupla-compra: remove do mercado primeiro; quem deletar leva.
-      const { data: claimed, error: erroClaim } = await supabase
-        .from('mercado_transferencias')
-        .delete()
-        .eq('id', jogadorMercado.id)
-        .select('id')
-
-      if (erroClaim) throw erroClaim
-      if (!claimed || claimed.length === 0) {
-        toast.error('Esse jogador já foi comprado por outro clube.')
-        setJogadores((prev) => prev.filter((j) => j.id !== jogadorMercado.id))
-        return
-      }
-
-      const salarioCalculado = salarioCompra(jogadorMercado.salario, valorCompra)
-
-      const payloadElenco = {
-        id_time: idTimeComprador,
-        nome: jogadorMercado.nome,
-        posicao: jogadorMercado.posicao,
-        overall: jogadorMercado.overall,
-        valor: valorCompra,
-        imagem_url: jogadorMercado.imagem_url || jogadorMercado.foto || '',
-        salario: salarioCalculado,
-        jogos: 0,
-        nacionalidade: jogadorMercado.nacionalidade || null,
-        link_sofifa: jogadorMercado.link_sofifa || '',
-        // Jogador livre: compra sempre de 100% dos direitos, sem percentual.
-        percentual: PERCENTUAL_COMPRA_LIVRE,
-        pace: jogadorMercado.pace ?? 0,
-        shooting: jogadorMercado.shooting ?? 0,
-        passing: jogadorMercado.passing ?? 0,
-        dribbling: jogadorMercado.dribbling ?? 0,
-        defending: jogadorMercado.defending ?? 0,
-        physical: jogadorMercado.physical ?? 0,
-      }
-
-      const { data: novoElenco, error: errorInsert } = await supabase
-        .from('elenco')
-        .insert(payloadElenco)
-        .select('*')
-        .single()
-
-      if (errorInsert) {
-        console.error('❌ Erro ao inserir jogador no elenco:', {
-          message: errorInsert.message,
-          details: errorInsert.details,
-          hint: errorInsert.hint,
-          code: errorInsert.code,
-          payloadElenco,
-        })
-        toast.error(`Erro ao inserir no elenco: ${errorInsert.message}`)
-        await supabase.from('mercado_transferencias').insert(jogadorMercado)
-        return
-      }
-
-      idElencoInserido = novoElenco?.id ?? null
-
-      const novoSaldo = saldoAtual - valorCompra
-      const { data: saldoClaim, error: errorUpdateSaldo } = await supabase
-        .from('times')
-        .update({ saldo: novoSaldo })
-        .eq('id', idTimeComprador)
-        .eq('saldo', saldoAtual)
-        .select('id')
-
-      if (errorUpdateSaldo || !saldoClaim || saldoClaim.length === 0) {
-        if (idElencoInserido) {
-          await supabase.from('elenco').delete().eq('id', idElencoInserido)
+      // Frente 5: claim do anúncio, elenco, débito, movimentação e BID são
+      // atômicos no servidor (RPC comprar_jogador_mercado).
+      const { data: resultado, error } = await supabase.rpc('comprar_jogador_mercado', {
+        p_mercado_id: jogadorParaComprar.id,
+        p_id_time_comprador: idTimeComprador,
+      })
+      if (error) throw error
+      if (!resultado?.ok) {
+        const mensagens: Record<string, string> = {
+          jogador_ja_comprado: 'Esse jogador já foi comprado por outro clube.',
+          janela_fechada: 'O mercado está fechado. Não é possível comprar agora.',
+          saldo_insuficiente: 'Saldo insuficiente!',
+          elenco_cheio: 'Seu elenco está cheio. Venda para comprar do mercado!',
+          ja_no_elenco: 'Esse jogador já está no seu elenco.',
+          sem_permissao: 'Sem permissão para comprar em nome desse clube.',
         }
-        await supabase.from('mercado_transferencias').insert(jogadorMercado)
-        throw errorUpdateSaldo || new Error('Saldo mudou durante a compra. Tente de novo.')
+        toast.error(mensagens[String(resultado?.erro)] || 'Ocorreu um erro ao comprar o jogador.')
+        if (resultado?.erro === 'jogador_ja_comprado') {
+          setJogadores((prev) => prev.filter((j) => j.id !== jogadorParaComprar.id))
+        }
+        return
       }
-
-      try {
-        await registrarFinanceiroCompraMercado({
-          idTimeComprador,
-          jogadorMercado,
-          valorCompra,
-          saldoAtual,
-          novoSaldo,
-        })
-      } catch (e) {
-        console.warn('⚠️ Erro ao registrar no painel financeiro, mas compra mantida:', e)
-      }
-
-      try {
-        await registrarBIDCompraMercado({
-          idTimeComprador,
-          nomeTimeComprador,
-          jogadorMercado,
-          valorCompra,
-        })
-      } catch (e) {
-        console.warn('⚠️ Erro inesperado ao registrar compra no BID, mas compra mantida:', e)
-      }
-
       try {
         localStorage.setItem('id_time', String(idTimeComprador))
         if (nomeTimeComprador) localStorage.setItem('nome_time', String(nomeTimeComprador))
       } catch {}
-
-      setSaldo(novoSaldo)
-      setJogadores((prev) => prev.filter((j) => j.id !== jogadorMercado.id))
-      setSelecionados((prev) => prev.filter((id) => id !== jogadorMercado.id))
-
-      toast.success(`${jogadorMercado.nome} foi contratado e entrou no elenco!`)
+      if (typeof resultado.saldo === 'number') setSaldo(resultado.saldo)
+      setJogadores((prev) => prev.filter((j) => j.id !== jogadorParaComprar.id))
+      setSelecionados((prev) => prev.filter((id) => id !== jogadorParaComprar.id))
+      toast.success(`${jogadorParaComprar.nome} foi contratado e entrou no elenco!`)
     } catch (error: any) {
       console.error('❌ Erro na compra:', error)
       toast.error(error?.message || 'Ocorreu um erro ao comprar o jogador.')
-
-      if (idElencoInserido) {
-        await supabase.from('elenco').delete().eq('id', idElencoInserido)
-      }
     } finally {
       setLoadingComprarId(null)
       setModalComprarVisivel(false)
@@ -1215,10 +997,10 @@ export default function MercadoPage() {
         created_at: new Date().toISOString(),
       }])
       if (error) throw error
-      await supabase.from('notificacoes').insert({
-        id_time: jogador.id_time,
-        titulo: '📩 Nova proposta recebida',
-        mensagem: `${nomeOrigem} enviou uma proposta por ${jogador.nome}. Veja em Propostas Recebidas.`,
+      await supabase.rpc('notificar_clube', {
+        p_id_time: jogador.id_time,
+        p_titulo: '📩 Nova proposta recebida',
+        p_mensagem: `${nomeOrigem} enviou uma proposta por ${jogador.nome}. Veja em Propostas Recebidas.`,
       })
       setPendentes((prev) => [...prev, { jogador_id: String(jogador.id), tipo_proposta: tipo, status: 'pendente' }])
       setPropostaAbertaId('')
