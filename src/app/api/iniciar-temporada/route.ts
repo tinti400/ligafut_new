@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabaseLiga'
 import { ligaIdValido, buscarLigaPlataforma, ERRO_LIGA_ID_OBRIGATORIO } from '@/utils/rotaLiga'
+import { exigirPodeLiga } from '@/lib/sessaoServidor'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -27,6 +28,8 @@ export async function POST(req: NextRequest) {
     if (!ligaId) {
       return NextResponse.json({ erro: ERRO_LIGA_ID_OBRIGATORIO }, { status: 400 })
     }
+    const erroAuth = await exigirPodeLiga(req, ligaId)
+    if (erroAuth) return erroAuth
     if (!(await buscarLigaPlataforma(supabase, ligaId))) {
       return NextResponse.json({ erro: 'Liga não encontrada.' }, { status: 404 })
     }

@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabaseLiga'
+import { exigirSessao, exigirPodeLiga, extrairTokenSessao, clienteAnonComSessao } from '@/lib/sessaoServidor'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -55,9 +56,24 @@ export async function GET(req: NextRequest) {
   const temporadaParam = searchParams.get('temporada') || '1'
   // A rota roda no servidor, sem localStorage: a liga ativa vem explícita
   // do cliente. Sem ela, misturava os clubes de todas as ligas (duplicado).
-  const ligaId = searchParams.get('ligaId') || searchParams.get('liga_id')
+  let ligaId = searchParams.get('ligaId') || searchParams.get('liga_id')
 
-  let queryTimes = supabase.from('times').select('id, nome, logo_url, logo, divisao')
+  // Isolamento: sessão + vínculo com a liga. Sem ligaId, deriva da sessão
+  // só quando ela tem exatamente uma liga (ex.: /jogos chama sem ligaId);
+  // com zero ou várias, 400 — nunca mistura ligas.
+  const { sessao, erro: erroSessao } = await exigirSessao(req)
+  if (erroSessao) return erroSessao
+  if (!ligaId) {
+    if (sessao.ligaIds.length === 1) ligaId = sessao.ligaIds[0]
+    else return Response.json({ erro: 'Informe ligaId.' }, { status: 400 })
+  }
+  const erroAuth = await exigirPodeLiga(req, ligaId)
+  if (erroAuth) return erroAuth
+  // Repassa o header da sessão pro PostgREST (RLS enxerga o chamador).
+  const token = extrairTokenSessao(req)
+  const cliente = (token && clienteAnonComSessao(token)) || supabase
+
+  let queryTimes = cliente.from('times').select('id, nome, logo_url, logo, divisao')
   if (ligaId) queryTimes = queryTimes.eq('liga_id', ligaId)
   const { data: times, error: errorTimes } = await queryTimes
 
@@ -66,7 +82,7 @@ export async function GET(req: NextRequest) {
     return Response.json({ erro: 'Erro ao buscar times' }, { status: 500 })
   }
 
-  const { data: vinculos } = await supabase
+  const { data: vinculos } = await cliente
     .from('usuario_clubes')
     .select('time_id, usuario')
     .in('time_id', (times || []).map((t: any) => t.id))
@@ -101,7 +117,7 @@ export async function GET(req: NextRequest) {
   const candidatas = Array.from(new Set([temporadaParam, temporadaLiga]))
 
   for (const temporada of candidatas) {
-    let queryLiga = supabase
+    let queryLiga = cliente
       .from('liga')
       .select('id, temporada')
       .eq('temporada', temporada)
@@ -116,7 +132,7 @@ export async function GET(req: NextRequest) {
     // liga_jogos.liga_id é o id da LINHA `liga` (quem gera as rodadas grava
     // assim), não o id da liga da plataforma que o cliente manda em ligaId.
     // Filtrar pelo ligaId zerava a tabela no fluxo real.
-    const { data: jogosLiga, error: errorJogos } = await supabase
+    const { data: jogosLiga, error: errorJogos } = await cliente
       .from('liga_jogos')
       .select('id_time1, id_time2, gols_time1, gols_time2')
       .eq('liga_id', liga.id)
@@ -136,7 +152,7 @@ export async function GET(req: NextRequest) {
 
   // Legado: rodadas (JSONB) por temporada numérica.
   const temporada = Number(temporadaParam) || 1
-  let queryRodadas = supabase.from('rodadas').select('*').eq('temporada', temporada)
+  let queryRodadas = cliente.from('rodadas').select('*').eq('temporada', temporada)
   if (ligaId) queryRodadas = queryRodadas.eq('liga_id', ligaId)
   const { data: rodadas, error: errorRodadas } = await queryRodadas
 

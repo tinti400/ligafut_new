@@ -2,6 +2,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabaseLiga'
 import { ligaIdValido, buscarLigaPlataforma, ERRO_LIGA_ID_OBRIGATORIO } from '@/utils/rotaLiga'
+import { exigirPodeLiga } from '@/lib/sessaoServidor'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -63,6 +64,9 @@ export async function POST(req: Request) {
     if (!ligaId) {
       return NextResponse.json({ erro: ERRO_LIGA_ID_OBRIGATORIO }, { status: 400 })
     }
+    // Isolamento: service_role só escreve depois de sessão+pode_liga (anon+header).
+    const erroAuth = await exigirPodeLiga(req, ligaId)
+    if (erroAuth) return erroAuth
     if (!(await buscarLigaPlataforma(supabase, ligaId))) {
       return NextResponse.json({ erro: 'Liga não encontrada.' }, { status: 404 })
     }

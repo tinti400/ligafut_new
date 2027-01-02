@@ -10,16 +10,17 @@ import {
   type ResultadoTime,
 } from '@/utils/moral'
 import { beneficiosPatrocinio } from '@/utils/patrocinioRegras'
+import { exigirSessao, ehCriador, extrairTokenSessao, clienteAnonComSessao } from '@/lib/sessaoServidor'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 )
 
-async function buscarTudo(tabela: string, colunas: string): Promise<any[]> {
+async function buscarTudo(cliente: any, tabela: string, colunas: string): Promise<any[]> {
   const linhas: any[] = []
   for (let de = 0; ; de += 1000) {
-    const { data, error } = await supabase.from(tabela).select(colunas).range(de, de + 999)
+    const { data, error } = await cliente.from(tabela).select(colunas).range(de, de + 999)
     if (error) throw new Error(`${tabela}: ${error.message}`)
     linhas.push(...(data || []))
     if (!data || data.length < 1000) break
@@ -43,21 +44,71 @@ type JogoBruto = {
  * diretoria (posição na tabela + contratações recentes).
  * Como é determinístico, apagar um resultado reverte a moral junto.
  */
-export async function GET() {
+export async function GET(req: Request) {
   try {
-    const [times, elenco, ligaJogos, copaJogos, rodadas, historico, patsEscolhidos, patsCatalogo] = await Promise.all([
-      buscarTudo('times', 'id,nome,liga_id,moral_torcida,moral_diretoria'),
-      buscarTudo(
+    // Isolamento: sessão obrigatória e moral só das ligas do chamador
+    // (telas chamam sem liga_id — deriva da sessão; criador recalcula todas).
+    // ?liga_id= opcional estreita pra uma liga, se o chamador tiver vínculo.
+    const { sessao, erro: erroAuth } = await exigirSessao(req)
+    if (erroAuth) return erroAuth
+    const criador = await ehCriador(req, sessao)
+    const ligaPedida = new URL(req.url).searchParams.get('liga_id')
+    let ligasPermitidas: Set<string> | null = null // null = todas (criador)
+    if (!criador) {
+      ligasPermitidas = new Set(sessao.ligaIds)
+      if (ligaPedida) {
+        if (!ligasPermitidas.has(ligaPedida)) {
+          return NextResponse.json({ erro: 'Você não tem acesso a esta liga.' }, { status: 403 })
+        }
+        ligasPermitidas = new Set([ligaPedida])
+      }
+      if (!ligasPermitidas.size) {
+        return NextResponse.json({ erro: 'Sessão sem liga vinculada.' }, { status: 403 })
+      }
+    } else if (ligaPedida) {
+      ligasPermitidas = new Set([ligaPedida])
+    }
+    // Repassa o header da sessão pro PostgREST (RLS enxerga o chamador).
+    const token = extrairTokenSessao(req)
+    const cliente = (token && clienteAnonComSessao(token)) || supabase
+    const buscar = (tabela: string, colunas: string) => buscarTudo(cliente, tabela, colunas)
+
+    let [times, elenco, ligaJogos, copaJogos, rodadas, historico, patsEscolhidos, patsCatalogo, campeonatos] = await Promise.all([
+      buscar('times', 'id,nome,liga_id,moral_torcida,moral_diretoria'),
+      buscar(
         'elenco',
         'id,id_time,liga_id,nome,posicao,valor,salario,created_at,moral,pensamento_tipo,moral_bonus,pedido_desde,pedido_penalizado'
       ),
-      buscarTudo('liga_jogos', 'id,liga_id,rodada,ordem,id_time1,id_time2,gols_time1,gols_time2,eventos_simulacao,criado_em'),
-      buscarTudo('copa_jogos', 'id,liga_id,rodada,ordem,id_time1,id_time2,gols_time1,gols_time2,eventos_simulacao,criado_em'),
-      buscarTudo('rodadas', 'id,liga_id,numero,jogos,created_at'),
-      buscarTudo('historico_copa', 'time_id,liga_id').catch(() => []),
-      buscarTudo('patrocinios_escolhidos', 'id_time,id_patrocinio_master,id_patrocinio_fornecedor,id_patrocinio_secundario').catch(() => []),
-      buscarTudo('patrocinios', 'id,regra').catch(() => []),
+      buscar('liga_jogos', 'id,liga_id,rodada,ordem,id_time1,id_time2,gols_time1,gols_time2,eventos_simulacao,criado_em'),
+      buscar('copa_jogos', 'id,liga_id,rodada,ordem,id_time1,id_time2,gols_time1,gols_time2,eventos_simulacao,criado_em'),
+      buscar('rodadas', 'id,liga_id,numero,jogos,created_at'),
+      buscar('historico_copa', 'time_id,liga_id').catch(() => []),
+      buscar('patrocinios_escolhidos', 'id_time,id_patrocinio_master,id_patrocinio_fornecedor,id_patrocinio_secundario').catch(() => []),
+      buscar('patrocinios', 'id,regra').catch(() => []),
+      buscar('liga', 'id,liga_id').catch(() => []),
     ])
+
+    if (ligasPermitidas) {
+      const permitidas = ligasPermitidas
+      const daLiga = (linha: any) => linha?.liga_id && permitidas.has(String(linha.liga_id))
+      // liga_jogos.liga_id aponta pra linha `liga` (campeonato), não pra
+      // plataforma: traduz campeonato -> liga da plataforma antes de filtrar.
+      const campeonatosPermitidos = new Set(
+        (campeonatos || []).filter(daLiga).map((c: any) => String(c.id))
+      )
+      times = times.filter(daLiga)
+      elenco = elenco.filter(daLiga)
+      rodadas = rodadas.filter(daLiga)
+      copaJogos = copaJogos.filter(daLiga)
+      historico = historico.filter(daLiga)
+      ligaJogos = ligaJogos.filter(
+        (j: any) => daLiga(j) || campeonatosPermitidos.has(String(j.liga_id))
+      )
+      const timesPermitidos = new Set(times.map((t: any) => String(t.id)))
+      patsEscolhidos = (patsEscolhidos || []).filter(
+        (esc: any) => esc.id_time && timesPermitidos.has(String(esc.id_time))
+      )
+    }
 
     const nomeTime = new Map(times.map((t) => [t.id, t.nome]))
     // Benefícios de patrocínio: moral da torcida + (secundário) e moral do elenco + (material)
@@ -236,7 +287,7 @@ export async function GET() {
           liga_id: jogador.liga_id,
         })
       }
-      updatesElenco.push(supabase.from('elenco').update(patch).eq('id', jogador.id))
+      updatesElenco.push(cliente.from('elenco').update(patch).eq('id', jogador.id))
     }
 
     // ---- Clubes: torcida + diretoria ----
@@ -259,7 +310,7 @@ export async function GET() {
         contratacoesRecentes: recentes,
       })
       updatesTimes.push(
-        supabase
+        cliente
           .from('times')
           .update({ moral_torcida: torcida, moral_diretoria: diretoria })
           .eq('id', time.id)
@@ -274,7 +325,7 @@ export async function GET() {
     }
     await emLotes(updatesElenco)
     await emLotes(updatesTimes)
-    if (bidNovos.length) await supabase.from('bid').insert(bidNovos)
+    if (bidNovos.length) await cliente.from('bid').insert(bidNovos)
 
     return NextResponse.json({
       status: '✅ Moral recalculada (jogador, torcida e diretoria)',

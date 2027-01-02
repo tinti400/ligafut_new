@@ -60,7 +60,15 @@ export default function TorneiosPage() {
           p_nome_exibicao: nomeExibicao.trim() || null,
         })
         if (error || !data?.ok) return toast.error('Não foi possível criar a conta (usuário pode já existir).')
-        salvarSessao(montarSessao({ ...data, administrador: false, clubes: [], papel_torneio: 'jogador' }))
+        // Token de sessão: se o cadastro não emitir, autentica na sequência.
+        let authCadastro = data
+        if (!data.sessao_token) {
+          const { data: auth } = await supabase.rpc('autenticar_usuario', { p_usuario: u, p_senha: senha.trim() })
+          if (auth?.ok && auth.sessao_token) {
+            authCadastro = { ...data, sessao_token: auth.sessao_token, auth_version: auth.auth_version ?? data.auth_version }
+          }
+        }
+        salvarSessao(montarSessao({ ...authCadastro, administrador: false, clubes: [], papel_torneio: 'jogador' }))
         toast.success('Conta criada! Agora é só se inscrever.')
       } else {
         const { data, error } = await supabase.rpc('autenticar_usuario', { p_usuario: u, p_senha: senha.trim() })

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { exigirSessao } from '@/lib/sessaoServidor'
 
 export const runtime = 'nodejs' // garante Node runtime na Vercel
 export const dynamic = 'force-dynamic'
@@ -10,8 +11,15 @@ function safeStr(v: any, max = 500) {
   return s.length > max ? s.slice(0, max) + '…' : s
 }
 
+const MAX_IMAGENS = 4
+const MAX_BASE64_CHARS = 2_800_000 // ~2 MB binários por imagem
+
 export async function POST(req: Request) {
   try {
+    // Cota paga do Vision: só com sessão válida.
+    const { erro: erroSessao } = await exigirSessao(req)
+    if (erroSessao) return erroSessao
+
     const body = await req.json().catch(() => null)
 
     // ✅ aceita { imageBase64 } ou { images:[{base64}] }
@@ -29,19 +37,31 @@ export async function POST(req: Request) {
 
     if (!images.length) {
       return NextResponse.json(
-        { ok: false, error: 'Sem imagens. Envie {imageBase64} ou {images:[{base64}]}.', got: body ? Object.keys(body) : null },
+        { ok: false, error: 'Sem imagens. Envie {imageBase64} ou {images:[{base64}]}.' },
         { status: 400 }
       )
+    }
+    if (images.length > MAX_IMAGENS) {
+      return NextResponse.json(
+        { ok: false, error: `Máximo de ${MAX_IMAGENS} imagens por chamada.` },
+        { status: 413 }
+      )
+    }
+    for (const img of images) {
+      img.base64 = img.base64.replace(/^data:[^;]+;base64,/, '')
+      if (img.base64.length > MAX_BASE64_CHARS) {
+        return NextResponse.json(
+          { ok: false, error: 'Imagem grande demais (máx. ~2 MB).' },
+          { status: 413 }
+        )
+      }
     }
 
     const apiKey = process.env.GOOGLE_VISION_API_KEY
     if (!apiKey) {
+      console.error('parse-goals: GOOGLE_VISION_API_KEY ausente')
       return NextResponse.json(
-        {
-          ok: false,
-          error: 'GOOGLE_VISION_API_KEY não configurada na Vercel.',
-          hint: 'Vá em Vercel > Project > Settings > Environment Variables e adicione GOOGLE_VISION_API_KEY (Production + Preview). Depois redeploy.',
-        },
+        { ok: false, error: 'Leitura de imagem não configurada no servidor.' },
         { status: 500 }
       )
     }
@@ -69,15 +89,10 @@ export async function POST(req: Request) {
 
       if (!visionRes.ok) {
         const msg = (visionJson as VisionErr)?.error?.message || 'Falha no Google Vision'
+        console.error('parse-goals: Vision', visionRes.status, safeStr(msg))
         return NextResponse.json(
-          {
-            ok: false,
-            error: 'Google Vision retornou erro.',
-            status: visionRes.status,
-            msg,
-            raw: safeStr(visionJson),
-          },
-          { status: 500 }
+          { ok: false, error: 'Falha ao ler a imagem. Tente de novo.' },
+          { status: 502 }
         )
       }
 
@@ -97,13 +112,9 @@ export async function POST(req: Request) {
       },
     })
   } catch (e: any) {
+    console.error('parse-goals:', e?.message || e)
     return NextResponse.json(
-      {
-        ok: false,
-        error: 'Erro interno no /api/parse-goals',
-        message: e?.message || String(e),
-        stack: safeStr(e?.stack),
-      },
+      { ok: false, error: 'Erro interno ao ler a imagem.' },
       { status: 500 }
     )
   }

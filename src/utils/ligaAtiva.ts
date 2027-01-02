@@ -24,9 +24,22 @@ export function setLigaAtivaId(ligaId: string | null) {
   }
 }
 
-// Tabelas do jogo carimbadas com liga_id (isolamento). Fora da lista:
-// plataforma_* (vitrine/planos), usuarios (login precisa achar o usuário
-// antes de saber a liga dele) e backup_*.
+// Tabelas do jogo carimbadas com liga_id (isolamento). Fora da lista, de
+// propósito:
+// - plataforma_ligas/admins/bases: vitrine/planos, escopo é o dono.
+// - plataforma_solicitacoes: tem liga_id, mas é a liga ALVO da solicitação
+//   (vitrine/sou-jogador pedem vaga em liga diferente da ativa, ou sem liga
+//   ativa; minhas-ligas lista as das ligas do dono com in(liga_id)). Filtrar
+//   pela ativa quebraria esses fluxos — escopo dela é servidor (RLS por
+//   dono/usuário da solicitação).
+// - usuario_clubes: idem, é consultada pela liga alvo na vitrine e contada
+//   global no admin; vínculo quem valida é o servidor (pode_liga).
+// - usuarios (login acha o usuário antes de saber a liga), jogadores_base_
+//   efootball (catálogo global, liga_id nulo é o correto) e backup_*.
+// - escalacoes/estadios_historico/lances_leilao/jogadores/jogos e a view
+//   v_movimentacoes_com_saldos: sem coluna liga_id no banco (auditoria
+//   2027-01-01) — carimbar/filtrar quebraria a requisição; escopo delas é
+//   via id_time/id_leilao + RLS no servidor.
 export const TABELAS_ISOLADAS = new Set([
   'admins', 'amistosos', 'artilharia_copa', 'auditoria_transacoes', 'bid',
   'bid_comentarios', 'bid_reacoes', 'bloqueios_anteriores', 'carteira_mov',
@@ -41,7 +54,7 @@ export const TABELAS_ISOLADAS = new Set([
   'leiloes', 'leiloes_escuros', 'leiloes_escuros_lances',
   'leiloes_finalizados', 'leiloes_sistema', 'liga', 'liga_jogos',
   'liga_participantes', 'match_goals', 'match_photos',
-  'mercado_transferencias', 'movimentacoes', 'movimentacoes_financeiras',
+  'mercado_transferencias', 'moedas_pedidos', 'movimentacoes', 'movimentacoes_financeiras',
   'naming_rights', 'negociacoes', 'notificacoes', 'pagamentos_realizados',
   'patrocinios', 'patrocinios_escolhidos', 'pix_pedidos', 'profiles',
   'propostas', 'propostas_app', 'punicoes', 'renovacoes_contrato', 'resultados_copa', 'rodadas',

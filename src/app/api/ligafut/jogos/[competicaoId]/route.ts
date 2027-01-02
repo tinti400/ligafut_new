@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabaseLiga'
+import { exigirVinculoCompeticao } from '@/lib/sessaoServidor'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -7,7 +8,7 @@ const supabase = createClient(
 )
 
 export async function GET(
-  _req: Request,
+  req: Request,
   { params }: { params: Promise<{ competicaoId: string }> }
 ) {
   try {
@@ -19,6 +20,9 @@ export async function GET(
         { status: 400 }
       )
     }
+
+    const erroAuth = await exigirVinculoCompeticao(req, supabase, competicaoId)
+    if (erroAuth) return erroAuth
 
     const { data, error } = await supabase
       .from('competicao_jogos')

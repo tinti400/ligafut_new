@@ -6,7 +6,32 @@ import TopBar from '@/components/TopBar'
 import { usePathname } from 'next/navigation'
 import { Menu } from 'lucide-react'
 import { createClient } from '@/lib/supabaseLiga'
-import { lerSessao, limparSessao, salvarSessao } from '@/utils/sessao'
+import { lerSessao, lerTokenSessao, limparSessao, salvarSessao } from '@/utils/sessao'
+import { lerTokenManager } from '@/utils/managerSessao'
+
+// Isolamento: chamadas fetch('/api/...') da própria origem levam o token de
+// sessão no header x-proliga-sessao, igual às chamadas Supabase do wrapper.
+let fetchComSessaoInstalado = false
+function instalarFetchComSessao() {
+  if (fetchComSessaoInstalado || typeof window === 'undefined') return
+  fetchComSessaoInstalado = true
+  const fetchOriginal = window.fetch.bind(window)
+  window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+    try {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+      const mesmaOrigem = url.startsWith('/') || url.startsWith(window.location.origin)
+      if (mesmaOrigem && url.includes('/api/')) {
+        const token = lerTokenSessao() || lerTokenManager()
+        if (token) {
+          const headers = new Headers(init?.headers || (input instanceof Request ? input.headers : undefined))
+          if (!headers.has('x-proliga-sessao')) headers.set('x-proliga-sessao', token)
+          return fetchOriginal(input, { ...(init || {}), headers })
+        }
+      }
+    } catch {}
+    return fetchOriginal(input, init)
+  }
+}
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -21,12 +46,23 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
   const isAuthPage = authPages.includes(pathname) || pathname.startsWith('/torneios') || pathname.startsWith('/manager')
 
   useEffect(() => {
+    instalarFetchComSessao()
+  }, [])
+
+  useEffect(() => {
     if (isAuthPage) return
     let vivo = true
 
     async function validarSessao() {
       const sessao = lerSessao()
       if (!sessao?.usuario) return
+      // Sessão antiga (pré-isolamento) não tem token: o servidor não a
+      // reconhece mais. Força um login novo, que emite o token.
+      if (!lerTokenSessao()) {
+        limparSessao()
+        window.location.href = '/login'
+        return
+      }
 
       const { data, error } = await supabase.rpc('validar_sessao_usuario', {
         p_usuario: sessao.usuario,

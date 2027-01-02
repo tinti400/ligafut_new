@@ -28,7 +28,7 @@ import {
   type PlataformaSolicitacao,
 } from '@/utils/plataforma'
 import BotaoSair from '@/components/BotaoSair'
-import { lerSessao, ativarClube, PAGINA_DO_TIME, type ClubeDoUsuario } from '@/utils/sessao'
+import { lerSessao, ativarClube, ativarLigaComoDono, clubeDaLiga, PAGINA_DO_TIME, type ClubeDoUsuario } from '@/utils/sessao'
 import { formatarTelefone, whatsappValido } from '@/utils/moeda'
 
 const supabase = createClient(
@@ -585,16 +585,22 @@ export default function MinhasLigasPage() {
               ) : (
                 <button
                   type="button"
-                  onClick={async () => {
-                    localStorage.setItem('liga_id', liga.id)
-                    const { data: clubesLiga } = await supabase
-                      .from('times').select('id,nome').eq('liga_id', liga.id).order('nome').limit(1)
-                    if (clubesLiga?.[0]) {
-                      localStorage.setItem('id_time', clubesLiga[0].id)
-                      localStorage.setItem('time_id', clubesLiga[0].id)
-                      localStorage.setItem('nome_time', clubesLiga[0].nome)
+                  onClick={() => {
+                    // Entrar na própria liga: se o dono tem clube nela, ativa
+                    // o clube DELE; sem clube, entra em modo admin/dono sem
+                    // id_time — nunca assume o primeiro clube da liga (que é
+                    // de um técnico dele). Quem autoriza é o servidor
+                    // (pode_liga: dono), o cliente só monta a sessão.
+                    const sessao = lerSessao()
+                    const meuClube = clubeDaLiga(sessao?.clubes || meusClubes, liga.id)
+                    if (meuClube) {
+                      ativarClube(meuClube)
+                      window.location.href = PAGINA_DO_TIME
+                    } else if (ativarLigaComoDono(liga.id)) {
+                      window.location.href = '/'
+                    } else {
+                      setMensagem('Entre na sua conta pra abrir esta liga.')
                     }
-                    window.location.href = '/'
                   }}
                   className="mt-3 w-full rounded-xl bg-gradient-to-r from-yellow-300 to-emerald-400 px-3 py-2.5 text-sm font-black text-black hover:brightness-110"
                 >

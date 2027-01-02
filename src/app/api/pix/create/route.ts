@@ -9,15 +9,36 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabaseLiga';
 import { pacotePorValor, PACOTES_MOEDAS } from '@/utils/moeda';
 import { createPixCharge } from '@/server/pixAdapter';
+import { exigirSessao, exigirPodeLiga } from '@/lib/sessaoServidor';
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
-    const id_usuario = String(body?.id_usuario ?? '').trim();
     const pacote = pacotePorValor(Number(body?.valorBRL));
 
+    // Isolamento: pedido só pra quem está logado; id_usuario vem da sessão,
+    // nunca do corpo (divergente = rejeita, não cria pra outro).
+    const { sessao, erro: erroSessao } = await exigirSessao(req);
+    if (erroSessao) return erroSessao;
+    const id_usuario = String(sessao.usuario_id ?? sessao.usuario ?? '').trim();
     if (!id_usuario) {
-      return NextResponse.json({ error: 'Informe id_usuario.' }, { status: 400 });
+      return NextResponse.json({ error: 'Sessão sem usuário.' }, { status: 401 });
+    }
+    const idInformado = String(body?.id_usuario ?? '').trim();
+    if (
+      idInformado &&
+      idInformado !== id_usuario &&
+      idInformado !== String(sessao.usuario ?? '')
+    ) {
+      return NextResponse.json(
+        { error: 'id_usuario divergente da sessão.' },
+        { status: 403 }
+      );
+    }
+    const liga_id = body?.liga_id ?? body?.ligaId ?? null;
+    if (liga_id) {
+      const erroAuth = await exigirPodeLiga(req, String(liga_id));
+      if (erroAuth) return erroAuth;
     }
     if (!pacote) {
       return NextResponse.json(
@@ -57,6 +78,7 @@ export async function POST(req: NextRequest) {
         valor_brl: pacote.valorBRL,
         moedas_credito: pacote.moedas,
         status: 'waiting',
+        ...(liga_id ? { liga_id: String(liga_id) } : {}),
       })
       .select('id')
       .single();

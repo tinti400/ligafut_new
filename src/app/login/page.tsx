@@ -151,9 +151,21 @@ export default function LoginPage() {
       })
       if (error || !data?.ok)
         return alert(ERROS[data?.erro] || '❌ Não foi possível criar sua conta agora.')
+      // Token de sessão: se o cadastro não emitir, autentica na sequência
+      // pra sessão já nascer com token (o servidor valida por ele).
+      let authCadastro = data
+      if (!data.sessao_token) {
+        const { data: auth } = await supabase.rpc('autenticar_usuario', {
+          p_usuario: usuarioLimpo,
+          p_senha: senha.trim(),
+        })
+        if (auth?.ok && auth.sessao_token) {
+          authCadastro = { ...data, sessao_token: auth.sessao_token, auth_version: auth.auth_version ?? data.auth_version }
+        }
+      }
       // Conta criada já entra logada, ainda sem clube: o próximo passo é
       // solicitar acesso numa liga da vitrine.
-      concluirLogin({ ...data, administrador: false, clubes: [] } as AuthUsuario)
+      concluirLogin({ ...authCadastro, administrador: false, clubes: [] } as AuthUsuario)
     } catch (err) {
       console.error('Erro ao cadastrar:', err)
       alert('❌ Ocorreu um erro ao criar sua conta.')

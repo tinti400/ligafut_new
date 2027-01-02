@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabaseLiga'
 import { validateMatchPlayers } from '@/lib/ligafut/validateLineup'
+import { exigirVinculoCompeticao } from '@/lib/sessaoServidor'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -22,6 +23,12 @@ export async function POST(req: Request) {
       .single()
 
     if (jogoError || !jogo) throw new Error('Jogo não encontrado.')
+
+    const erroAuth = await exigirVinculoCompeticao(req, supabase, jogo.competicao_id, jogo.liga_id)
+    if (erroAuth) return erroAuth
+    if (jogo.status === 'finalizado') {
+      return NextResponse.json({ error: 'Jogo já finalizado não pode ser reescalado.' }, { status: 409 })
+    }
 
     const { data: players, error: playerError } = await supabase
       .from('competicao_players')

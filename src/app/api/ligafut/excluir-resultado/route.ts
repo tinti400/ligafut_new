@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabaseLiga'
+import { exigirVinculoCompeticao } from '@/lib/sessaoServidor'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -26,6 +27,9 @@ export async function POST(req: Request) {
     if (jogoError || !jogo) {
       throw new Error('Jogo não encontrado.')
     }
+
+    const erroAuth = await exigirVinculoCompeticao(req, supabase, jogo.competicao_id, jogo.liga_id)
+    if (erroAuth) return erroAuth
 
     if (jogo.status !== 'finalizado') {
       throw new Error('Só é possível excluir resultado de jogo finalizado.')

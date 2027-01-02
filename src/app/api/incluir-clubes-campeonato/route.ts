@@ -23,6 +23,7 @@ import {
   type JogoDisputado,
   type ResultadoRedistribuicao,
 } from '@/utils/entradaTardia'
+import { exigirPodeLiga } from '@/lib/sessaoServidor'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -192,6 +193,9 @@ export async function GET(req: NextRequest) {
     const temporada = Number(searchParams.get('temporada') || 1)
     const divisao = Number(searchParams.get('divisao') || 1)
     if (!ligaId) return NextResponse.json({ erro: 'Informe a liga.' }, { status: 400 })
+    // Expõe login dos técnicos: só sessão com vínculo na liga.
+    const erroAuth = await exigirPodeLiga(req, ligaId)
+    if (erroAuth) return erroAuth
 
     const [estado, comUsuario] = await Promise.all([
       estadoCampeonato(ligaId, temporada, divisao),
@@ -420,6 +424,8 @@ export async function POST(req: NextRequest) {
     const clubeIds: string[] = Array.from(new Set((body.clubeIds || []).map(String).filter(Boolean)))
 
     if (!ligaId) return NextResponse.json({ erro: 'Informe a liga.' }, { status: 400 })
+    const erroAuth = await exigirPodeLiga(req, ligaId)
+    if (erroAuth) return erroAuth
     if (clubeIds.length < 2 || clubeIds.length % 2 !== 0) {
       return NextResponse.json({ erro: ERRO_DUPLA }, { status: 400 })
     }
