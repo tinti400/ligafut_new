@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabaseLiga';
 import { lerSessao, type Sessao } from '@/utils/sessao';
+import { usePollingLiga } from '@/hooks/usePollingLiga';
 import {
   COINS_PER_BRL,
   PACOTES_MOEDAS,
@@ -87,30 +88,27 @@ export default function ComprarMoedasPage() {
     else setSaldo(0);
   }, [carregar]);
 
-  // Quando o ADM valida, o pedido vira 'pago': atualiza saldo e histórico.
-  useEffect(() => {
-    if (!pedidoAtual?.id || pedidoAtual.status !== 'pendente' || !sessao) return;
-    const ch = supabase
-      .channel(`moedas_pedido_${pedidoAtual.id}`)
-      .on(
-        'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'moedas_pedidos', filter: `id=eq.${pedidoAtual.id}` },
-        async (payload) => {
-          const st = (payload.new as any)?.status as Pedido['status'];
-          if (st === 'pago') {
-            setPedidoAtual((p) => (p ? { ...p, status: 'pago' } : p));
-            toast.success('ADM validou! Moedas creditadas 👏');
-            await carregar(sessao);
-          } else if (st === 'recusado') {
-            setPedidoAtual((p) => (p ? { ...p, status: 'recusado' } : p));
-            toast.error('Pedido recusado pelo ADM. Chama ele no WhatsApp.');
-            await carregar(sessao);
-          }
-        }
-      )
-      .subscribe();
-    return () => { supabase.removeChannel(ch); };
-  }, [pedidoAtual?.id, pedidoAtual?.status, sessao, carregar]);
+  // Quando o ADM valida, o pedido vira 'pago': polling autenticado de 4s
+  // enquanto pendente (websocket não carrega a sessão; ver usePollingLiga).
+  usePollingLiga(async () => {
+    if (!pedidoAtual?.id || !sessao) return;
+    const { data, error } = await supabase
+      .from('moedas_pedidos')
+      .select('status')
+      .eq('id', pedidoAtual.id)
+      .maybeSingle();
+    if (error) throw error;
+    const st = (data as any)?.status as Pedido['status'] | undefined;
+    if (st === 'pago') {
+      setPedidoAtual((p) => (p ? { ...p, status: 'pago' } : p));
+      toast.success('ADM validou! Moedas creditadas 👏');
+      await carregar(sessao);
+    } else if (st === 'recusado') {
+      setPedidoAtual((p) => (p ? { ...p, status: 'recusado' } : p));
+      toast.error('Pedido recusado pelo ADM. Chama ele no WhatsApp.');
+      await carregar(sessao);
+    }
+  }, { intervaloMs: 4000, ativo: !!pedidoAtual?.id && pedidoAtual.status === 'pendente' && !!sessao });
 
   async function gerarPedido() {
     if (!sessao) { toast.error('Faça login para continuar.'); return; }

@@ -108,24 +108,20 @@ export default function FichaJogadorPage() {
     if (!confirm(`Dar aumento pra ${jogador.nome}? Salário ${dinheiro(salarioAtual)} → ${dinheiro(novoSalario)} (+25%). A moral dele dispara.`)) return
     setDandoAumento(true)
     try {
+      // Frente 5: aumento atômico no servidor (salário é coluna travada).
+      const { data: resultado, error } = await supabase.rpc('dar_aumento_jogador', {
+        p_elenco_id: jogador.id,
+      })
+      if (error) throw error
+      if (!resultado?.ok) throw new Error('Sem permissão para dar aumento a jogador de outro clube.')
       const patch = {
-        salario: novoSalario,
+        salario: Number(resultado.novo_salario ?? novoSalario),
         moral_bonus: Math.min(30, Number(jogador.moral_bonus || 0) + AUMENTO_MORAL_BONUS),
         pensamento: '😍 Tô feliz aqui',
         pensamento_tipo: 'feliz',
         pedido_desde: null,
         pedido_penalizado: false,
       }
-      const { error } = await supabase.from('elenco').update(patch).eq('id', jogador.id)
-      if (error) throw error
-      await supabase.from('bid').insert({
-        tipo_evento: 'moral_jogador',
-        descricao: `💰 ${time?.nome || 'Clube'} deu aumento pra ${jogador.nome}: salário agora ${dinheiro(novoSalario)}`,
-        id_time1: jogador.id_time,
-        valor: novoSalario,
-        data_evento: new Date().toISOString(),
-        liga_id: jogador.liga_id,
-      })
       setJogador({ ...jogador, ...patch, moral: Math.min(100, Number(jogador.moral || 50) + AUMENTO_MORAL_BONUS) })
       fetch('/api/atualizar-moral').catch(() => null)
     } catch (e: any) {

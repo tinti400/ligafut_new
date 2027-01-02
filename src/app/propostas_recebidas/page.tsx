@@ -6,9 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
 import toast, { Toaster } from 'react-hot-toast'
-import { registrarMovimentacao } from '@/utils/registrarMovimentacao'
-import { buscarDonos, calcularDivisaoDireitos, gravarDonos, textoDireitos } from '@/utils/direitosFederativos'
-import { PROPOSTAS, propostaExpirada, diasRestantes, validarAceite, validarContraproposta, salarioPosTransferencia } from '@/utils/propostasRegras'
+import { PROPOSTAS, propostaExpirada, diasRestantes, validarContraproposta } from '@/utils/propostasRegras'
 import Link from 'next/link'
 
 const supabase = createClient(
@@ -476,267 +474,33 @@ export default function PropostasRecebidasPage() {
 
     setLoadingPropostaId(proposta.id)
 
-    const tipo = normalizarTipo(proposta.tipo_proposta)
-    const dinheiroOferecido: number | null =
-      proposta.valor_oferecido == null ? null : Number(proposta.valor_oferecido)
-
-    const isTrocaSimples = tipo === 'troca_simples'
-    const isTrocaComposta = tipo === 'troca_composta'
-    const isDinheiro = tipo === 'dinheiro'
-    const isPercentual = tipo === 'comprar_percentual' || tipo === 'percentual'
-
-    let valorTransacao = 0
-
-    if (isDinheiro) {
-      valorTransacao = Math.max(0, Number(dinheiroOferecido ?? 0))
-    } else if (isTrocaComposta) {
-      valorTransacao = dinheiroOferecido && dinheiroOferecido > 0 ? Number(dinheiroOferecido) : 0
-    } else if (isPercentual) {
-      const perc = Number(proposta.percentual_desejado || proposta.percentual || 0)
-      valorTransacao = dinheiroOferecido && dinheiroOferecido > 0
-        ? Number(dinheiroOferecido)
-        : Math.round(Number(jogadorData.valor || 0) * (perc / 100))
-    }
-
-    const offeredIdsForBid: string[] = extractOfferedIds(proposta.jogadores_oferecidos)
-    let offeredNamesForBid: string[] = []
-
-    if (offeredIdsForBid.length) {
-      const { data: offeredRows } = await supabase
-        .from('elenco')
-        .select('id, nome')
-        .in('id', offeredIdsForBid)
-
-      offeredNamesForBid = (offeredRows || []).map((r) => r.nome).filter(Boolean)
-    }
-
-    // Direitos federativos fracionados (máx. 2 donos, nunca 3).
-    const percProposta = isPercentual
-      ? Number(proposta.percentual_desejado || proposta.percentual || 0)
-      : 100
-    let divisao: ReturnType<typeof calcularDivisaoDireitos> | null = null
-    let tabelaDireitosExiste = false
     try {
-      const estado = await buscarDonos(supabase, proposta.jogador_id, jogadorData.id_time, (jogadorData as any).percentual)
-      tabelaDireitosExiste = estado.tabelaExiste
-      if (isPercentual && !estado.tabelaExiste) {
-        toast.error('Negociação percentual aguardando ativação: rode o SQL de direitos federativos no painel do Supabase (arquivo proliga-direitos-federativos-sql.md).')
-        setLoadingPropostaId(null)
-        return
-      }
-      if ((isTrocaSimples || isTrocaComposta) && estado.donos.length > 1) {
-        toast.error('Jogador com direitos fracionados não entra em troca: negocie em dinheiro ou percentual para o sócio receber a parte dele.')
-        setLoadingPropostaId(null)
-        return
-      }
-      if (isPercentual || (isDinheiro && estado.tabelaExiste)) {
-        divisao = calcularDivisaoDireitos({
-          donos: estado.donos,
-          idVendedor: jogadorData.id_time,
-          idComprador,
-          percentualVendido: percProposta,
-          preco: valorTransacao,
-        })
-        if (!divisao.ok) {
-          toast.error(divisao.erro)
-          setLoadingPropostaId(null)
-          return
-        }
-      }
-    } catch (e) {
-      console.error('Erro ao ler direitos federativos:', e)
-      if (isPercentual) {
-        toast.error('Erro ao ler os direitos federativos do jogador.')
-        setLoadingPropostaId(null)
-        return
-      }
-    }
-
-    // Trava de saldo: comprador precisa ter caixa para o valor da transação.
-    if (valorTransacao > 0) {
-      const { data: compradorCheck } = await supabase
-        .from('times').select('saldo').eq('id', idComprador).single()
-      if (Number(compradorCheck?.saldo || 0) < valorTransacao) {
-        toast.error('O clube comprador não tem saldo suficiente para esta proposta.')
-        setLoadingPropostaId(null)
-        return
-      }
-    }
-
-    // Oferecidos precisam estar no elenco do comprador, com 3+ jogos; limite de elenco dos dois lados.
-    const offeredIdsCheck = extractOfferedIds(proposta.jogadores_oferecidos)
-    let oferecidosOk = true
-    if (offeredIdsCheck.length) {
-      const { data: ofRows } = await supabase.from('elenco').select('id, id_time, jogos').in('id', offeredIdsCheck)
-      oferecidosOk = (ofRows || []).length === offeredIdsCheck.length &&
-        (ofRows || []).every((r: any) => r.id_time === idComprador && (r.jogos ?? 0) >= PROPOSTAS.jogosMinimos)
-    }
-    const [{ count: qtdComprador }, { count: qtdVendedor }, { data: saldoRow }] = await Promise.all([
-      supabase.from('elenco').select('id', { count: 'exact', head: true }).eq('id_time', idComprador),
-      supabase.from('elenco').select('id', { count: 'exact', head: true }).eq('id_time', idVendedor),
-      supabase.from('times').select('saldo').eq('id', idComprador).single(),
-    ])
-    const validacao = validarAceite({
-      status: proposta.status, expirada: propostaExpirada(proposta.created_at),
-      jogadorNoAlvo: jogadorData.id_time === idVendedor, oferecidosOk,
-      saldoComprador: Number(saldoRow?.saldo || 0), valor: valorTransacao,
-      elencoComprador: qtdComprador || 0, elencoVendedor: qtdVendedor || 0,
-      qtdOferecidos: offeredIdsCheck.length,
-      jogadorMudaDeClube: !(divisao && divisao.ok) || divisao.clubeDoJogador !== jogadorData.id_time,
-    })
-    if (!validacao.ok) { toast.error(validacao.erro || 'Proposta inválida.'); setLoadingPropostaId(null); return }
-
-    try {
-      // Reivindica a proposta: só aceita se ainda estiver pendente (anti clique duplo).
-      const { data: reivindicada, error: eStatus } = await supabase
-        .from('propostas_app')
-        .update({ status: STATUS.ACEITA, aceita_em: new Date().toISOString() })
-        .eq('id', proposta.id)
-        .eq('status', STATUS.PENDENTE)
-        .select('id')
-
-      if (eStatus) throw eStatus
-      if (!reivindicada || reivindicada.length === 0) {
-        toast.error('Esta proposta já foi respondida.')
-        setLoadingPropostaId(null)
-        return
-      }
-
-      let comprador: any = null
-      let vendedor: any = null
-      const nomesTimes: Record<string, string> = {}
-
-      if (valorTransacao > 0) {
-        const pagamentos = divisao && divisao.ok
-          ? divisao.pagamentos
-          : [{ id_time: idVendedor, valor: valorTransacao, motivo: 'venda via proposta' }]
-        const idsEnvolvidos = Array.from(new Set([idComprador, idVendedor, ...pagamentos.map((pg) => pg.id_time)]))
-        const { data: timesRows, error: eTimes } = await supabase
-          .from('times').select('id, saldo, nome').in('id', idsEnvolvidos)
-        if (eTimes) throw eTimes
-        const porId: Record<string, any> = Object.fromEntries((timesRows || []).map((t: any) => [t.id, t]))
-        idsEnvolvidos.forEach((id) => { nomesTimes[id] = porId[id]?.nome || 'Clube' })
-        comprador = porId[idComprador]
-        vendedor = porId[idVendedor]
-
-        const saldoCompradorAntes = Number(comprador?.saldo || 0)
-        const saldoCompradorDepois = saldoCompradorAntes - valorTransacao
-        const eDeb = await supabase.from('times').update({ saldo: saldoCompradorDepois }).eq('id', idComprador)
-        if (eDeb.error) throw eDeb.error
-        await registrarMovimentacao({
-          id_time: idComprador, tipo: 'saida', valor: valorTransacao,
-          descricao: `Compra de ${percProposta}% dos direitos de ${jogadorData.nome} via proposta`,
-          origem: 'propostas_recebidas', id_referencia: proposta.id,
-          saldo_antes: saldoCompradorAntes, saldo_depois: saldoCompradorDepois,
-        } as any)
-
-        for (const pg of pagamentos) {
-          const antes = Number(porId[pg.id_time]?.saldo || 0)
-          const depois = antes + pg.valor
-          const eCred = await supabase.from('times').update({ saldo: depois }).eq('id', pg.id_time)
-          if (eCred.error) throw eCred.error
-          await registrarMovimentacao({
-            id_time: pg.id_time, tipo: 'entrada', valor: pg.valor,
-            descricao: `${jogadorData.nome}: ${pg.motivo}`,
-            origem: 'propostas_recebidas', id_referencia: proposta.id,
-            saldo_antes: antes, saldo_depois: depois,
-          } as any)
-          toast.success(`Caixa do ${nomesTimes[pg.id_time]}: ${toBRL(antes)} → ${toBRL(depois)}`)
-        }
-
-        const extraTroca = isTrocaComposta && offeredNamesForBid.length ? ` + ${offeredNamesForBid.join(', ')}` : ''
-        const textoDonos = divisao && divisao.ok ? ` Direitos: ${textoDireitos(divisao.novosDonos, nomesTimes)}.` : ''
-        // Schema real do bid: sem nome_jogador/foto_jogador_url (o nome vai
-        // na descricao). Antes o insert falhava com 42703 e o erro era
-        // ignorado: negociação entre clubes nunca entrava no BID.
-        const { error: erroBid } = await supabase.from('bid').insert({
-          tipo_evento: 'transferencia',
-          descricao: `O ${vendedor?.nome} vendeu ${percProposta}% dos direitos de ${jogadorData.nome} ao ${comprador?.nome} por ${toBRL(valorTransacao)}${extraTroca}.${textoDonos}`,
-          id_time1: idVendedor,
-          id_time2: idComprador,
-          valor: valorTransacao,
-          data_evento: new Date().toISOString(),
-        })
-        if (erroBid) {
-          console.error('Erro ao registrar transferência no BID:', erroBid)
-          toast.error('⚠️ Transferência feita, mas falhou o registro no BID.')
-        }
-        toast(`Caixa do ${comprador?.nome}: ${toBRL(saldoCompradorAntes)} → ${toBRL(saldoCompradorDepois)}`, { icon: '🏦' })
-      } else {
-        const [rComprador, rVendedor] = await Promise.all([
-          supabase.from('times').select('nome').eq('id', idComprador).single(),
-          supabase.from('times').select('nome').eq('id', idVendedor).single(),
-        ])
-        comprador = rComprador.data
-        vendedor = rVendedor.data
-        nomesTimes[idComprador] = comprador?.nome || 'Clube'
-        nomesTimes[idVendedor] = vendedor?.nome || 'Clube'
-        const listaTroca = offeredNamesForBid.length ? ` + ${offeredNamesForBid.join(', ')}` : ''
-        const { error: erroBidTroca } = await supabase.from('bid').insert({
-          tipo_evento: 'transferencia',
-          descricao: `Troca: ${vendedor?.nome || 'time A'} ↔ ${comprador?.nome || 'time B'} envolvendo ${jogadorData.nome}${listaTroca}.`,
-          id_time1: idVendedor,
-          id_time2: idComprador,
-          valor: 0,
-          data_evento: new Date().toISOString(),
-        })
-        if (erroBidTroca) {
-          console.error('Erro ao registrar troca no BID:', erroBidTroca)
-          toast.error('⚠️ Troca feita, mas falhou o registro no BID.')
-        }
-        toast('Troca realizada sem movimentação de caixa.', { icon: '🤝' })
-      }
-
-      const clubeFinal = divisao && divisao.ok ? divisao.clubeDoJogador : idComprador
-      const updatesAlvo: any = {
-        id_time: clubeFinal,
-        jogos: clubeFinal === jogadorData.id_time ? jogadorData.jogos ?? 0 : 0,
-      }
-      if (divisao && divisao.ok) updatesAlvo.percentual = divisao.percentualElenco
-      if (isDinheiro) {
-        updatesAlvo.valor = valorTransacao
-        updatesAlvo.salario = salarioPosTransferencia(valorTransacao)
-      }
-
-      const eAlvo = await supabase
-        .from('elenco')
-        .update(updatesAlvo)
-        .eq('id', proposta.jogador_id)
-
-      if (eAlvo.error) throw eAlvo.error
-
-      if (divisao && divisao.ok && tabelaDireitosExiste) {
-        await gravarDonos(supabase, proposta.jogador_id, divisao.novosDonos, nomesTimes)
-      }
-
-      if (isTrocaSimples || isTrocaComposta) {
-        const oferecidosIds = extractOfferedIds(proposta.jogadores_oferecidos)
-
-        if (oferecidosIds.length) {
-          const { data: moved, error: eOf } = await supabase
-            .from('elenco')
-            .update({ id_time: idVendedor, jogos: 0 })
-            .in('id', oferecidosIds)
-            .select('id')
-
-          if (eOf) throw eOf
-
-          const movedSet = new Set((moved || []).map((r) => r.id))
-          const notMoved = oferecidosIds.filter((id) => !movedSet.has(id))
-
-          if (notMoved.length) {
-            const nomes = notMoved.map((id) => jogadoresOferecidosData[id]?.nome || id)
-            toast.error(`Alguns oferecidos não foram transferidos: ${nomes.join(', ')}`)
-          }
-        }
-      }
-
-      await supabase.from('notificacoes').insert({
-        id_time: ehContraproposta ? idVendedor : idComprador,
-        titulo: '✅ Proposta aceita!',
-        mensagem: `Sua proposta pelo jogador ${jogadorData.nome} foi aceita.`,
+      // Frente 5: aceite é atômico no servidor (RPC aceitar_proposta):
+      // débito do comprador, crédito dono/sócio, direitos federativos,
+      // transferência, BID e notificação — sem escrita no clube rival.
+      const { data: resultado, error: erroRpc } = await supabase.rpc('aceitar_proposta', {
+        p_proposta_id: proposta.id,
       })
-
+      if (erroRpc) throw erroRpc
+      if (!resultado?.ok) {
+        const mensagens: Record<string, string> = {
+          proposta_ja_respondida: 'Esta proposta já foi respondida.',
+          proposta_expirada: 'Esta proposta expirou (validade de 7 dias).',
+          jogos_insuficientes: 'Este jogador ainda não pode ser negociado. Precisa ter ao menos 3 jogos.',
+          jogador_fora_do_vendedor: 'O jogador não está mais no elenco do clube vendedor.',
+          oferecidos_invalidos: 'Algum jogador oferecido não está mais no clube comprador ou não tem 3 jogos.',
+          saldo_insuficiente_comprador: 'O clube comprador não tem saldo para essa proposta.',
+          elenco_comprador_cheio: 'O elenco do clube comprador está cheio.',
+          elenco_vendedor_cheio: 'O elenco do clube vendedor está cheio para receber os oferecidos.',
+          percentual_invalido: 'Percentual da proposta inválido.',
+          percentual_maior_que_do_vendedor: 'Percentual abaixo da fatia do sócio: não dá para fechar sem absorver o sócio.',
+          sem_permissao: 'Sem permissão para aceitar essa proposta.',
+        }
+        toast.error(mensagens[String(resultado?.erro)] || 'Erro ao processar a proposta.')
+        return
+      }
+      fetch('/api/atualizar-moral').catch(() => null)
+      toast.success('✅ Proposta aceita!')
       setPendentes((prev) => prev.filter((p) => p.id !== proposta.id))
       setConcluidas((prev) => [
         { ...proposta, status: STATUS.ACEITA },
@@ -788,10 +552,10 @@ export default function PropostasRecebidasPage() {
       }])
       if (eInsert) throw eInsert
       const jog = jogadores[proposta.jogador_id]
-      await supabase.from('notificacoes').insert({
-        id_time: proposta.id_time_origem,
-        titulo: '🔁 Contraproposta recebida',
-        mensagem: `${proposta.nome_time_alvo || 'O clube'} contrapropôs ${toBRL(novoValor)}${novoPerc ? ` por ${novoPerc}%` : ''} de ${jog?.nome || 'jogador'}. Veja em Propostas Recebidas.`,
+      await supabase.rpc('notificar_clube', {
+        p_id_time: proposta.id_time_origem,
+        p_titulo: '🔁 Contraproposta recebida',
+        p_mensagem: `${proposta.nome_time_alvo || 'O clube'} contrapropôs ${toBRL(novoValor)}${novoPerc ? ` por ${novoPerc}%` : ''} de ${jog?.nome || 'jogador'}. Veja em Propostas Recebidas.`,
       })
       setPendentes((prev) => prev.filter((x) => x.id !== proposta.id))
       setConcluidas((prev) => [{ ...proposta, status: STATUS.CONTRAPROPOSTA }, ...prev].slice(0, 12))
@@ -826,10 +590,10 @@ export default function PropostasRecebidasPage() {
 
     const jog = jogadores[recusada.jogador_id]
 
-    await supabase.from('notificacoes').insert({
-      id_time: recusada.id_time_origem,
-      titulo: '❌ Proposta recusada',
-      mensagem: `Sua proposta por ${jog?.nome || 'jogador'} foi recusada.`,
+    await supabase.rpc('notificar_clube', {
+      p_id_time: recusada.id_time_origem,
+      p_titulo: '❌ Proposta recusada',
+      p_mensagem: `Sua proposta por ${jog?.nome || 'jogador'} foi recusada.`,
     })
 
     setPendentes((prev) => prev.filter((p) => p.id !== id))

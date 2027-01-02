@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
+import { usePollingLiga } from '@/hooks/usePollingLiga'
 import toast, { Toaster } from 'react-hot-toast'
 import classNames from 'classnames'
 
@@ -175,18 +176,22 @@ export default function LeilaoNoEscuroPage() {
     fetchAtivo()
   }, [])
 
-  // Realtime do leilão
-  useEffect(() => {
+  // Leilão ao vivo por polling autenticado (websocket não carrega a sessão
+  // x-proliga-sessao; ver hooks/usePollingLiga): linha do leilão + lances.
+  usePollingLiga(async () => {
     if (!leilao?.id) return
-    const ch = supabase
-      .channel(`leilao_escuro_${leilao.id}`)
-      .on('postgres_changes',
-        { event:'*', schema:'public', table:'leiloes_escuros', filter:`id=eq.${leilao.id}` },
-        (payload) => { if (payload.new) setLeilao(payload.new as LeilaoEscuro) }
-      )
-      .subscribe()
-    return () => { supabase.removeChannel(ch) }
-  }, [leilao?.id])
+    const [{ data, error }, { data: lances, error: erroLances }] = await Promise.all([
+      supabase.from('leiloes_escuros').select('*').eq('id', leilao.id).maybeSingle(),
+      supabase.from('leiloes_escuros_lances').select('id_time, nome_time').eq('leilao_id', leilao.id),
+    ])
+    if (error) throw error
+    if (data) setLeilao(data as LeilaoEscuro)
+    if (!erroLances && lances) {
+      const mp = new Map<string, string>()
+      for (const r of lances as any[]) { if (r.id_time) mp.set(String(r.id_time), String(r.nome_time || '—')) }
+      setTimesComLance(mp)
+    }
+  }, { intervaloMs: 3000, ativo: !!leilao?.id })
 
   // Relógio
   useEffect(() => {
@@ -197,7 +202,7 @@ export default function LeilaoNoEscuroPage() {
     return () => clearInterval(it)
   }, [leilao?.fim])
 
-  // Lances: carregar participantes + ouvir em tempo real
+  // Lances: carga inicial dos participantes (polling acima mantém ao vivo)
   useEffect(() => {
     if (!leilao?.id) return
     const load = async () => {
@@ -211,15 +216,6 @@ export default function LeilaoNoEscuroPage() {
       setTimesComLance(mp)
     }
     load()
-    const ch = supabase.channel(`lances_${leilao.id}`)
-      .on('postgres_changes',
-        { event:'INSERT', schema:'public', table:'leiloes_escuros_lances', filter:`leilao_id=eq.${leilao.id}` },
-        (payload) => {
-          const r = payload.new as Lance
-          setTimesComLance(prev => { const mp = new Map(prev); if (r.id_time) mp.set(r.id_time, r.nome_time || '—'); return mp })
-        })
-      .subscribe()
-    return () => { supabase.removeChannel(ch) }
   }, [leilao?.id])
 
   // Liberados (0..4)
@@ -259,38 +255,15 @@ export default function LeilaoNoEscuroPage() {
     return () => { if (refreshTimer) clearInterval(refreshTimer) }
   }, [leilao?.imagem_path_privada, liberados])
 
-  /* ===== Finalização estilo leilao_sistema ===== */
-  async function upsertFinalizadosLikeSistema(l: LeilaoEscuro) {
-    // garanta que exista unique index em id_leilao_origem na tabela finalizados
-    const payload = {
-      tipo: 'escuro',
-      id_leilao_origem: l.id,
-      criado_em: l.criado_em,
-      fim_original: l.fim,
-      finalizado_em: new Date().toISOString(),
-      valor_final: l.valor_atual,
-      id_time_vencedor: l.id_time_vencedor,
-      nome_time_vencedor: l.nome_time_vencedor,
-      nacionalidade: l.nacionalidade,
-      posicao: l.posicao,
-      overall: l.overall,
-      velocidade: l.velocidade,
-      finalizacao: l.finalizacao,
-      cabeceio: l.cabeceio,
-      silhueta_url: l.silhueta_url,
-      imagem_path_privada: l.imagem_path_privada,
-    }
-    const { error } = await supabase.from('leiloes_finalizados').upsert(payload as any, { onConflict: 'id_leilao_origem' })
-    if (error) throw error
-  }
-  async function marcarComoLeiloado(id: string) {
-    const { error } = await supabase.from('leiloes_escuros').update({ status: 'leiloado' }).eq('id', id).in('status',['ativo'])
-    if (error) throw error
-  }
+  /* ===== Finalização (Frente 5: RPC no servidor; membro só após o fim,
+     ADM da liga a qualquer hora) ===== */
   async function finalizarFluxoSistema() {
     if (!leilao) return
-    await upsertFinalizadosLikeSistema(leilao)
-    await marcarComoLeiloado(leilao.id)
+    const { data: resultado, error } = await supabase.rpc('finalizar_leilao_escuro', {
+      p_leilao_id: leilao.id,
+    })
+    if (error) throw error
+    if (!resultado?.ok) throw new Error('Sem permissão para finalizar esse leilão ainda.')
     toast.success('Leilão finalizado e arquivado!')
   }
   async function finalizarEArquivar() {
@@ -324,30 +297,19 @@ export default function LeilaoNoEscuroPage() {
     try {
       const novoValor = (Number(leilao.valor_atual)||0) + (Number(delta)||0)
 
-      // UPDATE do leilão
-      const { error: errUpdate } = await supabase
-        .from('leiloes_escuros')
-        .update({
-          valor_atual: novoValor,
-          id_time_vencedor: idTime,
-          nome_time_vencedor: nomeTime || null,
-        })
-        .eq('id', leilao.id)
-        .eq('status','ativo')
-
-      if (errUpdate) {
-        console.error('[darLance] update error:', errUpdate)
-        throw new Error('Sem permissão para dar lance ou leilão bloqueado.')
+      // Frente 5: lance só em nome do próprio clube, valor crescente,
+      // validado no servidor (RPC dar_lance_leilao_escuro).
+      const { data: resultado, error } = await supabase.rpc('dar_lance_leilao_escuro', {
+        p_leilao_id: leilao.id,
+        p_id_time: idTime,
+        p_valor: novoValor,
+      })
+      if (error) throw new Error('Sem permissão para dar lance ou leilão bloqueado.')
+      if (!resultado?.ok) {
+        throw new Error(resultado?.erro === 'lance_baixo'
+          ? 'Alguém cobriu seu lance. Atualize e tente de novo.'
+          : 'Sem permissão para dar lance ou leilão bloqueado.')
       }
-
-      // trilha do lance (não crítico se falhar)
-      await supabase.from('leiloes_escuros_lances').insert({
-        leilao_id: leilao.id,
-        id_time: idTime,
-        nome_time: nomeTime || '—',
-        valor: novoValor,
-        criado_em: new Date().toISOString(),
-      } as Partial<Lance>)
 
       toast.success(`Lance de ${fmtBRL(delta)} registrado!`)
     } catch (e:any) {

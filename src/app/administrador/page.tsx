@@ -1,9 +1,9 @@
 import Link from 'next/link'
 import { PLANOS } from '@/utils/plataforma'
+import FundadorBanner from '@/components/FundadorBanner'
 
 const DETALHES = {
   basico: {
-    preco: '19,90',
     icone: '🌱',
     chamada: 'Pra tirar a primeira liga do papel',
     beneficios: [
@@ -15,7 +15,6 @@ const DETALHES = {
     ],
   },
   medio: {
-    preco: '49,90',
     icone: '🚀',
     chamada: 'Pra comandar mais de uma resenha',
     beneficios: [
@@ -27,7 +26,6 @@ const DETALHES = {
     ],
   },
   premium: {
-    preco: '99,90',
     icone: '👑',
     chamada: 'Operação completa de Master Liga',
     beneficios: [
@@ -178,7 +176,7 @@ export default function AdministradorPage() {
 
                   <div className="mt-6 flex items-end gap-2">
                     <span className="pb-2 text-sm font-black text-white/55">R$</span>
-                    <span className="text-6xl font-black italic leading-none tracking-tight">{detalhe.preco}</span>
+                    <span className="text-6xl font-black italic leading-none tracking-tight">{plano.precoBRL.toFixed(2).replace('.', ',')}</span>
                   </div>
                   <p className="mt-2 text-xs font-black uppercase tracking-[0.18em] text-yellow-200/80">
                     Período a definir · em breve
@@ -215,8 +213,12 @@ export default function AdministradorPage() {
 
           <p className="mt-4 rounded-3xl bg-white/[0.045] px-5 py-4 text-sm font-bold leading-relaxed text-white/60 ring-1 ring-white/10">
             Nesta fase o upgrade continua liberado pelo administrador master da plataforma.
-            Quando a cobrança entrar, período, forma de pagamento e condições aparecem aqui antes de qualquer compra.
+            Quando a cobrança entrar, o ADM gera o pedido em Meu Plano, paga via Pix, manda o
+            comprovante no WhatsApp do adm criador e ele valida — período e condições aparecem
+            aqui antes de qualquer compra.
           </p>
+
+          <FundadorBanner />
         </section>
 
         <section className="mt-14">

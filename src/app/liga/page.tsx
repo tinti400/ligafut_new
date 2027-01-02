@@ -1553,15 +1553,54 @@ export default function LigaPage() {
     };
   }
 
-  /** Bônus de patrocinadores por jogo: credita, extrato e BID (igual Rodadas). */
-  async function pagarBonusPatrociniosLiga(
+  /**
+   * Frente 5: liquidação do jogo é RPC idempotente no servidor
+   * (liquidar_saldo_jogo / ajustar_elenco_jogo) — técnico do consenso não
+   * escreve mais direto no saldo/elenco do rival; repetir não paga de novo.
+   */
+  async function liquidarJogoLiga(
+    jogo: JogoLiga,
+    idTime: string,
+    chave: string,
+    valor: number,
+    movs: any[] = [],
+    bids: any[] = [],
+  ) {
+    const { data, error } = await supabase.rpc("liquidar_saldo_jogo", {
+      p_fonte: "liga",
+      p_jogo_id: jogo.id,
+      p_id_time: idTime,
+      p_chave: chave,
+      p_valor: Math.round(valor),
+      p_movs: movs,
+      p_bids: bids,
+    });
+    if (error) throw new Error(`Liquidação ${chave} falhou: ${error.message}`);
+    if (!data?.ok) throw new Error(`Liquidação ${chave} recusada: ${data?.erro || "sem permissão"}`);
+    return data;
+  }
+
+  async function ajustarElencoJogoLiga(jogo: JogoLiga, chave: string, itens: any[]) {
+    if (!itens.length) return;
+    const { data, error } = await supabase.rpc("ajustar_elenco_jogo", {
+      p_fonte: "liga",
+      p_jogo_id: jogo.id,
+      p_chave: chave,
+      p_ajustes: itens,
+    });
+    if (error) throw new Error(`Ajuste de elenco ${chave} falhou: ${error.message}`);
+    if (!data?.ok) throw new Error(`Ajuste de elenco ${chave} recusado: ${data?.erro || "sem permissão"}`);
+  }
+
+  /** Bônus de patrocinadores por jogo: só calcula (credita a liquidação). */
+  async function calcularBonusPatrociniosLiga(
     ligaRowId: string,
     timeId: string,
     golsPro: number,
     golsContra: number,
-  ): Promise<number> {
+  ): Promise<{ total: number; detalhes: string[] }> {
     const pats = await obterPatrociniosDoTime(timeId);
-    if (!pats.length) return 0;
+    if (!pats.length) return { total: 0, detalhes: [] };
     const [{ data: timeRow }, forma] = await Promise.all([
       supabase.from("times").select("moral_torcida").eq("id", timeId).maybeSingle(),
       posicaoEFormaNaLiga(ligaRowId, timeId),
@@ -1581,33 +1620,24 @@ export default function LigaPage() {
         detalhes.push(`${pat.nome}: ${partes.join(" + ")} = ${dinheiro(credito)}`);
       }
     }
-    if (total <= 0) return 0;
-
-    const agora = new Date().toISOString();
-    await supabase.rpc("atualizar_saldo", { id_time: timeId, valor: total });
-    await supabase.from("movimentacoes").insert({
-      id_time: timeId,
-      tipo: "bonus_patrocinio",
-      valor: total,
-      descricao: `Bônus de patrocinadores por jogo: ${detalhes.join(" | ")}`,
-      data: agora,
-    });
-    await supabase.from("bid").insert({
-      tipo_evento: "bonus_patrocinio",
-      descricao: `Bônus de patrocinadores: ${detalhes.join(" | ")}`,
-      id_time1: timeId,
-      valor: total,
-      data_evento: agora,
-    });
-    return total;
+    return { total, detalhes };
   }
 
-  async function ajustarJogosElenco(timeId: string, delta: number) {
+  async function ajustarJogosElenco(jogo: JogoLiga | null, timeId: string, delta: number) {
     const { data } = await supabase
       .from("elenco")
       .select("id,jogos")
       .eq("id_time", timeId);
 
+    if (delta > 0 && jogo) {
+      await ajustarElencoJogoLiga(
+        jogo,
+        "jogos",
+        (data || []).map((j: any) => ({ id: j.id, jogos_delta: delta })),
+      );
+      return;
+    }
+    // Estorno do ADM ao excluir placar: escrita direta de ADM (dono_liga).
     await Promise.all(
       (data || []).map((j: any) =>
         supabase
@@ -1619,6 +1649,7 @@ export default function LigaPage() {
   }
 
   async function ajustarValorizacaoGolsEAssistencias(
+    jogo: JogoLiga | null,
     eventos: EventoSimulacao[] | null | undefined,
     direcao: "valorizar" | "estornar" = "valorizar",
   ) {
@@ -1686,6 +1717,7 @@ export default function LigaPage() {
 
     if (!idsJogadores.length) return;
 
+    const itens: any[] = [];
     await Promise.all(
       idsJogadores.map(async (jogadorId) => {
         const quantidadeGols = golsPorJogador[jogadorId] || 0;
@@ -1705,26 +1737,35 @@ export default function LigaPage() {
 
         const fatorTotal = fatorGolsAssistencias(jogador.posicao, quantidadeGols, quantidadeAssistencias);
 
-        const novoValor = aplicarFator(valorAtual, fatorTotal, direcao);
+        const novoValor = Math.max(0, aplicarFator(valorAtual, fatorTotal, direcao));
 
+        if (direcao === "valorizar" && jogo) {
+          itens.push({ id: jogadorId, valor: novoValor, salario: calcularSalario(novoValor) });
+          return;
+        }
+        // Estorno do ADM ao excluir placar: escrita direta de ADM.
         await supabase
           .from("elenco")
           .update({
-            valor: Math.max(0, novoValor),
-            // Salário não fica defasado: 0,75% do valor atual (e volta no estorno).
+            valor: novoValor,
             salario: calcularSalario(novoValor),
           })
           .eq("id", jogadorId);
       }),
     );
+    if (jogo && direcao === "valorizar") {
+      await ajustarElencoJogoLiga(jogo, "valorizacao", itens);
+    }
   }
 
 
 
   async function ajustarValorizacaoDefensiva(
+    jogo: JogoLiga | null,
     timeId: string,
     golsSofridos: number,
     direcao: "valorizar" | "estornar" = "valorizar",
+    chaveSufixo: 1 | 2 = 1,
   ) {
     const fator = fatorDefensivo(golsSofridos);
 
@@ -1741,26 +1782,35 @@ export default function LigaPage() {
       ehDefensorOuGoleiro(jogador.posicao),
     );
 
+    const itens: any[] = [];
     await Promise.all(
       defensores.map(async (jogador) => {
         const valorAtual = Number(jogador.valor || 0);
 
         if (!valorAtual || valorAtual <= 0) return;
 
-        const novoValor = aplicarFator(valorAtual, fator, direcao);
+        const novoValor = Math.max(0, aplicarFator(valorAtual, fator, direcao));
 
+        if (direcao === "valorizar" && jogo) {
+          itens.push({ id: jogador.id, valor: novoValor, salario: calcularSalario(novoValor) });
+          return;
+        }
         await supabase
           .from("elenco")
           .update({
-            valor: Math.max(0, novoValor),
+            valor: novoValor,
             salario: calcularSalario(novoValor),
           })
           .eq("id", jogador.id);
       }),
     );
+    if (jogo && direcao === "valorizar") {
+      await ajustarElencoJogoLiga(jogo, `valorizacao_defensiva_${chaveSufixo}`, itens);
+    }
   }
 
-  async function premiarTime(timeId: string, golsPro: number, golsContra: number) {
+  /** Premiação por desempenho: só calcula (credita a liquidação). */
+  function calcularPremiacaoLiga(golsPro: number, golsContra: number) {
     const base =
       golsPro > golsContra
         ? LIGA_VITORIA
@@ -1768,29 +1818,9 @@ export default function LigaPage() {
           ? LIGA_DERROTA
           : LIGA_EMPATE;
 
-    const valor = Math.round(
+    return Math.round(
       base + golsPro * LIGA_GOL_MARCADO - golsContra * LIGA_GOL_SOFRIDO,
     );
-
-    await supabase.rpc("atualizar_saldo", { id_time: timeId, valor });
-
-    await supabase.from("movimentacoes").insert({
-      id_time: timeId,
-      tipo: "premiacao_liga",
-      valor,
-      descricao: "Premiação por desempenho na Liga",
-      data: new Date().toISOString(),
-    });
-
-    await supabase.from("bid").insert({
-      tipo_evento: "bonus",
-      descricao: "Premiação por desempenho na Liga",
-      id_time1: timeId,
-      valor,
-      data_evento: new Date().toISOString(),
-    });
-
-    return valor;
   }
 
   async function salvarPlacar(
@@ -1911,22 +1941,9 @@ export default function LigaPage() {
       const participacaoTime1 = LIGA_PARTICIPACAO_POR_JOGO;
       const participacaoTime2 = LIGA_PARTICIPACAO_POR_JOGO;
 
-      const premiacaoTime1 = await premiarTime(jogo.id_time1, g1, g2);
-      const premiacaoTime2 = await premiarTime(jogo.id_time2, g2, g1);
+      const premiacaoTime1 = calcularPremiacaoLiga(g1, g2);
+      const premiacaoTime2 = calcularPremiacaoLiga(g2, g1);
 
-      await supabase.rpc("atualizar_saldo", {
-        id_time: jogo.id_time1,
-        valor: participacaoTime1,
-      });
-
-      await supabase.rpc("atualizar_saldo", {
-        id_time: jogo.id_time2,
-        valor: participacaoTime2,
-      });
-
-      // Bilheteria do mandante (95%/5%) e bônus de patrocínio por jogo:
-      // a tela da Liga paga igual ao fluxo de Rodadas. Tudo dentro da
-      // trava bonus_pago acima — relançar o placar não paga de novo.
       const { publico, renda } = await calcularPublicoERendaLiga(
         jogo.liga_id,
         jogo.id_time1,
@@ -1934,129 +1951,81 @@ export default function LigaPage() {
       const { receitaMandante: receitaTime1, receitaVisitante: receitaTime2 } =
         dividirRendaBilheteria(renda);
 
-      if (receitaTime1 > 0) {
-        await supabase.rpc("atualizar_saldo", {
-          id_time: jogo.id_time1,
-          valor: receitaTime1,
-        });
-      }
-      if (receitaTime2 > 0) {
-        await supabase.rpc("atualizar_saldo", {
-          id_time: jogo.id_time2,
-          valor: receitaTime2,
-        });
-      }
-
-      const bonusPatrocinioTime1 = await pagarBonusPatrociniosLiga(
-        jogo.liga_id,
-        jogo.id_time1,
-        g1,
-        g2,
-      );
-      const bonusPatrocinioTime2 = await pagarBonusPatrociniosLiga(
-        jogo.liga_id,
-        jogo.id_time2,
-        g2,
-        g1,
-      );
+      const bonus1 = await calcularBonusPatrociniosLiga(jogo.liga_id, jogo.id_time1, g1, g2);
+      const bonus2 = await calcularBonusPatrociniosLiga(jogo.liga_id, jogo.id_time2, g2, g1);
+      const bonusPatrocinioTime1 = bonus1.total;
+      const bonusPatrocinioTime2 = bonus2.total;
 
       const salariosTime1 = await somarSalarios(jogo.id_time1);
       const salariosTime2 = await somarSalarios(jogo.id_time2);
 
-      await supabase.rpc("atualizar_saldo", {
-        id_time: jogo.id_time1,
-        valor: -salariosTime1,
-      });
-
-      await supabase.rpc("atualizar_saldo", {
-        id_time: jogo.id_time2,
-        valor: -salariosTime2,
-      });
-
-      await ajustarJogosElenco(jogo.id_time1, 1);
-      await ajustarJogosElenco(jogo.id_time2, 1);
-
+      // Frente 5: cada parcela é liquidação idempotente no servidor, com
+      // extrato/BID anexados — consenso não escreve no caixa do rival e
+      // repetir a liquidação não paga de novo.
       const agora = new Date().toISOString();
+      const lados = [
+        {
+          idTime: jogo.id_time1, participacao: participacaoTime1,
+          premiacao: premiacaoTime1, receita: receitaTime1,
+          bonus: bonus1, salarios: salariosTime1,
+          descricaoBilheteria: `Bilheteria da Liga (mandante, público ${publico.toLocaleString("pt-BR")})`,
+        },
+        {
+          idTime: jogo.id_time2, participacao: participacaoTime2,
+          premiacao: premiacaoTime2, receita: receitaTime2,
+          bonus: bonus2, salarios: salariosTime2,
+          descricaoBilheteria: "Bilheteria da Liga (visitante, 5% da renda)",
+        },
+      ];
+      for (const lado of lados) {
+        await liquidarJogoLiga(jogo, lado.idTime, "participacao", lado.participacao, [
+          { tipo: "participacao_liga", valor: lado.participacao, descricao: "Participação fixa por jogo da Liga", data: agora },
+        ]);
+        await liquidarJogoLiga(jogo, lado.idTime, "premiacao", lado.premiacao, [
+          { tipo: "premiacao_liga", valor: lado.premiacao, descricao: "Premiação por desempenho na Liga", data: agora },
+        ], [
+          { tipo_evento: "bonus", descricao: "Premiação por desempenho na Liga", valor: lado.premiacao, data_evento: agora },
+        ]);
+        if (lado.receita > 0) {
+          await liquidarJogoLiga(jogo, lado.idTime, "bilheteria", lado.receita, [
+            { tipo: "bilheteria", valor: lado.receita, descricao: lado.descricaoBilheteria, data: agora },
+          ]);
+        }
+        if (lado.bonus.total > 0) {
+          await liquidarJogoLiga(jogo, lado.idTime, "bonus_patrocinio", lado.bonus.total, [
+            { tipo: "bonus_patrocinio", valor: lado.bonus.total, descricao: `Bônus de patrocinadores por jogo: ${lado.bonus.detalhes.join(" | ")}`, data: agora },
+          ], [
+            { tipo_evento: "bonus_patrocinio", descricao: `Bônus de patrocinadores: ${lado.bonus.detalhes.join(" | ")}`, valor: lado.bonus.total, data_evento: agora },
+          ]);
+        }
+        if (lado.salarios > 0) {
+          await liquidarJogoLiga(jogo, lado.idTime, "salarios", -lado.salarios, [
+            { tipo: "salario_liga", valor: lado.salarios, descricao: "Desconto de salários após jogo da Liga", data: agora },
+          ]);
+        }
+        // BID-resumo do jogo (valor 0: só jornal, idempotente pela chave).
+        await liquidarJogoLiga(jogo, lado.idTime, "delta", 0, [], [
+          {
+            tipo_evento: "bonus",
+            descricao: `Premiação da Liga: ${nomeTime(lado.idTime)}`,
+            valor: resumoDinheiroJogo({
+              participacao: lado.participacao,
+              premiacao: lado.premiacao,
+              receita: lado.receita,
+              bonusPatrocinio: lado.bonus.total,
+              salarios: lado.salarios,
+            }),
+            data_evento: agora,
+          },
+        ]);
+      }
 
-      await supabase.from("movimentacoes").insert(
-        [
-        {
-          id_time: jogo.id_time1,
-          tipo: "participacao_liga",
-          valor: participacaoTime1,
-          descricao: "Participação fixa por jogo da Liga",
-          data: agora,
-        },
-        {
-          id_time: jogo.id_time2,
-          tipo: "participacao_liga",
-          valor: participacaoTime2,
-          descricao: "Participação fixa por jogo da Liga",
-          data: agora,
-        },
-        {
-          id_time: jogo.id_time1,
-          tipo: "bilheteria",
-          valor: receitaTime1,
-          descricao: `Bilheteria da Liga (mandante, público ${publico.toLocaleString("pt-BR")})`,
-          data: agora,
-        },
-        {
-          id_time: jogo.id_time2,
-          tipo: "bilheteria",
-          valor: receitaTime2,
-          descricao: "Bilheteria da Liga (visitante, 5% da renda)",
-          data: agora,
-        },
-        {
-          id_time: jogo.id_time1,
-          tipo: "salario_liga",
-          valor: salariosTime1,
-          descricao: "Desconto de salários após jogo da Liga",
-          data: agora,
-        },
-        {
-          id_time: jogo.id_time2,
-          tipo: "salario_liga",
-          valor: salariosTime2,
-          descricao: "Desconto de salários após jogo da Liga",
-          data: agora,
-        },
-        ].filter((m) => Number(m.valor) !== 0),
-      );
+      await ajustarJogosElenco(jogo, jogo.id_time1, 1);
+      await ajustarJogosElenco(jogo, jogo.id_time2, 1);
 
-      await supabase.from("bid").insert([
-        {
-          tipo_evento: "bonus",
-          descricao: `Premiação da Liga: ${nomeTime(jogo.id_time1)}`,
-          id_time1: jogo.id_time1,
-          valor: resumoDinheiroJogo({
-            participacao: participacaoTime1,
-            premiacao: premiacaoTime1,
-            receita: receitaTime1,
-            bonusPatrocinio: bonusPatrocinioTime1,
-            salarios: salariosTime1,
-          }),
-          data_evento: agora,
-        },
-        {
-          tipo_evento: "bonus",
-          descricao: `Premiação da Liga: ${nomeTime(jogo.id_time2)}`,
-          id_time1: jogo.id_time2,
-          valor: resumoDinheiroJogo({
-            participacao: participacaoTime2,
-            premiacao: premiacaoTime2,
-            receita: receitaTime2,
-            bonusPatrocinio: bonusPatrocinioTime2,
-            salarios: salariosTime2,
-          }),
-          data_evento: agora,
-        },
-      ]);
-
-      await ajustarValorizacaoGolsEAssistencias(eventosHistoria, "valorizar");
-      await ajustarValorizacaoDefensiva(jogo.id_time1, g2, "valorizar");
-      await ajustarValorizacaoDefensiva(jogo.id_time2, g1, "valorizar");
+      await ajustarValorizacaoGolsEAssistencias(jogo, eventosHistoria, "valorizar");
+      await ajustarValorizacaoDefensiva(jogo, jogo.id_time1, g2, "valorizar", 1);
+      await ajustarValorizacaoDefensiva(jogo, jogo.id_time2, g1, "valorizar", 2);
 
       const { data: jogoPago, error: erroBonus } = await supabase
         .from("liga_jogos")
@@ -2193,21 +2162,24 @@ export default function LigaPage() {
           valor: estornoTime2,
         });
 
-        await ajustarJogosElenco(jogo.id_time1, -1);
-        await ajustarJogosElenco(jogo.id_time2, -1);
+        await ajustarJogosElenco(null, jogo.id_time1, -1);
+        await ajustarJogosElenco(null, jogo.id_time2, -1);
 
         await ajustarValorizacaoGolsEAssistencias(
+          null,
           jogo.eventos_simulacao,
           "estornar",
         );
 
         await ajustarValorizacaoDefensiva(
+          null,
           jogo.id_time1,
           Number(jogo.gols_time2 || 0),
           "estornar",
         );
 
         await ajustarValorizacaoDefensiva(
+          null,
           jogo.id_time2,
           Number(jogo.gols_time1 || 0),
           "estornar",
@@ -2256,6 +2228,13 @@ export default function LigaPage() {
           apagarOriginal("bid", jogo.id_time1, "bonus", resumoDinheiroJogo(dinheiroTime1)),
           apagarOriginal("bid", jogo.id_time2, "bonus", resumoDinheiroJogo(dinheiroTime2)),
         ]);
+
+        // Frente 5: libera o ledger da liquidação para o relançamento
+        // poder liquidar uma vez de novo (sem isso, idempotência bloquearia).
+        await supabase.rpc("reabrir_liquidacao_jogo", {
+          p_fonte: "liga",
+          p_jogo_id: jogo.id,
+        });
       }
 
       const { data: jogoLimpo, error } = await supabase

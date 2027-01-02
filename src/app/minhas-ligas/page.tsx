@@ -31,6 +31,7 @@ import BotaoSair from '@/components/BotaoSair'
 import BotaoOficializarLiga from '@/components/BotaoOficializarLiga'
 import { lerSessao, ativarClube, ativarLigaComoDono, clubeDaLiga, PAGINA_DO_TIME, type ClubeDoUsuario } from '@/utils/sessao'
 import { formatarTelefone, whatsappValido } from '@/utils/moeda'
+import { planoEfetivo, statusPlano, type AssinaturaAdmin } from '@/utils/comercial'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -43,6 +44,7 @@ export default function MinhasLigasPage() {
   const [usuario, setUsuario] = useState<string | null>(null)
   const [isAdmin, setIsAdmin] = useState(false)
   const [plano, setPlano] = useState<string>('basico')
+  const [assinatura, setAssinatura] = useState<AssinaturaAdmin | null>(null)
   const [ligas, setLigas] = useState<PlataformaLiga[]>([])
   const [bases, setBases] = useState<PlataformaBase[]>([])
   const [solicitacoes, setSolicitacoes] = useState<SolicitacaoComLiga[]>([])
@@ -74,8 +76,9 @@ export default function MinhasLigasPage() {
   const [numeroPagamento, setNumeroPagamento] = useState<Record<string, string>>({})
   const [novoPlano, setNovoPlano] = useState('medio')
 
-  const info = planoInfo(plano)
-  const bloqueio = bloqueioPlano(plano, ligas.length)
+  const info = planoInfo(planoEfetivo(assinatura ?? { plano }))
+  const statusAssinatura = statusPlano(assinatura ?? { plano })
+  const bloqueio = bloqueioPlano(planoEfetivo(assinatura ?? { plano }), ligas.length)
 
   const carregar = useCallback(async (dono: string) => {
     const [{ data: minhasLigas }, { data: admin }, { data: minhasBases }] = await Promise.all([
@@ -86,6 +89,7 @@ export default function MinhasLigasPage() {
     const lista = (minhasLigas as PlataformaLiga[]) || []
     setLigas(lista)
     setBases((minhasBases as PlataformaBase[]) || [])
+    if (admin) setAssinatura(admin as AssinaturaAdmin)
     if (admin?.plano) setPlano(admin.plano)
     else if (lista.length) {
       // Dono de liga é ADM dela: garante a linha do plano. Jogador comum
@@ -177,7 +181,7 @@ export default function MinhasLigasPage() {
         .from('plataforma_ligas')
         .select('id', { count: 'exact', head: true })
         .eq('dono_usuario', usuario)
-      const bloqueioAgora = bloqueioPlano(plano, count ?? ligas.length)
+      const bloqueioAgora = bloqueioPlano(planoEfetivo(assinatura ?? { plano }), count ?? ligas.length)
       if (bloqueioAgora) return setMensagem(bloqueioAgora)
       const baseId = await garantirBase(usuario, jogo)
       const { data: novaLiga, error } = await supabase.from('plataforma_ligas').insert({
@@ -205,6 +209,14 @@ export default function MinhasLigasPage() {
             : `Liga "${nome.trim()}" criada na vitrine, mas o mundo dela não gerou agora. Tente de novo pelo botão da liga.`
         )
       }
+      // Oferta fundador: se estiver aberta e houver vaga, quem cria a 1ª
+      // liga ganha o vitalício (servidor decide; erro aqui não trava nada).
+      try {
+        const { data: fund } = await supabase.rpc('reivindicar_fundador')
+        if (fund?.ok && !fund?.idempotente) {
+          setMensagem((prev) => `${prev} 👑 Você é o Fundador nº ${fund.fundador_numero} da ProLiga FC: acesso vitalício, sem mensalidade!`)
+        }
+      } catch {}
       setNome('')
       setDescricao('')
       carregar(usuario)
@@ -414,8 +426,9 @@ export default function MinhasLigasPage() {
         <div>
           <h1 className="text-3xl font-black italic tracking-tight sm:text-4xl">Minhas ligas</h1>
           <p className="mt-1 text-sm font-bold text-white/55">
-            Plano {info.nome} · {ligas.length} de {info.limiteLigas} liga(s)
+            Plano {info.nome} · {ligas.length} de {info.limiteLigas} liga(s) · {statusAssinatura.rotulo}
             {pendencias > 0 && <span className="text-yellow-300"> · {pendencias} pendência(s)</span>}
+            {' · '}<Link href="/meu-plano" className="text-yellow-300 underline-offset-4 hover:underline">Meu plano</Link>
           </p>
         </div>
         <button

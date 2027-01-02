@@ -124,15 +124,30 @@ export function validarNovaLiga(dados: {
 }
 
 // ── Planos de administrador ──────────────────────────────────────────────
+// Preços definidos por Bruno (2027-01-02). O PERÍODO de cobrança ainda não
+// foi definido: ele vive na config comercial (plataforma_comercial_config,
+// editável pelo adm criador) e, enquanto não houver período + WhatsApp de
+// cobrança + cobrança ativa, nenhum pedido é gerado e ninguém é cobrado.
 export const PLANOS = [
-  { id: 'basico', nome: 'Básico', limiteLigas: 1, destaque: 'Pra começar sua primeira liga' },
-  { id: 'medio', nome: 'Médio', limiteLigas: 3, destaque: 'Pra quem comanda mais de uma resenha' },
-  { id: 'premium', nome: 'Premium', limiteLigas: 6, destaque: 'Operação completa, até 6 ligas ao mesmo tempo' },
+  { id: 'basico', nome: 'Básico', limiteLigas: 1, precoBRL: 19.9, destaque: 'Pra começar sua primeira liga' },
+  { id: 'medio', nome: 'Médio', limiteLigas: 3, precoBRL: 49.9, destaque: 'Pra quem comanda mais de uma resenha' },
+  { id: 'premium', nome: 'Premium', limiteLigas: 6, precoBRL: 99.9, destaque: 'Operação completa, até 6 ligas ao mesmo tempo' },
 ] as const
 export type PlanoAdmin = (typeof PLANOS)[number]['id']
 
+/** Plano dos fundadores: acesso vitalício, sem vencimento, teto do Premium. */
+export const PLANO_VITALICIO = {
+  id: 'vitalicio',
+  nome: 'Vitalício (Fundador)',
+  limiteLigas: 6,
+  precoBRL: 0,
+  destaque: 'Acesso vitalício dos 10 primeiros criadores de liga',
+} as const
+
 export const planoInfo = (plano?: string | null) =>
-  PLANOS.find((p) => p.id === plano) || PLANOS[0]
+  plano === PLANO_VITALICIO.id
+    ? PLANO_VITALICIO
+    : PLANOS.find((p) => p.id === plano) || PLANOS[0]
 
 export const limiteDoPlano = (plano?: string | null) => planoInfo(plano).limiteLigas
 

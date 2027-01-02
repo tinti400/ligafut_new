@@ -205,58 +205,29 @@ export default function EstadioPage() {
     }
     setEvoluindo(true)
     setMsg(null)
-    const novoNivel = nivel + 1
-    const novaCapacidade = capacidadeDoNivel(novoNivel)
-    const novoSaldo = saldo - custoUpgrade
-
-    // Débito condicional primeiro: dois cliques/abas não evoluem duas vezes.
-    const { data: debitado, error: e2 } = await supabase
-      .from('times')
-      .update({ saldo: novoSaldo })
-      .eq('id', idTime)
-      .eq('saldo', saldo)
-      .select('id')
-    if (e2 || !debitado?.length) {
-      setEvoluindo(false)
-      setMsg(e2?.message || 'Saldo mudou durante a operação. Atualize e tente de novo.')
+    // Frente 5: débito + nível + histórico + movimentação atômicos no
+    // servidor (RPC evoluir_estadio, com desconto de patrocínio lá dentro).
+    const { data: resultado, error } = await supabase.rpc('evoluir_estadio', {
+      p_id_time: idTime,
+    })
+    setEvoluindo(false)
+    if (error) { setMsg(error.message || 'Erro ao evoluir estádio.'); return }
+    if (!resultado?.ok) {
+      const mensagens: Record<string, string> = {
+        nivel_maximo: 'Estádio já está no nível máximo.',
+        emprestimo_ativo: 'Upgrade bloqueado: existe empréstimo ativo. Quite antes de evoluir o estádio.',
+        saldo_insuficiente: 'Saldo insuficiente para evoluir o estádio.',
+        estadio_nao_encontrado: 'Estádio não encontrado.',
+        sem_permissao: 'Sem permissão para evoluir o estádio desse clube.',
+      }
+      setMsg(mensagens[String(resultado?.erro)] || 'Erro ao evoluir estádio.')
       await carregarSaldo()
       return
     }
-
-    const { error: e1 } = await supabase
-      .from('estadios')
-      .update({ nivel: novoNivel, capacidade: novaCapacidade })
-      .eq('id_time', idTime)
-      .eq('nivel', nivel)
-    if (e1) {
-      await supabase.from('times').update({ saldo }).eq('id', idTime) // rollback
-      setEvoluindo(false)
-      setMsg(e1.message || 'Erro ao evoluir estádio.')
-      return
-    }
-
-    await supabase.from('estadios_historico').insert({
-      id_time: idTime,
-      nome_time: nomeTime,
-      nivel_antigo: nivel,
-      nivel_novo: novoNivel,
-      capacidade_antiga: capacidade,
-      capacidade_nova: novaCapacidade,
-      custo: custoUpgrade,
-      saldo_apos: novoSaldo,
-      criado_em: new Date().toISOString(),
-    })
-    await supabase.from('movimentacoes').insert({
-      id_time: idTime,
-      tipo: 'saida',
-      valor: custoUpgrade,
-      descricao: `Evolução do estádio: nível ${nivel} para ${novoNivel}`,
-      data: new Date().toISOString(),
-    })
-
+    const novoNivel = Number(resultado.nivel)
+    const novaCapacidade = Number(resultado.capacidade)
     setEstadio((e) => (e ? { ...e, nivel: novoNivel, capacidade: novaCapacidade } : e))
-    setSaldo(novoSaldo)
-    setEvoluindo(false)
+    if (typeof resultado.saldo === 'number') setSaldo(resultado.saldo)
     setMsg(`Estádio evoluído pro nível ${novoNivel}: ${novaCapacidade.toLocaleString('pt-BR')} lugares.`)
   }
 

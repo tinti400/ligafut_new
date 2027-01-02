@@ -1524,12 +1524,60 @@ export default function CopaPage() {
     );
   }
 
-  async function ajustarJogosElenco(timeId: string, delta: number) {
+  /**
+   * Frente 5: liquidação do jogo é RPC idempotente no servidor
+   * (liquidar_saldo_jogo / ajustar_elenco_jogo) — consenso não escreve
+   * direto no saldo/elenco do rival; repetir não paga de novo.
+   */
+  async function liquidarJogoCopa(
+    jogo: Jogo,
+    idTime: string,
+    chave: string,
+    valor: number,
+    movs: any[] = [],
+    bids: any[] = [],
+  ) {
+    const { data, error } = await supabase.rpc("liquidar_saldo_jogo", {
+      p_fonte: "copa",
+      p_jogo_id: jogo.id,
+      p_id_time: idTime,
+      p_chave: chave,
+      p_valor: Math.round(valor),
+      p_movs: movs,
+      p_bids: bids,
+    });
+    if (error) throw new Error(`Liquidação ${chave} falhou: ${error.message}`);
+    if (!data?.ok) throw new Error(`Liquidação ${chave} recusada: ${data?.erro || "sem permissão"}`);
+    return data;
+  }
+
+  async function ajustarElencoJogoCopa(jogo: Jogo, chave: string, itens: any[]) {
+    if (!itens.length) return;
+    const { data, error } = await supabase.rpc("ajustar_elenco_jogo", {
+      p_fonte: "copa",
+      p_jogo_id: jogo.id,
+      p_chave: chave,
+      p_ajustes: itens,
+    });
+    if (error) throw new Error(`Ajuste de elenco ${chave} falhou: ${error.message}`);
+    if (!data?.ok) throw new Error(`Ajuste de elenco ${chave} recusado: ${data?.erro || "sem permissão"}`);
+  }
+
+  async function ajustarJogosElenco(jogo: Jogo | null, timeId: string, delta: number) {
     const { data } = await supabase
       .from("elenco")
       .select("id,jogos")
       .eq("id_time", timeId);
 
+    if (delta > 0 && jogo) {
+      await ajustarElencoJogoCopa(
+        jogo,
+        "jogos",
+        (data || []).map((j: any) => ({ id: j.id, jogos_delta: delta })),
+      );
+      return;
+    }
+    // Estorno do ADM ao excluir placar: escrita direta de ADM (dono_liga).
     await Promise.all(
       (data || []).map((j: any) =>
         supabase
@@ -1541,6 +1589,7 @@ export default function CopaPage() {
   }
 
   async function ajustarValorizacaoGolsEAssistencias(
+    jogo: Jogo | null,
     eventos: EventoSimulacao[] | null | undefined,
     direcao: "valorizar" | "estornar" = "valorizar",
   ) {
@@ -1619,6 +1668,7 @@ export default function CopaPage() {
 
     if (!idsJogadores.length) return;
 
+    const itens: any[] = [];
     await Promise.all(
       idsJogadores.map(async (jogadorId) => {
         const quantidadeGols = golsPorJogador[jogadorId] || 0;
@@ -1640,11 +1690,15 @@ export default function CopaPage() {
 
         const fatorTotal = fatorGolsAssistencias(jogador.posicao, quantidadeGols, quantidadeAssistencias);
 
-        const novoValor = aplicarFator(valorAtual, fatorTotal, direcao);
+        const novoValor = Math.max(0, aplicarFator(valorAtual, fatorTotal, direcao));
 
+        if (direcao === "valorizar" && jogo) {
+          itens.push({ id: jogadorId, valor: novoValor });
+          return;
+        }
         const { error: updateError } = await supabase
           .from("elenco")
-          .update({ valor: Math.max(0, novoValor) })
+          .update({ valor: novoValor })
           .eq("id", jogadorId);
 
         if (updateError) {
@@ -1655,14 +1709,19 @@ export default function CopaPage() {
         }
       }),
     );
+    if (jogo && direcao === "valorizar") {
+      await ajustarElencoJogoCopa(jogo, "valorizacao", itens);
+    }
   }
 
 
 
   async function ajustarValorizacaoDefensiva(
+    jogo: Jogo | null,
     timeId: string,
     golsSofridos: number,
     direcao: "valorizar" | "estornar" = "valorizar",
+    chaveSufixo: 1 | 2 = 1,
   ) {
     const fator = fatorDefensivo(golsSofridos);
 
@@ -1684,16 +1743,21 @@ export default function CopaPage() {
 
     if (!defensores.length) return;
 
+    const itens: any[] = [];
     await Promise.all(
       defensores.map(async (jogador) => {
         const valorAtual = Number(jogador.valor || 0);
         if (!valorAtual || valorAtual <= 0) return;
 
-        const novoValor = aplicarFator(valorAtual, fator, direcao);
+        const novoValor = Math.max(0, aplicarFator(valorAtual, fator, direcao));
 
+        if (direcao === "valorizar" && jogo) {
+          itens.push({ id: jogador.id, valor: novoValor });
+          return;
+        }
         const { error: updateError } = await supabase
           .from("elenco")
-          .update({ valor: Math.max(0, novoValor) })
+          .update({ valor: novoValor })
           .eq("id", jogador.id);
 
         if (updateError) {
@@ -1704,6 +1768,9 @@ export default function CopaPage() {
         }
       }),
     );
+    if (jogo && direcao === "valorizar") {
+      await ajustarElencoJogoCopa(jogo, `valorizacao_defensiva_${chaveSufixo}`, itens);
+    }
   }
 
   async function salvarPlacar(
@@ -1892,48 +1959,36 @@ export default function CopaPage() {
       const salariosTime1 = liq1.salarioCobrado;
       const salariosTime2 = liq2.salarioCobrado;
 
-      await supabase.rpc("atualizar_saldo", { id_time: jogo.id_time1, valor: liq1.delta });
-      await supabase.rpc("atualizar_saldo", { id_time: jogo.id_time2, valor: liq2.delta });
-
-      await ajustarJogosElenco(jogo.id_time1, 1);
-      await ajustarJogosElenco(jogo.id_time2, 1);
-
+      // Frente 5: delta único por clube via liquidação idempotente, com
+      // extrato e BID anexados (consenso não escreve no caixa do rival).
       const agora = new Date().toISOString();
       const fmt = (v: number) => v.toLocaleString("pt-BR");
-
-      const movs: any[] = [
-        { id_time: jogo.id_time1, tipo: "participacao_copa", valor: participacaoTime1, descricao: "Participação fixa por jogo da Copa", data: agora },
-        { id_time: jogo.id_time2, tipo: "participacao_copa", valor: participacaoTime2, descricao: "Participação fixa por jogo da Copa", data: agora },
-        { id_time: jogo.id_time1, tipo: "premiacao_copa", valor: premiacaoTime1, descricao: "Premiação por desempenho na Copa", data: agora },
-        { id_time: jogo.id_time2, tipo: "premiacao_copa", valor: premiacaoTime2, descricao: "Premiação por desempenho na Copa", data: agora },
-        // Débito com sinal negativo (antes gravava positivo = entrada no extrato).
-        { id_time: jogo.id_time1, tipo: "salario_copa", valor: -salariosTime1, descricao: "Desconto de salários após jogo da Copa", data: agora },
-        { id_time: jogo.id_time2, tipo: "salario_copa", valor: -salariosTime2, descricao: "Desconto de salários após jogo da Copa", data: agora },
+      const lados = [
+        { idTime: jogo.id_time1, liq: liq1, participacao: participacaoTime1, premiacao: premiacaoTime1, salarios: salariosTime1 },
+        { idTime: jogo.id_time2, liq: liq2, participacao: participacaoTime2, premiacao: premiacaoTime2, salarios: salariosTime2 },
       ];
-      if (liq1.salarioPendente > 0) {
-        movs.push({ id_time: jogo.id_time1, tipo: "divida_salario_copa", valor: -liq1.salarioPendente, descricao: `Folha da Copa não coberta pelo caixa (piso zero): dívida de R$ ${fmt(liq1.salarioPendente)} registrada`, data: agora });
+      for (const lado of lados) {
+        const movs: any[] = [
+          { tipo: "participacao_copa", valor: lado.participacao, descricao: "Participação fixa por jogo da Copa", data: agora },
+          { tipo: "premiacao_copa", valor: lado.premiacao, descricao: "Premiação por desempenho na Copa", data: agora },
+          { tipo: "salario_copa", valor: -lado.salarios, descricao: "Desconto de salários após jogo da Copa", data: agora },
+        ];
+        if (lado.liq.salarioPendente > 0) {
+          movs.push({ tipo: "divida_salario_copa", valor: -lado.liq.salarioPendente, descricao: `Folha da Copa não coberta pelo caixa (piso zero): dívida de R$ ${fmt(lado.liq.salarioPendente)} registrada`, data: agora });
+        }
+        await liquidarJogoCopa(jogo, lado.idTime, "delta", lado.liq.delta, movs, [
+          {
+            tipo_evento: "bonus",
+            descricao: `Premiação da Copa: ${nomeTime(lado.idTime)}${lado.liq.salarioPendente > 0 ? ` (folha pendente de R$ ${fmt(lado.liq.salarioPendente)} registrada como dívida)` : ""}`,
+            valor: lado.liq.delta,
+            data_evento: agora,
+          },
+        ]);
       }
-      if (liq2.salarioPendente > 0) {
-        movs.push({ id_time: jogo.id_time2, tipo: "divida_salario_copa", valor: -liq2.salarioPendente, descricao: `Folha da Copa não coberta pelo caixa (piso zero): dívida de R$ ${fmt(liq2.salarioPendente)} registrada`, data: agora });
-      }
-      await supabase.from("movimentacoes").insert(movs);
 
-      await supabase.from("bid").insert([
-        {
-          tipo_evento: "bonus",
-          descricao: `Premiação da Copa: ${nomeTime(jogo.id_time1)}${liq1.salarioPendente > 0 ? ` (folha pendente de R$ ${fmt(liq1.salarioPendente)} registrada como dívida)` : ""}`,
-          id_time1: jogo.id_time1,
-          valor: liq1.delta,
-          data_evento: agora,
-        },
-        {
-          tipo_evento: "bonus",
-          descricao: `Premiação da Copa: ${nomeTime(jogo.id_time2)}${liq2.salarioPendente > 0 ? ` (folha pendente de R$ ${fmt(liq2.salarioPendente)} registrada como dívida)` : ""}`,
-          id_time1: jogo.id_time2,
-          valor: liq2.delta,
-          data_evento: agora,
-        },
-      ]);
+      await ajustarJogosElenco(jogo, jogo.id_time1, 1);
+      await ajustarJogosElenco(jogo, jogo.id_time2, 1);
+
       if (liq1.salarioPendente > 0 || liq2.salarioPendente > 0) {
         toast(
           "⚠️ Caixa insuficiente pra folha da Copa: salário cobrado até o piso zero e o restante ficou registrado como dívida no extrato.",
@@ -1945,9 +2000,9 @@ export default function CopaPage() {
       // Também valoriza/desvaloriza goleiros, zagueiros e laterais pelo desempenho defensivo.
       // Fica aqui para acontecer apenas na primeira confirmação do placar,
       // evitando valorizar de novo quando o placar já estiver com bonus_pago.
-      await ajustarValorizacaoGolsEAssistencias(eventosHistoria, "valorizar");
-      await ajustarValorizacaoDefensiva(jogo.id_time1, g2, "valorizar");
-      await ajustarValorizacaoDefensiva(jogo.id_time2, g1, "valorizar");
+      await ajustarValorizacaoGolsEAssistencias(jogo, eventosHistoria, "valorizar");
+      await ajustarValorizacaoDefensiva(jogo, jogo.id_time1, g2, "valorizar", 1);
+      await ajustarValorizacaoDefensiva(jogo, jogo.id_time2, g1, "valorizar", 2);
 
       // 4. Marca os valores pagos no mesmo jogo, mantendo o placar salvo.
       const { data: jogoPago, error: erroBonus } = await supabase
@@ -2059,20 +2114,23 @@ export default function CopaPage() {
           valor: estornoTime2,
         });
 
-        await ajustarJogosElenco(jogo.id_time1, -1);
-        await ajustarJogosElenco(jogo.id_time2, -1);
+        await ajustarJogosElenco(null, jogo.id_time1, -1);
+        await ajustarJogosElenco(null, jogo.id_time2, -1);
 
         // Estorna a valorização dos gols, assistências e desempenho defensivo desse jogo.
         await ajustarValorizacaoGolsEAssistencias(
+          null,
           jogo.eventos_simulacao,
           "estornar",
         );
         await ajustarValorizacaoDefensiva(
+          null,
           jogo.id_time1,
           Number(jogo.gols_time2 || 0),
           "estornar",
         );
         await ajustarValorizacaoDefensiva(
+          null,
           jogo.id_time2,
           Number(jogo.gols_time1 || 0),
           "estornar",
@@ -2113,6 +2171,12 @@ export default function CopaPage() {
             data_evento: agora,
           },
         ]);
+
+        // Frente 5: libera o ledger para o relançamento liquidar de novo.
+        await supabase.rpc("reabrir_liquidacao_jogo", {
+          p_fonte: "copa",
+          p_jogo_id: jogo.id,
+        });
       }
 
       const { data: jogoLimpo, error } = await supabase

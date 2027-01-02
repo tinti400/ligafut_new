@@ -71,6 +71,12 @@ export async function GET(req: Request) {
     // Repassa o header da sessão pro PostgREST (RLS enxerga o chamador).
     const token = extrairTokenSessao(req)
     const cliente = (token && clienteAnonComSessao(token)) || supabase
+    // Frente 5: escrita em clube rival é travada no RLS; a moral recalcula
+    // todos os clubes das ligas AUTORIZADAS acima, então escreve com
+    // service_role só sobre linhas já filtradas por ligasPermitidas.
+    const clienteEscrita = process.env.SUPABASE_SERVICE_ROLE_KEY
+      ? createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY)
+      : cliente
     const buscar = (tabela: string, colunas: string) => buscarTudo(cliente, tabela, colunas)
 
     let [times, elenco, ligaJogos, copaJogos, rodadas, historico, patsEscolhidos, patsCatalogo, campeonatos] = await Promise.all([
@@ -287,7 +293,7 @@ export async function GET(req: Request) {
           liga_id: jogador.liga_id,
         })
       }
-      updatesElenco.push(cliente.from('elenco').update(patch).eq('id', jogador.id))
+      updatesElenco.push(clienteEscrita.from('elenco').update(patch).eq('id', jogador.id))
     }
 
     // ---- Clubes: torcida + diretoria ----
@@ -310,7 +316,7 @@ export async function GET(req: Request) {
         contratacoesRecentes: recentes,
       })
       updatesTimes.push(
-        cliente
+        clienteEscrita
           .from('times')
           .update({ moral_torcida: torcida, moral_diretoria: diretoria })
           .eq('id', time.id)
@@ -325,7 +331,7 @@ export async function GET(req: Request) {
     }
     await emLotes(updatesElenco)
     await emLotes(updatesTimes)
-    if (bidNovos.length) await cliente.from('bid').insert(bidNovos)
+    if (bidNovos.length) await clienteEscrita.from('bid').insert(bidNovos)
 
     return NextResponse.json({
       status: '✅ Moral recalculada (jogador, torcida e diretoria)',

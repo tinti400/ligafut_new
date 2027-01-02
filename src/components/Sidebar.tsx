@@ -375,6 +375,10 @@ export default function Sidebar() {
                 <NavLink href="/leilao">
                   <Item emoji="🎯" label="Leilão de Jogadores" curto="Leilão" />
                 </NavLink>
+
+                <NavLink href="/leilao/evento">
+                  <Item emoji="🎙️" label="Evento de Leilão ao Vivo" curto="Evento" />
+                </NavLink>
               </div>
             )}
 

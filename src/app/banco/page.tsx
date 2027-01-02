@@ -4,7 +4,6 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { proxyFoto } from '@/utils/fotoJogador'
 import { createClient } from '@/lib/supabaseLiga'
 import { BANCO, limiteEfetivo, simularEmprestimo, valorProximaParcela, podeContratar } from '@/utils/bancoRegras'
-import { registrarMovimentacao } from '@/utils/registrarMovimentacao'
 import CabecalhoClube from '@/components/CabecalhoClube'
 
 const supabase = createClient(
@@ -171,82 +170,37 @@ export default function BancoPage() {
     setMensagem(null)
 
     try {
-      const { data: jaAtivo } = await supabase
-        .from('emprestimos')
-        .select('id')
-        .eq('id_time', idTime)
-        .eq('status', 'ativo')
-        .limit(1)
-      if (jaAtivo && jaAtivo.length > 0) {
-        setMensagem('Você já tem um empréstimo ativo. Quite para contratar outro.')
-        return
-      }
-
-      const { data: novoEmprestimo, error: insertError } = await supabase.from('emprestimos').insert({
-        id_time: idTime,
-        nome_time: nomeTime,
-        valor_total: valorTotal,
-        parcelas_totais: parcelas,
-        parcelas_restantes: parcelas,
-        valor_parcela: valorParcela,
-        juros,
-        status: 'ativo',
-        data_inicio: new Date().toISOString(),
-        jogador_garantia: {
-          id: jogadorSelecionado.id,
-          nome: jogadorSelecionado.nome,
-          posicao: jogadorSelecionado.posicao,
-          valor: Number(jogadorSelecionado.valor || 0),
-          overall: jogadorSelecionado.overall || null,
-          imagem_url: jogadorSelecionado.imagem_url || null,
-        },
-      }).select('id').single()
-
-      if (insertError) {
-        setMensagem(`Erro ao solicitar empréstimo: ${insertError.message}`)
-        return
-      }
-
-      const { data: timeAgora } = await supabase.from('times').select('saldo').eq('id', idTime).single()
-      const saldoBase = Number(timeAgora?.saldo ?? saldoAtual)
-      const novoSaldo = saldoBase + valorEmprestimo
-
-      const { data: saldoClaim, error: saldoError } = await supabase
-        .from('times')
-        .update({ saldo: novoSaldo })
-        .eq('id', idTime)
-        .eq('saldo', saldoBase)
-        .select('id')
-
-      if (saldoError || !saldoClaim || saldoClaim.length === 0) {
-        if (novoEmprestimo?.id) await supabase.from('emprestimos').delete().eq('id', novoEmprestimo.id)
-        setMensagem('Saldo mudou durante a contratação. Tente de novo.')
-        return
-      }
-
-      await registrarMovimentacao({
-        id_time: idTime,
-        tipo: 'entrada',
-        descricao: `Empréstimo Banco ProLiga FC (${parcelas}x)`,
-        valor: valorEmprestimo,
-        origem: 'banco_emprestimo',
-        saldo_antes: saldoBase,
-        saldo_depois: novoSaldo,
+      // Frente 5: contratação atômica no servidor (limite, garantia, juros,
+      // crédito e movimentação) — cliente não credita o próprio caixa.
+      const { data: resultado, error } = await supabase.rpc('contratar_emprestimo', {
+        p_id_time: idTime,
+        p_valor: Math.round(valorEmprestimo),
+        p_parcelas: parcelas,
+        p_jogador_garantia_id: jogadorSelecionado.id,
       })
-
-      setSaldoAtual(novoSaldo)
-
+      if (error) { setMensagem(`Erro ao solicitar empréstimo: ${error.message}`); return }
+      if (!resultado?.ok) {
+        const mensagens: Record<string, string> = {
+          ja_tem_emprestimo_ativo: 'Você já tem um empréstimo ativo. Quite para contratar outro.',
+          acima_do_limite: 'Valor acima do limite do clube.',
+          garantia_insuficiente: 'A garantia não cobre esse valor (máximo 2x o valor do jogador).',
+          garantia_invalida: 'Jogador de garantia inválido.',
+          sem_permissao: 'Sem permissão para contratar em nome desse clube.',
+        }
+        setMensagem(mensagens[String(resultado?.erro)] || 'Erro ao solicitar empréstimo.')
+        return
+      }
+      if (typeof resultado.saldo === 'number') setSaldoAtual(resultado.saldo)
       setEmprestimoAtivo({
-        id: novoEmprestimo?.id,
-        valor_total: valorTotal,
+        id: resultado.emprestimo_id,
+        valor_total: Number(resultado.valor_total || valorTotal),
         parcelas_totais: parcelas,
         parcelas_restantes: parcelas,
-        valor_parcela: valorParcela,
-        juros,
+        valor_parcela: Number(resultado.valor_parcela || valorParcela),
+        juros: Number(resultado.juros ?? juros),
         jogador_garantia: jogadorSelecionado,
         status: 'ativo',
       })
-
       setMensagem('Empréstimo aprovado! O valor já caiu no caixa do clube.')
     } catch {
       setMensagem('Erro desconhecido ao solicitar empréstimo.')
@@ -273,59 +227,20 @@ export default function BancoPage() {
     setMensagem(null)
 
     try {
-      const { data: timeAgora } = await supabase.from('times').select('saldo').eq('id', idTime).single()
-      const saldoBase = Number(timeAgora?.saldo ?? saldoAtual)
-      if (saldoBase < valorDevido) {
-        setMensagem('Saldo insuficiente para pagar a parcela.')
+      // Frente 5: pagamento atômico no servidor (débito + parcela + extrato).
+      const { data: resultado, error } = await supabase.rpc('cobrar_parcela_emprestimo', {
+        p_emprestimo_id: emprestimoAtivo.id,
+      })
+      if (error) { setMensagem(`Erro ao pagar parcela: ${error.message}`); return }
+      if (!resultado?.ok) {
+        setMensagem(resultado?.erro === 'saldo_insuficiente'
+          ? 'Saldo insuficiente para pagar a parcela.'
+          : 'Erro ao pagar parcela.')
         return
       }
-      const novoSaldo = saldoBase - valorDevido
-
-      const { data: saldoClaim, error: saldoError } = await supabase
-        .from('times')
-        .update({ saldo: novoSaldo })
-        .eq('id', idTime)
-        .eq('saldo', saldoBase)
-        .select('id')
-
-      if (saldoError || !saldoClaim || saldoClaim.length === 0) {
-        setMensagem('Saldo mudou durante o pagamento. Tente de novo.')
-        return
-      }
-
-      const parcelasRestantesNovas = Number(emprestimoAtivo.parcelas_restantes || 0) - 1
+      const parcelasRestantesNovas = Number(resultado.parcelas_restantes ?? 0)
       const statusNovo = parcelasRestantesNovas <= 0 ? 'quitado' : 'ativo'
-
-      const { data: empClaim, error: emprestimoError } = await supabase
-        .from('emprestimos')
-        .update({
-          parcelas_restantes: Math.max(0, parcelasRestantesNovas),
-          status: statusNovo,
-        })
-        .eq('id', emprestimoAtivo.id)
-        .eq('status', 'ativo')
-        .eq('parcelas_restantes', Number(emprestimoAtivo.parcelas_restantes || 0))
-        .select('id')
-
-      if (!emprestimoError && empClaim && empClaim.length > 0) {
-        await registrarMovimentacao({
-          id_time: idTime,
-          tipo: 'saida',
-          descricao: 'Parcela de empréstimo Banco ProLiga FC',
-          valor: valorDevido,
-          origem: 'banco_emprestimo',
-          saldo_antes: saldoBase,
-          saldo_depois: novoSaldo,
-        })
-      }
-
-      if (emprestimoError) {
-        setMensagem(`Erro ao atualizar empréstimo: ${emprestimoError.message}`)
-        return
-      }
-
-      setSaldoAtual(novoSaldo)
-
+      if (typeof resultado.saldo === 'number') setSaldoAtual(resultado.saldo)
       if (statusNovo === 'quitado') {
         setEmprestimoAtivo({
           ...emprestimoAtivo,
