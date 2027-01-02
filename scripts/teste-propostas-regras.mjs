@@ -1,5 +1,5 @@
 // Teste da lógica de propostas (espelha src/utils/propostasRegras.ts)
-const PROPOSTAS={validadeDias:7,limiteElenco:25,jogosMinimos:3,salarioFator:0.075}
+const PROPOSTAS={validadeDias:7,limiteElenco:25,jogosMinimos:3,salarioFator:0.0075}
 function propostaExpirada(c,agora=Date.now()){if(!c)return false;const t=new Date(c).getTime();return Number.isFinite(t)&&agora-t>7*86400000}
 function ehDuplicada(ex,jog,tipo){return ex.some(p=>p.jogador_id===jog&&p.status==='pendente'&&String(p.tipo_proposta||'')===tipo)}
 function validarEnvio(p){if(p.idOrigem===p.idAlvo)return{ok:false};if(p.jogosJogador<3)return{ok:false};if(p.duplicada)return{ok:false};if(p.valor>0&&p.saldoOrigem<p.valor)return{ok:false};return{ok:true}}
@@ -29,5 +29,5 @@ t('contraproposta mesmo valor bloqueia',!validarContra({valorAtual:100,novoValor
 t('contraproposta valor novo ok',validarContra({valorAtual:100,novoValor:120}).ok)
 t('contraproposta percentual novo ok',validarContra({valorAtual:100,novoValor:100,percentualAtual:80,novoPercentual:100}).ok)
 t('contraproposta percentual inválido bloqueia',!validarContra({valorAtual:100,novoValor:120,novoPercentual:101}).ok)
-t('salário pós-transferência 7,5%',Math.round(100_000_000*PROPOSTAS.salarioFator)===7_500_000)
+t('salário pós-transferência 0,75%',Math.round(100_000_000*PROPOSTAS.salarioFator)===750_000)
 console.log(`\n${ok}/${total} testes passaram`);process.exit(ok===total?0:1)

@@ -40,6 +40,39 @@ export function podeVenderAoMercado(jogos: number) {
 }
 
 /**
+ * Validação única da venda ao mercado — vale pra venda individual E pra
+ * venda em lote (seleção múltipla). Antes o lote só checava os 3 jogos e
+ * furava a janela fechada e o bloqueio de jogador renovado.
+ * `bloqueadoRenovado` vem de bloqueadoVendaMercado (multa.ts).
+ */
+export function validarVendaMercado(p: {
+  janelaAberta: boolean
+  motivoJanela?: string
+  jogadores: { nome: string; jogos?: number | null; bloqueadoRenovado?: boolean }[]
+}): { ok: boolean; erro?: string } {
+  if (!p.janelaAberta)
+    return {
+      ok: false,
+      erro: `🔒 ${p.motivoJanela || 'Janela fechada'}. Venda ao mercado só com a janela aberta.`,
+    }
+  const renovados = p.jogadores.filter((j) => j.bloqueadoRenovado)
+  if (renovados.length > 0)
+    return {
+      ok: false,
+      erro: `🔒 ${renovados.map((j) => j.nome).join(', ')} renovou nesta temporada e só pode ser vendido ao mercado na próxima.`,
+    }
+  const semJogos = p.jogadores.filter((j) => !podeVenderAoMercado(Number(j.jogos || 0)))
+  if (semJogos.length > 0)
+    return {
+      ok: false,
+      erro: `Venda bloqueada: ${semJogos
+        .map((j) => `${j.nome} (${Number(j.jogos || 0)}/${MERCADO.jogosMinimosVenda} jogos)`)
+        .join(', ')}. O jogador precisa ter pelo menos ${MERCADO.jogosMinimosVenda} jogos para ser vendido ao mercado.`,
+    }
+  return { ok: true }
+}
+
+/**
  * Regra do Bruno (2026-12-28): jogador livre só dá pra comprar 100% dos
  * direitos — sem opção de percentual pra jogador sem clube. Percentual
  * fracionado só em negociação com o clube dono (máximo 2 donos).

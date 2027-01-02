@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { proxyFoto } from '@/utils/fotoJogador'
 import { useEffect, useMemo, useState, type ChangeEvent } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
+import { getLigaAtivaId } from '@/utils/ligaAtiva'
 import * as XLSX from 'xlsx'
 import ImagemComFallback from '@/components/ImagemComFallback'
 
@@ -282,10 +283,18 @@ export default function AdminLeilaoPage() {
         setImagemUrl(finalImageUrl)
       }
 
+      // Leilão é exclusividade da liga ativa: sem liga selecionada, não abre.
+      const ligaId = getLigaAtivaId()
+      if (!ligaId) {
+        setMsg('❌ Selecione a liga antes de abrir o leilão (leilão é exclusivo por liga).')
+        return
+      }
+
       const agora = new Date()
       const fim = new Date(agora.getTime() + Math.max(10, duracaoSeg) * 1000)
 
       const { error } = await supabase.from('leiloes_sistema').insert({
+        liga_id: ligaId,
         nome: jogador.trim(),
         posicao,
         overall: Number(overall),
@@ -443,13 +452,12 @@ export default function AdminLeilaoPage() {
   async function cancelarLeilaoSistema(id: string) {
     if (!confirm('Cancelar este leilão ativo?')) return
 
-    const { error } = await supabase
-      .from('leiloes_sistema')
-      .update({ status: 'cancelado' })
-      .eq('id', id)
+    const { data, error } = await supabase.rpc('cancelar_leilao_sistema', {
+      p_leilao_id: String(id),
+    })
 
-    if (error) {
-      setMsg(`❌ Erro ao cancelar: ${error.message}`)
+    if (error || !(data as any)?.ok) {
+      setMsg(`❌ Erro ao cancelar: ${error?.message || (data as any)?.erro || ''}`)
       return
     }
 
@@ -508,13 +516,16 @@ export default function AdminLeilaoPage() {
         throw new Error(insertError.message)
       }
 
-      const { error: updateError } = await supabase
-        .from('leiloes_sistema')
-        .update({ status: 'cancelado' })
-        .eq('id', item.id)
+      const { data: cancelado, error: updateError } = await supabase.rpc(
+        'cancelar_leilao_sistema',
+        {
+          p_leilao_id: String(item.id),
+          p_motivo: `${item.nome} saiu do leilão e foi para o mercado.`,
+        }
+      )
 
-      if (updateError) {
-        throw new Error(updateError.message)
+      if (updateError || !(cancelado as any)?.ok) {
+        throw new Error(updateError?.message || (cancelado as any)?.erro || 'Erro ao tirar do leilão.')
       }
 
       setMsg(`✅ ${item.nome} enviado para o mercado com sucesso!`)
@@ -617,6 +628,7 @@ export default function AdminLeilaoPage() {
           const fim = new Date(criado_em.getTime() + 90_000)
 
           return {
+            liga_id: getLigaAtivaId(),
             nome,
             posicao: pos,
             overall: ovr,
@@ -632,6 +644,11 @@ export default function AdminLeilaoPage() {
             nome_time_vencedor: null,
           }
         })
+
+        if (!getLigaAtivaId()) {
+          setMsg('❌ Selecione a liga antes de importar (leilão é exclusivo por liga).')
+          return
+        }
 
         const validos = rows.filter((r) => r.nome && r.posicao)
 

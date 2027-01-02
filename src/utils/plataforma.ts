@@ -156,10 +156,16 @@ export type PlataformaBase = {
 export const CLUBES_MIN = 4
 export const CLUBES_MAX = 32
 export const CLUBES_PRESETS = [8, 12, 16, 20] as const
-export const CAIXA_PRESETS = [500_000_000, 1_000_000_000, 1_600_000_000, 2_000_000_000] as const
+export const CAIXA_PRESETS = [500_000_000, 1_000_000_000, 1_600_000_000, 2_000_000_000, 2_300_000_000] as const
 export const CAIXA_PADRAO = 1_600_000_000
-/** 22 atletas mais baratos do mercado inicial (overall 68 × R$ 1 mi). */
-export const CAIXA_MIN_ELENCO = 22 * 68_000_000
+/**
+ * Caixa pra montar elenco de 22 atletas overall 71 (22 × R$ 71 mi da tabela
+ * precoOverall.ts = R$ 1,562 bi) E ainda sobrar liquidez pra mercado/multa/
+ * leilão (~R$ 700 mi, o patamar dos clubes eFootball). Abaixo disso o clube
+ * nasce sem fôlego: foi o que inviabilizou a economia EA FC no teste
+ * ponta a ponta de 2027-01-01 (caixa 1,6 bi, sobra de ~38 mi).
+ */
+export const CAIXA_MIN_ELENCO = 22 * 71_000_000 + 700_000_000
 
 export type RegrasLiga = {
   preset: string
@@ -214,5 +220,5 @@ export function validarClubesCaixa(clubes: number, caixa: number): string | null
 
 export const avisoCaixa = (caixa: number): string | null =>
   caixa < CAIXA_MIN_ELENCO
-    ? `Atenção: com esse caixa não dá pra comprar 22 atletas do mercado inicial (mínimo ≈ R$ ${(CAIXA_MIN_ELENCO / 1e9).toFixed(2).replace('.', ',')} bi). Dá pra criar assim mesmo, mas o elenco nasce curto.`
+    ? `Atenção: montar 22 atletas overall 71 consome R$ 1,56 bi; com esse caixa sobra pouco pra mercado, multa e leilão (recomendado ≈ R$ ${(CAIXA_MIN_ELENCO / 1e9).toFixed(2).replace('.', ',')} bi). Dá pra criar assim mesmo, mas o clube nasce sem liquidez.`
     : null

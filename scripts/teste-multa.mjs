@@ -4,7 +4,7 @@ const multa=(v,o)=>Math.round(Math.max(0,Number(v||0))*mult(o))
 const salario=(v)=>Math.round(Math.max(0,Number(v||0))*0.0075)
 const divisao=(m,pct)=>{pct=Math.min(100,Math.max(0,Number(pct??100)));const d=Math.round(m*pct/100);return{recebidoDono:d,recebidoSocio:m-d}}
 const renovar=(v,o,pct)=>{const novoValor=Math.round(v*(1+pct/100));return{novoValor,novoSalario:salario(novoValor),novaMulta:multa(novoValor,o)}}
-const janela=(c,agora=new Date())=>{const aberto=c?!!c.aberto:true;if(!aberto)return false;if(c?.abre_em&&agora<new Date(c.abre_em))return false;if(c?.fecha_em&&agora>new Date(c.fecha_em))return false;return true}
+const janela=(c,agora=new Date())=>{if(!c)return false;const aberto=!!c.aberto;if(!aberto)return false;if(c?.abre_em&&agora<new Date(c.abre_em))return false;if(c?.fecha_em&&agora>new Date(c.fecha_em))return false;return true}
 const bloqueado=(ate,temp)=>Number(ate||0)>0&&Number(ate||0)>=temp
 let ok=0,total=0;const t=(n,c)=>{total++;if(c){ok++;console.log('✅',n)}else console.log('❌',n)}
 t('≤70 = 8x (10mi → 80mi)',multa(10_000_000,70)===80_000_000)
@@ -21,7 +21,7 @@ t('janela aberta manual',janela({aberto:true})===true)
 t('janela fechada manual',janela({aberto:false})===false)
 t('janela antes de abrir',janela({aberto:true,abre_em:new Date(Date.now()+86400000).toISOString()})===false)
 t('janela depois de fechar',janela({aberto:true,fecha_em:new Date(Date.now()-86400000).toISOString()})===false)
-t('sem config nasce aberta',janela(null)===true)
+t('sem config janela fechada (estado semeado na criação)',janela(null)===false)
 t('renovado bloqueado na temporada',bloqueado(1,1)===true)
 t('libera na próxima temporada',bloqueado(1,2)===false)
 console.log(`\n${ok}/${total}`);process.exit(ok===total?0:1)

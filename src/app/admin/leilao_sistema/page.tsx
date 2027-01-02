@@ -445,6 +445,11 @@ export default function LeilaoSistemaPage() {
       .channel('leiloes_realtime')
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'leiloes_sistema' }, (payload) => {
         const novo = payload.new as any
+        // Isolamento por liga: ignora leilão de outra liga.
+        try {
+          const ligaAtiva = localStorage.getItem('liga_id')
+          if (ligaAtiva && novo?.liga_id && String(novo.liga_id) !== ligaAtiva) return
+        } catch {}
         const antigo = payload.old as any
         const aumentou = Number(novo?.valor_atual ?? 0) > Number(antigo?.valor_atual ?? 0)
         if (novo?.status !== 'ativo' || !aumentou) return
@@ -533,9 +538,13 @@ export default function LeilaoSistemaPage() {
     }
     if (!confirm('Tem certeza que deseja excluir este item do leilão?')) return
 
-    const { error } = await supabase.from('leiloes_sistema').update({ status: 'cancelado' }).eq('id', leilaoId)
+    // Cancelar antes do fim só pela RPC (o trigger barra update direto).
+    const { data, error } = await supabase.rpc('cancelar_leilao_sistema', {
+      p_leilao_id: String(leilaoId),
+    })
 
-    if (error) toast.error('Erro ao excluir: ' + (error.message || ''))
+    if (error || !(data as any)?.ok)
+      toast.error('Erro ao excluir: ' + (error?.message || (data as any)?.erro || ''))
     else {
       toast.success('Leilão excluído.')
       await buscarLeiloesAtivos()
@@ -620,14 +629,17 @@ export default function LeilaoSistemaPage() {
 
       if (insertError) throw new Error(insertError.message)
 
-      const { error: updateError } = await supabase
-        .from('leiloes_sistema')
-        .update({ status: 'cancelado' })
-        .eq('id', leilao.id)
-        .is('id_time_vencedor', null)
-        .is('nome_time_vencedor', null)
+      // Sai do leilão antes do fim: só pela RPC de cancelamento.
+      const { data: cancelado, error: updateError } = await supabase.rpc(
+        'cancelar_leilao_sistema',
+        {
+          p_leilao_id: String(leilao.id),
+          p_motivo: `${leilao.nome} saiu do leilão e foi para o mercado por ${brl(valorMercado)}.`,
+        }
+      )
 
-      if (updateError) throw new Error(updateError.message)
+      if (updateError || !(cancelado as any)?.ok)
+        throw new Error(updateError?.message || (cancelado as any)?.erro || 'Erro ao tirar do leilão.')
 
       toast.success(`${leilao.nome} enviado ao mercado por ${brl(valorMercado)}.`)
       await buscarLeiloesAtivos()

@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
 import { beneficiosPatrocinio } from '@/utils/patrocinioRegras'
+import { ROUBO, ROUBO_CONFIG_ID } from '@/utils/rouboRegras'
+import { getLigaAtivaId } from '@/utils/ligaAtiva'
 
 /** ================== Supabase ================== */
 const supabase = createClient(
@@ -29,10 +31,10 @@ interface Bloqueado {
  *   id: '56f3af29-a4ac-4a76-aeb3-35400aa2a773',
  *   limite_bloqueios: number,
  *   bloqueios: Record<id_time, Bloqueado[]>,
- *   bloqueios_anteriores: Record<id_time, Bloqueado[]>
+ *   ultimos_bloqueios: Record<id_time, Bloqueado[]>
  * }
  */
-const CONFIG_ID = '56f3af29-a4ac-4a76-aeb3-35400aa2a773'
+const CONFIG_ID = ROUBO_CONFIG_ID
 
 export default function BloqueioPage() {
   const [jogadores, setJogadores] = useState<Jogador[]>([])
@@ -41,7 +43,8 @@ export default function BloqueioPage() {
   const [selecionados, setSelecionados] = useState<string[]>([])
 
   // Limite base (config) e bônus por patrocinador
-  const [limiteBase, setLimiteBase] = useState<number>(3)
+  const [limiteBase, setLimiteBase] = useState<number>(ROUBO.bloqueiosPadrao)
+  const [faseEvento, setFaseEvento] = useState<string | null>(null)
   const [bonusExtra, setBonusExtra] = useState<number>(0) // +1 se material protege extra (SportMax)
 
   const [loading, setLoading] = useState(true)
@@ -64,9 +67,9 @@ export default function BloqueioPage() {
   async function carregarConfig() {
     const { data, error } = await supabase
       .from('configuracoes')
-      .select('limite_bloqueios, bloqueios, bloqueios_anteriores')
+      .select('limite_bloqueios, bloqueios, ultimos_bloqueios, fase, ativo')
       .eq('id', CONFIG_ID)
-      .single()
+      .maybeSingle()
 
     if (error) {
       console.error('Erro ao carregar configuracoes:', error)
@@ -74,12 +77,13 @@ export default function BloqueioPage() {
     }
 
     if (data) {
-      setLimiteBase(data.limite_bloqueios ?? 3)
+      setFaseEvento(data.fase ?? null)
+      setLimiteBase(data.limite_bloqueios ?? ROUBO.bloqueiosPadrao)
 
       const atual: Record<string, Bloqueado[]> = data.bloqueios || {}
       setBloqueadosAtuais(atual?.[idTime] ?? [])
 
-      const anteriores: Record<string, Bloqueado[]> = data.bloqueios_anteriores || {}
+      const anteriores: Record<string, Bloqueado[]> = data.ultimos_bloqueios || {}
       setBloqueadosAnteriores(anteriores?.[idTime] ?? [])
     }
   }
@@ -168,18 +172,28 @@ export default function BloqueioPage() {
       })
       .filter(Boolean) as Bloqueado[]
 
+    const ligaId = getLigaAtivaId()
+    if (!ligaId) {
+      alert('⚠️ Liga ativa não identificada. Entre pela sua liga e tente de novo.')
+      return
+    }
     setSalvando(true)
 
     const { data: cfg, error: errCfg } = await supabase
       .from('configuracoes')
-      .select('bloqueios')
+      .select('bloqueios, fase, ativo')
       .eq('id', CONFIG_ID)
-      .single()
+      .maybeSingle()
 
-    if (errCfg) {
+    if (errCfg || !cfg) {
       console.error('Erro ao ler config atual:', errCfg)
       setSalvando(false)
-      alert('Erro ao salvar. Tente novamente.')
+      alert('Evento Roubo sem estado nesta liga. O administrador precisa iniciar o evento (fase de bloqueio).')
+      return
+    }
+    if (!cfg.ativo || cfg.fase !== 'bloqueio') {
+      setSalvando(false)
+      alert('🛡️ A fase de bloqueio não está aberta. Proteções só podem ser salvas antes da fase de ação.')
       return
     }
 
@@ -197,14 +211,14 @@ export default function BloqueioPage() {
 
     const novoObjeto = { ...atual, [idTime]: respeitandoLimite }
 
-    const { error: errUpdate } = await supabase
+    const { data: gravado, error: errUpdate } = await supabase
       .from('configuracoes')
-      .update({ bloqueios: novoObjeto })
-      .eq('id', CONFIG_ID)
+      .upsert({ id: CONFIG_ID, liga_id: ligaId, bloqueios: novoObjeto }, { onConflict: 'id,liga_id' })
+      .select('id')
 
     setSalvando(false)
 
-    if (errUpdate) {
+    if (errUpdate || !gravado?.length) {
       console.error('Erro ao atualizar bloqueios:', errUpdate)
       alert('Erro ao salvar bloqueios. Tente novamente.')
       return
@@ -229,6 +243,11 @@ export default function BloqueioPage() {
       ) : (
         <>
           <div className="mb-4 text-center">
+            {faseEvento !== 'bloqueio' && (
+              <p className="mb-3 rounded-xl bg-yellow-500/15 px-3 py-2 text-sm font-bold text-yellow-200">
+                A fase de bloqueio não está aberta — o administrador inicia o evento e só então as proteções podem ser salvas.
+              </p>
+            )}
             <p className="mb-2">
               Limite base: <strong>{limiteBase}</strong>
               {bonusExtra > 0 && (
@@ -329,7 +348,7 @@ export default function BloqueioPage() {
         Para não mostrar jogadores bloqueados/cooldown do time-alvo:
 
         const setBloq = new Set((config.bloqueios?.[id_time_alvo] || []).map((b: Bloqueado) => b.id))
-        const setCd   = new Set((config.bloqueios_anteriores?.[id_time_alvo] || []).map((b: Bloqueado) => b.id))
+        const setCd   = new Set((config.ultimos_bloqueios?.[id_time_alvo] || []).map((b: Bloqueado) => b.id))
         const elencoDisponivel = elencoAlvo.filter((j: Jogador) => !setBloq.has(j.id) && !setCd.has(j.id))
       */}
     </div>

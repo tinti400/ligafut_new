@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
 import toast, { Toaster } from 'react-hot-toast'
 import CabecalhoClube from '@/components/CabecalhoClube'
+import { valorComSinal } from '@/utils/extratoRegras'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -235,7 +236,7 @@ function PainelFinanceiro({ id_time }: { id_time: string }) {
               time_nome: t?.nome || '',
               descricao: m.descricao ?? null,
               tipo: m.tipo ?? null,
-              valor: (m.tipo === 'saida' ? -1 : 1) * Math.abs(Number(m.valor || 0)),
+              valor: valorComSinal(m.tipo, m.valor),
               created_at: m.created_at || m.data,
               saldo_antes: Number(m.saldo_antes || 0),
               saldo_apos: Number(m.saldo_apos ?? m.saldo_depois ?? 0),
@@ -268,7 +269,7 @@ function PainelFinanceiro({ id_time }: { id_time: string }) {
                 time_nome: t?.nome || '',
                 descricao: m.descricao ?? null,
                 tipo: m.tipo ?? null,
-                valor: (m.tipo === 'saida' ? -1 : 1) * Math.abs(Number(m.valor || 0)),
+                valor: valorComSinal(m.tipo, m.valor),
                 created_at: m.created_at || m.data,
                 saldo_antes: Number(m.saldo_antes || 0),
                 saldo_apos: Number(m.saldo_apos ?? m.saldo_depois ?? 0),
@@ -330,7 +331,7 @@ function PainelFinanceiro({ id_time }: { id_time: string }) {
           }
           if (tipo === 'bonus' || desc.includes('premia') || desc.includes('participa')) k.bonus_resultado += Math.max(0, v)
           if (tipo === 'bonus_gol' || desc.includes('bônus gol') || desc.includes('bonus gol')) k.bonus_gols += Math.max(0, v)
-          if (tipo === 'salario' || desc.includes('salár') || desc.includes('folha')) k.salariosPagos += Math.abs(Math.min(0, v))
+          if (tipo.startsWith('salario') || tipo.startsWith('salário') || desc.includes('salár') || desc.includes('folha')) k.salariosPagos += Math.abs(Math.min(0, v))
         }
 
         setKpis(k)

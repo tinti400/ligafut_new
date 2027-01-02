@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabaseLiga'
+import { getLigaAtivaId } from '@/utils/ligaAtiva'
+import { ROUBO, ROUBO_CONFIG_ID, embaralharOrdemRoubo } from '@/utils/rouboRegras'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || '',
@@ -9,15 +11,18 @@ const supabase = createClient(
 )
 
 export default function EventoRouboAdminPage() {
-  const [limiteBloqueios, setLimiteBloqueios] = useState(3)
-  const [limitePerda, setLimitePerda] = useState(5)
-  const [limiteRoubo, setLimiteRoubo] = useState(5)
+  // Defaults das regras (3/3/3) — antes a tela abria 5/5 contra o regulamento.
+  const [limiteBloqueios, setLimiteBloqueios] = useState<number>(ROUBO.bloqueiosPadrao)
+  const [limitePerda, setLimitePerda] = useState<number>(ROUBO.limitePerdaPadrao)
+  const [limiteRoubo, setLimiteRoubo] = useState<number>(ROUBO.limiteRoubosPorTimePadrao)
   const [loading, setLoading] = useState(true)
+  const [salvando, setSalvando] = useState(false)
 
-  const idEvento = '56f3af29-a4ac-4a76-aeb3-35400aa2a773'
+  const idEvento = ROUBO_CONFIG_ID
 
   useEffect(() => {
     carregarConfig()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   async function carregarConfig() {
@@ -25,52 +30,92 @@ export default function EventoRouboAdminPage() {
       .from('configuracoes')
       .select('*')
       .eq('id', idEvento)
-      .single()
+      .maybeSingle()
 
     if (data) {
-      setLimiteBloqueios(data.limite_bloqueios || 3)
-      setLimitePerda(data.limite_perda || 5)
-      setLimiteRoubo(data.limite_roubo || 5)
+      setLimiteBloqueios(data.limite_bloqueios ?? ROUBO.bloqueiosPadrao)
+      setLimitePerda(data.limite_perda ?? ROUBO.limitePerdaPadrao)
+      // Efetivo é limite_roubos_por_time; limite_roubo é o legado sincronizado.
+      setLimiteRoubo(data.limite_roubos_por_time ?? data.limite_roubo ?? ROUBO.limiteRoubosPorTimePadrao)
     }
     setLoading(false)
   }
 
   async function iniciarEvento() {
-    const { data: times } = await supabase
-      .from('times')
-      .select('id, nome')
+    const ligaId = getLigaAtivaId()
+    if (!ligaId) {
+      alert('❌ Liga ativa não identificada. Entre pela sua liga em Minhas Ligas e tente de novo.')
+      return
+    }
+    const limites = [limiteBloqueios, limitePerda, limiteRoubo]
+    if (limites.some((v) => !Number.isInteger(v) || v < 1)) {
+      alert('❌ Limites precisam ser números inteiros a partir de 1.')
+      return
+    }
 
-    if (!times) return
+    setSalvando(true)
+    try {
+      const { data: times, error: errTimes } = await supabase
+        .from('times')
+        .select('id, nome')
+      if (errTimes || !times?.length) {
+        alert('❌ Não foi possível carregar os clubes desta liga.')
+        return
+      }
 
-    const palmeiras = times.find(t => t.nome.trim().toLowerCase() === 'palmeiras')
-    const restantes = times.filter(t => t.id !== palmeiras?.id)
-    const novaOrdem = palmeiras ? [palmeiras.id, ...embaralhar(restantes.map(t => t.id))] : embaralhar(times.map(t => t.id))
+      // Sorteio puro de todos os clubes (antes o Palmeiras era sempre o
+      // primeiro) e evento novo avança o número (persistentes vencem).
+      const { data: cfgAtual } = await supabase
+        .from('configuracoes')
+        .select('roubo_evento_num, bloqueios_persistentes')
+        .eq('id', idEvento)
+        .maybeSingle()
+      const novaOrdem = embaralharOrdemRoubo(times.map((t) => t.id))
 
-    await supabase
-      .from('configuracoes')
-      .update({
-        ativo: true,
-        fase: 'bloqueio',
-        ordem: novaOrdem,
-        vez: '0',
-        roubos: {},
-        bloqueios: {},
-        ultimos_bloqueios: {},
-        ja_perderam: {},
-        concluidos: [],
-        inicio: new Date().toISOString(),
-        limite_bloqueios: limiteBloqueios,
-        limite_perda: limitePerda,
-        limite_roubo: limiteRoubo
-      })
-      .eq('id', idEvento)
+      // Upsert: liga nova sem linha de estado não pode "iniciar" no vazio.
+      // Confirma a linha gravada antes de anunciar sucesso.
+      const { data: gravado, error } = await supabase
+        .from('configuracoes')
+        .upsert(
+          {
+            id: idEvento,
+            liga_id: ligaId,
+            ativo: true,
+            fase: 'bloqueio',
+            ordem: novaOrdem,
+            vez: '0',
+            roubos: {},
+            bloqueios: {},
+            ultimos_bloqueios: {},
+            ja_perderam: {},
+            concluidos: [],
+            inicio: new Date().toISOString(),
+            roubo_evento_num: Number(cfgAtual?.roubo_evento_num || 0) + 1,
+            bloqueios_persistentes: cfgAtual?.bloqueios_persistentes || {},
+            pausado: false,
+            pausado_em: null,
+            pausa_acumulada: 0,
+            vez_started_at: null,
+            limite_bloqueios: limiteBloqueios,
+            limite_perda: limitePerda,
+            // Grava os dois campos iguais: o efetivo e o legado.
+            limite_roubo: limiteRoubo,
+            limite_roubos_por_time: limiteRoubo,
+          },
+          { onConflict: 'id,liga_id' }
+        )
+        .select('id, fase, ativo')
 
-    alert('✅ Evento iniciado com sucesso!')
-    window.location.reload()
-  }
+      if (error || !gravado?.length) {
+        alert(`❌ Não foi possível iniciar o evento${error ? `: ${error.message}` : ''}. Nada foi alterado.`)
+        return
+      }
 
-  function embaralhar(array: any[]) {
-    return array.sort(() => Math.random() - 0.5)
+      alert('✅ Evento iniciado: fase de bloqueio aberta. Quando os clubes protegerem, sorteie a ordem na tela de ação (as proteções são mantidas).')
+      window.location.reload()
+    } finally {
+      setSalvando(false)
+    }
   }
 
   return (
@@ -106,7 +151,7 @@ export default function EventoRouboAdminPage() {
           </div>
 
           <div>
-            <label className="block mb-1">⚔️ Limite Total de Roubos</label>
+            <label className="block mb-1">⚔️ Limite Total de Roubos por Time</label>
             <input
               type="number"
               min={1}
@@ -119,9 +164,10 @@ export default function EventoRouboAdminPage() {
 
           <button
             onClick={iniciarEvento}
-            className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2 rounded mt-4"
+            disabled={salvando}
+            className="w-full bg-green-600 hover:bg-green-700 disabled:opacity-60 text-white font-semibold py-2 rounded mt-4"
           >
-            ✅ Salvar e Iniciar Evento
+            {salvando ? 'Iniciando…' : '✅ Salvar e Iniciar Evento (fase de bloqueio)'}
           </button>
         </div>
       )}

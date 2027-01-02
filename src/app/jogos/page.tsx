@@ -7,6 +7,7 @@ import { useAdmin } from '@/hooks/useAdmin'
 import IncluirClubesCampeonato from '@/components/IncluirClubesCampeonato'
 import ResenhaRodada from '@/components/ResenhaRodada'
 import { oddsFicticias, type ForcaClube } from '@/utils/jornalIA'
+import { getLigaAtivaId } from '@/utils/ligaAtiva'
 import toast from 'react-hot-toast'
 
 // 🏟️ bilheteria do mandante: preço único + fase do clube (estadioRegras)
@@ -771,7 +772,7 @@ export default function Jogos() {
       const resA = await fetch('/api/iniciar-temporada', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ temporada: temp }),
+        body: JSON.stringify({ temporada: temp, liga_id: getLigaAtivaId() }),
       })
       const a = await resA.json()
       if (!resA.ok || !a?.ok) throw new Error(a?.erro || 'Falha ao iniciar temporada')
@@ -780,7 +781,7 @@ export default function Jogos() {
       const resB = await fetch('/api/gerar-jogos-temporada', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ temporada: temp, divisoes: [1, 2, 3], duploTurno: true }),
+        body: JSON.stringify({ temporada: temp, divisoes: [1, 2, 3], duploTurno: true, liga_id: getLigaAtivaId() }),
       })
       const b = await resB.json()
       if (!resB.ok || !b?.ok) throw new Error(b?.erro || 'Falha ao gerar jogos')

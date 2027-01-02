@@ -6,22 +6,13 @@ import { useAdmin } from '@/hooks/useAdmin'
 import { lerSessao } from '@/utils/sessao'
 import { corMoral } from '@/utils/moral'
 import { beneficiosPatrocinio } from '@/utils/patrocinioRegras'
+import { getLigaAtivaId } from '@/utils/ligaAtiva'
 
 /** === Supabase (client) === */
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 )
-
-/** === UUID helper === */
-function uuidv4() {
-  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0
-    const v = c === 'x' ? r : (r & 0x3) | 0x8
-    return v.toString(16)
-  })
-}
 
 /** === Tipos === */
 interface Time {
@@ -90,8 +81,26 @@ export default function ClassificacaoPage() {
   const [pagando, setPagando] = useState(false)
   const [pagandoTudo, setPagandoTudo] = useState(false)
 
-  // resetado: começa somente na Temporada 1
+  // Temporada atual = maior temporada com rodadas nesta liga (a virada gera
+  // as fixtures da seguinte e a temporada incrementa sozinha).
   const [temporadaSelecionada, setTemporadaSelecionada] = useState<number>(1)
+  const [temporadasDisponiveis, setTemporadasDisponiveis] = useState<number[]>([1])
+  useEffect(() => {
+    ;(async () => {
+      try {
+        const { data } = await supabase
+          .from('rodadas')
+          .select('temporada')
+          .order('temporada', { ascending: false })
+          .limit(1)
+        const atual = Number(data?.[0]?.temporada || 1)
+        if (atual > 1) {
+          setTemporadasDisponiveis(Array.from({ length: atual }, (_, i) => i + 1))
+          setTemporadaSelecionada(atual)
+        }
+      } catch {}
+    })()
+  }, [])
   const [divisaoSelecionada, setDivisaoSelecionada] = useState<number | null>(1)
 
   const [jaPagoDivisao, setJaPagoDivisao] = useState<boolean>(false)
@@ -344,35 +353,48 @@ export default function ClassificacaoPage() {
     return 'hover:bg-gray-800/60'
   }
 
-  /** -- pagamento (saldo + movimentação) -- */
-  async function creditarPremio(id_time: string, valor: number, descricao: string) {
-    const { data: t, error: err1 } = await supabase
-      .from('times')
-      .select('saldo')
-      .eq('id', id_time)
-      .single()
-    if (err1) throw err1
-
-    const saldoAtual = Number((t as any)?.saldo || 0)
-    const novoSaldo = saldoAtual + Number(valor || 0)
-
-    const { data: updated, error: err2 } = await supabase
-      .from('times')
-      .update({ saldo: novoSaldo })
-      .eq('id', id_time)
-      .select('id, saldo')
-      .single()
-    if (err2) throw err2
-    if (!updated) throw new Error('Time não encontrado ao atualizar saldo.')
-
-    const { error: err3 } = await supabase.from('movimentacoes_financeiras').insert({
-      id: uuidv4(),
-      id_time,
-      tipo: 'entrada',
-      valor,
-      descricao,
+  /** -- pagamento: claim único + crédito atômico no servidor (RPC).
+   * Antes lia o saldo e regravava (clique duplo/duas abas podiam pagar
+   * em dobro, protegido só pela checagem de descrição na tela). Agora a
+   * RPC creditar_premio_temporada reivindica a descrição na liga e só
+   * credita quem reivindicou; repetição retorna ja_pago sem creditar. -- */
+  async function creditarPremio(
+    id_time: string,
+    valor: number,
+    descricao: string
+  ): Promise<{ jaPago: boolean }> {
+    const ligaId = getLigaAtivaId()
+    if (!ligaId) throw new Error('Liga ativa não identificada.')
+    const { data, error } = await supabase.rpc('creditar_premio_temporada', {
+      p_liga_id: ligaId,
+      p_id_time: id_time,
+      p_valor: Math.round(valor),
+      p_descricao: descricao,
     })
-    if (err3) throw err3
+    if (error) throw new Error(`Falha ao creditar prêmio: ${error.message}`)
+    if (!data?.ok) throw new Error(data?.erro || 'Falha ao creditar prêmio.')
+    return { jaPago: !!data.ja_pago }
+  }
+
+  /** Temporada jogada? Valida no servidor (fixtures completas com placar)
+   * antes de qualquer pagamento por posição. */
+  async function validarTemporadaJogada(): Promise<{ ok: boolean; erro?: string }> {
+    const ligaId = getLigaAtivaId()
+    if (!ligaId) return { ok: false, erro: 'Liga ativa não identificada.' }
+    try {
+      const res = await fetch('/api/encerrar-temporada', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ liga_id: ligaId, temporada: temporadaSelecionada, acao: 'validar' }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data?.ok) {
+        return { ok: false, erro: data?.erro || 'Temporada ainda não foi jogada por completo.' }
+      }
+      return { ok: true }
+    } catch {
+      return { ok: false, erro: 'Não foi possível validar a temporada no servidor. Nada foi pago.' }
+    }
   }
 
   /** Bônus de título do patrocínio master C (PrimeTel: R$ 40 mi ao campeão) */
@@ -392,6 +414,11 @@ export default function ClassificacaoPage() {
     const arr = timesDaDivisao
     if (!arr.length) return alert('Sem dados para pagar.')
     if (jaPagoDivisao) return alert('Esta divisão/temporada já possui premiação registrada.')
+    if (!arr.some((it) => Number(it.jogos || 0) > 0)) {
+      return alert('Temporada sem jogos nesta divisão: premiação por posição só depois da temporada jogada.')
+    }
+    const validacao = await validarTemporadaJogada()
+    if (!validacao.ok) return alert(`⏹️ ${validacao.erro}`)
 
     if (!confirm(`Confirmar pagamento da premiação da Divisão ${divisaoSelecionada} (Temporada ${temporadaSelecionada})?`)) {
       return
@@ -434,6 +461,11 @@ export default function ClassificacaoPage() {
     )
     if (!confirmar) return
 
+    // Sem temporada jogada por completo, não paga nada (antes pagava pela
+    // ordem da tabela, inclusive com 0 jogos).
+    const validacao = await validarTemporadaJogada()
+    if (!validacao.ok) return alert(`⏹️ ${validacao.erro}`)
+
     setPagandoTudo(true)
     try {
       let divsPagas = 0
@@ -464,26 +496,38 @@ export default function ClassificacaoPage() {
         divsPagas++
       }
 
-      // Encerra de verdade no servidor; se falhar, avisa sem fingir sucesso
-      // (os prêmios já foram pagos e a checagem de duplicidade impede pagar de novo).
-      let encerrada = false
+      // Encerra e abre a nova temporada no servidor, escopado por liga_id;
+      // se falhar, avisa sem fingir sucesso (os prêmios já foram pagos e o
+      // claim atômico impede pagar de novo ao tentar outra vez).
+      let virada: any = null
       try {
         const res = await fetch('/api/encerrar-temporada', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ temporada: temporadaSelecionada }),
+          body: JSON.stringify({
+            liga_id: getLigaAtivaId(),
+            temporada: temporadaSelecionada,
+            acao: 'encerrar',
+          }),
         })
-        encerrada = res.ok
-        if (!res.ok) console.error('encerrar-temporada falhou:', res.status)
+        const data = await res.json().catch(() => ({}))
+        if (res.ok && data?.ok) virada = data
+        else console.error('encerrar-temporada falhou:', res.status, data?.erro)
       } catch (e) {
         console.error('encerrar-temporada falhou:', e)
       }
 
       alert(
-        encerrada
-          ? `✅ Temporada ${temporadaSelecionada} encerrada!\nDivisões pagas: ${divsPagas}\nPagamentos: ${pagamentos}\nTotal: ${fmtBRL(totalPago)}`
-          : `⚠️ Prêmios pagos (divisões: ${divsPagas}, pagamentos: ${pagamentos}, total: ${fmtBRL(totalPago)}), mas não foi possível marcar a temporada como encerrada no servidor. Tente encerrar novamente; a premiação não será paga em dobro.`
+        virada
+          ? `✅ Temporada ${temporadaSelecionada} encerrada e Temporada ${virada.novaTemporada} aberta!\nDivisões pagas: ${divsPagas}\nPagamentos: ${pagamentos}\nTotal: ${fmtBRL(totalPago)}\nFixtures da nova temporada: ${virada.fixturesGeradas} jogos em ${virada.rodadasGeradas} rodadas · renovados destravados: ${virada.destravados}`
+          : `⚠️ Prêmios pagos (divisões: ${divsPagas}, pagamentos: ${pagamentos}, total: ${fmtBRL(totalPago)}), mas não foi possível encerrar/abrir a nova temporada no servidor. Tente encerrar novamente; a premiação não será paga em dobro.`
       )
+      if (virada?.novaTemporada) {
+        setTemporadasDisponiveis(
+          Array.from({ length: Number(virada.novaTemporada) }, (_, i) => i + 1)
+        )
+        setTemporadaSelecionada(Number(virada.novaTemporada))
+      }
       if (divisaoSelecionada) setJaPagoDivisao(await jaPagoDaDivisao(divisaoSelecionada))
     } catch (e: any) {
       console.error(e)
@@ -530,7 +574,7 @@ export default function ClassificacaoPage() {
       {/* Controles */}
       <div className="max-w-6xl mx-auto px-4">
         <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
-          {[1].map((temp) => (
+          {temporadasDisponiveis.map((temp) => (
             <button
               key={temp}
               onClick={() => setTemporadaSelecionada(temp)}
@@ -548,11 +592,11 @@ export default function ClassificacaoPage() {
             <>
               <button
                 onClick={async () => {
-                  if (!confirm(`⚠️ Iniciar/gerar Temporada ${temporadaSelecionada}?`)) return
+                  if (!confirm(`⚠️ Gerar/zerar a classificação da Temporada ${temporadaSelecionada} nesta liga? Isso não avança a temporada (a virada é no botão Encerrar).`)) return
                   const res = await fetch('/api/iniciar-temporada', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ temporada: temporadaSelecionada }),
+                    body: JSON.stringify({ temporada: temporadaSelecionada, liga_id: getLigaAtivaId() }),
                   })
                   const data = await res.json().catch(() => ({}))
                   if (res.ok) {
@@ -564,7 +608,7 @@ export default function ClassificacaoPage() {
                 }}
                 className="px-4 py-2 rounded-full text-sm bg-emerald-700 hover:bg-emerald-600 border border-emerald-500/50 text-white"
               >
-                🚀 Nova Temporada
+                🚀 Gerar classificação da temporada
               </button>
 
               <button

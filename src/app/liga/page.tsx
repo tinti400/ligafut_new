@@ -6,6 +6,19 @@ import toast from "react-hot-toast";
 import { aplicarFator, ehDefensorOuGoleiro, ehGoleiro, fatorDefensivo, fatorGolsAssistencias } from "@/utils/valorizacao";
 import { formatarMinuto, placarPermiteGolGoleiro, validarGolGoleiro } from "@/utils/golGoleiro";
 import { useAdmin } from "@/hooks/useAdmin";
+import {
+  PRECO_PADRAO,
+  calcularFaseClube,
+  capacidadeDoNivel,
+  simularEstadio,
+} from "@/utils/estadioRegras";
+import { bonusPatrocinioJogo, beneficiosPatrocinio } from "@/utils/patrocinioRegras";
+import { calcularSalario } from "@/utils/salario";
+import {
+  dividirRendaBilheteria,
+  resumoDinheiroJogo,
+  estornoDinheiroJogo,
+} from "@/utils/rodadaLigaRegras";
 import IncluirClubesCampeonato from "@/components/IncluirClubesCampeonato";
 import {
   FiAward,
@@ -152,6 +165,8 @@ type JogoLiga = {
   participacao_time2?: number | null;
   salarios_time1?: number | null;
   salarios_time2?: number | null;
+  premiacao_patrocinios_time1?: number | null;
+  premiacao_patrocinios_time2?: number | null;
 
   simulado?: boolean | null;
   simulando?: boolean | null;
@@ -810,6 +825,8 @@ export default function LigaPage() {
       premiacao_time2: 0,
       salarios_time1: 0,
       salarios_time2: 0,
+      premiacao_patrocinios_time1: 0,
+      premiacao_patrocinios_time2: 0,
       simulado: false,
       simulando: false,
       eventos_simulacao: [],
@@ -836,12 +853,19 @@ export default function LigaPage() {
       .update({ status: "em_andamento", campeao_id: null })
       .eq("id", ligaBase.id);
 
-    await supabase.from("bid").insert({
+    // id_time1 e NOT NULL no bid: sem ele o evento Sistema das fixtures
+    // nunca gravava (23502 ignorado). Ancora no primeiro participante.
+    const { error: erroBidSistema } = await supabase.from("bid").insert({
       tipo_evento: "Sistema",
       descricao: `ProLiga FC gerada em pontos corridos: ${ids.length} times, ida e volta, ${rows.length} jogos.`,
+      id_time1: ids[0],
       valor: null,
       data_evento: new Date().toISOString(),
     });
+    if (erroBidSistema) {
+      console.error("Erro ao registrar geração da liga no BID:", erroBidSistema);
+      toast.error("⚠️ Liga gerada, mas falhou o registro no BID.");
+    }
 
     toast.success(
       `Liga gerada! ${ids.length} times, ${rows.length} jogos e ${Math.max(
@@ -1279,12 +1303,14 @@ export default function LigaPage() {
       await supabase
         .from("liga_jogos")
         .update({
+          liga_id: jogo.liga_id,
           simulando: true,
           metodo_resultado: "simulado",
           play_time1: true,
           play_time2: true,
         })
-        .eq("id", jogo.id);
+        .eq("id", jogo.id)
+        .eq("liga_id", jogo.liga_id);
 
       const [forca1, forca2] = await Promise.all([
         calcularForcaTime(jogo.id_time1, true),
@@ -1309,7 +1335,11 @@ export default function LigaPage() {
       );
     } catch (error: any) {
       console.error("Erro ao simular:", error);
-      await supabase.from("liga_jogos").update({ simulando: false }).eq("id", jogo.id);
+      await supabase
+        .from("liga_jogos")
+        .update({ liga_id: jogo.liga_id, simulando: false })
+        .eq("id", jogo.id)
+        .eq("liga_id", jogo.liga_id);
       toast.error(error?.message || "Erro ao simular partida.", {
         id: `sim-${jogo.id}`,
       });
@@ -1347,6 +1377,7 @@ export default function LigaPage() {
     }
 
     const updatePayload: Partial<JogoLiga> = {
+      liga_id: jogo.liga_id,
       ...(ehTime1 ? { play_time1: true } : { play_time2: true }),
       play_solicitado_por: idTimeLogado,
       metodo_resultado: "simulado",
@@ -1359,6 +1390,7 @@ export default function LigaPage() {
         .from("liga_jogos")
         .update(updatePayload)
         .eq("id", jogo.id)
+        .eq("liga_id", jogo.liga_id)
         .select("*")
         .single();
 
@@ -1391,10 +1423,183 @@ export default function LigaPage() {
       .select("salario")
       .eq("id_time", timeId);
 
-    return (data || []).reduce(
+    const folhaBruta = (data || []).reduce(
       (acc: number, j: any) => acc + Number(j.salario || 0),
       0,
     );
+    // Patrocínio secundário pode dar desconto na folha (ex.: EcoFoods −10%),
+    // igual ao fluxo de Rodadas.
+    const pats = await obterPatrociniosDoTime(timeId);
+    const { descontoSalarioPct } = beneficiosPatrocinio(
+      pats.map((x: any) => x.regra),
+    );
+    return Math.round(folhaBruta * (1 - descontoSalarioPct));
+  }
+
+  /** Patrocínios escolhidos do clube (mesma fonte do fluxo de Rodadas). */
+  async function obterPatrociniosDoTime(timeId: string) {
+    const { data: esc } = await supabase
+      .from("patrocinios_escolhidos")
+      .select("id_patrocinio_master, id_patrocinio_fornecedor, id_patrocinio_secundario")
+      .eq("id_time", timeId)
+      .maybeSingle();
+
+    let ids = esc
+      ? [
+          esc.id_patrocinio_master,
+          esc.id_patrocinio_fornecedor,
+          esc.id_patrocinio_secundario,
+        ].filter(Boolean)
+      : [];
+
+    if (!ids.length) {
+      // Fallback: escolha gravada direto na linha do clube.
+      const { data: time } = await supabase
+        .from("times")
+        .select("patrocinio_master_id, patrocinio_fornecedor_id, patrocinio_secundario_id")
+        .eq("id", timeId)
+        .maybeSingle();
+      ids = time
+        ? [
+            time.patrocinio_master_id,
+            time.patrocinio_fornecedor_id,
+            time.patrocinio_secundario_id,
+          ].filter(Boolean)
+        : [];
+    }
+
+    if (!ids.length) return [];
+    const { data: pats } = await supabase
+      .from("patrocinios")
+      .select("id, nome, categoria, regra")
+      .in("id", ids as string[]);
+    return pats || [];
+  }
+
+  /** Posição e forma recente a partir dos jogos DESTA liga (liga_jogos). */
+  async function posicaoEFormaNaLiga(ligaRowId: string, timeId: string) {
+    const { data: jogosLiga } = await supabase
+      .from("liga_jogos")
+      .select("id_time1, id_time2, gols_time1, gols_time2, rodada, ordem")
+      .eq("liga_id", ligaRowId)
+      .order("rodada", { ascending: false })
+      .order("ordem", { ascending: false });
+
+    const pontos: Record<string, number> = {};
+    const recentes: Array<"V" | "E" | "D"> = [];
+    let totalClubes = 0;
+    const clubes = new Set<string>();
+
+    for (const j of jogosLiga || []) {
+      if (j.id_time1) clubes.add(j.id_time1);
+      if (j.id_time2) clubes.add(j.id_time2);
+      if (j.gols_time1 == null || j.gols_time2 == null) continue;
+      const g1 = Number(j.gols_time1);
+      const g2 = Number(j.gols_time2);
+      pontos[j.id_time1] = (pontos[j.id_time1] || 0) + (g1 > g2 ? 3 : g1 === g2 ? 1 : 0);
+      pontos[j.id_time2] = (pontos[j.id_time2] || 0) + (g2 > g1 ? 3 : g1 === g2 ? 1 : 0);
+      if (recentes.length < 5 && (j.id_time1 === timeId || j.id_time2 === timeId)) {
+        const gp = j.id_time1 === timeId ? g1 : g2;
+        const gc = j.id_time1 === timeId ? g2 : g1;
+        recentes.push(gp > gc ? "V" : gp === gc ? "E" : "D");
+      }
+    }
+    totalClubes = clubes.size;
+
+    const jaJogou = Object.keys(pontos).length > 0;
+    let posicao: number | null = null;
+    if (jaJogou && clubes.has(timeId)) {
+      const ordenados = Array.from(clubes).sort(
+        (a, b) => (pontos[b] || 0) - (pontos[a] || 0),
+      );
+      posicao = ordenados.indexOf(timeId) + 1;
+    }
+    return { posicao, totalClubes: totalClubes || 8, recentes };
+  }
+
+  /**
+   * Bilheteria do mandante: mesma conta do fluxo de Rodadas
+   * (estádio + fase do clube + % de patrocínio), mas posição/forma
+   * vêm dos jogos desta liga, não das tabelas legadas.
+   */
+  async function calcularPublicoERendaLiga(ligaRowId: string, mandanteId: string) {
+    const [{ data: est }, { data: time }, forma] = await Promise.all([
+      supabase
+        .from("estadios")
+        .select("nivel, capacidade, preco_ingresso")
+        .eq("id_time", mandanteId)
+        .maybeSingle(),
+      supabase.from("times").select("moral_torcida").eq("id", mandanteId).maybeSingle(),
+      posicaoEFormaNaLiga(ligaRowId, mandanteId),
+    ]);
+
+    const nivel = Number(est?.nivel || 1);
+    const capacidade = Number(est?.capacidade || 0) || capacidadeDoNivel(nivel);
+    const preco =
+      Number(est?.preco_ingresso) > 0 ? Number(est?.preco_ingresso) : PRECO_PADRAO;
+
+    const fase = calcularFaseClube({
+      moralTorcida: time?.moral_torcida,
+      posicao: forma.posicao,
+      totalClubes: forma.totalClubes,
+      resultadosRecentes: forma.recentes,
+    });
+    const sim = simularEstadio({ nivel, capacidade, preco, fase: fase.fase });
+    const pats = await obterPatrociniosDoTime(mandanteId);
+    const { bilheteriaPct } = beneficiosPatrocinio(pats.map((x: any) => x.regra));
+    return {
+      publico: sim.publico,
+      renda: Math.round(sim.renda * (1 + bilheteriaPct)),
+    };
+  }
+
+  /** Bônus de patrocinadores por jogo: credita, extrato e BID (igual Rodadas). */
+  async function pagarBonusPatrociniosLiga(
+    ligaRowId: string,
+    timeId: string,
+    golsPro: number,
+    golsContra: number,
+  ): Promise<number> {
+    const pats = await obterPatrociniosDoTime(timeId);
+    if (!pats.length) return 0;
+    const [{ data: timeRow }, forma] = await Promise.all([
+      supabase.from("times").select("moral_torcida").eq("id", timeId).maybeSingle(),
+      posicaoEFormaNaLiga(ligaRowId, timeId),
+    ]);
+
+    let total = 0;
+    const detalhes: string[] = [];
+    for (const pat of pats as any[]) {
+      const { total: credito, partes } = bonusPatrocinioJogo(pat.regra, {
+        golsPro,
+        golsContra,
+        posicao: forma.posicao,
+        moralTorcida: timeRow?.moral_torcida ?? null,
+      });
+      if (credito > 0) {
+        total += credito;
+        detalhes.push(`${pat.nome}: ${partes.join(" + ")} = ${dinheiro(credito)}`);
+      }
+    }
+    if (total <= 0) return 0;
+
+    const agora = new Date().toISOString();
+    await supabase.rpc("atualizar_saldo", { id_time: timeId, valor: total });
+    await supabase.from("movimentacoes").insert({
+      id_time: timeId,
+      tipo: "bonus_patrocinio",
+      valor: total,
+      descricao: `Bônus de patrocinadores por jogo: ${detalhes.join(" | ")}`,
+      data: agora,
+    });
+    await supabase.from("bid").insert({
+      tipo_evento: "bonus_patrocinio",
+      descricao: `Bônus de patrocinadores: ${detalhes.join(" | ")}`,
+      id_time1: timeId,
+      valor: total,
+      data_evento: agora,
+    });
+    return total;
   }
 
   async function ajustarJogosElenco(timeId: string, delta: number) {
@@ -1504,7 +1709,11 @@ export default function LigaPage() {
 
         await supabase
           .from("elenco")
-          .update({ valor: Math.max(0, novoValor) })
+          .update({
+            valor: Math.max(0, novoValor),
+            // Salário não fica defasado: 0,75% do valor atual (e volta no estorno).
+            salario: calcularSalario(novoValor),
+          })
           .eq("id", jogadorId);
       }),
     );
@@ -1542,7 +1751,10 @@ export default function LigaPage() {
 
         await supabase
           .from("elenco")
-          .update({ valor: Math.max(0, novoValor) })
+          .update({
+            valor: Math.max(0, novoValor),
+            salario: calcularSalario(novoValor),
+          })
           .eq("id", jogador.id);
       }),
     );
@@ -1619,6 +1831,7 @@ export default function LigaPage() {
       const { data: jogoAtualizado, error: erroPlacar } = await supabase
         .from("liga_jogos")
         .update({
+          liga_id: jogo.liga_id,
           gols_time1: g1,
           gols_time2: g2,
           vencedor_id,
@@ -1631,6 +1844,7 @@ export default function LigaPage() {
           notas_jogadores: notasJogadores,
         })
         .eq("id", jogo.id)
+        .eq("liga_id", jogo.liga_id)
         .select("*")
         .single();
 
@@ -1683,8 +1897,9 @@ export default function LigaPage() {
       // Se outro clique/admin já reivindicou, nenhuma linha volta e nada é pago de novo.
       const { data: travaBonus } = await supabase
         .from("liga_jogos")
-        .update({ bonus_pago: true })
+        .update({ liga_id: jogo.liga_id, bonus_pago: true })
         .eq("id", jogo.id)
+        .eq("liga_id", jogo.liga_id)
         .eq("bonus_pago", false)
         .select("id");
       if (!travaBonus || travaBonus.length === 0) {
@@ -1709,6 +1924,42 @@ export default function LigaPage() {
         valor: participacaoTime2,
       });
 
+      // Bilheteria do mandante (95%/5%) e bônus de patrocínio por jogo:
+      // a tela da Liga paga igual ao fluxo de Rodadas. Tudo dentro da
+      // trava bonus_pago acima — relançar o placar não paga de novo.
+      const { publico, renda } = await calcularPublicoERendaLiga(
+        jogo.liga_id,
+        jogo.id_time1,
+      );
+      const { receitaMandante: receitaTime1, receitaVisitante: receitaTime2 } =
+        dividirRendaBilheteria(renda);
+
+      if (receitaTime1 > 0) {
+        await supabase.rpc("atualizar_saldo", {
+          id_time: jogo.id_time1,
+          valor: receitaTime1,
+        });
+      }
+      if (receitaTime2 > 0) {
+        await supabase.rpc("atualizar_saldo", {
+          id_time: jogo.id_time2,
+          valor: receitaTime2,
+        });
+      }
+
+      const bonusPatrocinioTime1 = await pagarBonusPatrociniosLiga(
+        jogo.liga_id,
+        jogo.id_time1,
+        g1,
+        g2,
+      );
+      const bonusPatrocinioTime2 = await pagarBonusPatrociniosLiga(
+        jogo.liga_id,
+        jogo.id_time2,
+        g2,
+        g1,
+      );
+
       const salariosTime1 = await somarSalarios(jogo.id_time1);
       const salariosTime2 = await somarSalarios(jogo.id_time2);
 
@@ -1727,7 +1978,8 @@ export default function LigaPage() {
 
       const agora = new Date().toISOString();
 
-      await supabase.from("movimentacoes").insert([
+      await supabase.from("movimentacoes").insert(
+        [
         {
           id_time: jogo.id_time1,
           tipo: "participacao_liga",
@@ -1744,6 +1996,20 @@ export default function LigaPage() {
         },
         {
           id_time: jogo.id_time1,
+          tipo: "bilheteria",
+          valor: receitaTime1,
+          descricao: `Bilheteria da Liga (mandante, público ${publico.toLocaleString("pt-BR")})`,
+          data: agora,
+        },
+        {
+          id_time: jogo.id_time2,
+          tipo: "bilheteria",
+          valor: receitaTime2,
+          descricao: "Bilheteria da Liga (visitante, 5% da renda)",
+          data: agora,
+        },
+        {
+          id_time: jogo.id_time1,
           tipo: "salario_liga",
           valor: salariosTime1,
           descricao: "Desconto de salários após jogo da Liga",
@@ -1756,21 +2022,34 @@ export default function LigaPage() {
           descricao: "Desconto de salários após jogo da Liga",
           data: agora,
         },
-      ]);
+        ].filter((m) => Number(m.valor) !== 0),
+      );
 
       await supabase.from("bid").insert([
         {
           tipo_evento: "bonus",
           descricao: `Premiação da Liga: ${nomeTime(jogo.id_time1)}`,
           id_time1: jogo.id_time1,
-          valor: participacaoTime1 + premiacaoTime1 - salariosTime1,
+          valor: resumoDinheiroJogo({
+            participacao: participacaoTime1,
+            premiacao: premiacaoTime1,
+            receita: receitaTime1,
+            bonusPatrocinio: bonusPatrocinioTime1,
+            salarios: salariosTime1,
+          }),
           data_evento: agora,
         },
         {
           tipo_evento: "bonus",
           descricao: `Premiação da Liga: ${nomeTime(jogo.id_time2)}`,
           id_time1: jogo.id_time2,
-          valor: participacaoTime2 + premiacaoTime2 - salariosTime2,
+          valor: resumoDinheiroJogo({
+            participacao: participacaoTime2,
+            premiacao: premiacaoTime2,
+            receita: receitaTime2,
+            bonusPatrocinio: bonusPatrocinioTime2,
+            salarios: salariosTime2,
+          }),
           data_evento: agora,
         },
       ]);
@@ -1782,6 +2061,7 @@ export default function LigaPage() {
       const { data: jogoPago, error: erroBonus } = await supabase
         .from("liga_jogos")
         .update({
+          liga_id: jogo.liga_id,
           gols_time1: g1,
           gols_time2: g2,
           vencedor_id,
@@ -1799,12 +2079,15 @@ export default function LigaPage() {
           eventos_simulacao: eventosHistoria,
           ficha_tecnica: fichaTecnica,
           notas_jogadores: notasJogadores,
-          publico: null,
-          renda: 0,
-          receita_time1: 0,
-          receita_time2: 0,
+          publico,
+          renda,
+          receita_time1: receitaTime1,
+          receita_time2: receitaTime2,
+          premiacao_patrocinios_time1: bonusPatrocinioTime1,
+          premiacao_patrocinios_time2: bonusPatrocinioTime2,
         })
         .eq("id", jogo.id)
+        .eq("liga_id", jogo.liga_id)
         .select("*")
         .single();
 
@@ -1872,11 +2155,33 @@ export default function LigaPage() {
         const premiacaoTime2 = Number(jogo.premiacao_time2 || 0);
         const salariosTime1 = Number(jogo.salarios_time1 || 0);
         const salariosTime2 = Number(jogo.salarios_time2 || 0);
+        const receitaTime1 = Number(jogo.receita_time1 || 0);
+        const receitaTime2 = Number(jogo.receita_time2 || 0);
+        const bonusPatrocinioTime1 = Number(
+          jogo.premiacao_patrocinios_time1 || 0,
+        );
+        const bonusPatrocinioTime2 = Number(
+          jogo.premiacao_patrocinios_time2 || 0,
+        );
 
-        const estornoTime1 =
-          -(participacaoTime1 + premiacaoTime1) + salariosTime1;
-        const estornoTime2 =
-          -(participacaoTime2 + premiacaoTime2) + salariosTime2;
+        const dinheiroTime1 = {
+          participacao: participacaoTime1,
+          premiacao: premiacaoTime1,
+          receita: receitaTime1,
+          bonusPatrocinio: bonusPatrocinioTime1,
+          salarios: salariosTime1,
+        };
+        const dinheiroTime2 = {
+          participacao: participacaoTime2,
+          premiacao: premiacaoTime2,
+          receita: receitaTime2,
+          bonusPatrocinio: bonusPatrocinioTime2,
+          salarios: salariosTime2,
+        };
+        // Desfaz TUDO que o jogo pagou: participação, premiação,
+        // bilheteria e bônus de patrocínio voltam; salário é devolvido.
+        const estornoTime1 = estornoDinheiroJogo(dinheiroTime1);
+        const estornoTime2 = estornoDinheiroJogo(dinheiroTime2);
 
         await supabase.rpc("atualizar_saldo", {
           id_time: jogo.id_time1,
@@ -1935,16 +2240,28 @@ export default function LigaPage() {
         await Promise.all([
           apagarOriginal("movimentacoes", jogo.id_time1, "participacao_liga", participacaoTime1),
           apagarOriginal("movimentacoes", jogo.id_time2, "participacao_liga", participacaoTime2),
+          apagarOriginal("movimentacoes", jogo.id_time1, "premiacao_liga", premiacaoTime1),
+          apagarOriginal("movimentacoes", jogo.id_time2, "premiacao_liga", premiacaoTime2),
+          apagarOriginal("movimentacoes", jogo.id_time1, "bilheteria", receitaTime1),
+          apagarOriginal("movimentacoes", jogo.id_time2, "bilheteria", receitaTime2),
+          apagarOriginal("movimentacoes", jogo.id_time1, "bonus_patrocinio", bonusPatrocinioTime1),
+          apagarOriginal("movimentacoes", jogo.id_time2, "bonus_patrocinio", bonusPatrocinioTime2),
           apagarOriginal("movimentacoes", jogo.id_time1, "salario_liga", salariosTime1),
           apagarOriginal("movimentacoes", jogo.id_time2, "salario_liga", salariosTime2),
-          apagarOriginal("bid", jogo.id_time1, "bonus", participacaoTime1 + premiacaoTime1 - salariosTime1),
-          apagarOriginal("bid", jogo.id_time2, "bonus", participacaoTime2 + premiacaoTime2 - salariosTime2),
+          // BID da premiação (premiarTime) e BID-resumo do jogo
+          apagarOriginal("bid", jogo.id_time1, "bonus", premiacaoTime1),
+          apagarOriginal("bid", jogo.id_time2, "bonus", premiacaoTime2),
+          apagarOriginal("bid", jogo.id_time1, "bonus_patrocinio", bonusPatrocinioTime1),
+          apagarOriginal("bid", jogo.id_time2, "bonus_patrocinio", bonusPatrocinioTime2),
+          apagarOriginal("bid", jogo.id_time1, "bonus", resumoDinheiroJogo(dinheiroTime1)),
+          apagarOriginal("bid", jogo.id_time2, "bonus", resumoDinheiroJogo(dinheiroTime2)),
         ]);
       }
 
       const { data: jogoLimpo, error } = await supabase
         .from("liga_jogos")
         .update({
+          liga_id: jogo.liga_id,
           gols_time1: null,
           gols_time2: null,
           bonus_pago: false,
@@ -1960,6 +2277,8 @@ export default function LigaPage() {
           premiacao_time2: 0,
           salarios_time1: 0,
           salarios_time2: 0,
+          premiacao_patrocinios_time1: 0,
+          premiacao_patrocinios_time2: 0,
           simulado: false,
           simulando: false,
           eventos_simulacao: [],
@@ -1971,6 +2290,7 @@ export default function LigaPage() {
           play_solicitado_por: null,
         })
         .eq("id", jogo.id)
+        .eq("liga_id", jogo.liga_id)
         .select("*")
         .single();
 
