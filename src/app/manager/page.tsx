@@ -848,6 +848,15 @@ export default function ManagerPage() {
               : 'Usuário ou senha do Manager inválidos.')
         return
       }
+      // Token de sessão: se o cadastro não emitir, autentica na sequência
+      // pra sessão já nascer com token (o servidor valida por ele).
+      let sessaoToken: string | null = data.sessao_token || null
+      if (!sessaoToken && authCadastro) {
+        const { data: auth } = await supabaseManager.rpc('autenticar_manager', {
+          p_usuario: u, p_senha: authSenha.trim(),
+        })
+        if (auth?.ok && auth.sessao_token) sessaoToken = auth.sessao_token
+      }
       const exibicao = String(data.nome_exibicao || '').trim()
         || String(data.nome || '').trim().split(' ')[0] || data.usuario
       const nova = {
@@ -855,6 +864,7 @@ export default function ManagerPage() {
         nome: data.nome, nome_exibicao: exibicao, papel_manager: data.papel_manager,
         precisa_trocar_senha: data.precisa_trocar_senha === true,
         quer_adm_liga: data.quer_adm_liga === true,
+        sessao_token: sessaoToken,
       } as SessaoManager & { nome_exibicao: string }
       salvarSessaoManager(nova)
       setSessao(nova)
@@ -879,7 +889,14 @@ export default function ManagerPage() {
         p_usuario: sessao.usuario, p_senha_atual: authSenha.trim(), p_nova_senha: authNovaSenha.trim(),
       })
       if (error || !data?.ok) { setMsg('Não consegui trocar: confere a senha atual.'); return }
-      const nova = { ...sessao, nome_exibicao: nomeExibicao, precisa_trocar_senha: false } as SessaoManager & { nome_exibicao: string }
+      // Troca de senha pode revogar o token antigo no servidor: reautentica
+      // com a nova pra guardar um token válido (best-effort).
+      let sessaoToken: string | null = sessao.sessao_token || null
+      const { data: auth } = await supabaseManager.rpc('autenticar_manager', {
+        p_usuario: sessao.usuario, p_senha: authNovaSenha.trim(),
+      })
+      if (auth?.ok && auth.sessao_token) sessaoToken = auth.sessao_token
+      const nova = { ...sessao, nome_exibicao: nomeExibicao, precisa_trocar_senha: false, sessao_token: sessaoToken } as SessaoManager & { nome_exibicao: string }
       salvarSessaoManager(nova); setSessao(nova)
       setAuthSenha(''); setAuthNovaSenha('')
       setMsg('Senha do Manager atualizada.')

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabaseLiga'
+import { exigirVinculoCompeticao } from '@/lib/sessaoServidor'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -18,11 +19,18 @@ export async function POST(req: Request) {
 
     if (jogoError || !jogo) throw new Error('Jogo não encontrado.')
 
+    const erroAuth = await exigirVinculoCompeticao(req, supabase, jogo.competicao_id, jogo.liga_id)
+    if (erroAuth) return erroAuth
+    // Trava anti-repetição: finalizar de novo incrementava jogos_usados outra vez.
+    if (jogo.status === 'finalizado') {
+      return NextResponse.json({ error: 'Jogo já finalizado.' }, { status: 409 })
+    }
+
     if (!jogo.mandante_player_id || !jogo.visitante_player_id) {
       throw new Error('O jogo ainda não foi escalado.')
     }
 
-    const { error: updateJogoError } = await supabase
+    const { data: jogoAtualizado, error: updateJogoError } = await supabase
       .from('competicao_jogos')
       .update({
         gols_mandante: golsMandante,
@@ -30,8 +38,13 @@ export async function POST(req: Request) {
         status: 'finalizado',
       })
       .eq('id', jogoId)
+      .neq('status', 'finalizado')
+      .select('id')
 
     if (updateJogoError) throw updateJogoError
+    if (!jogoAtualizado?.length) {
+      return NextResponse.json({ error: 'Jogo já finalizado.' }, { status: 409 })
+    }
 
     const ouroVsOuro =
       jogo.mandante_categoria === 'ouro' && jogo.visitante_categoria === 'ouro'

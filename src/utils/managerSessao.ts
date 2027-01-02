@@ -2,6 +2,9 @@
 // Regra do Bruno: login de time é diferente do login da liga; Brasfoot é
 // universo separado. Esta sessão usa chave própria no localStorage e não
 // lê nem escreve as chaves da Master Liga (user/userData/id_time/liga_id).
+// O sessao_token (emitido por autenticar_manager/cadastrar_manager) vai
+// no header x-proliga-sessao das requisições Manager (wrapper supabaseLiga).
+import { encerrarSessaoRemota } from '@/utils/sessao'
 
 export type SessaoManager = {
   manager_usuario_id: string
@@ -11,9 +14,11 @@ export type SessaoManager = {
   papel_manager: 'tecnico' | 'admin_manager'
   precisa_trocar_senha?: boolean
   quer_adm_liga?: boolean
+  sessao_token?: string | null
 }
 
-const CHAVE = 'proliga_manager_sessao'
+export const CHAVE_SESSAO_MANAGER = 'proliga_manager_sessao'
+const CHAVE = CHAVE_SESSAO_MANAGER
 
 export function salvarSessaoManager(sessao: SessaoManager) {
   localStorage.setItem(CHAVE, JSON.stringify(sessao))
@@ -33,7 +38,20 @@ export function lerSessaoManager(): SessaoManager | null {
       papel_manager: s.papel_manager === 'admin_manager' ? 'admin_manager' : 'tecnico',
       precisa_trocar_senha: s.precisa_trocar_senha === true,
       quer_adm_liga: s.quer_adm_liga === true,
+      sessao_token: typeof s.sessao_token === 'string' && s.sessao_token ? s.sessao_token : null,
     }
+  } catch {
+    return null
+  }
+}
+
+export function lerTokenManager(): string | null {
+  if (typeof window === 'undefined') return null
+  try {
+    const bruto = localStorage.getItem(CHAVE)
+    if (!bruto) return null
+    const s = JSON.parse(bruto)
+    return typeof s?.sessao_token === 'string' && s.sessao_token ? s.sessao_token : null
   } catch {
     return null
   }
@@ -41,6 +59,7 @@ export function lerSessaoManager(): SessaoManager | null {
 
 /** Sai só do Manager; a sessão da Master Liga fica intacta. */
 export function limparSessaoManager() {
+  encerrarSessaoRemota(lerTokenManager())
   localStorage.removeItem(CHAVE)
 }
 

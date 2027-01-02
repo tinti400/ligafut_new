@@ -4,6 +4,7 @@ import {
   validarUrlMigracao,
   type FonteMigracao,
 } from '@/utils/migracaoLink'
+import { rateLimitMemoria, ipDoRequest } from '@/lib/sessaoServidor'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -192,6 +193,13 @@ async function buscarDetalheArena17(
 }
 
 export async function POST(req: Request) {
+  // Pública por desenho (ADM sem conta), mas com freio anti-abuso por IP.
+  if (!rateLimitMemoria(`migracao:${ipDoRequest(req)}`, 20, 10 * 60 * 1000)) {
+    return NextResponse.json(
+      { ok: false, fonte: null, erro: 'Muitas leituras seguidas. Aguarde alguns minutos e tente de novo.', avisos: [] },
+      { status: 429 },
+    )
+  }
   const body = await req.json().catch(() => null)
   const validacao = validarUrlMigracao(body?.url)
   if (!validacao.ok) {

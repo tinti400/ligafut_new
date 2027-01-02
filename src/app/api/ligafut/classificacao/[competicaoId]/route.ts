@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabaseLiga'
 import { calculateTable } from '@/lib/ligafut/calculateTable'
+import { exigirVinculoCompeticao } from '@/lib/sessaoServidor'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -31,7 +32,7 @@ function normalizarNome(nome: string) {
 }
 
 export async function GET(
-  _req: Request,
+  req: Request,
   { params }: { params: Promise<{ competicaoId: string }> }
 ) {
   try {
@@ -43,6 +44,16 @@ export async function GET(
         { status: 400 }
       )
     }
+
+    // Resolve a liga da competição: autoriza e escopa os times por nome
+    // (antes pegava id/logo de liga homônima).
+    const { data: competicao } = await supabase
+      .from('competicoes')
+      .select('liga_id')
+      .eq('id', competicaoId)
+      .maybeSingle()
+    const erroAuth = await exigirVinculoCompeticao(req, supabase, competicaoId, competicao?.liga_id)
+    if (erroAuth) return erroAuth
 
     // 1) Buscar jogos da competição
     const { data: jogos, error: jogosError } = await supabase
@@ -57,10 +68,12 @@ export async function GET(
     const classificacaoBase = calculateTable(jogos || [])
 
     // 3) Buscar todos os times oficiais para garantir logo + times zerados
-    const { data: timesDb, error: timesError } = await supabase
+    let queryTimes = supabase
       .from('times')
       .select('id, nome, logo')
       .in('nome', TIMES_FIXOS)
+    if (competicao?.liga_id) queryTimes = queryTimes.eq('liga_id', competicao.liga_id)
+    const { data: timesDb, error: timesError } = await queryTimes
 
     if (timesError) throw timesError
 
